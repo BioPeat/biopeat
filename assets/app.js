@@ -1836,6 +1836,29 @@ async function cloudPull(keyStr,opts={}){
   }
   return {found:true,applied:false,bundle,rev:data.rev};
 }
+function mergeCloudBundles(localB,remoteB){
+  const rNewer=Number(remoteB?.updated||0)>=Number(localB?.updated||0);
+  const pri=clone(rNewer?remoteB:localB),sec=rNewer?localB:remoteB;
+  const pm=pri.main||{},sm=sec?.main||{};
+  const mergedDays={...(pm.days||{})};
+  for(const [d,sd] of Object.entries(sm.days||{})){
+    if(!sd||typeof sd!=='object')continue;
+    const pd=mergedDays[d];
+    if(!pd){mergedDays[d]=clone(sd);continue;}
+    const pe=Array.isArray(pd.entries)?pd.entries:[],se=Array.isArray(sd.entries)?sd.entries:[];
+    const seenIds=new Set(pe.map(e=>e?.id).filter(Boolean));
+    const seenSig=new Set(pe.map(e=>`${e?.name||''}|${e?.meal||''}|${e?.grams||''}|${e?.kcal||''}`));
+    const extra=se.filter(e=>e&&(e.id?!seenIds.has(e.id):!seenSig.has(`${e.name||''}|${e.meal||''}|${e.grams||''}|${e.kcal||''}`)));
+    if(extra.length)mergedDays[d]={...pd,entries:[...pe,...clone(extra)]};
+  }
+  const pw=Array.isArray(pm.workouts)?pm.workouts:[],sw=Array.isArray(sm.workouts)?sm.workouts:[];
+  const wIds=new Set(pw.map(w=>w?.id).filter(Boolean));
+  const mergedWorkouts=[...pw,...clone(sw.filter(w=>w&&(!w.id||!wIds.has(w.id))))];
+  const pf=Array.isArray(pm.foods)?pm.foods:[],sf=Array.isArray(sm.foods)?sm.foods:[];
+  const fIds=new Set(pf.map(f=>f?.id).filter(Boolean));
+  const mergedFoods=[...pf,...clone(sf.filter(f=>f&&(!f.id||!fIds.has(f.id))))];
+  return {...pri,updated:Math.max(Number(localB?.updated||0),Number(remoteB?.updated||0))||Date.now(),main:{...pm,days:mergedDays,workouts:mergedWorkouts,foods:mergedFoods}};
+}
 let cloudPushInFlight=null;
 async function cloudPush(opts={}){
   if(!ready||!syncEnabled()||navigator.onLine===false||!window.crypto?.subtle)return false;
@@ -1860,12 +1883,28 @@ async function cloudPush(opts={}){
       if(res.status===409){
         const cr=await res.json();
         let remote=null;try{remote=await decryptVaultPayload(cr,key);}catch(e){}
-        if(remote&&(!hasMeaningfulData()||Number(remote.updated||0)>Number(bundle.updated||0))){
-          applyCloudBundle(remote,cr.rev||1);
-          setSyncHash(await bundleHash(remote));
-          cloudState.lastAt=Date.now();
-          toast('Datos actualizados desde tu copia en la nube.');
-          return true;
+        if(remote){
+          if(!hasMeaningfulData()){
+            applyCloudBundle(remote,cr.rev||1);
+            setSyncHash(await bundleHash(remote));
+            cloudState.lastAt=Date.now();
+            toast('Datos actualizados desde tu copia en la nube.');
+            return true;
+          }
+          const merged=mergeCloudBundles(bundle,remote);
+          const mHash=await bundleHash(merged),rHash=await bundleHash(remote);
+          if(mHash===rHash){
+            applyCloudBundle(remote,cr.rev||1);
+            setSyncHash(rHash);
+            cloudState.lastAt=Date.now();
+            toast('Datos actualizados desde tu copia en la nube.');
+            return true;
+          }
+          if(!opts._retried){
+            applyCloudBundle(merged,cr.rev||1);
+            cloudState.busy=false;
+            return await cloudPush({...opts,baseRev:cr.rev||1,_retried:true,force:true});
+          }
         }
         if(!opts._retried){setSyncRev(cr.rev||1);cloudState.busy=false;return await cloudPush({...opts,baseRev:cr.rev||1,_retried:true,force:true});}
         throw Error('Conflicto de versión.');

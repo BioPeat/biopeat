@@ -59,7 +59,7 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display
 
       <h2>2. BioPeat Studio &amp; TikTok API Data</h2>
       <ul>
-        <li><b>Scopes used:</b> BioPeat Studio requests only <code>user.info.basic</code> (display name and avatar), <code>video.publish</code> (Direct Post), <code>video.upload</code>, and <code>video.list</code> (displaying your recent TikTok posts), solely when you explicitly click "Continue with TikTok" and authorize them.</li>
+        <li><b>Scopes used:</b> BioPeat Studio requests only <code>user.info.basic</code> (display name and avatar), <code>video.publish</code> (Direct Post), and <code>video.upload</code>, solely when you explicitly click "Continue with TikTok" and authorize them.</li>
         <li><b>Stateless proxy &amp; zero server token storage:</b> our Cloudflare Worker proxy forwards OAuth2 PKCE token exchanges and Content Posting API requests directly to TikTok without storing your TikTok access tokens, refresh tokens, or video files in any database or logs.</li>
         <li><b>Browser session only:</b> your TikTok OAuth token is kept only in your browser's <code>sessionStorage</code> for the active session and is cleared when you click "Disconnect" or close the tab.</li>
         <li><b>No selling or sharing:</b> we never sell, rent, or share TikTok user data with third parties.</li>
@@ -82,7 +82,7 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);display
 
       <h2>2. BioPeat Studio y API de TikTok</h2>
       <ul>
-        <li><b>Permisos solicitados:</b> BioPeat Studio solo solicita <code>user.info.basic</code>, <code>video.publish</code>, <code>video.upload</code> y <code>video.list</code> cuando pulsas explícitamente «Continue with TikTok» y los autorizas.</li>
+        <li><b>Permisos solicitados:</b> BioPeat Studio solo solicita <code>user.info.basic</code>, <code>video.publish</code> y <code>video.upload</code> cuando pulsas explícitamente «Continue with TikTok» y los autorizas.</li>
         <li><b>Proxy 100% sin estado:</b> nuestro Worker de Cloudflare reenvía el intercambio OAuth2 PKCE y las peticiones de subida directamente a TikTok sin guardar tokens ni vídeos en bases de datos ni logs.</li>
         <li><b>Solo en tu sesión:</b> el token de TikTok se guarda únicamente en <code>sessionStorage</code> de tu navegador y se borra al pulsar «Disconnect» o cerrar la pestaña.</li>
       </ul>

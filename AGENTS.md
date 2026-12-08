@@ -3,15 +3,12 @@
 Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev». Escribe siempre en **español de España**, claro y corto. Diego no programa: nunca le pidas que edite código a mano; él solo copia y pega.
 
 ## 0. Cómo funciona el flujo
-1. Diego descarga desde `actualizar.html` (Paso 1) un **archivo enfocado**: solo los trozos del script que tienen que ver con su petición, todo el HTML y nada de CSS. Si te falta una función, **no la inventes**: dile su nombre y que descargue otro archivo enfocado que la incluya.
-2. Tú respondes con bloques `@@@` (ver apartado 2).
-3. Diego los pega en `actualizar.html`, que los aplica a una copia, arranca la app, la recorre entera y comprueba que sus datos se leen igual.
-4. Si sale rojo, Diego te pega un mensaje que empieza por **CORREGIR**. Trae el bloque que falla y, si es un error de escritura, la línea, la columna y el trozo de código exacto. Arregla la causa y entrega **solo los bloques que cambian**, con su **mismo número**, dentro de un único bloque de código y empezando por la línea `@@@ SOLO CORREGIDOS` (la página los combina con los anteriores). Si dudas, entrega todos.
-5. Si sale verde en un cambio grande, Diego te pega un mensaje que empieza por **REVISAR** (en cambios pequeños puede saltárselo): revísalo como si no lo hubieras escrito tú y contesta «✅ APROBADO» o «❌ HAY QUE CORREGIR» + respuesta nueva.
-6. Con «✅ APROBADO», Diego sube el `index.html` nuevo a GitHub.
+1. Los cambios se desarrollan directamente sobre el repositorio modular (`index.html`, `assets/*`, `cloudflare/worker.js`) o mediante traspasos ZIP de **Puente IA** (`biopeat.github.io/puente-ia/`).
+2. Antes de publicar, ejecuta siempre `python tools/security_check.py` y `python tests/smoke.py`.
+3. `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` se actualizan automáticamente en GitHub Actions cuando pasan las pruebas.
 
 ## 1. Archivos del repositorio
-`index.html`, `inicio.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
+`index.html`, `inicio.html`, `tiktok-studio.html`, `privacy.html`, `terms.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `cloudflare/config.json`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
 - La app usa arquitectura modular (`assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`); `actualizar.html` fue retirado en v81. No crees archivos innecesarios.
 
 ## 2. Cómo editar
@@ -32,7 +29,7 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - **Reutiliza las piezas que ya existen:** `ratioInfo()`/`ratioFixes()` (equilibrios con porqué y cómo), `dayCard(fecha)` (ficha de un día), `monthStats()`/`sparkline()` (tendencias), `macroTone(%)` (colores), `aggregate()`/`weekSummary()` (semana).
 - **IA:** llama siempre a `requestAI()` (vale para Gemini, ChatGPT, Claude, OpenRouter y compatibles). No cambies `callGemini()`, `callChat()`, `AI_PROVIDERS`, el modelo ni el formato `BIOPEAT:` sin que la tarea lo pida. Nunca pongas claves en el código ni textos que digan que solo vale Gemini.
 - **Gimnasio:** las columnas que se reconocen están en `MAP` (alias por orden de prioridad) y las apps en `GYM_APPS`. Para soportar otra app, añade sus cabeceras ahí; no escribas otro importador.
-- **Sugerencias:** se envían al formulario de Google con `sendFeedback()` (`FORM_URL`, `FORM_FIELDS`). No cambies esos códigos.
+- **Sugerencias:** se envían automáticamente al buzón API en Cloudflare D1 (`POST /api/feedback`) con `sendFeedback()`. No cambies el contrato del payload sin actualizar `cloudflare/worker.js`.
 - **Contenido Peat:** no inventes cifras atribuidas a Peat; nada de tono médico ni juzgón.
 - **Zonas ideales de micronutrientes:** solo existen en la tabla `OPT` (`kind`, `lo`, `hi`, `src`, `ref`) y se leen con `optInfo()`/`optState()`/`optLine()`. No crees listas de bandas, límites o notas en otro sitio, ni compares a mano con `LIMIT`. Cada cifra nueva lleva su fuente (`src`) y su texto `ref`; si no hay fuente, `kind:'min'` con la meta del usuario.
 
