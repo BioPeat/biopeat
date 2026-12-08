@@ -21,15 +21,18 @@ def ok(msg):
 def main():
     print("Comprobaciones de seguridad de BioPeat")
 
-    # 1. CSP en index.html e inicio.html
-    for name in ("index.html", "inicio.html"):
+    # 1. CSP en páginas HTML públicas
+    for name in ("index.html", "inicio.html", "tiktok-studio.html", "privacy.html", "terms.html"):
         text = (ROOT / name).read_text(encoding="utf-8")
         m = re.search(r'<meta[^>]+http-equiv=["\']Content-Security-Policy["\'][^>]+content="([^"]+)"', text, re.I)
         if not m:
             fail(f"{name}: falta meta Content-Security-Policy")
             continue
         csp = m.group(1)
-        for req in ("default-src 'self'", "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"):
+        reqs = ("default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'")
+        if name in ("index.html", "inicio.html"):
+            reqs += ("worker-src 'self'", "manifest-src 'self'")
+        for req in reqs:
             if req not in csp:
                 fail(f"{name}: CSP sin directiva '{req}'")
         if re.search(r"unsafe-eval", csp, re.I):

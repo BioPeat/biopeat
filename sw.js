@@ -1,6 +1,6 @@
 // BioPeat · service worker v12 (Stale-While-Revalidate).
 // Responde al instante desde caché (<50 ms) y actualiza los archivos en segundo plano cuando hay red.
-const CACHE = 'biopeat-v18';
+const CACHE = 'biopeat-v19';
 const PRECACHE = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const PRECACHE = [
   'assets/styles.css?v=87',
   'assets/data.js?v=87',
   'assets/app.js?v=87',
+  'assets/i18n-en.js?v=87',
   'icon-192.png?v=87',
   'icon-512.png?v=87',
   'icon-maskable-512.png?v=87'
@@ -16,7 +17,7 @@ const PRECACHE = [
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE).catch(() => {})));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))));
 });
 
 self.addEventListener('activate', e => {
@@ -51,11 +52,12 @@ self.addEventListener('fetch', e => {
       cache.match(r, { ignoreSearch: false }).then(exact =>
         exact || cache.match(r, { ignoreSearch: true })
       ).then(cached => {
-        const netFetch = fetch(r, { cache: 'no-cache' }).then(res => {
+        const netFetch = fetch(r, { cache: 'no-cache' }).then(async res => {
           if (res && res.ok && res.type === 'basic' && !u.searchParams.has('u')) {
             const copy = res.clone();
-            cache.put(r, copy.clone()).catch(() => {});
-            if (isNav) cache.put(isInicio ? 'inicio.html' : 'index.html', copy).catch(() => {});
+            const puts = [cache.put(r, copy.clone()).catch(() => {})];
+            if (isNav) puts.push(cache.put(isInicio ? 'inicio.html' : 'index.html', copy).catch(() => {}));
+            await Promise.all(puts);
           }
           return res;
         }).catch(() => null);

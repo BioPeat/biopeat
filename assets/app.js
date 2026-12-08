@@ -1836,42 +1836,52 @@ async function cloudPull(keyStr,opts={}){
   }
   return {found:true,applied:false,bundle,rev:data.rev};
 }
+let cloudPushInFlight=null;
 async function cloudPush(opts={}){
   if(!ready||!syncEnabled()||navigator.onLine===false||!window.crypto?.subtle)return false;
   if(!opts.force&&!hasMeaningfulData())return false;
-  const key=ensureSyncKey();
-  const bundle=buildCloudBundle();
-  const dataHash=await bundleHash(bundle);
-  if(!opts.force&&dataHash===getSyncHash()&&getSyncRev()>0)return true;
-  const {vaultId,authToken}=await deriveSyncCreds(key);
-  const enc=await encryptVaultPayload(bundle,key);
-  const baseRev=opts.baseRev!==undefined?opts.baseRev:(getSyncRev()||null);
-  const bodyStr=JSON.stringify({iv:enc.iv,ciphertext:enc.ciphertext,compressed:enc.compressed,baseRev,appVersion:APP_VERSION});
-  if(bodyStr.length>600000){cloudState.err='Copia demasiado grande (>600 KB). Usa Exportar JSON.';renderCloudStatus();return false;}
-  cloudState.busy=true;cloudState.err='';renderCloudStatus();storageStatus();
-  try{
-    const useKeep=!!opts.keepalive&&bodyStr.length<=55000;
-    const res=await fetch(CLOUD_API+'/api/vault/'+vaultId,{method:'PUT',headers:{'Content-Type':'application/json','X-BioPeat-Auth':authToken},body:bodyStr,credentials:'omit',mode:'cors',keepalive:useKeep});
-    if(res.status===409){
-      const cr=await res.json();
-      let remote=null;try{remote=await decryptVaultPayload(cr,key);}catch(e){}
-      if(remote&&(!hasMeaningfulData()||Number(remote.updated||0)>Number(bundle.updated||0))){
-        applyCloudBundle(remote,cr.rev||1);
-        setSyncHash(await bundleHash(remote));
-        cloudState.lastAt=Date.now();
-        toast('Datos actualizados desde tu copia en la nube.');
-        return true;
+  if(!opts._retried&&cloudPushInFlight){
+    try{await cloudPushInFlight;}catch(e){}
+  }
+  const run=async()=>{
+    const key=ensureSyncKey();
+    const bundle=buildCloudBundle();
+    const dataHash=await bundleHash(bundle);
+    if(!opts.force&&dataHash===getSyncHash()&&getSyncRev()>0)return true;
+    const {vaultId,authToken}=await deriveSyncCreds(key);
+    const enc=await encryptVaultPayload(bundle,key);
+    const baseRev=opts.baseRev!==undefined?opts.baseRev:(getSyncRev()||null);
+    const bodyStr=JSON.stringify({iv:enc.iv,ciphertext:enc.ciphertext,compressed:enc.compressed,baseRev,appVersion:APP_VERSION});
+    if(bodyStr.length>600000){cloudState.err='Copia demasiado grande (>600 KB). Usa Exportar JSON.';renderCloudStatus();return false;}
+    cloudState.busy=true;cloudState.err='';renderCloudStatus();storageStatus();
+    try{
+      const useKeep=!!opts.keepalive&&bodyStr.length<=55000;
+      const res=await fetch(CLOUD_API+'/api/vault/'+vaultId,{method:'PUT',headers:{'Content-Type':'application/json','X-BioPeat-Auth':authToken},body:bodyStr,credentials:'omit',mode:'cors',keepalive:useKeep});
+      if(res.status===409){
+        const cr=await res.json();
+        let remote=null;try{remote=await decryptVaultPayload(cr,key);}catch(e){}
+        if(remote&&(!hasMeaningfulData()||Number(remote.updated||0)>Number(bundle.updated||0))){
+          applyCloudBundle(remote,cr.rev||1);
+          setSyncHash(await bundleHash(remote));
+          cloudState.lastAt=Date.now();
+          toast('Datos actualizados desde tu copia en la nube.');
+          return true;
+        }
+        if(!opts._retried){setSyncRev(cr.rev||1);cloudState.busy=false;return await cloudPush({...opts,baseRev:cr.rev||1,_retried:true,force:true});}
+        throw Error('Conflicto de versión.');
       }
-      if(!opts._retried){setSyncRev(cr.rev||1);cloudState.busy=false;return await cloudPush({...opts,baseRev:cr.rev||1,_retried:true,force:true});}
-      throw Error('Conflicto de versión.');
-    }
-    if(!res.ok)throw Error('HTTP '+res.status);
-    const out=await res.json();
-    setSyncRev(out.rev||1);setSyncHash(dataHash);prefs.set('bp_cloud_has_data','1');
-    cloudState.lastAt=Date.now();cloudState.err='';
-    return true;
-  }catch(e){cloudState.err='Pendiente de conexión';return false;}
-  finally{cloudState.busy=false;renderCloudStatus();storageStatus();}
+      if(!res.ok)throw Error('HTTP '+res.status);
+      const out=await res.json();
+      setSyncRev(out.rev||1);setSyncHash(dataHash);prefs.set('bp_cloud_has_data','1');
+      cloudState.lastAt=Date.now();cloudState.err='';
+      return true;
+    }catch(e){cloudState.err='Pendiente de conexión';return false;}
+    finally{cloudState.busy=false;renderCloudStatus();storageStatus();}
+  };
+  if(opts._retried)return run();
+  const p=run();
+  cloudPushInFlight=p;
+  try{return await p;}finally{if(cloudPushInFlight===p)cloudPushInFlight=null;}
 }
 function scheduleCloudPush(){
   if(!ready||!syncEnabled())return;
@@ -1889,8 +1899,10 @@ function scheduleAutoCloudPull(delayMs=120){
   },delayMs);
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='hidden'&&cloudState.timer){clearTimeout(cloudState.timer);cloudState.timer=null;cloudPush({keepalive:true}).catch(()=>{});}
-  else if(document.visibilityState==='visible')scheduleAutoCloudPull(150);
+  if(document.visibilityState==='hidden'){
+    flushQueuedSave(true);
+    if(cloudState.timer){clearTimeout(cloudState.timer);cloudState.timer=null;cloudPush({keepalive:true}).catch(()=>{});}
+  }else if(document.visibilityState==='visible')scheduleAutoCloudPull(150);
 });
 window.addEventListener('online',()=>scheduleAutoCloudPull(250));
 async function saveSyncToPassMgr(){
@@ -2061,8 +2073,7 @@ function flushDeferredSave(){
   let profRaw='';try{profRaw=localStorage.getItem(PROFILES_KEY)||'';}catch(e){}
   if(deferredRaw&&storageMode==='local')mirrorToIDB(deferredRaw,profRaw);
 }
-window.addEventListener('pagehide',()=>flushQueuedSave(true));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushQueuedSave(true);});
+window.addEventListener('pagehide',()=>{flushQueuedSave(true);if(cloudState.timer){clearTimeout(cloudState.timer);cloudState.timer=null;cloudPush({keepalive:true}).catch(()=>{});}});
 function save(skipCloud=false){
   if(!ready)return;
   saveQueued=false;
@@ -3011,7 +3022,7 @@ $('portion-open').onclick=openPortion;
 let extraChoice='',extraTemplates=[];
 function templates(){
   const seen=new Set();
-  return state.plan.filter(p=>p.dose!=null&&p.dose>0).filter(p=>{const key=p.key||p.kind==='supp'?p.key||normalize(p.name):p.kind;if(seen.has(key))return false;seen.add(key);return true;});
+  return state.plan.filter(p=>p.dose!=null&&p.dose>0).filter(p=>{const key=(p.key||p.kind==='supp'||p.kind==='medicine')?(p.key||normalize(p.name)):p.kind;if(seen.has(key))return false;seen.add(key);return true;});
 }
 function renderExtra(){
   extraTemplates=templates();

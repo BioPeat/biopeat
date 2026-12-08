@@ -31,7 +31,9 @@ ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png
            '.github/workflows/check.yml', '.github/dependabot.yml', '.gitignore',
            '.agents/skills/revisar-sugerencias/SKILL.md',
            'cloudflare/schema.sql', 'cloudflare/config.json', 'cloudflare/worker.js',
-           'inicio.html', 'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/i18n-en.js'}
+           'inicio.html', 'privacy.html', 'terms.html', 'tiktok-studio.html',
+           'tiktokyW0KYnBXq0JNMcgjYiC3ABTl98vuT74G.txt',
+           'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/i18n-en.js'}
 
 def static_checks():
     print('1. Comprobaciones del código')

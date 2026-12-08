@@ -130,9 +130,11 @@ async function checkRateLimit(env, scope, ip, limit, windowSec = 3600) {
 async function cleanupOldRows(env) {
   const nowSec = Math.floor(Date.now() / 1000);
   const cutoffDate = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+  const analyticsCutoff = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM rate_limits WHERE expires_at < ?').bind(nowSec),
-    env.DB.prepare('DELETE FROM active_visitors_daily WHERE day < ?').bind(cutoffDate)
+    env.DB.prepare('DELETE FROM active_visitors_daily WHERE day < ?').bind(cutoffDate),
+    env.DB.prepare('DELETE FROM analytics_daily WHERE day < ?').bind(analyticsCutoff)
   ]);
 }
 
@@ -758,7 +760,11 @@ export default {
         const code = String(b.code || '').trim();
         const redirectUri = String(b.redirect_uri || '').trim();
         const verifier = String(b.code_verifier || '').trim();
-        if (!code || !verifier || !redirectUri.startsWith('https://biopeat.github.io/biopeat/')) {
+        const allowedRedirect =
+          redirectUri.startsWith('https://biopeat.github.io/biopeat/') ||
+          redirectUri.startsWith('https://biopeat.app/') ||
+          redirectUri.startsWith('https://www.biopeat.app/');
+        if (!code || !verifier || !allowedRedirect) {
           return jsonResp({ error: 'Invalid token exchange parameters' }, 400, origin);
         }
         const form = new URLSearchParams({
@@ -789,14 +795,26 @@ export default {
         if (contentLen > 52428800) {
           return jsonResp({ error: 'Video exceeds 50 MB limit' }, 413, origin);
         }
-        const buf = await request.arrayBuffer();
-        if (buf.byteLength > 52428800) {
-          return jsonResp({ error: 'Video exceeds 50 MB limit' }, 413, origin);
-        }
         const fwdHeaders = { 'Content-Type': request.headers.get('Content-Type') || 'video/mp4' };
+        if (contentLen > 0) fwdHeaders['Content-Length'] = String(contentLen);
         const cr = request.headers.get('Content-Range');
         if (cr) fwdHeaders['Content-Range'] = cr;
-        const putResp = await fetch(uploadUrl, { method: 'PUT', headers: fwdHeaders, body: buf });
+        let forwardBody = null;
+        if (request.body) {
+          let seen = 0;
+          const limiter = new TransformStream({
+            transform(chunk, controller) {
+              seen += chunk.byteLength;
+              if (seen > 52428800) {
+                controller.error(new Error('Video exceeds 50 MB limit'));
+                return;
+              }
+              controller.enqueue(chunk);
+            }
+          });
+          forwardBody = request.body.pipeThrough(limiter);
+        }
+        const putResp = await fetch(uploadUrl, { method: 'PUT', headers: fwdHeaders, body: forwardBody });
         const txt = await putResp.text().catch(() => '');
         return new Response(txt, { status: putResp.status, headers: baseHeaders(origin) });
       }

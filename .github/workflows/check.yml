@@ -16,7 +16,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Actualizar versión de CONTEXTO y MAPA automáticamente
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python tools/security_check.py
+      - run: python tests/smoke.py
+      - name: Actualizar versión de CONTEXTO y MAPA automáticamente (solo si pasan las pruebas)
+        if: github.event_name != 'pull_request'
         run: |
           python3 tools/sincronizar_version.py
           python3 tools/mapa.py
@@ -26,9 +33,3 @@ jobs:
             git commit -am "CONTEXTO y MAPA actualizados solos"
             git push
           fi
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tools/security_check.py
-      - run: python tests/smoke.py

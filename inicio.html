@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#080e1a">
 <meta property="og:title" content="BioPeat · Tu nutrición al estilo Ray Peat">
 <meta property="og:description" content="Calcio : fósforo, PUFA, hidratos : proteína, temperatura/pulso y 25 micronutrientes con zonas Peat/Dinkov. Gratis, sin cuenta y con respaldo cifrado E2EE.">
-<meta property="og:image" content="icon-512.png?v=81">
-<link rel="icon" href="icon-192.png?v=81">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=81">
+<meta property="og:image" content="icon-512.png?v=87">
+<link rel="icon" href="icon-192.png?v=87">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=87">
 <link rel="manifest" href="manifest.json">
 <script>
 // Redirección si se abre instalada como PWA; y tema/idioma compartidos con index.html.
@@ -1729,7 +1729,7 @@ footer {
     try{
       if(!sessionStorage.getItem('bp_lpv')){
         sessionStorage.setItem('bp_lpv','1');
-        fetch('https://biopeat-api.dramirezcp7.workers.dev/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({surface:'landing',lang:d.lang,theme:d.dataset.theme||'dark',event:'pageview',ver:'v83'}),credentials:'omit',mode:'cors',keepalive:true}).catch(function(){});
+        fetch('https://biopeat-api.dramirezcp7.workers.dev/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({surface:'landing',lang:d.lang,theme:d.dataset.theme||'dark',event:'pageview',ver:'v87'}),credentials:'omit',mode:'cors',keepalive:true}).catch(function(){});
       }
     }catch(e){}
   }

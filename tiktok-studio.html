@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' blob:; connect-src 'self' https://biopeat-api.dramirezcp7.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>BioPeat Studio · Share Videos to TikTok</title>
 <meta name="description" content="Connect your TikTok account and publish educational nutrition videos directly to TikTok with BioPeat Studio.">
-<link rel="icon" href="icon-192.png?v=83">
+<link rel="icon" href="icon-192.png?v=87">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -62,7 +62,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
 <div class="wrap">
   <header>
     <a class="brand" href="inicio.html">
-      <img src="icon-192.png?v=83" alt="BioPeat Studio">
+      <img src="icon-192.png?v=87" alt="BioPeat Studio">
       <span>BioPeat Studio</span>
     </a>
     <nav>
@@ -83,7 +83,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
 
     <div id="auth-connected" class="creator-bar" hidden>
       <div class="creator-id">
-        <img id="creator-avatar" src="icon-192.png?v=83" alt="Creator avatar">
+        <img id="creator-avatar" src="icon-192.png?v=87" alt="Creator avatar">
         <div>
           <strong id="creator-name">@creator</strong>
           <div class="mut" id="creator-meta">Loading creator publishing limits…</div>
@@ -244,15 +244,23 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
     const qs = new URLSearchParams(location.search);
     const code = qs.get('code');
     const err = qs.get('error');
+    const state = qs.get('state') || '';
     if (err) {
+      sessionStorage.removeItem('bp_tt_state');
       showNotice($('auth-status'), 'TikTok authorization error: ' + (qs.get('error_description') || err), 'bad');
       history.replaceState({}, '', location.pathname);
       return;
     }
     if (!code) return;
+    const expectedState = sessionStorage.getItem('bp_tt_state') || '';
+    sessionStorage.removeItem('bp_tt_state');
     const verifier = sessionStorage.getItem('bp_tt_verifier') || '';
     sessionStorage.removeItem('bp_tt_verifier');
     history.replaceState({}, '', location.pathname);
+    if (!expectedState || state !== expectedState) {
+      showNotice($('auth-status'), 'Invalid OAuth state. Please click Continue with TikTok again.', 'bad');
+      return;
+    }
     if (!verifier) {
       showNotice($('auth-status'), 'Missing PKCE verifier in session. Please click Continue with TikTok again.', 'bad');
       return;
@@ -277,6 +285,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
     const { verifier, challenge } = await pkcePair();
     const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
     sessionStorage.setItem('bp_tt_verifier', verifier);
+    sessionStorage.setItem('bp_tt_state', state);
     const params = new URLSearchParams({
       client_key: clientKey,
       response_type: 'code',
@@ -296,7 +305,9 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
       body: JSON.stringify(body || {})
     });
-    return r.json();
+    const d = await r.json().catch(() => null);
+    if (!r.ok && (!d || !d.error)) return { error: { code: r.status, message: 'HTTP ' + r.status } };
+    return d || {};
   }
 
   function applyCreatorInfo(info, user) {
@@ -458,6 +469,11 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
     }
 
     const size = selectedFile.size;
+    if (size > 52428800) {
+      showNotice(st, 'Video exceeds the 50 MB upload limit.', 'bad');
+      updateFormState();
+      return;
+    }
     const init = await apiPost('/api/tiktok/publish-init', {
       post_info: postInfo,
       source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 }
