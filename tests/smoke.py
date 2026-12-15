@@ -661,6 +661,35 @@ async def browser_checks():
         ok('Idioma automático en inglés fuera de países hispanohablantes') if en_lang['lang'] == 'en' and en_lang['dict'] > 100 else fail(f'Auto-inglés falló: {en_lang}')
         await en_ctx.close()
 
+        # 8e. Normalización de grasas (v88): yogur desnatado 125g f=0.4 y casos límite
+        fat_res = await ev("""(()=>{
+            const yogur = 'BIOPEAT: ' + JSON.stringify({meal:'Cena',name:'Yogur desnatado sin lactosa',grams:125,kcal:63,p:6.7,c:8.2,f:0.4,satFat:0.25,monoFat:null,pufa:null});
+            const [e1] = parseBIO(yogur, 'Cena');
+            const n1 = e1.nutrients;
+            const s1 = (n1.satFat||0) + (n1.monoFat||0) + (n1.pufa||0);
+            const [e0] = parseBIO({meal:'Cena',name:'Gelatina 0%',grams:100,kcal:10,p:2,c:0,f:0,satFat:0.2,monoFat:0.5,pufa:null}, 'Cena');
+            const n0 = e0.nutrients;
+            const [er] = parseBIO({meal:'Cena',name:'Queso fresco 0%',grams:100,kcal:50,p:8,c:3,f:0.4,satFat:0.2,monoFat:0.2,pufa:0.2}, 'Cena');
+            const nr = er.nutrients;
+            const sr = (nr.satFat||0) + (nr.monoFat||0) + (nr.pufa||0);
+            const [eh] = parseBIO({meal:'Cena',name:'Yogur desnatado',grams:125,kcal:63,p:6.7,c:8.2,f:0.4,satFat:0.2,monoFat:2.0,pufa:null}, 'Cena');
+            const nh = eh.nutrients;
+            const sh = (nh.satFat||0) + (nh.monoFat||0) + (nh.pufa||0);
+            $('bp-paste').value = yogur;
+            $('bp-paste-meal').value = 'Cena';
+            $('bp-paste-add').click();
+            const added = day().entries.some(e=>e.name==='Yogur desnatado sin lactosa' && e.meal==='Cena' && e.amount===125);
+            return {
+                yOk: n1.f===0.4 && (n1.satFat||0)<=0.4 && (n1.monoFat||0)<=0.4 && (n1.pufa||0)<=0.4 && s1<=0.402,
+                zOk: n0.f===0 && (n0.satFat||0)===0 && (n0.monoFat||0)===0 && (n0.pufa||0)===0,
+                rOk: nr.f===0.4 && sr<=0.402 && sr>=0.39,
+                hOk: nh.f===0.4 && (nh.monoFat||0)<=0.4 && sh<=0.402,
+                added,
+                n1, n0, nr, nh
+            };
+        })()""")
+        ok('Normalización de grasas: yogur desnatado 125g (f=0.4) y casos límite sin bloqueos') if fat_res['yOk'] and fat_res['zOk'] and fat_res['rOk'] and fat_res['hOk'] and fat_res['added'] else fail(f'Normalización de grasas falló: {fat_res}')
+
         await b.close()
 
 async def main():

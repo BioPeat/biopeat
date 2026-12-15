@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v88 · Antigravity · Corrección de validación de grasas: normalización automática de satFat/monoFat/pufa frente a la grasa total y escalado proporcional desde fichas de referencia para evitar bloqueos en alimentos bajos en grasa (como yogur desnatado).
    v87 · Antigravity · Selector de fecha centrado ocupando todo el espacio entre las flechas de día anterior y siguiente.
    v86 · Antigravity · Retirada la pantalla de arranque artificial (#bp-splash) para abrir la app al instante tras el icono nativo del sistema, conservando todas las mejoras de fluidez (content-visibility, guardado asíncrono tras pintar, respuesta táctil y caché optimizada).
    v85 · Antigravity · Pantalla de arranque animada mejorada: siempre sobre fondo negro desde el primer fotograma (CSS crítico inline y precarga del icono), visible ~0,9 s con entrada y pulso dorado del logo + marca BioPeat antes de desvanecerse suavemente hacia la app.
@@ -144,7 +145,7 @@ function optLine(k,goal,unit){
   return 'Meta '+fmt(z.goal,2)+u+src;
 }
 function optRefHTML(k,goal,unit){const z=optInfo(k,goal);return '<p class="progress-note"><b>'+esc(optLine(k,goal,unit))+'.</b> '+esc(z.ref)+'</p>';}
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v87', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v88', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -239,11 +240,18 @@ function cleanNutrients(o,required=false){
   const n={};
   for(const k of KEYS){if(own(o,k)&&o[k]!==null&&o[k]!=='')n[k]=number(o[k]);}
   if(required)for(const k of ['kcal','p','c','f'])if(!own(n,k))throw Error('Falta '+k+'; completa los macros antes de añadir.');
-  if(own(n,'pufa')&&own(n,'f')){if(n.pufa>n.f+.5)throw Error('PUFA no puede superar la grasa total.');if(n.pufa>n.f)n.pufa=n.f;}
-  if(own(n,'monoFat')&&own(n,'f')){if(n.monoFat>n.f+.5)throw Error('La grasa monoinsaturada supera la grasa total.');if(n.monoFat>n.f)n.monoFat=n.f;}
-  if(own(n,'satFat')&&own(n,'f')){if(n.satFat>n.f+.5)throw Error('La grasa saturada supera la grasa total.');if(n.satFat>n.f)n.satFat=n.f;}
-  if(own(n,'sugars')&&own(n,'c')){if(n.sugars>n.c+.5)throw Error('Los azúcares superan los carbohidratos.');if(n.sugars>n.c)n.sugars=n.c;}
-  if(own(n,'retinol')&&own(n,'vitA')){if(n.retinol>n.vitA+5)throw Error('Retinol supera vitamina A total.');if(n.retinol>n.vitA)n.retinol=n.vitA;}
+  if(own(n,'f')){
+    for(const k of ['satFat','monoFat','pufa'])if(own(n,k)&&n[k]>n.f)n[k]=n.f;
+    const s=n.satFat||0,mo=n.monoFat||0,pu=n.pufa||0,sum=s+mo+pu;
+    if(sum>n.f&&sum>0){
+      const k=n.f/sum;
+      if(own(n,'satFat'))n.satFat=Number((s*k).toFixed(3));
+      if(own(n,'monoFat'))n.monoFat=Number((mo*k).toFixed(3));
+      if(own(n,'pufa'))n.pufa=Number((pu*k).toFixed(3));
+    }
+  }
+  if(own(n,'sugars')&&own(n,'c')&&n.sugars>n.c)n.sugars=n.c;
+  if(own(n,'retinol')&&own(n,'vitA')&&n.retinol>n.vitA)n.retinol=n.vitA;
   return n;
 }
 function cleanEntry(e){
@@ -534,7 +542,13 @@ function sanitizeNutrients(o,grams=100,fallbackRefId=''){
   const refId=fallbackRefId&&(REF_MAP.has(fallbackRefId)?fallbackRefId:findRef(fallbackRefId,false)?.id);
   if(refId){
     const rn=refNutrients(refId),sc=grams/100;
-    for(const k of REF_COLS)if(!own(n,k)&&own(rn,k))n[k]=Number((rn[k]*sc).toFixed(4));
+    const fatSc=own(n,'f')&&own(rn,'f')?(rn.f>0?n.f/rn.f:0):sc;
+    for(const k of REF_COLS){
+      if(!own(n,k)&&own(rn,k)){
+        const mult=(k==='satFat'||k==='monoFat'||k==='pufa')?fatSc:sc;
+        n[k]=Number((rn[k]*mult).toFixed(4));
+      }
+    }
   }
   return {nutrients:cleanNutrients(n,true),notes};
 }
