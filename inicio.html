@@ -3,21 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://biopeat-api.dramirezcp7.workers.dev https://*.goatcounter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>BioPeat · Tu nutrición al estilo Ray Peat, clara de un vistazo</title>
-<meta name="description" content="BioPeat: apunta lo que comes y mira tus calorías, macros, 25 vitaminas y minerales y los equilibrios de Ray Peat. Gratis, sin cuenta, cifrado de extremo a extremo y listo en tu móvil.">
-<meta name="theme-color" content="#0b0907">
-<meta property="og:title" content="BioPeat · Tu nutrición al estilo Ray Peat">
-<meta property="og:description" content="Calcio : fósforo, PUFA, hidratos : proteína, temperatura/pulso y 25 micronutrientes con zonas Peat/Dinkov. Gratis, sin cuenta y con respaldo cifrado E2EE.">
-<meta property="og:image" content="icon-512.png?v=87">
-<link rel="icon" href="icon-192.png?v=87">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=87">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://biopeat-api.dramirezcp7.workers.dev https://*.goatcounter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>BioPeat · Nutrición metabólica, fotos con IA y 25 micronutrientes</title>
+<meta name="description" content="Apunta tus comidas en segundos con foto o texto. Calorías, macros, 25 vitaminas y minerales, calcio:fósforo, PUFA y gimnasio. Gratis, sin cuenta y cifrado E2EE.">
+<meta name="theme-color" content="#090807">
+<meta property="og:title" content="BioPeat · Nutrición metabólica y fotos con IA">
+<meta property="og:description" content="Fotos con IA en segundos, 25 vitaminas y minerales, calcio:fósforo, PUFA, temperatura/pulso y gimnasio. Gratis, sin cuenta y cifrado E2EE.">
+<meta property="og:image" content="icon-512.png?v=91">
+<link rel="icon" href="icon-192.png?v=91">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=91">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 <script>
 (function(){
   try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('./?empezar=1');return;}}catch(e){}
@@ -40,1122 +38,1191 @@
 </script>
 <style>
 :root{
-  --bg:#0b0907;
-  --bg-alt:#13100d;
-  --surface:#1a1511;
-  --surface-2:#241e18;
-  --line:rgba(246,236,220,.11);
-  --line-strong:rgba(246,236,220,.22);
-  --ink:#f7f2ea;
-  --ink-2:#c9bfb2;
-  --muted:#9c9183;
+  --bg:#090807;
+  --bg-2:#12100d;
+  --surface:#181410;
+  --surface-2:#221c16;
+  --line:rgba(248,236,216,.11);
+  --line-2:rgba(248,236,216,.22);
+  --ink:#f8f3eb;
+  --ink-2:#cdc2b4;
+  --muted:#a19585;
   --gold:#f0ae3c;
-  --gold-2:#ffcb6b;
-  --gold-soft:rgba(240,174,60,.15);
-  --gold-ink:#14100a;
+  --gold-hi:#ffd073;
+  --gold-soft:rgba(240,174,60,.14);
+  --gold-ink:#140f08;
   --ok:#34d399;
-  --ok-soft:rgba(52,211,153,.15);
+  --ok-soft:rgba(52,211,153,.14);
   --warn:#f59e0b;
-  --nav-bg:rgba(11,9,7,.84);
+  --sky:#38bdf8;
+  --nav-bg:rgba(9,8,7,.86);
   --font-display:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;
   --font-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
-  --t-h2:clamp(1.65rem,3.6vw,2.7rem);
+  --t-h2:clamp(1.65rem,4.2vw,2.75rem);
   --t-body:1rem;
   --t-sm:0.875rem;
   --ease:cubic-bezier(0.22,1,0.36,1);
-  --spring:cubic-bezier(0.34,1.56,0.64,1);
-  --r:20px;
 }
 html[data-theme="light"]{
   --bg:#faf6ee;
-  --bg-alt:#f2ece0;
+  --bg-2:#f1eadc;
   --surface:#ffffff;
-  --surface-2:#f5efe4;
-  --line:rgba(24,20,16,.10);
-  --line-strong:rgba(24,20,16,.20);
-  --ink:#181410;
-  --ink-2:#4a433b;
-  --muted:#5f564c;
-  --gold:#9a5608;
-  --gold-2:#b4690e;
-  --gold-soft:rgba(154,86,8,.11);
+  --surface-2:#f4ede1;
+  --line:rgba(24,19,14,.10);
+  --line-2:rgba(24,19,14,.20);
+  --ink:#17130e;
+  --ink-2:#463e35;
+  --muted:#5d5348;
+  --gold:#9a5407;
+  --gold-hi:#b4650c;
+  --gold-soft:rgba(154,84,7,.10);
   --gold-ink:#ffffff;
   --ok:#0f766e;
   --ok-soft:rgba(15,118,110,.11);
   --warn:#b45309;
-  --nav-bg:rgba(250,246,238,.88);
+  --sky:#0369a1;
+  --nav-bg:rgba(250,246,238,.90);
 }
-*{box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:var(--font-body);font-size:var(--t-body);line-height:1.58;
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:var(--t-body);
+  line-height:1.58;
   overflow-x:clip;
   padding-bottom:84px;
-  transition:background-color .22s var(--ease),color .22s var(--ease);
+  transition:background-color .2s var(--ease),color .2s var(--ease);
 }
 @media(min-width:769px){body{padding-bottom:0}}
 html[lang="es"] [data-lang="en"],html[lang="en"] [data-lang="es"]{display:none!important}
 a{color:inherit;text-decoration:none}
-button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .num{font-variant-numeric:tabular-nums}
 .skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--gold);color:var(--gold-ink);padding:10px 16px;font-weight:700}
 .skip:focus{left:0}
-.w{width:min(1140px,100%);margin:0 auto;padding:0 20px}
+.w{width:min(1080px,100%);margin:0 auto;padding:0 18px}
 @media(min-width:769px){.w{padding:0 28px}}
 
-/* Top bar */
+/* In-app browser notice (Instagram / TikTok / Facebook) */
+.inapp-bar{
+  position:relative;z-index:95;
+  background:var(--gold);color:var(--gold-ink);
+  font-size:var(--t-sm);font-weight:600;
+  padding:10px 16px;
+}
+.inapp-inner{
+  width:min(1080px,100%);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.inapp-copy-btn{
+  border:0;border-radius:999px;padding:10px 16px;min-height:44px;
+  background:rgba(0,0,0,.16);color:inherit;font-size:var(--t-sm);font-weight:700;
+  transition:transform .12s var(--ease),background-color .15s var(--ease);
+}
+.inapp-copy-btn:active{transform:scale(.97)}
+
+/* Header */
 header.top{
   position:fixed;inset:0 0 auto 0;z-index:80;
   border-bottom:1px solid transparent;
-  transition:background-color .2s var(--ease),border-color .2s var(--ease),backdrop-filter .2s var(--ease);
+  transition:background-color .2s var(--ease),border-color .2s var(--ease);
 }
+header.top.has-inapp{position:sticky;top:0}
 header.top.scrolled{
-  background:var(--nav-bg);border-bottom-color:var(--line);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:var(--nav-bg);
+  border-bottom-color:var(--line);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
 }
 .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
-.brand{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.025em}
-.brand-mark{width:30px;height:30px;border-radius:8px;overflow:hidden;background:#fffdf7;border:1px solid rgba(24,20,16,.12);flex:none}
-.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
-.nav-links{display:none;align-items:center;gap:24px}
-@media(min-width:769px){.nav-links{display:flex}}
-.nav-link{font-size:var(--t-sm);font-weight:500;color:var(--ink-2);transition:color .18s var(--ease)}
-.nav-link:hover{color:var(--ink)}
-.nav-right{display:flex;align-items:center;gap:8px}
-.lang-switch{display:inline-flex;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
-.lang-switch button{border:0;background:transparent;color:var(--muted);font-size:0.8125rem;font-weight:700;padding:8px 12px;border-radius:999px;min-height:38px;transition:background-color .18s var(--ease),color .18s var(--ease)}
-.lang-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.icon-btn{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;transition:border-color .18s var(--ease),transform .18s var(--ease)}
-.icon-btn:hover{border-color:var(--line-strong);transform:translateY(-1px)}
-.icon-btn svg{width:17px;height:17px}
-
-/* In-app warning banner */
-.inapp-bar{
-  margin:0 0 16px;padding:12px 14px;border-radius:14px;
-  background:var(--gold-soft);border:1px solid var(--gold);color:var(--ink);
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  font-size:var(--t-sm);
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:-.03em;
 }
-.inapp-bar[hidden]{display:none!important}
-.inapp-bar .btn-mini{padding:8px 14px;border-radius:10px;border:0;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:var(--t-sm)}
+.brand-mark{
+  width:32px;height:32px;border-radius:9px;overflow:hidden;
+  background:#fffdf7;border:1px solid var(--line-2);flex:none;
+}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.nav-links{display:none;align-items:center;gap:24px;font-size:var(--t-sm);color:var(--ink-2);font-weight:500}
+.nav-links a{transition:color .16s var(--ease)}
+.nav-links a:hover{color:var(--ink)}
+@media(min-width:820px){.nav-links{display:flex}}
+.nav-controls{display:flex;align-items:center;gap:8px}
+.ctrl-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;height:44px;padding:0 12px;border-radius:11px;
+  border:1px solid var(--line);background:transparent;
+  font-size:var(--t-sm);font-weight:600;color:var(--ink-2);
+  transition:border-color .16s var(--ease),color .16s var(--ease),transform .1s var(--ease);
+}
+.ctrl-btn:hover{border-color:var(--line-2);color:var(--ink)}
+.ctrl-btn:active{transform:scale(.96)}
 
-/* HERO — App-First Interactive Console (NOT generic centered landing) */
+/* Hero: full-bleed atmospheric top, centered monumental headline + interactive stage */
 .hero{
   position:relative;
-  padding:68px 0 36px;
-  overflow:hidden;
-}
-@media(min-width:900px){.hero{padding:96px 0 76px}}
-.hero-aura{
-  position:absolute;inset:-10% -15% auto -15%;height:620px;pointer-events:none;z-index:0;
+  padding:92px 0 56px;
   background:
-    radial-gradient(50% 48% at 18% 12%,rgba(240,174,60,.22),transparent 70%),
-    radial-gradient(42% 40% at 88% 26%,rgba(52,211,153,.11),transparent 72%);
-  transform:translateZ(0);
+    radial-gradient(85% 58% at 50% -6%, rgba(240,174,60,.20) 0%, rgba(240,174,60,.04) 48%, transparent 74%),
+    radial-gradient(50% 42% at 86% 24%, rgba(52,211,153,.09) 0%, transparent 66%);
 }
-html[data-theme="light"] .hero-aura{
+html[data-theme="light"] .hero{
   background:
-    radial-gradient(50% 48% at 18% 12%,rgba(217,130,24,.16),transparent 70%),
-    radial-gradient(42% 40% at 88% 26%,rgba(15,118,110,.09),transparent 72%);
+    radial-gradient(85% 58% at 50% -6%, rgba(240,174,60,.22) 0%, rgba(240,174,60,.05) 48%, transparent 74%),
+    radial-gradient(50% 42% at 86% 24%, rgba(15,118,110,.07) 0%, transparent 66%);
 }
-.hero-grid{
-  position:relative;z-index:1;
-  display:grid;grid-template-columns:1fr;gap:14px;align-items:center;
+@media(min-width:769px){.hero{padding:116px 0 78px}}
+.hero-head{
+  max-width:780px;margin:0 auto;text-align:center;
 }
-@media(min-width:920px){
-  .hero-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,0.98fr);gap:48px}
-}
-.hero-copy h1{
+.hero h1{
+  margin:0;
   font-family:var(--font-display);
-  font-size:clamp(2rem,7.6vw,4.5rem);
-  font-weight:800;line-height:.96;letter-spacing:-.04em;
-  margin:0 0 8px;
+  font-weight:800;
+  font-size:clamp(2.45rem,8.4vw,5.15rem);
+  line-height:.95;
+  letter-spacing:-.038em;
+  color:var(--ink);
 }
-.hero-copy .accent{color:var(--gold)}
-.hero-copy .lead{
-  font-size:clamp(0.95rem,1.35vw,1.15rem);
-  color:var(--ink-2);margin:0 0 14px;max-width:46ch;
+.hero-sub{
+  margin:18px auto 0;
+  max-width:52ch;
+  font-size:var(--t-body);
+  color:var(--ink-2);
 }
-.hero-actions{
-  display:flex;flex-direction:column;align-items:stretch;gap:10px;
+.hero-cta-wrap{
+  margin:26px auto 0;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
 }
-@media(min-width:769px){.hero-actions{align-items:flex-start}}
-.mobile-dock{
-  position:fixed;inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;z-index:90;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:10px 10px 10px 12px;border-radius:18px;
-  background:var(--surface);border:1px solid var(--line-strong);
-  box-shadow:0 12px 32px rgba(0,0,0,.38);
-  transform:translateY(130%);opacity:0;pointer-events:none;
-  transition:transform .26s var(--ease),opacity .26s var(--ease);
+.cta-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:54px;padding:0 28px;border-radius:999px;border:0;
+  background:var(--gold);color:var(--gold-ink);
+  font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;
+  box-shadow:0 12px 30px rgba(240,174,60,.28);
+  transition:transform .14s var(--ease),background-color .16s var(--ease),box-shadow .16s var(--ease);
 }
-.mobile-dock.show{transform:translateY(0);opacity:1;pointer-events:auto}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  min-height:50px;padding:0 26px;border-radius:14px;border:0;
-  font-weight:700;font-size:1rem;letter-spacing:-.01em;
-  transition:transform .18s var(--spring),background-color .18s var(--ease),opacity .18s var(--ease);
-}
-.btn:active{transform:scale(.97)}
-.btn-primary{background:var(--gold);color:var(--gold-ink)}
-.btn-primary:hover{transform:translateY(-2px);opacity:.94}
-.btn-primary svg{width:18px;height:18px;flex:none}
-.sub-link-row{
-  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+.cta-primary:hover{background:var(--gold-hi);transform:translateY(-1px)}
+.cta-primary:active{transform:scale(.975)}
+.cta-primary svg{width:20px;height:20px;flex:none}
+.cta-note{
   font-size:var(--t-sm);color:var(--muted);
 }
-.sub-link-row a{color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
-.sub-link-row a:hover{color:var(--ink)}
+.cta-note a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600}
 
-/* Live Interactive Metabolic Deck (Right on desktop, immediately visible on mobile!) */
-.deck{
+/* Interactive live phone workbench */
+.stage-wrap{
+  margin:38px auto 0;
+  max-width:860px;
+}
+.stage-switch{
+  display:inline-grid;grid-template-columns:1fr 1fr;
+  padding:4px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);
+  margin:0 auto 18px;width:min(360px,100%);
+}
+.stage-switch-wrap{text-align:center}
+.stage-tab{
+  border:0;background:transparent;color:var(--muted);
+  min-height:42px;border-radius:10px;padding:0 14px;
+  font-size:var(--t-sm);font-weight:700;
+  transition:background-color .18s var(--ease),color .18s var(--ease);
+}
+.stage-tab[aria-selected="true"]{
+  background:var(--gold);color:var(--gold-ink);
+}
+.stage{
   background:var(--surface);
-  border:1px solid var(--line-strong);
-  border-radius:22px;
-  padding:13px;
-  position:relative;
-  overflow:hidden;
+  border:1px solid var(--line-2);
+  border-radius:26px;
+  padding:20px;
+  box-shadow:0 24px 60px rgba(0,0,0,.36);
 }
-.deck-top{
+html[data-theme="light"] .stage{box-shadow:0 20px 50px rgba(24,19,14,.09)}
+@media(min-width:769px){.stage{padding:26px 28px}}
+
+/* Live Simulator Tab */
+.sim-grid{
+  display:grid;gap:20px;
+}
+@media(min-width:760px){.sim-grid{grid-template-columns:1.05fr 1fr;align-items:start;gap:26px}}
+.sim-top{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.sim-kcal-val{
+  font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,5vw,2.7rem);
+  line-height:1;letter-spacing:-.035em;
+}
+.sim-kcal-meta{font-size:var(--t-sm);color:var(--muted)}
+.sim-bars{display:grid;gap:11px;margin-top:14px}
+.sbar-row{display:grid;gap:5px}
+.sbar-head{display:flex;justify-content:space-between;font-size:var(--t-sm);font-weight:600}
+.sbar-head span:last-child{color:var(--ink-2)}
+.sbar-track{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.sbar-fill{
+  height:100%;border-radius:999px;width:0;
+  transition:width .24s var(--ease);
+}
+.sbar-fill.c{background:var(--sky)}
+.sbar-fill.p{background:var(--ok)}
+.sbar-fill.f{background:var(--gold)}
+
+.sim-ratios{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+}
+.srat{display:grid;gap:2px}
+.srat-label{font-size:var(--t-sm);color:var(--muted)}
+.srat-val{font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.srat-val.ok{color:var(--ok)}
+.srat-val.warn{color:var(--warn)}
+
+.sim-foods-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
+}
+.sim-foods-title{font-weight:700;font-size:var(--t-body)}
+.sim-reset{
+  border:0;background:transparent;color:var(--muted);font-size:var(--t-sm);font-weight:600;
+  padding:4px 8px;border-radius:8px;
+}
+.sim-reset:hover{color:var(--ink)}
+.food-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.food-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
+  min-height:58px;padding:10px 12px;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface-2);
+  transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .1s var(--ease);
+}
+.food-btn:active{transform:scale(.975)}
+.food-btn strong{font-size:var(--t-sm);font-weight:700;line-height:1.25}
+.food-btn span{font-size:var(--t-sm);color:var(--muted);line-height:1.2}
+.food-btn.on{
+  border-color:var(--gold);background:var(--gold-soft);
+}
+.food-btn.on strong{color:var(--ink)}
+.sim-micros{
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+}
+.smicro{display:grid;gap:1px}
+.smicro span{font-size:var(--t-sm);color:var(--muted)}
+.smicro b{font-size:var(--t-sm);font-weight:700}
+
+/* AI Photo Demo Tab */
+.ai-grid{display:grid;gap:18px}
+@media(min-width:760px){.ai-grid{grid-template-columns:1fr 1.15fr;align-items:center;gap:24px}}
+.ai-presets{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+  margin-bottom:14px;
+}
+.ai-preset{
+  border:0;background:transparent;color:var(--muted);
+  min-height:38px;border-radius:9px;padding:4px 8px;
+  font-size:var(--t-sm);font-weight:600;
+  transition:background-color .16s var(--ease),color .16s var(--ease);
+}
+.ai-preset[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ai-plate{
+  position:relative;border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%, var(--surface-2) 0%, var(--bg-2) 100%);
+  border:1px solid var(--line);
+  aspect-ratio:4/3;display:grid;place-items:center;padding:14px;
+}
+.ai-plate svg{width:100%;height:100%;max-height:210px}
+.ai-scan-line{
+  position:absolute;left:0;right:0;height:3px;top:0;
+  background:linear-gradient(90deg,transparent,var(--gold),var(--ok),transparent);
+  opacity:0;pointer-events:none;
+}
+.ai-plate.scanning .ai-scan-line{
+  opacity:1;
+  animation:scanMove .42s var(--ease) forwards;
+}
+@keyframes scanMove{
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(220px);opacity:0}
+}
+.ai-res-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.ai-res-head strong{font-family:var(--font-display);font-size:1.2rem;font-weight:800}
+.ai-res-time{font-size:var(--t-sm);color:var(--ok);font-weight:700}
+.ai-items{display:grid;gap:8px;margin:12px 0}
+.ai-item{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--t-sm);
+}
+.ai-item:last-child{border-bottom:0}
+.ai-item b{font-weight:700}
+.ai-item span{color:var(--ink-2)}
+.ai-micro-row{
+  display:flex;flex-wrap:wrap;gap:12px 18px;
+  padding-top:10px;border-top:1px solid var(--line);
+  font-size:var(--t-sm);color:var(--ink-2);
+}
+.ai-micro-row strong{color:var(--ink)}
+
+/* Editorial sections */
+section.sec{
+  padding:56px 0;
+  border-top:1px solid var(--line);
+}
+@media(min-width:769px){section.sec{padding:82px 0}}
+.sec h2{
+  margin:0;
+  font-family:var(--font-display);font-weight:800;
+  font-size:var(--t-h2);line-height:1.06;letter-spacing:-.03em;
+  max-width:20ch;
+}
+.sec-intro{
+  margin:12px 0 0;max-width:56ch;color:var(--ink-2);
+}
+
+/* Asymmetric capabilities layout */
+.cap-grid{
+  margin-top:34px;
+  display:grid;gap:28px;
+}
+@media(min-width:769px){.cap-grid{grid-template-columns:1fr 1fr;gap:36px 52px}}
+.cap-item{
+  padding-top:18px;border-top:1px solid var(--line);
+  display:grid;gap:6px;align-content:start;
+}
+.cap-item h3{
+  margin:0;font-family:var(--font-display);font-weight:700;
+  font-size:1.15rem;letter-spacing:-.015em;
+}
+.cap-item p{margin:0;color:var(--ink-2);max-width:52ch}
+
+/* Comparison table */
+.cmp-wrap{margin-top:30px;overflow-x:auto}
+table.cmp{
+  width:100%;border-collapse:collapse;font-size:var(--t-body);
+}
+table.cmp th,table.cmp td{
+  text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);
+}
+table.cmp th{font-size:var(--t-sm);font-weight:700;color:var(--muted)}
+table.cmp td:first-child{font-weight:600;color:var(--ink)}
+table.cmp td:nth-child(2){font-weight:700;color:var(--ok)}
+table.cmp td:nth-child(3){color:var(--muted)}
+
+/* Install section */
+.inst-box{
+  margin-top:28px;
+  display:grid;gap:24px;
+}
+@media(min-width:769px){.inst-box{grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}}
+.os-tabs{
+  display:inline-grid;grid-template-columns:repeat(3,1fr);
+  padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  margin-bottom:18px;width:min(360px,100%);
+}
+.os-tab{
+  border:0;background:transparent;color:var(--muted);
+  min-height:40px;border-radius:9px;font-size:var(--t-sm);font-weight:700;
+  transition:background-color .16s var(--ease),color .16s var(--ease);
+}
+.os-tab[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
+.os-steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.os-steps li{
+  display:flex;gap:12px;align-items:baseline;color:var(--ink-2);
+}
+.os-steps b{
+  font-family:var(--font-display);font-weight:800;color:var(--gold);flex:none;
+}
+.inst-cta-panel{
+  padding:24px;border-radius:22px;background:var(--surface);border:1px solid var(--line-2);
+  display:grid;gap:12px;justify-items:start;
+}
+.inst-cta-panel p{margin:0;color:var(--ink-2)}
+
+/* Legal & footer */
+.legal-grid{
+  margin-top:24px;display:grid;gap:24px;
+}
+@media(min-width:769px){.legal-grid{grid-template-columns:1fr 1fr;gap:44px}}
+.legal-block h3{margin:0 0 8px;font-family:var(--font-display);font-size:1.15rem;font-weight:700}
+.legal-block p{margin:0;color:var(--ink-2);font-size:var(--t-sm)}
+footer.foot{
+  border-top:1px solid var(--line);padding:28px 0 36px;
+  font-size:var(--t-sm);color:var(--muted);
+}
+.foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.foot-links{display:flex;flex-wrap:wrap;gap:18px}
+.foot-links a:hover{color:var(--ink)}
+
+/* Sticky mobile install bar */
+.mob-bar{
+  position:fixed;inset:auto 12px max(10px,env(safe-area-inset-bottom)) 12px;z-index:75;
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px;
+  padding:8px 10px 8px 14px;border-radius:18px;
+  background:var(--surface);border:1px solid var(--line-2);
+  box-shadow:0 12px 32px rgba(0,0,0,.42);
+  transform:translateY(120%);opacity:0;pointer-events:none;
+  transition:transform .24s var(--ease),opacity .2s var(--ease);
 }
-.deck-kcal-num{
-  font-family:var(--font-display);font-size:2.1rem;font-weight:800;line-height:1;letter-spacing:-.035em;
-  display:inline-block;
-}
-.deck-kcal-sub{font-size:0.8125rem;color:var(--muted);margin-top:3px}
-.arc-box{position:relative;width:68px;height:68px;flex:none}
-.arc-box svg{width:68px;height:68px;transform:rotate(-90deg)}
-.arc-bg{fill:none;stroke:var(--line);stroke-width:7}
-.arc-val{
-  fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;
-  stroke-dasharray:214;stroke-dashoffset:50;
-  transition:stroke-dashoffset .55s var(--spring),stroke .25s var(--ease);
-}
-.arc-pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:0.95rem}
-
-.live-gauges{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
-}
-.g-cell{
-  padding:10px 10px 9px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);
-  transition:border-color .22s var(--ease),transform .22s var(--spring);
-}
-.g-cell.pulse{border-color:var(--gold);transform:scale(1.03)}
-.g-label{font-size:0.8125rem;color:var(--muted);display:block}
-.g-val{font-family:var(--font-display);font-size:1.12rem;font-weight:800;display:block;margin-top:2px}
-.g-bar{height:4px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
-.g-fill{height:100%;border-radius:999px;background:var(--ok);transition:width .48s var(--spring),background-color .25s var(--ease)}
-.g-fill.warn{background:var(--warn)}
-.tone-ok{color:var(--ok)}
-.tone-warn{color:var(--warn)}
-
-.tap-prompt{
-  font-size:var(--t-sm);font-weight:600;color:var(--ink-2);margin:0 0 10px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.tap-reset{
-  border:0;background:transparent;color:var(--muted);font-size:0.8125rem;
-  text-decoration:underline;text-underline-offset:3px;padding:8px 6px;min-height:36px;
-}
-.food-chips{
-  display:grid;grid-template-columns:1fr 1fr;gap:7px;
-}
-.food-tap{
-  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
-  padding:9px 10px;border-radius:12px;
-  background:var(--bg-alt);border:1px solid var(--line);text-align:left;
-  transition:transform .16s var(--spring),border-color .18s var(--ease),background-color .18s var(--ease);
-}
-.food-tap:hover{border-color:var(--gold)}
-.food-tap:active{transform:scale(.96);background:var(--gold-soft);border-color:var(--gold)}
-.food-tap strong{font-size:var(--t-sm);color:var(--ink);line-height:1.25}
-.food-tap span{font-size:0.8125rem;color:var(--gold);font-weight:600}
-
-.coach-toast{
-  margin-top:10px;padding:9px 11px;border-radius:11px;
-  background:var(--ok-soft);color:var(--ok);
-  font-size:0.8125rem;font-weight:600;min-height:38px;
-  display:flex;align-items:center;
-  transition:opacity .2s var(--ease);
-}
-section[id]{scroll-margin-top:76px}
-
-/* Sections */
-.section{padding:64px 0;border-top:1px solid var(--line)}
-@media(min-width:769px){.section{padding:92px 0}}
-.section-alt{background:var(--bg-alt)}
-.sec-head{max-width:60ch;margin-bottom:32px}
-.sec-head h2{
-  font-family:var(--font-display);font-size:var(--t-h2);
-  font-weight:800;line-height:1.06;letter-spacing:-.03em;margin:0 0 10px;
-}
-.sec-head p{margin:0;color:var(--ink-2)}
-
-/* Swipeable Feature Tour (All 6 app modules explained interactively) */
-.tour-rail{
-  display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
-  padding:4px 20px 16px;margin:0 -20px;
-  scrollbar-width:none;
-}
-.tour-rail::-webkit-scrollbar{display:none}
-@media(min-width:960px){
-  .tour-rail{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
-    overflow:visible;padding:0;margin:0;
-  }
-}
-.tour-card{
-  flex:0 0 84vw;max-width:340px;scroll-snap-align:start;
-  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;
-  transition:border-color .2s var(--ease),transform .24s var(--ease);
-}
-@media(min-width:960px){.tour-card{max-width:none}}
-.tour-card:hover{border-color:var(--gold);transform:translateY(-3px)}
-.tour-card h3{font-family:var(--font-display);font-size:1.22rem;margin:0 0 6px;letter-spacing:-.02em}
-.tour-card p{margin:0;color:var(--ink-2);font-size:var(--t-sm)}
-.mini-ui{
-  padding:12px;border-radius:14px;background:var(--bg-alt);border:1px solid var(--line);
-  font-size:0.8125rem;
-}
-.mini-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
-.mini-row:last-child{border-bottom:0;padding-bottom:0}
-.mini-row:first-child{padding-top:0}
-.mini-bar-row{margin-bottom:8px}
-.mini-bar-row:last-child{margin-bottom:0}
-.mini-bar-head{display:flex;justify-content:space-between;margin-bottom:4px;font-weight:600}
-.mini-track{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
-.mini-fill{height:100%;border-radius:999px;background:var(--gold)}
-.mini-fill.ok{background:var(--ok)}
-.heat-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.heat-d{aspect-ratio:1;border-radius:5px;background:var(--line)}
-.heat-d.l1{background:rgba(240,174,60,.35)}
-.heat-d.l2{background:rgba(240,174,60,.68)}
-.heat-d.l3{background:var(--gold)}
-
-/* Interactive Before / After Switcher */
-.compare-switch{
-  display:inline-flex;padding:4px;border-radius:999px;
-  background:var(--surface);border:1px solid var(--line);margin-bottom:22px;
-}
-.compare-switch button{
-  border:0;background:transparent;color:var(--ink-2);font-size:var(--t-sm);font-weight:600;
-  padding:9px 18px;border-radius:999px;transition:background-color .18s var(--ease),color .18s var(--ease);
-}
-.compare-switch button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink);font-weight:700}
-.compare-box{
-  display:grid;grid-template-columns:1fr;gap:14px;
-  padding:24px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);
-}
-@media(min-width:769px){.compare-box{grid-template-columns:repeat(3,1fr);gap:24px}}
-.cmp-point{padding:4px 0}
-.cmp-point strong{display:block;font-family:var(--font-display);font-size:1.1rem;margin-bottom:6px}
-.cmp-point p{margin:0;color:var(--ink-2);font-size:var(--t-sm)}
-
-/* Guided Install Section */
-.seg-wrap{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;
-  padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);
-  margin-bottom:18px;max-width:440px;
-}
-.seg-wrap button{
-  border:0;background:transparent;color:var(--ink-2);font-size:var(--t-sm);font-weight:600;
-  padding:10px 8px;border-radius:10px;transition:background-color .18s var(--ease),color .18s var(--ease);
-}
-.seg-wrap button[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:700}
-.install-panel{
-  display:grid;grid-template-columns:1fr;gap:20px;align-items:center;
-  padding:22px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);
-}
-@media(min-width:769px){.install-panel{grid-template-columns:1fr auto;padding:28px}}
-.install-panel[hidden]{display:none!important}
-.install-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
-.kbd-ico{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:25px;height:25px;padding:0 6px;border-radius:7px;
-  background:var(--surface-2);border:1px solid var(--line-strong);
-  font-weight:700;font-size:0.8125rem;vertical-align:middle;margin:0 2px;
+.mob-bar.show{transform:translateY(0);opacity:1;pointer-events:auto}
+@media(min-width:769px){.mob-bar{display:none}}
+.mob-bar-txt{display:grid;line-height:1.25}
+.mob-bar-txt b{font-family:var(--font-display);font-size:var(--t-sm)}
+.mob-bar-txt span{font-size:0.8125rem;color:var(--muted)}
+.mob-bar-btn{
+  border:0;border-radius:12px;min-height:42px;padding:0 16px;flex:none;
+  background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:var(--t-sm);
 }
 
-/* FAQ & Legal */
-.faq-list{border-top:1px solid var(--line);max-width:780px}
-.faq-list details{border-bottom:1px solid var(--line);padding:16px 0}
-.faq-list summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;cursor:pointer}
-.faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary::after{content:"+";font-size:1.3rem;color:var(--gold);transition:transform .2s var(--ease)}
-.faq-list details[open] summary::after{transform:rotate(45deg)}
-.faq-list details p{margin:10px 0 0;color:var(--ink-2);font-size:var(--t-sm)}
-
-.legal-sec{padding:40px 0;border-top:1px solid var(--line)}
-.legal-box{border-top:1px solid var(--line)}
-.legal-box details{border-bottom:1px solid var(--line);padding:14px 0}
-.legal-box summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:700;cursor:pointer;color:var(--ink-2)}
-.legal-box summary::-webkit-details-marker{display:none}
-.legal-box summary::after{content:"+";color:var(--muted)}
-.legal-box details[open] summary::after{content:"−"}
-.legal-content{padding-top:12px;color:var(--ink-2);font-size:var(--t-sm);max-width:74ch}
-.legal-content ul{padding-left:18px;display:flex;flex-direction:column;gap:8px}
-.legal-content a{color:var(--gold);text-decoration:underline}
-
-footer{padding:28px 0 40px;border-top:1px solid var(--line);font-size:var(--t-sm);color:var(--muted)}
-.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.footer-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-
-/* Native-style Mobile Install Dock (appears on scroll) */
-@media(min-width:769px){.mobile-dock{display:none}}
-.dock-info{display:flex;align-items:center;gap:10px;min-width:0}
-.dock-info img{width:38px;height:38px;border-radius:10px;flex:none;background:#fffdf7}
-.dock-info strong{display:block;font-family:var(--font-display);font-size:0.95rem;line-height:1.15}
-.dock-info span{display:block;font-size:0.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mobile-dock .btn{min-height:44px;padding:0 18px;border-radius:12px;font-size:var(--t-sm);flex:none}
-
-/* Dialog */
+/* Install modal dialog */
 dialog.inst-dlg{
-  width:min(440px,calc(100vw - 28px));border:1px solid var(--line-strong);border-radius:22px;
-  background:var(--surface);color:var(--ink);padding:22px;
+  width:min(440px,calc(100% - 28px));
+  border:1px solid var(--line-2);border-radius:22px;padding:22px;
+  background:var(--surface);color:var(--ink);
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
 }
-dialog.inst-dlg::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
-.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.dlg-head h3{font-family:var(--font-display);font-size:1.22rem;margin:0}
-.dlg-close{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);display:grid;place-items:center}
-.dlg-alt{display:block;text-align:center;margin-top:12px;font-size:var(--t-sm);color:var(--muted);text-decoration:underline;text-underline-offset:4px}
-.dlg-body{color:var(--ink-2)}
-.dlg-body ol{padding-left:20px;margin:0 0 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+dialog.inst-dlg::backdrop{background:rgba(0,0,0,.64);backdrop-filter:blur(4px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dlg-head h3{margin:0;font-family:var(--font-display);font-size:1.25rem}
+.dlg-close{
+  border:1px solid var(--line);background:transparent;color:var(--ink);
+  width:44px;height:44px;border-radius:11px;font-size:1.2rem;
+}
+.dlg-body{display:grid;gap:14px;color:var(--ink-2);font-size:var(--t-sm)}
+.dlg-body ol{margin:0;padding-left:18px;display:grid;gap:8px}
+.dlg-actions{display:grid;gap:8px;margin-top:6px}
 
+/* Scroll reveal (never stuck at 0 if reduced-motion or no JS) */
+.rev{transition:opacity .42s var(--ease),transform .42s var(--ease)}
+.js .rev{opacity:0;transform:translateY(14px)}
+.js .rev.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *{transition-duration:.01ms!important;animation:none!important}
+  .js .rev{opacity:1;transform:none}
+  .ai-plate.scanning .ai-scan-line{animation:none}
+  *,*::before,*::after{transition-duration:.01ms!important}
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#contenido" data-lang="es">Saltar al contenido</a>
-<a class="skip" href="#contenido" data-lang="en">Skip to content</a>
+<a class="skip" href="#main">
+  <span data-lang="es">Saltar al contenido</span>
+  <span data-lang="en">Skip to content</span>
+</a>
 
-<header class="top" id="siteHeader">
+<div class="inapp-bar" id="inapp-bar" hidden>
+  <div class="inapp-inner">
+    <span>
+      <span data-lang="es">Estás dentro de Instagram o TikTok. Toca los tres puntos arriba y elige Abrir en Chrome o Safari para instalar BioPeat en un toque.</span>
+      <span data-lang="en">You are inside an in-app browser. Tap the top menu and choose Open in Safari or Chrome to install BioPeat in one tap.</span>
+    </span>
+    <button type="button" class="inapp-copy-btn" id="inapp-copy">
+      <span data-lang="es">Copiar enlace</span>
+      <span data-lang="en">Copy link</span>
+    </button>
+  </div>
+</div>
+
+<header class="top" id="top-hdr">
   <div class="w nav">
-    <a class="brand" href="#hero" aria-label="BioPeat">
-      <span class="brand-mark"><img src="icon-192.png?v=87" alt="BioPeat" width="30" height="30"></span>
+    <a class="brand" href="#top" aria-label="BioPeat">
+      <span class="brand-mark"><img src="icon-192.png?v=91" alt="" width="32" height="32"></span>
       <span>BioPeat</span>
     </a>
-    <nav class="nav-links" aria-label="Principal">
-      <a class="nav-link" href="#funciones"><span data-lang="es">Qué incluye</span><span data-lang="en">Features</span></a>
-      <a class="nav-link" href="#comparativa"><span data-lang="es">Por qué BioPeat</span><span data-lang="en">Why BioPeat</span></a>
-      <a class="nav-link" href="#instalar"><span data-lang="es">Instalar</span><span data-lang="en">Install</span></a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="#probar"><span data-lang="es">Probar en vivo</span><span data-lang="en">Try live</span></a>
+      <a href="#ventajas"><span data-lang="es">Qué mide</span><span data-lang="en">What it tracks</span></a>
+      <a href="#comparativa"><span data-lang="es">Comparativa</span><span data-lang="en">Compare</span></a>
+      <a href="#instalar"><span data-lang="es">Instalar</span><span data-lang="en">Install</span></a>
     </nav>
-    <div class="nav-right">
-      <div class="lang-switch" role="group" aria-label="Idioma">
-        <button type="button" data-set-lang="es" aria-pressed="true">ES</button>
-        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-      </div>
-      <button type="button" class="icon-btn" id="theme" aria-label="Cambiar tema">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-      </button>
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" id="lang-btn" aria-label="Cambiar idioma">EN</button>
+      <button type="button" class="ctrl-btn" id="theme-btn" aria-label="Cambiar tema">☀</button>
     </div>
   </div>
 </header>
 
-<main id="contenido">
-  <section class="hero" id="hero">
-    <div class="hero-aura" aria-hidden="true"></div>
+<main id="main">
+  <section class="hero" id="top">
     <div class="w">
-      <div class="inapp-bar" id="inapp-bar" hidden>
-        <span data-lang="es">Estás dentro de Instagram/TikTok. Ábrela en Chrome o Safari para instalarla.</span>
-        <span data-lang="en">You are inside an in-app browser. Open in Chrome or Safari to install.</span>
-        <button type="button" class="btn-mini" id="inapp-open">
-          <span data-lang="es">Abrir para instalar</span><span data-lang="en">Open to install</span>
-        </button>
+      <div class="hero-head">
+        <h1>
+          <span data-lang="es">Tu nutrición metabólica, clara en dos segundos.</span>
+          <span data-lang="en">Metabolic nutrition, crystal clear in two seconds.</span>
+        </h1>
+        <p class="hero-sub">
+          <span data-lang="es">Haz una foto o escribe lo que comes. BioPeat calcula macros, 25 vitaminas y minerales, calcio:fósforo y PUFA gratis y sin crear cuenta.</span>
+          <span data-lang="en">Snap a photo or type what you eat. BioPeat tracks macros, 25 vitamins and minerals, calcium:phosphorus, and PUFA free with no account.</span>
+        </p>
+        <div class="hero-cta-wrap">
+          <button type="button" class="cta-primary" id="install">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-lang="es">Instalar app gratis</span>
+            <span data-lang="en">Install free app</span>
+          </button>
+          <span class="cta-note">
+            <span data-lang="es">Funciona sin conexión en Android y iPhone · <a href="./?empezar=1">Abrir ahora en el navegador</a></span>
+            <span data-lang="en">Works offline on Android and iPhone · <a href="./?empezar=1">Open now in browser</a></span>
+          </span>
+        </div>
       </div>
 
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 data-lang="es">Come mejor. Mira tu <span class="accent">metabolismo</span> en vivo.</h1>
-          <h1 data-lang="en">Eat smarter. See your <span class="accent">metabolism</span> live.</h1>
-          <p class="lead" data-lang="es">La app gratuita para vigilar calcio:fósforo, PUFA, 25 micronutrientes, pulso y entreno sin crear cuenta.</p>
-          <p class="lead" data-lang="en">The free app to track calcium:phosphorus, PUFA, 25 micronutrients, pulse, and training with zero signup.</p>
-
-          <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="install">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-              <span data-lang="es">Instalar app gratis</span>
-              <span data-lang="en">Install free app</span>
+      <div class="stage-wrap" id="probar">
+        <div class="stage-switch-wrap">
+          <div class="stage-switch" role="tablist" aria-label="Modo de demostración">
+            <button type="button" class="stage-tab" role="tab" id="tab-sim" aria-selected="true" aria-controls="panel-sim">
+              <span data-lang="es">Simulador en vivo</span>
+              <span data-lang="en">Live simulator</span>
             </button>
-            <div class="sub-link-row">
-              <span data-lang="es">Android, iPhone y PC · menos de 1 MB · E2EE</span>
-              <span data-lang="en">Android, iPhone &amp; PC · under 1 MB · E2EE</span>
-              <a id="heroStart" href="./?empezar=1">
-                <span data-lang="es">Abrir en navegador</span><span data-lang="en">Open web app</span>
-              </a>
-            </div>
+            <button type="button" class="stage-tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">
+              <span data-lang="es">Foto con IA</span>
+              <span data-lang="en">AI photo scan</span>
+            </button>
           </div>
         </div>
 
-        <div class="deck" aria-label="Consola interactiva de prueba BioPeat">
-          <div class="deck-top">
-            <div>
-              <div class="deck-kcal-num num" id="sim-kcal">1.840</div>
-              <div class="deck-kcal-sub" data-lang="es">de 2.400 kcal · toca un alimento abajo</div>
-              <div class="deck-kcal-sub" data-lang="en">of 2,400 kcal · tap a food below</div>
-            </div>
-            <div class="arc-box" aria-hidden="true">
-              <svg viewBox="0 0 82 82">
-                <circle class="arc-bg" cx="41" cy="41" r="34"/>
-                <circle class="arc-val" id="sim-ring" cx="41" cy="41" r="34"/>
-              </svg>
-              <span class="arc-pct num" id="sim-pct">77%</span>
+        <div class="stage">
+          <!-- Tab 1: Live Interactive Day Simulator -->
+          <div id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
+            <div class="sim-grid">
+              <div>
+                <div class="sim-top">
+                  <div>
+                    <div class="sim-kcal-val num" id="sim-kcal">1.185 kcal</div>
+                    <div class="sim-kcal-meta">
+                      <span data-lang="es">Meta de ejemplo · 2.400 kcal</span>
+                      <span data-lang="en">Sample goal · 2,400 kcal</span>
+                    </div>
+                  </div>
+                  <div class="sim-kcal-meta num" id="sim-pct">49%</div>
+                </div>
+
+                <div class="sim-bars">
+                  <div class="sbar-row">
+                    <div class="sbar-head">
+                      <span><span data-lang="es">Carbohidratos</span><span data-lang="en">Carbohydrates</span></span>
+                      <span class="num" id="sim-c">148 / 320 g</span>
+                    </div>
+                    <div class="sbar-track"><div class="sbar-fill c" id="bar-c" style="width:46%"></div></div>
+                  </div>
+                  <div class="sbar-row">
+                    <div class="sbar-head">
+                      <span><span data-lang="es">Proteína</span><span data-lang="en">Protein</span></span>
+                      <span class="num" id="sim-p">62 / 120 g</span>
+                    </div>
+                    <div class="sbar-track"><div class="sbar-fill p" id="bar-p" style="width:52%"></div></div>
+                  </div>
+                  <div class="sbar-row">
+                    <div class="sbar-head">
+                      <span><span data-lang="es">Grasa total</span><span data-lang="en">Total fat</span></span>
+                      <span class="num" id="sim-f">37 / 70 g</span>
+                    </div>
+                    <div class="sbar-track"><div class="sbar-fill f" id="bar-f" style="width:53%"></div></div>
+                  </div>
+                </div>
+
+                <div class="sim-ratios">
+                  <div class="srat">
+                    <span class="srat-label">Ca : P</span>
+                    <strong class="srat-val num ok" id="sim-cap">1,34 : 1</strong>
+                  </div>
+                  <div class="srat">
+                    <span class="srat-label">PUFA</span>
+                    <strong class="srat-val num ok" id="sim-pufa">2,1 g</strong>
+                  </div>
+                  <div class="srat">
+                    <span class="srat-label">C : P</span>
+                    <strong class="srat-val num warn" id="sim-cp">2,4 : 1</strong>
+                  </div>
+                </div>
+
+                <div class="sim-micros">
+                  <div class="smicro"><span>Vit A</span><b class="num" id="sim-va">1.420 UI</b></div>
+                  <div class="smicro"><span>Vit C</span><b class="num" id="sim-vc">150 mg</b></div>
+                  <div class="smicro"><span>Calcio</span><b class="num" id="sim-ca">1.080 mg</b></div>
+                  <div class="smicro"><span>B12</span><b class="num" id="sim-b12">2,6 µg</b></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="sim-foods-head">
+                  <span class="sim-foods-title">
+                    <span data-lang="es">Toca alimentos para añadir o quitar</span>
+                    <span data-lang="en">Tap foods to add or remove</span>
+                  </span>
+                  <button type="button" class="sim-reset" id="sim-reset">
+                    <span data-lang="es">Reiniciar</span>
+                    <span data-lang="en">Reset</span>
+                  </button>
+                </div>
+                <div class="food-list" id="sim-food-list">
+                  <button type="button" class="food-btn on" id="sim-quick-add" data-food="oj">
+                    <strong><span data-lang="es">Zumo de naranja</span><span data-lang="en">Orange juice</span></strong>
+                    <span class="num">300 ml · 135 kcal</span>
+                  </button>
+                  <button type="button" class="food-btn on" data-food="milk">
+                    <strong><span data-lang="es">Leche entera + miel</span><span data-lang="en">Whole milk + honey</span></strong>
+                    <span class="num">400 ml · 340 kcal</span>
+                  </button>
+                  <button type="button" class="food-btn on" data-food="eggs">
+                    <strong><span data-lang="es">2 huevos + mantequilla</span><span data-lang="en">2 eggs + butter</span></strong>
+                    <span class="num">130 g · 255 kcal</span>
+                  </button>
+                  <button type="button" class="food-btn on" data-food="cheese">
+                    <strong><span data-lang="es">Queso curado</span><span data-lang="en">Aged cheese</span></strong>
+                    <span class="num">60 g · 240 kcal</span>
+                  </button>
+                  <button type="button" class="food-btn" data-food="beef">
+                    <strong><span data-lang="es">Ternera + patata</span><span data-lang="en">Beef + potato</span></strong>
+                    <span class="num">380 g · 490 kcal</span>
+                  </button>
+                  <button type="button" class="food-btn" data-food="liver">
+                    <strong><span data-lang="es">Hígado de ternera</span><span data-lang="en">Beef liver</span></strong>
+                    <span class="num">60 g · 105 kcal</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="live-gauges">
-            <div class="g-cell" id="cell-cap">
-              <span class="g-label">Ca : P</span>
-              <span class="g-val num tone-warn" id="sim-cap">0.92:1</span>
-              <div class="g-bar"><div class="g-fill warn" id="bar-cap" style="width:62%"></div></div>
+          <!-- Tab 2: Interactive AI Photo Scan Demo -->
+          <div id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+            <div class="ai-presets" role="group" aria-label="Platos de ejemplo">
+              <button type="button" class="ai-preset" data-ai-meal="0" aria-pressed="true">
+                <span data-lang="es">Desayuno solar</span>
+                <span data-lang="en">Solar breakfast</span>
+              </button>
+              <button type="button" class="ai-preset" data-ai-meal="1" aria-pressed="false">
+                <span data-lang="es">Ternera y patata</span>
+                <span data-lang="en">Beef &amp; potato</span>
+              </button>
+              <button type="button" class="ai-preset" data-ai-meal="2" aria-pressed="false">
+                <span data-lang="es">Merienda láctea</span>
+                <span data-lang="en">Dairy snack</span>
+              </button>
             </div>
-            <div class="g-cell" id="cell-pufa">
-              <span class="g-label">PUFA</span>
-              <span class="g-val num tone-ok" id="sim-pufa">3.4 g</span>
-              <div class="g-bar"><div class="g-fill" id="bar-pufa" style="width:84%"></div></div>
+            <div class="ai-grid">
+              <div class="ai-plate" id="ai-plate">
+                <div class="ai-scan-line" aria-hidden="true"></div>
+                <svg id="ai-svg" viewBox="0 0 320 240" aria-hidden="true"></svg>
+              </div>
+              <div>
+                <div class="ai-res-head">
+                  <strong id="ai-title">Desayuno solar</strong>
+                  <span class="ai-res-time num" id="ai-speed-tag">1,4 s</span>
+                </div>
+                <div class="ai-items" id="ai-items"></div>
+                <div class="ai-micro-row num" id="ai-micros"></div>
+              </div>
             </div>
-            <div class="g-cell" id="cell-vitc">
-              <span class="g-label" data-lang="es">Calcio</span><span class="g-label" data-lang="en">Calcium</span>
-              <span class="g-val num" id="sim-ca">1.080 mg</span>
-              <div class="g-bar"><div class="g-fill" id="bar-ca" style="width:72%"></div></div>
-            </div>
-          </div>
-
-          <div class="tap-prompt">
-            <span data-lang="es">Añade comida real y mira los ratios moverse:</span>
-            <span data-lang="en">Tap real foods and watch your ratios move:</span>
-            <button type="button" class="tap-reset" id="sim-reset"><span data-lang="es">Reiniciar</span><span data-lang="en">Reset</span></button>
-          </div>
-
-          <div class="food-chips">
-            <button type="button" class="food-tap" id="sim-quick-add" data-kcal="210" data-ca="450" data-p="310" data-pufa="0.3">
-              <strong data-lang="es">Leche + miel</strong><strong data-lang="en">Milk + honey</strong>
-              <span class="num">+450 mg Ca · +210 kcal</span>
-            </button>
-            <button type="button" class="food-tap" data-sim-food data-kcal="190" data-ca="520" data-p="340" data-pufa="0.4">
-              <strong data-lang="es">Queso curado</strong><strong data-lang="en">Aged cheese</strong>
-              <span class="num">+520 mg Ca · sube Ca:P</span>
-            </button>
-            <button type="button" class="food-tap" data-sim-food data-kcal="145" data-ca="40" data-p="50" data-pufa="0.1">
-              <strong data-lang="es">Zumo naranja</strong><strong data-lang="en">Orange juice</strong>
-              <span class="num">+150 mg Vit C · 0.1g PUFA</span>
-            </button>
-            <button type="button" class="food-tap" data-sim-food data-kcal="165" data-ca="15" data-p="260" data-pufa="0.6">
-              <strong data-lang="es">Hígado / Marisco</strong><strong data-lang="en">Liver / Shellfish</strong>
-              <span class="num">Vit A + Cobre + B12</span>
-            </button>
-          </div>
-
-          <div class="coach-toast" id="sim-feedback" aria-live="polite">
-            <span data-lang="es">Tip: añade leche o queso para subir Ca:P a zona verde (&ge; 1.1:1).</span>
-            <span data-lang="en">Tip: tap milk or cheese to bring Ca:P into the green zone (&ge; 1.1:1).</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section-alt" id="funciones">
+  <section class="sec rev" id="ventajas">
     <div class="w">
-      <div class="sec-head gs-reveal">
-        <h2 data-lang="es">Todo lo que incluye la app</h2>
-        <h2 data-lang="en">Everything inside the app</h2>
-        <p data-lang="es">Seis herramientas pensadas para usarse con una sola mano y entender tu nutrición sin perder tiempo.</p>
-        <p data-lang="en">Six tools built for fast one-handed logging so you understand your nutrition in seconds.</p>
-      </div>
+      <h2>
+        <span data-lang="es">Todo lo que importa en una sola pantalla rápida</span>
+        <span data-lang="en">Everything that matters on one fast screen</span>
+      </h2>
+      <p class="sec-intro">
+        <span data-lang="es">Sin anuncios, sin pantallas de carga y sin laberintos de menús. Abre la app, apunta tu comida y sigue con tu día.</span>
+        <span data-lang="en">No ads, no loading screens, and no menu mazes. Open the app, log your meal, and get back to your day.</span>
+      </p>
 
-      <div class="tour-rail" aria-label="Recorrido por funciones de BioPeat">
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">5 equilibrios Ray Peat</h3>
-            <h3 data-lang="en">5 Ray Peat ratios</h3>
-            <p data-lang="es">Calcula en directo Ca:P, PUFA, Hidratos:Proteína, A:D y Zn:Cu y te dice qué alimento lo corrige.</p>
-            <p data-lang="en">Live Ca:P, PUFA, Carbs:Protein, A:D, and Zn:Cu with concrete food fixes when off-target.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="mini-bar-row"><div class="mini-bar-head"><span>Ca : P</span><span class="num tone-ok">1.24 : 1</span></div><div class="mini-track"><div class="mini-fill ok" style="width:86%"></div></div></div>
-            <div class="mini-bar-row"><div class="mini-bar-head"><span>PUFA</span><span class="num tone-ok">3.1 g</span></div><div class="mini-track"><div class="mini-fill ok" style="width:88%"></div></div></div>
-            <div class="mini-bar-row"><div class="mini-bar-head"><span>C : P</span><span class="num">2.3 : 1</span></div><div class="mini-track"><div class="mini-fill" style="width:78%"></div></div></div>
-          </div>
-        </article>
+      <div class="cap-grid">
+        <div class="cap-item">
+          <h3>
+            <span data-lang="es">Fotos con IA que desglosan todo el plato</span>
+            <span data-lang="en">AI photos that break down the entire plate</span>
+          </h3>
+          <p>
+            <span data-lang="es">Separa proteína, guarnición y grasa de cocción, estima gramos y completa las 25 vitaminas y minerales con base USDA y BEDCA. Compatible con Gemini y Groq gratis.</span>
+            <span data-lang="en">Separates protein, sides, and cooking fat, estimates grams, and completes all 25 vitamins and minerals from USDA and BEDCA data. Works with free Gemini and Groq keys.</span>
+          </p>
+        </div>
 
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">Apunta en 5 segundos</h3>
-            <h3 data-lang="en">Log meals in 5 seconds</h3>
-            <p data-lang="es">Busca en USDA y BEDCA, escanea códigos de barras o estima platos con foto usando tu propia IA.</p>
-            <p data-lang="en">Search USDA &amp; BEDCA whole foods, scan barcodes, or estimate plates from a photo with your own AI.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="mini-row"><strong data-lang="es">Búsqueda instantánea</strong><strong data-lang="en">Instant search</strong><span>USDA / BEDCA</span></div>
-            <div class="mini-row"><strong data-lang="es">Escáner código</strong><strong data-lang="en">Barcode scanner</strong><span>Open Food Facts</span></div>
-            <div class="mini-row"><strong data-lang="es">Foto o texto IA</strong><strong data-lang="en">AI photo / text</strong><span>Gemini · GPT · Claude</span></div>
-          </div>
-        </article>
+        <div class="cap-item">
+          <h3>
+            <span data-lang="es">Equilibrios reales al estilo Ray Peat</span>
+            <span data-lang="en">Real Ray Peat metabolic ratios</span>
+          </h3>
+          <p>
+            <span data-lang="es">Controla calcio frente a fósforo, límite diario de PUFA, proporción carbohidratos a proteína, vitamina A frente a D, zinc frente a cobre y temperatura con pulso en reposo.</span>
+            <span data-lang="en">Track calcium to phosphorus, daily PUFA budget, carb to protein ratio, vitamin A to D, zinc to copper, and optional resting temperature and pulse.</span>
+          </p>
+        </div>
 
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">25 vitaminas y minerales</h3>
-            <h3 data-lang="en">25 vitamins &amp; minerals</h3>
-            <p data-lang="es">Zonas óptimas citadas y un asistente que te propone alimentos que ya comes para llegar a tus metas.</p>
-            <p data-lang="en">Referenced optimal bands plus a coach that suggests foods you already eat to close daily gaps.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="mini-row"><strong data-lang="es">Vitamina C</strong><strong data-lang="en">Vitamin C</strong><span class="num tone-ok">215 mg</span></div>
-            <div class="mini-row"><strong data-lang="es">Magnesio</strong><strong data-lang="en">Magnesium</strong><span class="num tone-warn">310 mg</span></div>
-            <div class="mini-row"><strong data-lang="es">Potasio</strong><strong data-lang="en">Potassium</strong><span class="num tone-ok">3.950 mg</span></div>
-          </div>
-        </article>
+        <div class="cap-item">
+          <h3>
+            <span data-lang="es">Gimnasio y nutrición conectados en el calendario</span>
+            <span data-lang="en">Gym and nutrition connected on one calendar</span>
+          </h3>
+          <p>
+            <span data-lang="es">Importa tu CSV de Hevy, Strong, Fitbod o FitNotes en dos toques. Revisa series semanales por músculo, récords y cómo rinde tu entrenamiento según lo que comes.</span>
+            <span data-lang="en">Import CSV files from Hevy, Strong, Fitbod, or FitNotes in two taps. Review weekly sets per muscle, PRs, and how training pairs with your food intake.</span>
+          </p>
+        </div>
 
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">Pulso y temperatura</h3>
-            <h3 data-lang="en">Pulse &amp; temperature</h3>
-            <p data-lang="es">Registra tu temperatura basal, pulso en reposo y nivel de energía para detectar qué comidas te sientan mejor.</p>
-            <p data-lang="en">Track basal temperature, resting pulse, and energy to see which meals make you feel best.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="mini-row"><strong data-lang="es">Temperatura</strong><strong data-lang="en">Temperature</strong><span class="num tone-ok">36.8 °C</span></div>
-            <div class="mini-row"><strong data-lang="es">Pulso reposo</strong><strong data-lang="en">Resting pulse</strong><span class="num tone-ok">79 bpm</span></div>
-            <div class="mini-row"><strong data-lang="es">Tendencia 14 días</strong><strong data-lang="en">14-day trend</strong><span class="tone-ok">+0.2 °C</span></div>
-          </div>
-        </article>
-
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">Gimnasio y constancia</h3>
-            <h3 data-lang="en">Gym &amp; consistency</h3>
-            <p data-lang="es">Importa entrenamientos desde Hevy, Strong o Lyfta y revisa series por músculo y mapa de calor.</p>
-            <p data-lang="en">Import workouts from Hevy, Strong, or Lyfta with muscle volume charts and consistency heatmaps.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="heat-mini" aria-hidden="true">
-              <div class="heat-d l2"></div><div class="heat-d l3"></div><div class="heat-d"></div><div class="heat-d l2"></div><div class="heat-d l3"></div><div class="heat-d l1"></div><div class="heat-d"></div>
-              <div class="heat-d l3"></div><div class="heat-d l1"></div><div class="heat-d l2"></div><div class="heat-d l3"></div><div class="heat-d"></div><div class="heat-d l2"></div><div class="heat-d l1"></div>
-            </div>
-          </div>
-        </article>
-
-        <article class="tour-card gs-card">
-          <div>
-            <h3 data-lang="es">Privacidad E2EE real</h3>
-            <h3 data-lang="en">True E2EE privacy</h3>
-            <p data-lang="es">Todo se guarda en tu móvil y se cifra con AES-256-GCM antes de respaldarlo en Europa. Cero cuentas.</p>
-            <p data-lang="en">Saved locally and encrypted with AES-256-GCM before EU cloud backup. Zero accounts or tracking.</p>
-          </div>
-          <div class="mini-ui">
-            <div class="mini-row"><strong data-lang="es">Tu dispositivo</strong><strong data-lang="en">Your device</strong><span class="tone-ok">AES-256-GCM</span></div>
-            <div class="mini-row"><strong data-lang="es">Nube UE</strong><strong data-lang="en">EU Vault</strong><span class="tone-ok" data-lang="es">Ilegible</span><span class="tone-ok" data-lang="en">Zero-knowledge</span></div>
-          </div>
-        </article>
+        <div class="cap-item">
+          <h3>
+            <span data-lang="es">Sincronización cifrada de extremo a extremo sin cuenta</span>
+            <span data-lang="en">End-to-end encrypted sync with zero account</span>
+          </h3>
+          <p>
+            <span data-lang="es">Tus datos viven en tu móvil y se respaldan cifrados con AES-256-GCM en tu bóveda privada. Usa un enlace personal para sincronizar dos dispositivos sin dar tu correo.</span>
+            <span data-lang="en">Your data lives on your phone and backs up with AES-256-GCM encryption. Use one private link to sync across devices without sharing an email.</span>
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="comparativa">
+  <section class="sec rev" id="comparativa">
     <div class="w">
-      <div class="sec-head gs-reveal">
-        <h2 data-lang="es">Por qué cambiar desde un contador normal</h2>
-        <h2 data-lang="en">Why switch from a generic calorie tracker</h2>
-        <p data-lang="es">Toca el interruptor para comparar lo que obtienes gratis en BioPeat.</p>
-        <p data-lang="en">Flip the switch to compare what you get free in BioPeat.</p>
-      </div>
-
-      <div class="compare-switch" role="tablist" aria-label="Comparativa">
-        <button type="button" role="tab" data-cmp="biopeat" aria-selected="true">BioPeat</button>
-        <button type="button" role="tab" data-cmp="other" aria-selected="false"><span data-lang="es">Contador normal</span><span data-lang="en">Generic app</span></button>
-      </div>
-
-      <div class="compare-box" id="cmpBox" data-lang="es">
-        <div class="cmp-point"><strong>0 € y sin registro</strong><p>Todas las vitaminas, minerales, ratios y gráficas desbloqueadas desde el primer segundo.</p></div>
-        <div class="cmp-point"><strong>Subtipos de grasa claros</strong><p>Separa PUFA, saturadas y monoinsaturadas y calcula Ca:P automáticamente en cada plato.</p></div>
-        <div class="cmp-point"><strong>Te dice qué comer hoy</strong><p>Sugiere alimentos que ya forman parte de tu dieta para completar lo que te falta.</p></div>
-      </div>
-      <div class="compare-box" id="cmpBoxEn" data-lang="en">
-        <div class="cmp-point"><strong>Free, zero signup</strong><p>All 25 micronutrients, ratios, and trends unlocked from second one with no paywall.</p></div>
-        <div class="cmp-point"><strong>Real fat breakdown</strong><p>Separates PUFA, saturated, and MUFA and calculates Ca:P automatically for every meal.</p></div>
-        <div class="cmp-point"><strong>Actionable daily fixes</strong><p>Suggests foods you already eat to fill today's gaps without guesswork.</p></div>
+      <h2>
+        <span data-lang="es">Por qué la gente cambia a BioPeat</span>
+        <span data-lang="en">Why people switch to BioPeat</span>
+      </h2>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th><span data-lang="es">Qué buscas</span><span data-lang="en">What you need</span></th>
+              <th>BioPeat</th>
+              <th><span data-lang="es">Apps típicas</span><span data-lang="en">Typical trackers</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-lang="es">Precio y suscripciones</span><span data-lang="en">Price and paywalls</span></td>
+              <td><span data-lang="es">Gratis para siempre</span><span data-lang="en">Free forever</span></td>
+              <td><span data-lang="es">10 a 20 € al mes</span><span data-lang="en">$10 to $20 / month</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="es">Registro y privacidad</span><span data-lang="en">Account and privacy</span></td>
+              <td><span data-lang="es">Sin cuenta · cifrado E2EE</span><span data-lang="en">No account · E2EE sync</span></td>
+              <td><span data-lang="es">Cuenta obligatoria y anuncios</span><span data-lang="en">Required login and ads</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="es">Vitaminas, minerales y PUFA</span><span data-lang="en">Vitamins, minerals &amp; PUFA</span></td>
+              <td><span data-lang="es">25 micros + 5 ratios Peat</span><span data-lang="en">25 micros + 5 Peat ratios</span></td>
+              <td><span data-lang="es">Bloqueados en plan Pro</span><span data-lang="en">Locked behind Pro</span></td>
+            </tr>
+            <tr>
+              <td><span data-lang="es">Velocidad en móvil</span><span data-lang="en">Mobile speed</span></td>
+              <td><span data-lang="es">Instantánea y offline</span><span data-lang="en">Instant and offline</span></td>
+              <td><span data-lang="es">Lenta y depende de red</span><span data-lang="en">Slow, server-dependent</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <section class="section section-alt" id="instalar">
+  <section class="sec rev" id="instalar">
     <div class="w">
-      <div class="sec-head gs-reveal">
-        <h2 data-lang="es">Instálala en 20 segundos</h2>
-        <h2 data-lang="en">Install in 20 seconds</h2>
-        <p data-lang="es">Hemos seleccionado tu dispositivo automáticamente. Ocupa menos de 1 MB y funciona sin cobertura.</p>
-        <p data-lang="en">Auto-selected for your device. Under 1 MB and works completely offline.</p>
-      </div>
+      <h2>
+        <span data-lang="es">Instálala en tu móvil en cinco segundos</span>
+        <span data-lang="en">Install on your phone in five seconds</span>
+      </h2>
+      <p class="sec-intro">
+        <span data-lang="es">Es una app web progresiva: ocupa menos de 1 MB, no pasa por tiendas y funciona igual que una app nativa a pantalla completa.</span>
+        <span data-lang="en">A progressive web app under 1 MB. No app store needed, full-screen native feel, and instant offline launch.</span>
+      </p>
 
-      <div class="seg-wrap" role="tablist" aria-label="Plataforma">
-        <button type="button" role="tab" data-os="android" aria-selected="true">Android</button>
-        <button type="button" role="tab" data-os="ios" aria-selected="false">iPhone</button>
-        <button type="button" role="tab" data-os="desktop" aria-selected="false"><span data-lang="es">PC / Mac</span><span data-lang="en">Desktop</span></button>
-      </div>
+      <div class="inst-box">
+        <div>
+          <div class="os-tabs" role="tablist" aria-label="Sistema operativo">
+            <button type="button" class="os-tab" role="tab" data-os="android" aria-selected="true">Android</button>
+            <button type="button" class="os-tab" role="tab" data-os="ios" aria-selected="false">iPhone</button>
+            <button type="button" class="os-tab" role="tab" data-os="desktop" aria-selected="false">
+              <span data-lang="es">Ordenador</span><span data-lang="en">Desktop</span>
+            </button>
+          </div>
+          <ol class="os-steps" id="os-steps"></ol>
+        </div>
 
-      <div class="install-panel" data-os-panel="android">
-        <ol class="install-steps" data-lang="es">
-          <li>Si abriste desde Instagram o TikTok, toca <span class="kbd-ico">⋮</span> → <strong>Abrir en Chrome</strong>.</li>
-          <li>Pulsa <strong>Instalar</strong> abajo o en el menú <span class="kbd-ico">⋮</span> → <strong>Instalar aplicación</strong>.</li>
-          <li>Listo: aparecerá su icono en tu pantalla de inicio a pantalla completa.</li>
-        </ol>
-        <ol class="install-steps" data-lang="en">
-          <li>If opened inside Instagram or TikTok, tap <span class="kbd-ico">⋮</span> → <strong>Open in Chrome</strong>.</li>
-          <li>Tap <strong>Install</strong> below or browser menu <span class="kbd-ico">⋮</span> → <strong>Install app</strong>.</li>
-          <li>Done: launches full-screen from your home screen icon.</li>
-        </ol>
-        <button type="button" class="btn btn-primary" data-trigger-install>
-          <span data-lang="es">Instalar en Android</span><span data-lang="en">Install on Android</span>
-        </button>
-      </div>
-
-      <div class="install-panel" data-os-panel="ios" hidden>
-        <ol class="install-steps" data-lang="es">
-          <li>Abre esta página en <strong>Safari</strong>.</li>
-          <li>Toca <strong>Compartir</strong> <span class="kbd-ico">□↑</span> en la barra inferior.</li>
-          <li>Elige <strong>Añadir a pantalla de inicio</strong> → <strong>Añadir</strong>.</li>
-        </ol>
-        <ol class="install-steps" data-lang="en">
-          <li>Open this page in <strong>Safari</strong>.</li>
-          <li>Tap <strong>Share</strong> <span class="kbd-ico">□↑</span> in the bottom bar.</li>
-          <li>Choose <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li>
-        </ol>
-        <button type="button" class="btn btn-primary" data-trigger-install>
-          <span data-lang="es">Ver pasos iPhone</span><span data-lang="en">Open iPhone guide</span>
-        </button>
-      </div>
-
-      <div class="install-panel" data-os-panel="desktop" hidden>
-        <ol class="install-steps" data-lang="es">
-          <li>Usa <strong>Chrome</strong>, <strong>Edge</strong> o <strong>Brave</strong>.</li>
-          <li>Pulsa <strong>Instalar</strong> o el icono de instalación en la barra de direcciones.</li>
-          <li>Sincroniza cifrado E2EE entre tu ordenador y tu móvil cuando quieras.</li>
-        </ol>
-        <ol class="install-steps" data-lang="en">
-          <li>Use <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Brave</strong>.</li>
-          <li>Click <strong>Install</strong> or the install icon in your address bar.</li>
-          <li>Optionally sync end-to-end encrypted between desktop and phone.</li>
-        </ol>
-        <button type="button" class="btn btn-primary" data-trigger-install>
-          <span data-lang="es">Instalar en ordenador</span><span data-lang="en">Install on desktop</span>
-        </button>
+        <div class="inst-cta-panel">
+          <p>
+            <span data-lang="es">Empieza hoy con tus metas calculadas a medida. Podrás importar comidas, conectar tu IA gratuita y activar tu copia cifrada en un minuto.</span>
+            <span data-lang="en">Start today with tailored goals. Log meals, connect your free AI key, and enable encrypted cloud backup in one minute.</span>
+          </p>
+          <button type="button" class="cta-primary" id="install-bottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span data-lang="es">Instalar o abrir BioPeat</span>
+            <span data-lang="en">Install or open BioPeat</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="sec rev" id="privacidad">
     <div class="w">
-      <div class="sec-head gs-reveal">
-        <h2 data-lang="es">Dudas rápidas</h2>
-        <h2 data-lang="en">Quick answers</h2>
-      </div>
-      <div class="faq-list" data-lang="es">
-        <details><summary>¿Es gratis de verdad o pide suscripción luego?</summary><p>100 % gratuita, sin suscripciones ni nutrientes bloqueados. Si conectas tu propia clave API de IA para analizar fotos, la gestionas tú directamente.</p></details>
-        <details><summary>¿Por qué se instala desde el navegador y no desde la tienda?</summary><p>Como app web progresiva (PWA) ocupa menos de 1 MB, se instala en 20 segundos, se actualiza sola y funciona igual en Android, iPhone y ordenador.</p></details>
-        <details><summary>¿Puedo cambiar mis metas si no sigo una dieta estricta?</summary><p>Sí, cada meta de calorías, macros y micronutrientes es editable; los 5 equilibrios son una guía visual que adaptas a tu perfil.</p></details>
-      </div>
-      <div class="faq-list" data-lang="en">
-        <details><summary>Is it really free with no paywall later?</summary><p>100% free, no subscriptions or locked nutrients. If you connect your own AI key for meal photos, you control it directly.</p></details>
-        <details><summary>Why install from the browser instead of app stores?</summary><p>As a Progressive Web App (PWA) it takes under 1 MB, installs in 20 seconds, updates automatically, and works across Android, iPhone, and desktop.</p></details>
-        <details><summary>Can I customize targets for any diet style?</summary><p>Yes, every calorie, macro, and micronutrient target is editable; the 5 ratios act as clear visual guides.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <section class="legal-sec">
-    <div class="w">
-      <div class="legal-box">
-        <details id="privacidad">
-          <summary><span data-lang="es">Política de privacidad (RGPD)</span><span data-lang="en">Privacy policy (GDPR)</span></summary>
-          <div class="legal-content" data-lang="es">
-            <p><b>Responsable:</b> el creador de BioPeat (proyecto personal e independiente). Contacto: <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a>.</p>
-            <ul>
-              <li><b>Tus datos de comida, salud y entrenos:</b> viven en tu dispositivo (localStorage + IndexedDB). Si mantienes activo el respaldo automático cifrado (por defecto activado, desactivable en Ajustes), tu dispositivo cifra tus datos con <b>AES-256-GCM</b> antes de guardarlos en Cloudflare D1 (región Unión Europea). El servidor no posee la clave y es técnicamente incapaz de leer el contenido. Puedes pausarlo o borrar tu bóveda de la nube en un toque desde Más → Ajustes → Borrar copia de la nube.</li>
-              <li><b>Claves de IA:</b> tu clave API personal de Gemini/Groq/OpenAI/Claude jamás se incluye en las copias de seguridad locales ni en la bóveda cifrada en la nube.</li>
-              <li><b>Estadísticas anónimas sin cookies:</b> registramos contadores agregados diarios sin cookies (Cloudflare Worker UE + GoatCounter). Las IPs nunca se almacenan en base de datos: para contar visitantes únicos diarios usamos un hash criptográfico diario rotado con sal secreta que caduca automáticamente, descartando los registros a los 90 días.</li>
-              <li><b>Sugerencias:</b> si envías una mejora voluntaria desde la app, se guarda en D1 (tipo, título, texto, versión, idioma y dispositivo si lo marcas). No pidas ni incluyas datos personales ni médicos.</li>
-              <li><b>IA externa y Open Food Facts:</b> solo cuando pides analizar una foto/texto con IA o buscas un código de barras, tu navegador contacta directamente con ese proveedor bajo su propia política.</li>
-              <li><b>Tus derechos:</b> puedes borrar tu bóveda cifrada al instante desde Ajustes, exportar tu JSON completo o escribir a <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a> para retirar una sugerencia o ejercer tus derechos ante la AEPD / RGPD / CCPA. Uso recomendado para mayores de 16 años.</li>
-            </ul>
-          </div>
-          <div class="legal-content" data-lang="en">
-            <p><b>Controller:</b> creator of BioPeat (personal, independent project). Contact: <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a>.</p>
-            <ul>
-              <li><b>Your food, bio and workout data:</b> stays on your device (localStorage + IndexedDB). When automatic encrypted backup is enabled (default on, toggleable in Settings), your device encrypts backups with <b>AES-256-GCM</b> before uploading ciphertext to Cloudflare D1 (European Union jurisdiction). The server never receives your key and cannot decrypt your data. Pause or delete your cloud vault anytime in one tap under More → Settings.</li>
-              <li><b>AI keys:</b> your AI API keys are never included in JSON/HTML exports or cloud backups.</li>
-              <li><b>Cookie-free anonymous metrics:</b> we record aggregate daily counts without cookies or persistent IP storage (EU Cloudflare Worker + GoatCounter). Daily unique counts use a salted cryptographic hash purged automatically after 90 days.</li>
-              <li><b>Suggestions:</b> if you submit a voluntary improvement, only what you enter plus optional version/device tag is saved. Do not include personal or medical details.</li>
-              <li><b>External AI &amp; Open Food Facts:</b> only contacted directly by your browser when you trigger an AI request or barcode/product lookup.</li>
-              <li><b>Your rights (GDPR &amp; CCPA/international):</b> we never sell or share personal data. Delete your cloud vault in one tap from Settings, export JSON anytime, or email <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a> regarding any suggestion removal or privacy request. Intended for users aged 16+.</li>
-            </ul>
-          </div>
-        </details>
-
-        <details id="aviso-legal">
-          <summary><span data-lang="es">Aviso legal</span><span data-lang="en">Legal notice</span></summary>
-          <div class="legal-content" data-lang="es">
-            <ul>
-              <li><b>No es consejo médico.</b> BioPeat es una herramienta informativa para registrar lo que comes. No diagnostica, no trata ni sustituye a un profesional de la salud. Consulta a tu médico antes de cambiar tu dieta, tus suplementos o tu medicación.</li>
-              <li><b>Proyecto independiente.</b> BioPeat no tiene relación con Ray Peat, Georgi Dinkov ni raypeat.com. Las referencias resumen textos públicos y fuentes comunitarias citadas en la app.</li>
-              <li><b>Sin garantías.</b> Las cifras nutricionales son estimaciones (USDA, BEDCA, Open Food Facts o IA) y pueden contener errores. La app se ofrece gratis, tal cual.</li>
-              <li><b>Contacto:</b> <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a>.</li>
-            </ul>
-          </div>
-          <div class="legal-content" data-lang="en">
-            <ul>
-              <li><b>Not medical advice.</b> BioPeat is an informational logging tool. It does not diagnose, treat or replace medical professionals. Consult your doctor before changing your diet, supplements or medication.</li>
-              <li><b>Independent project.</b> BioPeat is not affiliated with Ray Peat, Georgi Dinkov or raypeat.com. Notes summarize public texts and referenced sources inside the app.</li>
-              <li><b>No warranty.</b> Nutrient values are estimates (USDA, BEDCA, Open Food Facts or AI) and may contain inaccuracies. Provided free, as is.</li>
-              <li><b>Contact:</b> <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a>.</li>
-            </ul>
-          </div>
-        </details>
+      <h2>
+        <span data-lang="es">Privacidad y aviso legal</span>
+        <span data-lang="en">Privacy and legal notice</span>
+      </h2>
+      <div class="legal-grid">
+        <div class="legal-block">
+          <h3><span data-lang="es">Tus datos son solo tuyos</span><span data-lang="en">Your data stays yours</span></h3>
+          <p>
+            <span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Sin cookies de rastreo ni venta de datos.</span>
+            <span data-lang="en">BioPeat stores your meals, metrics, and workouts locally on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. No tracking cookies and no data sales.</span>
+          </p>
+        </div>
+        <div class="legal-block" id="aviso-legal">
+          <h3><span data-lang="es">Herramienta informativa, no médica</span><span data-lang="en">Informational tool, not medical advice</span></h3>
+          <p>
+            <span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos nutricionales y referencias son orientativos y no sustituyen el consejo de un profesional sanitario.</span>
+            <span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Nutritional estimates and references are informational and do not replace professional medical advice.</span>
+          </p>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="w footer-inner">
-    <span data-lang="es">BioPeat · gratis, sin cuenta, cifrado E2EE · proyecto independiente</span>
-    <span data-lang="en">BioPeat · free, no account, E2EE · independent project</span>
-    <div class="footer-links">
-      <a href="./?empezar=1">App</a>
-      <a href="tiktok-studio.html">BioPeat Studio</a>
-      <a href="privacy.html" data-lang="es">Privacidad</a><a href="privacy.html" data-lang="en">Privacy Policy</a>
-      <a href="terms.html" data-lang="es">Términos</a><a href="terms.html" data-lang="en">Terms of Service</a>
-      <a href="#aviso-legal" data-lang="es">Aviso legal</a><a href="#aviso-legal" data-lang="en">Legal notice</a>
-      <a href="mailto:biopeatapp@gmail.com">biopeatapp@gmail.com</a>
+<footer class="foot">
+  <div class="w foot-row">
+    <span>BioPeat · <span data-lang="es">Gratis, privada y rápida</span><span data-lang="en">Free, private, and fast</span></span>
+    <div class="foot-links">
+      <a href="./?empezar=1"><span data-lang="es">Abrir app</span><span data-lang="en">Open app</span></a>
+      <a href="privacy.html"><span data-lang="es">Política de privacidad</span><span data-lang="en">Privacy policy</span></a>
+      <a href="terms.html"><span data-lang="es">Términos de uso</span><span data-lang="en">Terms of use</span></a>
     </div>
   </div>
 </footer>
 
-<div class="mobile-dock" id="mobileDock">
-  <div class="dock-info">
-    <img src="icon-192.png?v=87" alt="BioPeat" width="38" height="38">
-    <div>
-      <strong>BioPeat</strong>
-      <span data-lang="es">Gratis · &lt;1 MB · sin cuenta</span>
-      <span data-lang="en">Free · &lt;1 MB · no signup</span>
-    </div>
+<div class="mob-bar" id="mob-bar" aria-hidden="true">
+  <div class="mob-bar-txt">
+    <b>BioPeat</b>
+    <span><span data-lang="es">Gratis · sin cuenta · offline</span><span data-lang="en">Free · no account · offline</span></span>
   </div>
-  <button type="button" class="btn btn-primary" id="sticky-install">
-    <span data-lang="es">Instalar</span><span data-lang="en">Install</span>
+  <button type="button" class="mob-bar-btn" id="mob-install">
+    <span data-lang="es">Instalar app</span>
+    <span data-lang="en">Install app</span>
   </button>
 </div>
 
-<dialog class="inst-dlg" id="inst-dlg" aria-modal="true" aria-labelledby="inst-dlg-title">
+<dialog class="inst-dlg" id="inst-dlg" aria-labelledby="dlg-title">
   <div class="dlg-head">
-    <h3 id="inst-dlg-title">Instalar BioPeat</h3>
-    <button type="button" class="dlg-close" id="inst-dlg-close" aria-label="Cerrar">✕</button>
+    <h3 id="dlg-title">
+      <span data-lang="es">Instalar BioPeat</span>
+      <span data-lang="en">Install BioPeat</span>
+    </h3>
+    <button type="button" class="dlg-close" id="dlg-close" aria-label="Cerrar">×</button>
   </div>
-  <div class="dlg-body" id="inst-dlg-body"></div>
+  <div class="dlg-body" id="dlg-body"></div>
+  <div class="dlg-actions">
+    <a class="cta-primary" href="./?empezar=1" id="dlg-open" style="width:100%">
+      <span data-lang="es">Abrir BioPeat ahora</span>
+      <span data-lang="en">Open BioPeat now</span>
+    </a>
+  </div>
 </dialog>
 
 <script>
 (function(){
-  const d = document.documentElement;
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isAndroid = /Android/i.test(ua);
-  const isInApp = /Instagram|FBAN|FBAV|TikTok|BytedanceWebview|Musical_ly|Line\/|Snapchat|Twitter|X\/|LinkedInApp|WhatsApp|; wv\)/i.test(ua);
-  const isBrave = !!(navigator.brave && typeof navigator.brave.isBrave === 'function');
-  let deferred = null;
+  document.documentElement.classList.add('js');
+  var doc=document.documentElement,hdr=document.getElementById('top-hdr');
+  var inappBar=document.getElementById('inapp-bar'),mobBar=document.getElementById('mob-bar');
+  var ua=navigator.userAgent||'';
+  var isInApp=/Instagram|FBAN|FBAV|TikTok|BytedanceWebview|Musical_ly|Snapchat|Line\//i.test(ua);
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isAndroid=/Android/i.test(ua);
 
-  // Language & Theme
-  const langBtns = document.querySelectorAll('[data-set-lang]');
-  const metaDesc = document.querySelector('meta[name="description"]');
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(isInApp&&inappBar){inappBar.hidden=false;hdr.classList.add('has-inapp');}
 
-  function setLang(l){
-    const lang = l === 'en' ? 'en' : 'es';
-    d.lang = lang;
-    try{ localStorage.setItem('bp_lang', lang); }catch(e){}
-    langBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.setLang === lang ? 'true' : 'false'));
-    document.title = lang === 'en'
-      ? 'BioPeat · Ray Peat nutrition, clear in seconds'
-      : 'BioPeat · Tu nutrición al estilo Ray Peat, clara de un vistazo';
-    if(metaDesc){
-      metaDesc.setAttribute('content', lang === 'en'
-        ? 'BioPeat: log meals and track calories, macros, 25 vitamins & minerals, and Ray Peat ratios. Free, no account, end-to-end encrypted.'
-        : 'BioPeat: apunta lo que comes y mira tus calorías, macros, 25 vitaminas y minerales y los equilibrios de Ray Peat. Gratis, sin cuenta, cifrado de extremo a extremo.');
-    }
-    document.querySelectorAll('a[href^="./?empezar=1"]').forEach(a => a.setAttribute('href', './?empezar=1&lang=' + lang));
-  }
-
-  function setTheme(t){
-    const theme = t === 'light' ? 'light' : 'dark';
-    d.dataset.theme = theme;
-    try{ localStorage.setItem('bp_theme', theme); }catch(e){}
-    if(metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#faf6ee' : '#0b0907');
-  }
-
-  setLang(d.lang);
-  setTheme(d.dataset.theme);
-  langBtns.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
-  const themeBtn = document.getElementById('theme');
-  if(themeBtn) themeBtn.addEventListener('click', () => setTheme(d.dataset.theme === 'light' ? 'dark' : 'light'));
-
-  function openHashDetails(){
-    const id = location.hash.replace('#', '');
-    if(id === 'privacidad' || id === 'aviso-legal'){
-      const el = document.getElementById(id);
-      if(el && el.tagName === 'DETAILS') el.open = true;
-    }
-  }
-  window.addEventListener('hashchange', openHashDetails);
-  openHashDetails();
-
-  const header = document.getElementById('siteHeader');
-  const onScroll = () => { if(header) header.classList.toggle('scrolled', window.scrollY > 14); };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // Interactive Metabolic Deck
-  const INIT = { kcal: 1840, goal: 2400, ca: 1080, phos: 1174, pufa: 3.4 };
-  let sim = { ...INIT };
-  const elKcal = document.getElementById('sim-kcal');
-  const elPct = document.getElementById('sim-pct');
-  const elRing = document.getElementById('sim-ring');
-  const elCap = document.getElementById('sim-cap');
-  const barCap = document.getElementById('bar-cap');
-  const elPufa = document.getElementById('sim-pufa');
-  const elCa = document.getElementById('sim-ca');
-  const barCa = document.getElementById('bar-ca');
-  const elFb = document.getElementById('sim-feedback');
-  const cellCap = document.getElementById('cell-cap');
-  const cellCa = document.getElementById('cell-vitc');
-
-  function fmtNum(n){ return Math.round(n).toLocaleString(d.lang === 'en' ? 'en-US' : 'es-ES'); }
-
-  function pulseCell(el){
-    if(!el) return;
-    el.classList.remove('pulse');
-    void el.offsetWidth;
-    el.classList.add('pulse');
-    setTimeout(() => el.classList.remove('pulse'), 320);
-  }
-
-  function paintSim(animate){
-    const pct = Math.min(100, Math.round((sim.kcal / sim.goal) * 100));
-    const ratio = sim.ca / sim.phos;
-    const okRatio = ratio >= 1.08;
-    if(elKcal) elKcal.textContent = fmtNum(sim.kcal);
-    if(elPct) elPct.textContent = pct + '%';
-    if(elRing) elRing.style.strokeDashoffset = String(Math.round(214 - (214 * pct) / 100));
-    if(elCap){
-      elCap.textContent = ratio.toFixed(2) + ':1';
-      elCap.className = 'g-val num ' + (okRatio ? 'tone-ok' : 'tone-warn');
-    }
-    if(barCap){
-      barCap.style.width = Math.min(100, Math.round((ratio / 1.35) * 100)) + '%';
-      barCap.className = 'g-fill' + (okRatio ? '' : ' warn');
-    }
-    if(elPufa) elPufa.textContent = sim.pufa.toFixed(1) + ' g';
-    if(elCa) elCa.textContent = fmtNum(sim.ca) + ' mg';
-    if(barCa) barCa.style.width = Math.min(100, Math.round((sim.ca / 1500) * 100)) + '%';
-    if(animate){
-      pulseCell(cellCap);
-      pulseCell(cellCa);
-      if(window.gsap && elKcal){
-        gsap.fromTo(elKcal, { scale: 1.09 }, { scale: 1, duration: 0.35, ease: 'back.out(2)' });
-      }
-    }
-  }
-  paintSim(false);
-
-  document.querySelectorAll('#sim-quick-add, [data-sim-food]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      sim.kcal += Number(btn.dataset.kcal || 0);
-      sim.ca += Number(btn.dataset.ca || 0);
-      sim.phos += Number(btn.dataset.p || 0);
-      sim.pufa += Number(btn.dataset.pufa || 0);
-      paintSim(true);
-      const ratio = sim.ca / sim.phos;
-      if(elFb){
-        if(d.lang === 'en'){
-          elFb.textContent = ratio >= 1.08
-            ? 'In the green zone! Ca:P is now ' + ratio.toFixed(2) + ':1 (' + fmtNum(sim.kcal) + ' kcal).'
-            : 'Updated: ' + fmtNum(sim.kcal) + ' kcal · Ca:P ' + ratio.toFixed(2) + ':1 (add dairy to hit 1.1:1).';
-        } else {
-          elFb.textContent = ratio >= 1.08
-            ? '¡En zona verde! Ca:P ya está en ' + ratio.toFixed(2) + ':1 (' + fmtNum(sim.kcal) + ' kcal).'
-            : 'Actualizado: ' + fmtNum(sim.kcal) + ' kcal · Ca:P ' + ratio.toFixed(2) + ':1 (añade lácteo para llegar a 1.1:1).';
-        }
+  var copyBtn=document.getElementById('inapp-copy');
+  if(copyBtn){
+    copyBtn.addEventListener('click',function(){
+      var url=location.href.split('#')[0];
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          copyBtn.textContent=doc.lang==='es'?'Enlace copiado':'Link copied';
+        }).catch(function(){});
       }
     });
+  }
+
+  // Theme & Language sync
+  var langBtn=document.getElementById('lang-btn'),themeBtn=document.getElementById('theme-btn');
+  function syncControls(){
+    var isEs=doc.lang==='es';
+    langBtn.textContent=isEs?'EN':'ES';
+    themeBtn.textContent=doc.dataset.theme==='light'?'☾':'☀';
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.setAttribute('content',doc.dataset.theme==='light'?'#faf6ee':'#090807');
+    renderOS();
+    renderAI(curAIMeal,false);
+  }
+  langBtn.addEventListener('click',function(){
+    var next=doc.lang==='es'?'en':'es';
+    doc.lang=next;
+    try{localStorage.setItem('bp_lang',next);}catch(e){}
+    syncControls();
+    renderSim();
+  });
+  themeBtn.addEventListener('click',function(){
+    var next=doc.dataset.theme==='light'?'dark':'light';
+    doc.dataset.theme=next;
+    try{localStorage.setItem('bp_theme',next);}catch(e){}
+    syncControls();
   });
 
-  const resetBtn = document.getElementById('sim-reset');
-  if(resetBtn) resetBtn.addEventListener('click', () => {
-    sim = { ...INIT };
-    paintSim(true);
-    if(elFb) elFb.textContent = d.lang === 'en'
-      ? 'Reset. Tap any food to test live ratios.'
-      : 'Reiniciado. Toca cualquier alimento para probar los ratios.';
+  // Scroll header + sticky mobile bar
+  var lastScrolled=false,lastMob=false;
+  function onScroll(){
+    var y=window.scrollY||0;
+    var sc=y>18;
+    if(sc!==lastScrolled){hdr.classList.toggle('scrolled',sc);lastScrolled=sc;}
+    var showMob=y>420;
+    if(showMob!==lastMob){mobBar.classList.toggle('show',showMob);mobBar.setAttribute('aria-hidden',String(!showMob));lastMob=showMob;}
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // Reveal sections smoothly
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:0.08});
+    document.querySelectorAll('.rev').forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll('.rev').forEach(function(el){el.classList.add('in');});
+  }
+
+  // Stage tabs (Live simulator vs AI photo demo)
+  var tabSim=document.getElementById('tab-sim'),tabAi=document.getElementById('tab-ai');
+  var panelSim=document.getElementById('panel-sim'),panelAi=document.getElementById('panel-ai');
+  function setStage(which){
+    var isSim=which==='sim';
+    tabSim.setAttribute('aria-selected',String(isSim));
+    tabAi.setAttribute('aria-selected',String(!isSim));
+    panelSim.hidden=!isSim;
+    panelAi.hidden=isSim;
+    if(!isSim)renderAI(curAIMeal,true);
+  }
+  tabSim.addEventListener('click',function(){setStage('sim');});
+  tabAi.addEventListener('click',function(){setStage('ai');});
+
+  // Live Simulator data
+  var FOODS={
+    oj:    {kcal:135,c:31,p:2.1,f:0.5,pufa:0.1,ca:33,phos:51,va:600,vc:150,b12:0},
+    milk:  {kcal:340,c:44,p:13.2,f:13.0,pufa:0.5,ca:480,phos:372,va:620,vc:0,b12:1.8},
+    eggs:  {kcal:255,c:1,p:13.0,f:21.5,pufa:1.5,ca:60,phos:200,va:940,vc:0,b12:1.1},
+    cheese:{kcal:240,c:1,p:16.5,f:19.0,pufa:0.6,ca:460,phos:310,va:600,vc:0,b12:0.9},
+    beef:  {kcal:490,c:38,p:49.0,f:14.0,pufa:0.8,ca:36,phos:460,va:45,vc:28,b12:4.6},
+    liver: {kcal:105,c:3,p:16.0,f:3.0,pufa:0.5,ca:4,phos:290,va:18500,vc:1,b12:42.0}
+  };
+  var activeFoods=new Set(['oj','milk','eggs','cheese']);
+  function fmtN(n,d){
+    var loc=doc.lang==='es'?'es-ES':'en-US';
+    return Number(n).toLocaleString(loc,{maximumFractionDigits:d||0,minimumFractionDigits:d||0});
+  }
+  function renderSim(){
+    var s={kcal:0,c:0,p:0,f:0,pufa:0,ca:0,phos:0,va:0,vc:0,b12:0};
+    activeFoods.forEach(function(k){
+      var f=FOODS[k];if(!f)return;
+      for(var m in s)s[m]+=f[m];
+    });
+    document.getElementById('sim-kcal').textContent=fmtN(s.kcal,0)+' kcal';
+    document.getElementById('sim-pct').textContent=Math.round(s.kcal/2400*100)+'%';
+    document.getElementById('sim-c').textContent=fmtN(s.c,0)+' / 320 g';
+    document.getElementById('sim-p').textContent=fmtN(s.p,0)+' / 120 g';
+    document.getElementById('sim-f').textContent=fmtN(s.f,0)+' / 70 g';
+    document.getElementById('bar-c').style.width=Math.min(100,s.c/320*100)+'%';
+    document.getElementById('bar-p').style.width=Math.min(100,s.p/120*100)+'%';
+    document.getElementById('bar-f').style.width=Math.min(100,s.f/70*100)+'%';
+
+    var cap=s.phos>0?(s.ca/s.phos):0;
+    var capEl=document.getElementById('sim-cap');
+    capEl.textContent=s.phos>0?(fmtN(cap,2)+' : 1'):'0';
+    capEl.className='srat-val num '+(cap>=1.2?'ok':'warn');
+
+    var pufaEl=document.getElementById('sim-pufa');
+    pufaEl.textContent=fmtN(s.pufa,1)+' g';
+    pufaEl.className='srat-val num '+(s.pufa<=4?'ok':'warn');
+
+    var cp=s.p>0?(s.c/s.p):0;
+    var cpEl=document.getElementById('sim-cp');
+    cpEl.textContent=s.p>0?(fmtN(cp,1)+' : 1'):'0';
+    cpEl.className='srat-val num '+(cp>=2.5?'ok':'warn');
+
+    document.getElementById('sim-va').textContent=fmtN(s.va,0)+' UI';
+    document.getElementById('sim-vc').textContent=fmtN(s.vc,0)+' mg';
+    document.getElementById('sim-ca').textContent=fmtN(s.ca,0)+' mg';
+    document.getElementById('sim-b12').textContent=fmtN(s.b12,1)+' µg';
+
+    document.querySelectorAll('#sim-food-list .food-btn').forEach(function(b){
+      b.classList.toggle('on',activeFoods.has(b.dataset.food));
+    });
+  }
+  document.getElementById('sim-food-list').addEventListener('click',function(e){
+    var b=e.target.closest('.food-btn');if(!b)return;
+    var k=b.dataset.food;
+    if(activeFoods.has(k))activeFoods.delete(k);else activeFoods.add(k);
+    renderSim();
+  });
+  document.getElementById('sim-reset').addEventListener('click',function(){
+    activeFoods=new Set(['oj','milk','eggs','cheese']);
+    renderSim();
   });
 
-  // Interactive Comparison Switch
-  const cmpBtns = document.querySelectorAll('[data-cmp]');
-  const cmpEs = document.getElementById('cmpBox');
-  const cmpEn = document.getElementById('cmpBoxEn');
-  const CMP_DATA = {
-    biopeat: {
-      es: [
-        ['0 € y sin registro', 'Todas las vitaminas, minerales, ratios y gráficas desbloqueadas desde el primer segundo.'],
-        ['Subtipos de grasa claros', 'Separa PUFA, saturadas y monoinsaturadas y calcula Ca:P automáticamente en cada plato.'],
-        ['Te dice qué comer hoy', 'Sugiere alimentos que ya forman parte de tu dieta para completar lo que te falta.']
-      ],
-      en: [
-        ['Free, zero signup', 'All 25 micronutrients, ratios, and trends unlocked from second one with no paywall.'],
-        ['Real fat breakdown', 'Separates PUFA, saturated, and MUFA and calculates Ca:P automatically for every meal.'],
-        ['Actionable daily fixes', 'Suggests foods you already eat to fill today\'s gaps without guesswork.']
-      ]
+  // Interactive AI Photo Scan presets
+  var AI_MEALS=[
+    {
+      es:{title:'Desayuno solar',speed:'1,3 s',items:[
+        ['Zumo de naranja natural','300 ml · 135 kcal · 150 mg Vit C'],
+        ['2 huevos a la plancha','120 g · 178 kcal · 13 g P'],
+        ['Mantequilla de pasto','10 g · 72 kcal · 0,3 g PUFA'],
+        ['Café con leche entera','250 ml · 155 kcal · 300 mg Ca']
+      ],micros:[['Total','540 kcal'],['Ca:P','1,28:1'],['PUFA','1,4 g'],['Vit A','1.540 UI'],['Colina','295 mg']]},
+      en:{title:'Solar breakfast',speed:'1.3 s',items:[
+        ['Fresh orange juice','300 ml · 135 kcal · 150 mg Vit C'],
+        ['2 pan-cooked eggs','120 g · 178 kcal · 13 g P'],
+        ['Grass-fed butter','10 g · 72 kcal · 0.3 g PUFA'],
+        ['Whole milk coffee','250 ml · 155 kcal · 300 mg Ca']
+      ],micros:[['Total','540 kcal'],['Ca:P','1.28:1'],['PUFA','1.4 g'],['Vit A','1,540 IU'],['Choline','295 mg']]},
+      svg:'<circle cx="130" cy="126" r="82" fill="#221c16" stroke="#f0ae3c" stroke-opacity=".35" stroke-width="2"/><ellipse cx="105" cy="116" rx="34" ry="26" fill="#fffaf0"/><circle cx="108" cy="115" r="14" fill="#f59e0b"/><ellipse cx="156" cy="144" rx="30" ry="24" fill="#fffaf0"/><circle cx="154" cy="143" r="13" fill="#f0ae3c"/><rect x="224" y="64" width="54" height="96" rx="14" fill="#f59e0b" fill-opacity=".88"/><rect x="230" y="72" width="42" height="14" rx="7" fill="#ffd073" fill-opacity=".6"/><circle cx="251" cy="186" r="22" fill="#473322" stroke="#f0ae3c" stroke-opacity=".4"/>'
     },
-    other: {
-      es: [
-        ['Cuenta y suscripción', 'Te piden registro y pago mensual para ver micronutrientes o exportar tus datos.'],
-        ['Solo calorías y macros', 'Meten todas las grasas en el mismo saco sin avisarte del exceso de PUFA o fósforo.'],
-        ['Gráficos sin guía', 'Muestran barras vacías pero nunca te dicen qué alimento concreto corrige el desequilibrio.']
-      ],
-      en: [
-        ['Account & paywall', 'Requires signup and monthly subscription just to unlock micronutrients or exports.'],
-        ['Calories only', 'Lumps all fats together without warning about high PUFA or low calcium:phosphorus.'],
-        ['Charts without fixes', 'Shows empty bars but never tells you which real food fixes the gap.']
-      ]
+    {
+      es:{title:'Ternera y patata cocida',speed:'1,5 s',items:[
+        ['Entrecot de ternera','180 g · 342 kcal · 45 g P'],
+        ['Patata cocida con sal','220 g · 172 kcal · 38 g C'],
+        ['Mantequilla fundida','12 g · 86 kcal · 0,3 g PUFA'],
+        ['Queso parmesano','30 g · 129 kcal · 355 mg Ca']
+      ],micros:[['Total','729 kcal'],['PUFA','1,1 g'],['Zinc','9,4 mg'],['B12','4,8 µg'],['Potasio','1.420 mg']]},
+      en:{title:'Steak & boiled potato',speed:'1.5 s',items:[
+        ['Beef sirloin','180 g · 342 kcal · 45 g P'],
+        ['Salted boiled potato','220 g · 172 kcal · 38 g C'],
+        ['Melted butter','12 g · 86 kcal · 0.3 g PUFA'],
+        ['Parmesan cheese','30 g · 129 kcal · 355 mg Ca']
+      ],micros:[['Total','729 kcal'],['PUFA','1.1 g'],['Zinc','9.4 mg'],['B12','4.8 µg'],['Potassium','1,420 mg']]},
+      svg:'<circle cx="160" cy="122" r="88" fill="#221c16" stroke="#f0ae3c" stroke-opacity=".35" stroke-width="2"/><path d="M98 118c0-26 24-44 58-42 32 2 52 18 48 44-4 24-28 38-60 36-30-2-46-14-46-38z" fill="#8b3a2b"/><path d="M114 114c16-8 46-8 66 2" stroke="#f0ae3c" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><circle cx="198" cy="152" r="24" fill="#f3d69b"/><circle cx="164" cy="166" r="20" fill="#e8c47e"/><rect x="188" y="142" width="16" height="10" rx="3" fill="#ffd073"/>'
+    },
+    {
+      es:{title:'Merienda láctea con miel',speed:'1,1 s',items:[
+        ['Yogur griego natural','200 g · 194 kcal · 18 g P'],
+        ['Miel cruda de azahar','25 g · 76 kcal · 20 g C'],
+        ['Mango maduro','120 g · 72 kcal · 44 mg Vit C'],
+        ['Sal marina una pizca','1 g · 390 mg Sodio']
+      ],micros:[['Total','342 kcal'],['Ca:P','1,38:1'],['PUFA','0,3 g'],['Calcio','235 mg'],['Vit C','44 mg']]},
+      en:{title:'Dairy & honey bowl',speed:'1.1 s',items:[
+        ['Greek yogurt','200 g · 194 kcal · 18 g P'],
+        ['Raw blossom honey','25 g · 76 kcal · 20 g C'],
+        ['Ripe mango','120 g · 72 kcal · 44 mg Vit C'],
+        ['Pinch of sea salt','1 g · 390 mg Sodium']
+      ],micros:[['Total','342 kcal'],['Ca:P','1.38:1'],['PUFA','0.3 g'],['Calcium','235 mg'],['Vit C','44 mg']]},
+      svg:'<circle cx="160" cy="122" r="82" fill="#221c16" stroke="#34d399" stroke-opacity=".35" stroke-width="2"/><circle cx="160" cy="122" r="64" fill="#fffaf0"/><path d="M122 104c18-16 58-16 74 4" fill="none" stroke="#f0ae3c" stroke-width="8" stroke-linecap="round"/><rect x="128" y="124" width="24" height="20" rx="6" fill="#f59e0b"/><rect x="158" y="128" width="26" height="20" rx="6" fill="#fbbf24"/><rect x="142" y="150" width="22" height="16" rx="5" fill="#f0ae3c"/>'
+    }
+  ];
+  var curAIMeal=0;
+  var aiPlate=document.getElementById('ai-plate');
+  function renderAI(idx,animate){
+    curAIMeal=idx;
+    var m=AI_MEALS[idx],loc=doc.lang==='es'?m.es:m.en;
+    document.getElementById('ai-title').textContent=loc.title;
+    document.getElementById('ai-speed-tag').textContent=loc.speed;
+    document.getElementById('ai-svg').innerHTML=m.svg;
+    document.getElementById('ai-items').innerHTML=loc.items.map(function(it){
+      return '<div class="ai-item"><b>'+it[0]+'</b><span class="num">'+it[1]+'</span></div>';
+    }).join('');
+    document.getElementById('ai-micros').innerHTML=loc.micros.map(function(it){
+      return '<span>'+it[0]+': <strong>'+it[1]+'</strong></span>';
+    }).join('');
+    document.querySelectorAll('.ai-preset').forEach(function(b){
+      b.setAttribute('aria-pressed',String(Number(b.dataset.aiMeal)===idx));
+    });
+    if(animate&&aiPlate){
+      aiPlate.classList.remove('scanning');
+      void aiPlate.offsetWidth;
+      aiPlate.classList.add('scanning');
+    }
+  }
+  document.querySelector('.ai-presets').addEventListener('click',function(e){
+    var b=e.target.closest('.ai-preset');if(!b)return;
+    renderAI(Number(b.dataset.aiMeal),true);
+  });
+
+  // OS Install guide switcher
+  var curOS=isIOS?'ios':(isAndroid?'android':'desktop');
+  var OS_COPY={
+    android:{
+      es:['Pulsa Instalar app gratis arriba o abajo.','Confirma en la ventana de Chrome o Brave.','Listo: aparecerá el icono de BioPeat en tu pantalla de inicio.'],
+      en:['Tap Install free app above or below.','Confirm in the Chrome or Brave prompt.','Done: the BioPeat icon appears right on your home screen.']
+    },
+    ios:{
+      es:['Abre esta página en Safari y toca el botón Compartir (cuadrado con flecha).','Desliza y toca Añadir a pantalla de inicio.','Pulsa Añadir: BioPeat se abrirá a pantalla completa como app nativa.'],
+      en:['Open this page in Safari and tap the Share button.','Scroll down and tap Add to Home Screen.','Tap Add: BioPeat launches full-screen like a native app.']
+    },
+    desktop:{
+      es:['Pulsa Instalar app gratis o el icono de instalación en la barra de Chrome o Edge.','BioPeat se abrirá en su propia ventana rápida sin pestañas.','También puedes usarla directamente en el navegador sin instalar nada.'],
+      en:['Click Install free app or the install icon in Chrome or Edge.','BioPeat opens in its own fast standalone window.','You can also launch it directly in your browser without installing.']
     }
   };
-  cmpBtns.forEach(b => b.addEventListener('click', () => {
-    const mode = b.dataset.cmp;
-    cmpBtns.forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
-    const renderCmp = (box, rows) => {
-      if(!box) return;
-      box.innerHTML = rows.map(r => '<div class="cmp-point"><strong>' + r[0] + '</strong><p>' + r[1] + '</p></div>').join('');
-      if(window.gsap) gsap.fromTo(box.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, stagger: 0.05 });
-    };
-    renderCmp(cmpEs, CMP_DATA[mode].es);
-    renderCmp(cmpEn, CMP_DATA[mode].en);
-  }));
-
-  // OS segmented install guide
-  const osTabs = document.querySelectorAll('[data-os]');
-  const osPanels = document.querySelectorAll('[data-os-panel]');
-  function setOs(os){
-    osTabs.forEach(b => b.setAttribute('aria-selected', b.dataset.os === os ? 'true' : 'false'));
-    osPanels.forEach(p => { p.hidden = p.dataset.osPanel !== os; });
+  function renderOS(){
+    var steps=OS_COPY[curOS][doc.lang==='es'?'es':'en'];
+    document.getElementById('os-steps').innerHTML=steps.map(function(s,i){
+      return '<li><b>'+(i+1)+'.</b><span>'+s+'</span></li>';
+    }).join('');
+    document.querySelectorAll('.os-tab').forEach(function(t){
+      t.setAttribute('aria-selected',String(t.dataset.os===curOS));
+    });
   }
-  setOs(isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop'));
-  osTabs.forEach(b => b.addEventListener('click', () => setOs(b.dataset.os)));
-
-  // In-app warning & mobile dock scroll trigger
-  const inappBar = document.getElementById('inapp-bar');
-  const inappOpen = document.getElementById('inapp-open');
-  if(isInApp && inappBar) inappBar.hidden = false;
-  const deckEl = document.querySelector('.deck');
-  const mobileDock = document.getElementById('mobileDock');
-  if('IntersectionObserver' in window && deckEl && mobileDock){
-    new IntersectionObserver(entries => {
-      const out = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
-      mobileDock.classList.toggle('show', out);
-    }, { threshold: 0 }).observe(deckEl);
-  }
-
-  // PWA install flow
-  const dlg = document.getElementById('inst-dlg');
-  const dlgT = document.getElementById('inst-dlg-title');
-  const dlgB = document.getElementById('inst-dlg-body');
-  const dlgClose = document.getElementById('inst-dlg-close');
-  if(dlgClose && dlg) dlgClose.addEventListener('click', () => dlg.close());
-  if(dlg) dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
-
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
-
-  function openChromeIntent(){
-    const clean = location.href.replace(/^https?:\/\//i, '');
-    location.href = 'intent://' + clean + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
-  }
-
-  function openInstallFlow(){
-    const en = d.lang === 'en';
-    const appUrl = './?empezar=1&lang=' + (en ? 'en' : 'es');
-    if(deferred){
-      deferred.prompt();
-      deferred.userChoice.catch(() => {}).finally(() => { deferred = null; });
-      return;
-    }
-    if(isInApp && isAndroid) openChromeIntent();
-    if(!dlg || !dlgT || !dlgB){ location.href = appUrl; return; }
-    if(isInApp){
-      dlgT.textContent = en ? 'Open outside this app to install' : 'Abre fuera de esta app para instalar';
-      dlgB.innerHTML = isIOS
-        ? (en
-          ? '<ol><li>Tap <b>···</b> or the Safari icon in the corner.</li><li>Choose <b>Open in Safari</b>.</li><li>Tap <b>Share</b> <span class="kbd-ico">□↑</span> → <b>Add to Home Screen</b>.</li></ol>'
-          : '<ol><li>Toca <b>···</b> o el icono de Safari en la esquina.</li><li>Elige <b>Abrir en Safari</b>.</li><li>Pulsa <b>Compartir</b> <span class="kbd-ico">□↑</span> → <b>Añadir a pantalla de inicio</b>.</li></ol>')
-        : (en
-          ? '<ol><li>Tap <b>⋮</b> (top right) and choose <b>Open in Chrome</b>.</li><li>Once in Chrome, tap <b>Install</b>.</li></ol>'
-          : '<ol><li>Toca <b>⋮</b> (arriba a la derecha) y elige <b>Abrir en Chrome</b>.</li><li>En Chrome pulsa <b>Instalar</b>.</li></ol>');
-    } else if(isIOS){
-      dlgT.textContent = en ? 'Install on iPhone / iPad' : 'Instalar en iPhone / iPad';
-      dlgB.innerHTML = (en
-        ? '<ol><li>Tap <b>Share</b> <span class="kbd-ico">□↑</span> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">Or open web version in browser</a>'
-        : '<ol><li>Toca <b>Compartir</b> <span class="kbd-ico">□↑</span> abajo en Safari.</li><li>Pulsa <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">O abrir versión web en el navegador</a>');
-    } else if(isBrave){
-      dlgT.textContent = en ? 'Install on Brave' : 'Instalar en Brave';
-      dlgB.innerHTML = (en
-        ? '<ol><li>Tap Brave menu <span class="kbd-ico">⋮</span>.</li><li>Tap <b>Add to Home screen</b> → <b>Install</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">Or open web version</a>'
-        : '<ol><li>Toca el menú <span class="kbd-ico">⋮</span> de Brave.</li><li>Elige <b>Añadir a la pantalla de inicio</b> → <b>Instalar</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">O abrir versión web</a>');
-    } else {
-      dlgT.textContent = en ? 'Install BioPeat' : 'Instalar BioPeat';
-      dlgB.innerHTML = (en
-        ? '<ol><li>Tap your browser menu <span class="kbd-ico">⋮</span> (Chrome or Edge).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">Or open web version now</a>'
-        : '<ol><li>Toca el menú <span class="kbd-ico">⋮</span> de tu navegador (Chrome o Edge).</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol><a class="dlg-alt" href="' + appUrl + '">O abrir versión web ahora</a>');
-    }
-    if(typeof dlg.showModal === 'function') dlg.showModal();
-    else dlg.setAttribute('open', '');
-  }
-
-  document.querySelectorAll('#install, #sticky-install, [data-trigger-install]').forEach(el => el.addEventListener('click', openInstallFlow));
-  if(inappOpen) inappOpen.addEventListener('click', openInstallFlow);
-
-  // Progressive GSAP ScrollTrigger animations (hero stays 100% visible at frame 0)
-  window.addEventListener('load', () => {
-    if(!window.gsap || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if(window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-    gsap.from('.deck', { y: 12, duration: 0.48, ease: 'power3.out', clearProps: 'transform' });
-    if(window.ScrollTrigger){
-      gsap.utils.toArray('.gs-reveal').forEach(el => {
-        gsap.from(el, {
-          y: 18, duration: 0.45, ease: 'power2.out', clearProps: 'transform',
-          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
-        });
-      });
-    }
+  document.querySelector('.os-tabs').addEventListener('click',function(e){
+    var t=e.target.closest('.os-tab');if(!t)return;
+    curOS=t.dataset.os;renderOS();
   });
 
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // PWA Install flow (1-tap native prompt or smart modal)
+  var deferredPrompt=null;
+  var dlg=document.getElementById('inst-dlg'),dlgBody=document.getElementById('dlg-body');
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+  });
+  function triggerInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice){
+        deferredPrompt=null;
+        if(choice&&choice.outcome==='accepted')location.href='./?empezar=1';
+      }).catch(function(){location.href='./?empezar=1';});
+      return;
+    }
+    var isEs=doc.lang==='es';
+    var steps=OS_COPY[curOS][isEs?'es':'en'];
+    var intro=isIOS
+      ?(isEs?'En iPhone la instalación se hace desde el menú Compartir de Safari:':'On iPhone, install from Safari Share menu:')
+      :(isEs?'Puedes instalarla desde el menú de tu navegador o abrirla ahora mismo:':'You can install from your browser menu or open it right now:');
+    dlgBody.innerHTML='<p style="margin:0">'+intro+'</p><ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>';
+    if(dlg&&dlg.showModal)dlg.showModal();
+    else location.href='./?empezar=1';
   }
-  if(/github\.io$|^biopeat\./i.test(location.hostname)){
-    try{
-      if(!sessionStorage.getItem('bp_lpv')){
-        sessionStorage.setItem('bp_lpv', '1');
-        fetch('https://biopeat-api.dramirezcp7.workers.dev/api/ping', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ surface: 'landing', lang: d.lang }), keepalive: true
-        }).catch(() => {});
-      }
-      const s = document.createElement('script');
-      s.async = true; s.dataset.goatcounter = 'https://biopeat.goatcounter.com/count'; s.src = 'https://gc.zgo.at/count.js';
-      document.head.appendChild(s);
-    }catch(e){}
+  ['install','install-bottom','mob-install'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',triggerInstall);
+  });
+  document.getElementById('dlg-close').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+
+  // Register Service Worker so opening the app is instant
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
   }
+
+  syncControls();
+  renderSim();
 })();
 </script>
 </body>

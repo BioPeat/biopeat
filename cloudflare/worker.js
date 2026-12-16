@@ -491,17 +491,34 @@ export default {
         ).bind(vaultId).first();
 
         if (!existing) {
-          await env.DB.prepare(
-            'INSERT INTO vaults (vault_id, auth_hash, iv, ciphertext, compressed, rev, size_bytes, app_version, updated_at, created_at) ' +
-            'VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
-          ).bind(vaultId, authHash, iv, ciphertext, compressed, ciphertext.length, appVersion, now, now).run();
-          return jsonResp({ ok: true, rev: 1, updated_at: now }, 200, origin);
+          try {
+            await env.DB.prepare(
+              'INSERT INTO vaults (vault_id, auth_hash, iv, ciphertext, compressed, rev, size_bytes, app_version, updated_at, created_at) ' +
+              'VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
+            ).bind(vaultId, authHash, iv, ciphertext, compressed, ciphertext.length, appVersion, now, now).run();
+            return jsonResp({ ok: true, rev: 1, updated_at: now }, 200, origin);
+          } catch (insErr) {
+            const race = await env.DB.prepare(
+              'SELECT auth_hash, iv, ciphertext, compressed, rev, updated_at FROM vaults WHERE vault_id = ?'
+            ).bind(vaultId).first();
+            if (race && (await timingSafeStrEqual(race.auth_hash, authHash))) {
+              return jsonResp({
+                conflict: true,
+                rev: race.rev,
+                iv: race.iv,
+                ciphertext: race.ciphertext,
+                compressed: !!race.compressed,
+                updated_at: race.updated_at
+              }, 409, origin);
+            }
+            throw insErr;
+          }
         }
 
         if (!(await timingSafeStrEqual(existing.auth_hash, authHash))) {
           return jsonResp({ error: 'Forbidden' }, 403, origin);
         }
-        if (baseRev === null || !Number.isFinite(baseRev) || existing.rev > baseRev) {
+        if (baseRev === null || !Number.isSafeInteger(baseRev) || baseRev < 0 || existing.rev !== baseRev) {
           return jsonResp({
             conflict: true,
             rev: existing.rev,
@@ -740,14 +757,16 @@ export default {
 
     // Stateless TikTok OAuth2 + Content Posting API proxy for BioPeat Studio (no token storage)
     if (url.pathname.startsWith('/api/tiktok/')) {
+      if (!isAllowedOrigin(origin)) {
+        return jsonResp({ error: 'Origin not allowed' }, 403, '');
+      }
+      const okTtRate = await checkRateLimit(env, 'tiktok', ip, 60, 3600);
+      if (!okTtRate) return jsonResp({ error: 'Too many requests' }, 429, origin);
+
       if (url.pathname === '/api/tiktok/config' && request.method === 'GET') {
         const ck = String(env.TIKTOK_CLIENT_KEY || '').trim();
         const cs = String(env.TIKTOK_CLIENT_SECRET || '').trim();
         return jsonResp({ configured: Boolean(ck && cs), client_key: ck }, 200, origin);
-      }
-
-      if (!isAllowedOrigin(origin)) {
-        return jsonResp({ error: 'Origin not allowed' }, 403, origin);
       }
 
       if (url.pathname === '/api/tiktok/token' && request.method === 'POST') {
@@ -784,6 +803,11 @@ export default {
         return jsonResp(ttJson, ttResp.status, origin);
       }
 
+      const auth = request.headers.get('authorization') || '';
+      if (!auth.startsWith('Bearer ')) {
+        return jsonResp({ error: 'Missing Bearer token' }, 401, origin);
+      }
+
       if (url.pathname === '/api/tiktok/upload' && request.method === 'PUT') {
         const uploadUrl = String(request.headers.get('X-TikTok-Upload-Url') || '').trim();
         let parsedUp;
@@ -817,11 +841,6 @@ export default {
         const putResp = await fetch(uploadUrl, { method: 'PUT', headers: fwdHeaders, body: forwardBody });
         const txt = await putResp.text().catch(() => '');
         return new Response(txt, { status: putResp.status, headers: baseHeaders(origin) });
-      }
-
-      const auth = request.headers.get('authorization') || '';
-      if (!auth.startsWith('Bearer ')) {
-        return jsonResp({ error: 'Missing Bearer token' }, 401, origin);
       }
 
       if (url.pathname === '/api/tiktok/user-info' && request.method === 'POST') {

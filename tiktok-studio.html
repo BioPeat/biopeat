@@ -488,6 +488,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display
     const putResp = await fetch(API + '/api/tiktok/upload', {
       method: 'PUT',
       headers: {
+        'Authorization': 'Bearer ' + getToken(),
         'Content-Type': selectedFile.type || 'video/mp4',
         'Content-Range': `bytes 0-${size - 1}/${size}`,
         'X-TikTok-Upload-Url': init.data.upload_url

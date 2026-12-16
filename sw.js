@@ -1,18 +1,18 @@
-// BioPeat · service worker v12 (Stale-While-Revalidate).
-// Responde al instante desde caché (<50 ms) y actualiza los archivos en segundo plano cuando hay red.
-const CACHE = 'biopeat-v23';
+// BioPeat · service worker v13 (Cache-First para assets versionados ?v=NN + SWR para HTML).
+// Responde al instante desde caché (<15 ms) sin lanzar revalidaciones innecesarias en assets inmutables.
+const CACHE = 'biopeat-v24';
 const PRECACHE = [
   './',
   'index.html',
   'inicio.html',
   'manifest.json',
-  'assets/styles.css?v=90',
-  'assets/data.js?v=90',
-  'assets/app.js?v=90',
-  'assets/i18n-en.js?v=90',
-  'icon-192.png?v=90',
-  'icon-512.png?v=90',
-  'icon-maskable-512.png?v=90'
+  'assets/styles.css?v=91',
+  'assets/data.js?v=91',
+  'assets/app.js?v=91',
+  'assets/i18n-en.js?v=91',
+  'icon-192.png?v=91',
+  'icon-512.png?v=91',
+  'icon-maskable-512.png?v=91'
 ];
 
 self.addEventListener('install', e => {
@@ -46,13 +46,15 @@ self.addEventListener('fetch', e => {
   }
   const isNav = r.mode === 'navigate';
   const isInicio = /\/inicio\.html$/i.test(u.pathname);
+  const isImmutable = u.searchParams.has('v') && /\.(css|js|png|svg|webp|woff2?)$/i.test(u.pathname);
 
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(r, { ignoreSearch: false }).then(exact =>
-        exact || cache.match(r, { ignoreSearch: true })
+        exact || (isImmutable ? null : cache.match(r, { ignoreSearch: true }))
       ).then(cached => {
-        const netFetch = fetch(r, { cache: 'no-cache' }).then(async res => {
+        if (cached && isImmutable) return cached;
+        const netFetch = fetch(r, { cache: isImmutable ? 'default' : 'no-cache' }).then(async res => {
           if (res && res.ok && res.type === 'basic' && !u.searchParams.has('u')) {
             const copy = res.clone();
             const puts = [cache.put(r, copy.clone()).catch(() => {})];

@@ -81,6 +81,8 @@ def main():
     wk = (ROOT / "cloudflare" / "worker.js").read_text(encoding="utf-8")
     if "timingSafeStrEqual" not in wk:
         fail("cloudflare/worker.js: falta timingSafeStrEqual")
+    if "Number.isSafeInteger(baseRev)" not in wk:
+        fail("cloudflare/worker.js: baseRev debe validarse con Number.isSafeInteger")
     if re.search(r"\.prepare\s*\(\s*`[^`]*\$\{", wk):
         fail("cloudflare/worker.js: posible interpolación SQL en prepare()")
     for hdr in ("Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy"):
