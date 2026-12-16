@@ -81,3 +81,14 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - **Primera vez:** el asistente sale solo si el dispositivo no tiene datos, y también al entrar con `?empezar=1` (los botones de `inicio.html`) si no hay comidas ni pauta.
 - **`inicio.html`** comparte `bp_theme` y `bp_lang` con la app y usa su misma estética. Sus textos van en dos bloques `data-lang="es"` / `data-lang="en"`.
 - **Se actualiza solo en GitHub** (no lo hagas a mano): versión, «Qué hace la app (vNN)» e **Historial** de CONTEXTO_BIOPEAT.md (se copia del «Registro de cambios» de index.html) y MAPA_DEL_CODIGO.md. Por eso la línea del Registro de cambios es obligatoria y debe resumir bien el cambio.
+
+### 10. Rendimiento, ligereza y presupuesto de código (obligatorio desde v93)
+- **Presupuesto estricto en cada cambio futuro (diseño o funciones):**
+  - **Sin capas CSS apiladas**: al rediseñar un componente, **sustituye** su regla en `assets/styles.css`; nunca apiles otro bloque con `!important` encima. Mantén `styles.css` sin selectores muertos ni propiedades sobreescritas.
+  - **Cero lecturas de layout en scroll**: `onScrollFrame()` y `syncDatePill()` solo leen `window.scrollY` contra la caché geométrica `_scGeo` (invalidada en `render()`/`resize`). Nunca llames a `getBoundingClientRect()`, `scrollHeight`, `renderWeekly()` ni `Intl.DateTimeFormat` dentro del manejador de scroll.
+  - **Renderizado incremental y lazy por viewport**: `render()` solo repinta secciones cuya firma de datos cambió (`_rSig`), difiere vistas fuera de pantalla a `lazyDirty` + `flushLazy()` en reposo/navegación, y en inglés `trTree()` solo recorre los contenedores modificados (nunca `document.body` entero en cada toque).
+  - **Toques instantáneos**: cualquier `change()` debe responder en **< 10 ms** en móvil (4× CPU). Nunca hagas `structuredClone(state)` síncrono antes de pintar ni `blur(>10px)` en barras fijas.
+  - **GPU ligera y sin jank**: `contain: layout style` en tarjetas (nunca en `.header-bar` por el botón `fixed`), `content-visibility: auto` en vistas fuera de pantalla, transiciones explícitas (`transform`/`opacity`, nunca `transition: all`).
+  - **IA rápida y completa**: fotos reducidas a ≤ 768 px (calidad 0,72) en equilibrado/rápido, prompt compacto (< 3.000 caracteres), caché local en memoria y 25 micronutrientes en las unidades exactas de `MICRO` (`µg RAE` en Vit A, `µg` en D/K/B7/B9/B12/Se/I, `mg` en el resto).
+  - **Verificación antes de publicar**: `python tools/security_check.py` + `python tests/smoke.py` + medir rendimiento objetivo si se toca render, scroll, CSS o arranque.
+

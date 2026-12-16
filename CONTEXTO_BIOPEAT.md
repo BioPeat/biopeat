@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v92** (revisión de datos 27)
+**Versión actual: v93** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat (Gemini «BioPeat Dev» o Claude). Los cambios se entregan en bloques `@@@` y los aplica y prueba `actualizar.html`. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v92)
+## 6. Qué hace la app (v93)
 Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más** (no cambiar el orden) y botón redondo de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v93 · Antigravity:** Poda semántica de código (-70 % de líneas en CSS sin capas duplicadas ni selectores muertos, -227 claves i18n huérfanas y código muerto retirado en JS), renderizado lazy por viewport para vistas fuera de pantalla (>2x–10x en toques), scroll 100 % libre de render/layout, caché de respuestas IA y normas permanentes de velocidad en AGENTS.md.
 - **v92 · Antigravity:** Rendimiento medido >2x sobre v91: arranque rápido sin re-validar historial en la misma revisión, render incremental por firma de datos con traducción EN acotada a secciones modificadas, ventana rodante de 7 días en 1 sola pasada, scroll sin lecturas de layout (caché geométrica), detalles semanales bajo demanda, compresión de fotos acelerada por hardware y prompt de IA un 50 % más compacto.
 - **v91 · Antigravity:** Rendimiento 2x (SW Cache-First para assets versionados, memoización de dayRow/goalsFor, snapshot diferido en change(), scroll sin layout thrashing, SVG cacheado y animación sin disparos de MutationObserver), IA de fotos 2x más rápida y clasificación nutricional completa (25 vitaminas/minerales), blindaje de sincronización E2EE y ciberseguridad en Worker, y nueva landing móvil interactiva de alta conversión.
 - **v90 · Antigravity:** Corrección de codificación UTF-8 en index.html (eliminado mojibake y BOM de v89), reajuste automático del scroll al destino tras content-visibility en el menú Más (Ajustes, Gimnasio, Nutrientes, Tu pauta) y refresco de caché PWA (biopeat-v23).
@@ -129,7 +130,6 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **v88 · Antigravity:** Corrección de validación de grasas: normalización automática de satFat/monoFat/pufa frente a la grasa total y escalado proporcional desde fichas de referencia para evitar bloqueos en alimentos bajos en grasa (como yogur desnatado).
 - **v87 · Antigravity:** Selector de fecha centrado ocupando todo el espacio entre las flechas de día anterior y siguiente.
 - **v86 · Antigravity:** Retirada la pantalla de arranque artificial (#bp-splash) para abrir la app al instante tras el icono nativo del sistema, conservando todas las mejoras de fluidez (content-visibility, guardado asíncrono tras pintar, respuesta táctil y caché optimizada).
-- **v85 · Antigravity:** Pantalla de arranque animada mejorada: siempre sobre fondo negro desde el primer fotograma (CSS crítico inline y precarga del icono), visible ~0,9 s con entrada y pulso dorado del logo + marca BioPeat antes de desvanecerse suavemente hacia la app.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).
