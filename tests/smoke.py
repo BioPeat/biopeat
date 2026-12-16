@@ -75,6 +75,19 @@ def static_checks():
     for f in ['CONTEXTO_BIOPEAT.md', 'MAPA_DEL_CODIGO.md', 'AGENTS.md']:
         p = ROOT / f
         if p.exists() and p.stat().st_size > 60000: fail(f'{f} pesa {p.stat().st_size//1000} KB: resúmelo (Gemini lo necesita pequeño, < 60 KB)')
+    moji_pat = re.compile(r'(\u00c3[\u0080-\u00bf]|\u00c2[\u0080-\u00bf]|\u00e2\u20ac|\u00e2\u2020|\u00e2\u0153|\u00e2\u0161|\u00f0\u0178)')
+    moji_bad = []
+    for rel in ['index.html', 'inicio.html', 'privacy.html', 'terms.html', 'manifest.json', 'sw.js',
+                'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/i18n-en.js', 'cloudflare/worker.js']:
+        p = ROOT / rel
+        if not p.exists(): continue
+        raw = p.read_bytes()
+        if raw.startswith(b'\xef\xbb\xbf'):
+            moji_bad.append(f'{rel} (UTF-8 BOM)')
+        m = moji_pat.findall(raw.decode('utf-8-sig', errors='replace'))
+        if m:
+            moji_bad.append(f'{rel} ({len(m)} mojibake: {m[0]!r})')
+    fail('Codificación UTF-8 corrupta (mojibake/BOM): ' + ', '.join(moji_bad)) if moji_bad else ok('UTF-8 limpio (sin mojibake ni BOM)')
     if (ROOT / '.git').exists():
         import subprocess
         tracked = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()

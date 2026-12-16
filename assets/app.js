@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v90 · Antigravity · Corrección de codificación UTF-8 en index.html (eliminado mojibake y BOM de v89), reajuste automático del scroll al destino tras content-visibility en el menú Más (Ajustes, Gimnasio, Nutrientes, Tu pauta) y refresco de caché PWA (biopeat-v23).
    v89 · Copilot · Rendimiento sin cambios visibles: traducción EN memoizada (caché de textos), scroll sin consultas repetidas al DOM ni repintado de menú si no cambia la sección, resize agrupado por fotograma.
    v88 · Antigravity · Corrección de validación de grasas: normalización automática de satFat/monoFat/pufa frente a la grasa total y escalado proporcional desde fichas de referencia para evitar bloqueos en alimentos bajos en grasa (como yogur desnatado).
    v87 · Antigravity · Selector de fecha centrado ocupando todo el espacio entre las flechas de día anterior y siguiente.
@@ -146,7 +147,7 @@ function optLine(k,goal,unit){
   return 'Meta '+fmt(z.goal,2)+u+src;
 }
 function optRefHTML(k,goal,unit){const z=optInfo(k,goal);return '<p class="progress-note"><b>'+esc(optLine(k,goal,unit))+'.</b> '+esc(z.ref)+'</p>';}
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v89', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v90', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -2292,16 +2293,32 @@ function setNav(v){
   if(['micros','supplements','settings'].includes(v))v='more';
   document.querySelectorAll('.nav-item').forEach(b=>{const active=b.dataset.view===v;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');});
 }
+let goScrollCancel=null;
+function scrollToEl(el,behavior){
+  if(!el)return;
+  if(goScrollCancel){goScrollCancel();goScrollCancel=null;}
+  el.scrollIntoView({block:'start',behavior});
+  if(behavior!=='smooth')return;
+  let settleTimer=0,done=false;
+  const stop=()=>{if(done)return;done=true;clearTimeout(settleTimer);clearTimeout(maxTimer);window.removeEventListener('scroll',onScr);window.removeEventListener('touchstart',stop);window.removeEventListener('wheel',stop);if(goScrollCancel===stop)goScrollCancel=null;};
+  const check=()=>{if(done)return;stop();const top=el.getBoundingClientRect().top;if(Math.abs(top)>32)el.scrollIntoView({block:'start',behavior:'auto'});};
+  const onScr=()=>{clearTimeout(settleTimer);settleTimer=setTimeout(check,140);};
+  const maxTimer=setTimeout(check,900);
+  goScrollCancel=stop;
+  window.addEventListener('scroll',onScr,{passive:true});
+  window.addEventListener('touchstart',stop,{passive:true,once:true});
+  window.addEventListener('wheel',stop,{passive:true,once:true});
+}
 function go(v,focus){
   const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   if(v==='week'||v==='exercise'||v==='settings')flushLazy(v==='week'?'weekly':'gym');
-  if(v==='week'||v==='exercise'){view=v;setNav(v);$(v==='week'?'weekly':'exercise').scrollIntoView({block:'start',behavior});return;}
+  if(v==='week'||v==='exercise'){view=v;setNav(v);scrollToEl($(v==='week'?'weekly':'exercise'),behavior);return;}
   if(!['today','add','log','micros','supplements','settings'].includes(v))return;
   if(v==='settings')$('settings-details').open=true;
   view=v;
   setNav(v);
   if(focus==='photo'){openPhoto();return;}
-  (focus==='shake'?$('shake-area'):$('view-'+v)).scrollIntoView({block:'start',behavior});
+  scrollToEl(focus==='shake'?$('shake-area'):$('view-'+v),behavior);
 }
 const THEME_KEY='bp_theme';
 const SUN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>';
@@ -5568,7 +5585,7 @@ function loadEnDict(){
   if(enDictPromise)return enDictPromise;
   enDictPromise=new Promise(res=>{
     const s=document.createElement('script');
-    s.src='assets/i18n-en.js?v=89';
+    s.src='assets/i18n-en.js?v=90';
     s.onload=()=>{if(window.I18N_EN)Object.assign(I18N_EN,window.I18N_EN);trLowMap=null;TR_MEMO.clear();res();};
     s.onerror=()=>res();
     document.head.appendChild(s);
