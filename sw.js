@@ -1,18 +1,18 @@
 // BioPeat · service worker v12 (Stale-While-Revalidate).
 // Responde al instante desde caché (<50 ms) y actualiza los archivos en segundo plano cuando hay red.
-const CACHE = 'biopeat-v21';
+const CACHE = 'biopeat-v22';
 const PRECACHE = [
   './',
   'index.html',
   'inicio.html',
   'manifest.json',
-  'assets/styles.css?v=87',
-  'assets/data.js?v=87',
-  'assets/app.js?v=87',
-  'assets/i18n-en.js?v=87',
-  'icon-192.png?v=87',
-  'icon-512.png?v=87',
-  'icon-maskable-512.png?v=87'
+  'assets/styles.css?v=89',
+  'assets/data.js?v=89',
+  'assets/app.js?v=89',
+  'assets/i18n-en.js?v=89',
+  'icon-192.png?v=89',
+  'icon-512.png?v=89',
+  'icon-maskable-512.png?v=89'
 ];
 
 self.addEventListener('install', e => {

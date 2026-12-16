@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v89 · Copilot · Rendimiento sin cambios visibles: traducción EN memoizada (caché de textos), scroll sin consultas repetidas al DOM ni repintado de menú si no cambia la sección, resize agrupado por fotograma.
    v88 · Antigravity · Corrección de validación de grasas: normalización automática de satFat/monoFat/pufa frente a la grasa total y escalado proporcional desde fichas de referencia para evitar bloqueos en alimentos bajos en grasa (como yogur desnatado).
    v87 · Antigravity · Selector de fecha centrado ocupando todo el espacio entre las flechas de día anterior y siguiente.
    v86 · Antigravity · Retirada la pantalla de arranque artificial (#bp-splash) para abrir la app al instante tras el icono nativo del sistema, conservando todas las mejoras de fluidez (content-visibility, guardado asíncrono tras pintar, respuesta táctil y caché optimizada).
@@ -145,7 +146,7 @@ function optLine(k,goal,unit){
   return 'Meta '+fmt(z.goal,2)+u+src;
 }
 function optRefHTML(k,goal,unit){const z=optInfo(k,goal);return '<p class="progress-note"><b>'+esc(optLine(k,goal,unit))+'.</b> '+esc(z.ref)+'</p>';}
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v88', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v89', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -2286,6 +2287,7 @@ $('import-json').onchange=async e=>{const file=e.target.files[0];if(!file)return
 function upgradeTo11(s,o){s.appRevision=11;}
 // ===== Navegación: una sola página; la barra inferior solo desplaza =====
 function setNav(v){
+  scrollNav=v;
   $('gym-access').classList.toggle('active',v==='exercise');
   if(['micros','supplements','settings'].includes(v))v='more';
   document.querySelectorAll('.nav-item').forEach(b=>{const active=b.dataset.view===v;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');});
@@ -2327,7 +2329,7 @@ function toggleTheme(){
 }
 syncThemeUI();
 onClick(e=>{if(e.target.closest('[data-theme-toggle]'))toggleTheme();});
-let scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
+let scrollNav='',scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
 try{localStorage.removeItem('bp_pos_menu');localStorage.removeItem('bp_pos_gym');}catch(e){}
 function syncLogoTheme(){
   const light=document.body.classList.contains('bp-light');
@@ -2471,7 +2473,11 @@ bindDraggableBtn($('bp-menu-btn'),'bp_drag_menu_v66');
 bindDraggableBtn($('gym-access'),'bp_drag_gym_v66');
 bindDrawerGestures();
 onClick(e=>{if(e.target.closest('[data-theme-toggle]'))setTimeout(syncLogoTheme,0);});
-window.addEventListener('resize',()=>{
+let resizePending=false;
+window.addEventListener('resize',()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(onResizeFrame);},{passive:true});
+// v89: un solo ajuste por fotograma al girar o redimensionar.
+function onResizeFrame(){
+  resizePending=false;
   if(bpMenuCustomPos){
     const mb=$('bp-menu-btn');
     if(mb){const w=mb.offsetWidth||40,h=mb.offsetHeight||40;bpMenuCustomPos={x:Math.max(8,Math.min(innerWidth-w-8,bpMenuCustomPos.x)),y:Math.max(8,Math.min(innerHeight-h-8,bpMenuCustomPos.y))};}
@@ -2479,9 +2485,18 @@ window.addEventListener('resize',()=>{
   applyMenuBtnState();
   const gm=$('gym-access');
   if(gm&&gm.classList.contains('bp-custom-pos')){const r=gm.getBoundingClientRect();clampBtnPos(gm,r.left,r.top);}
-});
+}
 $('date-pill').onclick=()=>$('date').closest('section').scrollIntoView({block:'start',behavior:'smooth'});
-window.addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(()=>{scrollPending=false;let current='today';for(const el of document.querySelectorAll('main>.view, main>#weekly, main>#exercise'))if(el.getBoundingClientRect().top<innerHeight*.32)current=el.id==='weekly'?'week':el.id==='exercise'?'exercise':el.id.slice(5);view=current;setNav(current);flushLazy();syncDatePill();});},{passive:true});
+// v89: secciones guardadas una vez y menú solo se repinta si cambia la sección visible.
+let scrollViews=null;
+function onScrollFrame(){
+  scrollPending=false;
+  if(!scrollViews)scrollViews=[...document.querySelectorAll('main>.view, main>#weekly, main>#exercise')];
+  const lim=innerHeight*.32;let current='today';
+  for(const el of scrollViews)if(el.getBoundingClientRect().top<lim)current=el.id==='weekly'?'week':el.id==='exercise'?'exercise':el.id.slice(5);
+  view=current;if(current!==scrollNav){scrollNav=current;setNav(current);}flushLazy();syncDatePill();
+}
+window.addEventListener('scroll',()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(onScrollFrame);},{passive:true});
 const anim=new WeakMap();
 function animateValue(el,to,suffix='%',digits=0){
   if(!el)return;
@@ -5416,6 +5431,9 @@ const ES_FOOD_GYM=[
 ];
 function trFood(s){
   if(!s)return null;
+  return trMemo('f'+s,()=>trFoodRaw(s));
+}
+function trFoodRaw(s){
   let r=trOne(s)??trLower(s);
   if(r!=null)return /^[A-ZÁÉÍÓÚÑ]/.test(s)?r[0].toUpperCase()+r.slice(1):r;
   const um=s.match(/^(.+?)(\s*\((?:g|ml)\))$/i);
@@ -5470,7 +5488,11 @@ let trLowMap=null;
 function trLower(s){if(!trLowMap){trLowMap={};for(const k of Object.keys(I18N_EN))trLowMap[k.toLowerCase()]=I18N_EN[k];}return trOne(s)??trLowMap[s.toLowerCase()]??null;}
 function trTpl(s,attr){for(const [re,fn] of TR_TPL){const m=s.match(re);if(m){const r=fn(m,attr);if(r!=null)return r;}}return null;}
 const FOOD_SEL='.log-title,.pantry-row b,.bp-chip span,.plan-item b,.portion-list span,.bp-ing-row b,.coach-ideas div,.gap-src span,.gp-pick b,.gp-exrow b,.gp-exhead h3,.gp-prrow b,.gp-ses b,.gp-sm-name,.gp-mu-ex button,#preset-area h3,.supp-chip b';
-function trText(s,attr=false){
+const TR_MEMO=new Map();
+// v89: caché de traducciones (mismo texto → mismo resultado). Se vacía al cargar el diccionario.
+function trMemo(k,fn){if(TR_MEMO.has(k))return TR_MEMO.get(k);const r=fn();if(TR_MEMO.size>8000)TR_MEMO.clear();TR_MEMO.set(k,r);return r;}
+function trText(s,attr=false){return trMemo((attr?'a':'t')+s,()=>trTextRaw(s,attr));}
+function trTextRaw(s,attr){
   let r=trOne(s);if(r!=null)return r;
   const pm=s.match(/^(.+?)([.:])$/);
   if(pm){r=trOne(pm[1]);if(r!=null)return r+pm[2];}
@@ -5542,12 +5564,12 @@ function syncTrObserver(){
 }
 let enDictPromise=null;
 function loadEnDict(){
-  if(window.I18N_EN&&Object.keys(window.I18N_EN).length){Object.assign(I18N_EN,window.I18N_EN);return Promise.resolve();}
+  if(window.I18N_EN&&Object.keys(window.I18N_EN).length){Object.assign(I18N_EN,window.I18N_EN);TR_MEMO.clear();return Promise.resolve();}
   if(enDictPromise)return enDictPromise;
   enDictPromise=new Promise(res=>{
     const s=document.createElement('script');
-    s.src='assets/i18n-en.js?v=87';
-    s.onload=()=>{if(window.I18N_EN)Object.assign(I18N_EN,window.I18N_EN);trLowMap=null;res();};
+    s.src='assets/i18n-en.js?v=89';
+    s.onload=()=>{if(window.I18N_EN)Object.assign(I18N_EN,window.I18N_EN);trLowMap=null;TR_MEMO.clear();res();};
     s.onerror=()=>res();
     document.head.appendChild(s);
   });
