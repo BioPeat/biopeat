@@ -1,6 +1,6 @@
 // BioPeat · service worker v12 (Stale-While-Revalidate).
 // Responde al instante desde caché (<50 ms) y actualiza los archivos en segundo plano cuando hay red.
-const CACHE = 'biopeat-v20';
+const CACHE = 'biopeat-v21';
 const PRECACHE = [
   './',
   'index.html',
