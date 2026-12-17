@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v94 · Antigravity · IA del menú («Pregunta a tu IA»): espera generosa al modelo principal (45 s inicial, 28 s texto / 35 s foto en general) sin degradar mientras hace streaming, fallback solo por saturación/cuota/error real o timeout agotado, salida hasta 4096 tokens para evitar respuestas cortadas e indicador vivo de espera con cancelación.
    v93 · Antigravity · Poda semántica de código (-70 % de líneas en CSS sin capas duplicadas ni selectores muertos, -227 claves i18n huérfanas y código muerto retirado en JS), renderizado lazy por viewport para vistas fuera de pantalla (>2x–10x en toques), scroll 100 % libre de render/layout, caché de respuestas IA y normas permanentes de velocidad en AGENTS.md.
    v92 · Antigravity · Rendimiento medido >2x sobre v91: arranque rápido sin re-validar historial en la misma revisión, render incremental por firma de datos con traducción EN acotada a secciones modificadas, ventana rodante de 7 días en 1 sola pasada, scroll sin lecturas de layout (caché geométrica), detalles semanales bajo demanda, compresión de fotos acelerada por hardware y prompt de IA un 50 % más compacto.
    v91 · Antigravity · Rendimiento 2x (SW Cache-First para assets versionados, memoización de dayRow/goalsFor, snapshot diferido en change(), scroll sin layout thrashing, SVG cacheado y animación sin disparos de MutationObserver), IA de fotos 2x más rápida y clasificación nutricional completa (25 vitaminas/minerales), blindaje de sincronización E2EE y ciberseguridad en Worker, y nueva landing móvil interactiva de alta conversión.
@@ -148,7 +149,7 @@ function optLine(k,goal,unit){
   return 'Meta '+fmt(z.goal,2)+u+src;
 }
 function optRefHTML(k,goal,unit){const z=optInfo(k,goal);return '<p class="progress-note"><b>'+esc(optLine(k,goal,unit))+'.</b> '+esc(z.ref)+'</p>';}
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v93', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v94', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -1706,19 +1707,24 @@ async function askDrawerAI(rawQuestion){
   drawerChatHistory.push(placeholder);
   renderDrawerChat();
   drawerChatCtl=new AbortController();
-  const timer=setTimeout(()=>drawerChatCtl?.abort(),55000);
+  let timedOut=false,gotChunk=false,stepLabel='',t0=Date.now();
+  const paintPending=txt=>{placeholder.text=txt;const el=$('bp-chat-log')?.lastElementChild;if(el&&el.classList.contains('ai')){el.textContent=txt;$('bp-chat-log').scrollTop=$('bp-chat-log').scrollHeight;}};
+  const waitTick=setInterval(()=>{if(gotChunk)return;const s=Math.floor((Date.now()-t0)/1000);if(s>=4)paintPending((stepLabel||'Pensando…')+' ('+s+' s)');},1000);
+  const timer=setTimeout(()=>{timedOut=true;drawerChatCtl?.abort();},120000);
   if($('bp-chat-send'))$('bp-chat-send').hidden=true;
   if($('bp-chat-cancel'))$('bp-chat-cancel').hidden=false;
   try{
     const prof=aiTaskProfile('chat');let lastS=0;
-    const onChunk=txt=>{placeholder.text=txt;const now=Date.now();if(now-lastS<70)return;lastS=now;const el=$('bp-chat-log')?.lastElementChild;if(el&&el.classList.contains('ai')){el.textContent=txt;$('bp-chat-log').scrollTop=$('bp-chat-log').scrollHeight;}};
-    const res=await requestAI(buildDrawerChatPrompt(q),null,drawerChatCtl.signal,prof.modelHint,null,{think:prof.think,temp:0.4,onChunk});
+    const onChunk=txt=>{if(!gotChunk){gotChunk=true;clearInterval(waitTick);}placeholder.text=txt;const now=Date.now();if(now-lastS<70)return;lastS=now;const el=$('bp-chat-log')?.lastElementChild;if(el&&el.classList.contains('ai')){el.textContent=txt;$('bp-chat-log').scrollTop=$('bp-chat-log').scrollHeight;}};
+    const onStep=(m,i)=>{if(i>0&&!gotChunk){stepLabel='Probando '+m+'…';paintPending(stepLabel);}};
+    const res=await requestAI(buildDrawerChatPrompt(q),null,drawerChatCtl.signal,prof.modelHint,onStep,{think:prof.think,temp:0.4,onChunk,firstMs:45000,maxTokens:4096});
     placeholder.text=String(typeof res==='string'?res:JSON.stringify(res)).trim()||'Sin respuesta.';
     placeholder.pending=false;
   }catch(e){
-    placeholder.text=e.name==='AbortError'?'Consulta cancelada.':'No se pudo responder: '+e.message;
+    placeholder.text=e.name==='AbortError'?(timedOut?'La IA tardó demasiado en responder (120 s). Prueba de nuevo en un momento.':'Consulta cancelada.'):'No se pudo responder: '+e.message;
     placeholder.pending=false;
   }finally{
+    clearInterval(waitTick);
     clearTimeout(timer);
     drawerChatCtl=null;
     if($('bp-chat-send'))$('bp-chat-send').hidden=false;
@@ -3382,6 +3388,7 @@ async function callGemini(model,key,prompt,img,signal,opts={}){
   const gc={},tl=geminiThinkLevel(model,wantThink);
   if(tl)gc.thinkingConfig={thinkingLevel:tl};
   if(typeof temp==='number'&&Number.isFinite(temp)&&supportsGeminiTemp(model))gc.temperature=temp;
+  if(typeof o.maxTokens==='number'&&o.maxTokens>0)gc.maxOutputTokens=o.maxTokens;
   if(img&&o.mediaRes)gc.mediaResolution=o.mediaRes;
   if(o.jsonSchema){gc.responseMimeType='application/json';gc.responseJsonSchema=o.jsonSchema;}
   if(Object.keys(gc).length)body.generationConfig=gc;
@@ -3451,7 +3458,7 @@ async function callChat(mode,model,key,prompt,img,signal,opts={}){
     const content=[];
     if(img)content.push({type:'image',source:{type:'base64',media_type:img.mimeType,data:img.data}});
     content.push({type:'text',text:prompt});
-    body={model,max_tokens:4096,messages:[{role:'user',content}]};
+    body={model,max_tokens:typeof opts?.maxTokens==='number'&&opts.maxTokens>4096?opts.maxTokens:4096,messages:[{role:'user',content}]};
     if(opts?.sys)body.system=opts.sys;
     if(temp!=null)body.temperature=temp;
     if(useSSE)body.stream=true;
@@ -3461,6 +3468,7 @@ async function callChat(mode,model,key,prompt,img,signal,opts={}){
     if(opts?.sys)msgs.push({role:'system',content:opts.sys});
     msgs.push({role:'user',content});
     body={model,messages:msgs};
+    if(typeof opts?.maxTokens==='number'&&opts.maxTokens>0)body.max_tokens=opts.maxTokens;
     if(temp!=null&&!/^(o1|o3|o4|gpt-5)/i.test(model))body.temperature=temp;
     if(opts?.jsonMode)body.response_format={type:'json_object'};
     if(useSSE)body.stream=true;
@@ -3587,14 +3595,15 @@ async function requestAI(prompt,img,signal,modelOverride='',onStep=null,opts={})
   pingAnalytics({event:'ai',ai:mode});
   const gem=mode==='direct',baseChain=!gem?[model,model,model]:[...new Set([model,'gemini-3.8-flash','gemini-3.5-flash-lite','gemini-4-hydrogen'])].slice(0,3);
   const chain=baseChain.length<3?[...baseChain,...Array(3-baseChain.length).fill(baseChain[baseChain.length-1])]:baseChain;
-  const firstMs=img?11000:7500;
+  const firstMs=Number(opts.firstMs)>0?Number(opts.firstMs):(img?35000:28000);
   let last;
   for(let i=0;i<chain.length;i++){
-    const m=chain[i],ctl=new AbortController(),stop=()=>ctl.abort();let slow=false;
+    const m=chain[i],ctl=new AbortController(),stop=()=>ctl.abort();let slow=false,gotChunk=false;
     if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
     signal?.addEventListener('abort',stop);
-    const t=i<chain.length-1?setTimeout(()=>{slow=true;ctl.abort();},firstMs):null;
-    try{onStep?.(m,i);return storeCache(gem?await callGemini(m,key,prompt,img,ctl.signal,opts):await callChat(mode,m,key,prompt,img,ctl.signal,opts));}
+    const t=i<chain.length-1?setTimeout(()=>{if(!gotChunk){slow=true;ctl.abort();}},firstMs):null;
+    const callOpts=typeof opts.onChunk==='function'?{...opts,onChunk:txt=>{if(!gotChunk){gotChunk=true;clearTimeout(t);}opts.onChunk(txt);}}:opts;
+    try{onStep?.(m,i);return storeCache(gem?await callGemini(m,key,prompt,img,ctl.signal,callOpts):await callChat(mode,m,key,prompt,img,ctl.signal,callOpts));}
     catch(e){
       if(signal?.aborted)throw e;
       last=slow?aiError('«'+m+'» tardó más de '+firstMs/1000+' s'):e;
