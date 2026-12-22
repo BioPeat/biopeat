@@ -758,8 +758,8 @@ body.bp-light .ring-bg{stroke:#e2e8f0!important}
 body.bp-light .rb,body.bp-light .si-bar,body.bp-light .gp-rt-bar,body.bp-light .portion-track,body.bp-light .lv0{background:#e2e8f0!important}
 body.bp-light .rb-you{background:#0f172a;border-color:#ffffff}
 body.bp-light input:not([type=checkbox]):not([type=range]),body.bp-light select,body.bp-light textarea,body.bp-light .segmented,body.bp-light .gp-seg{background:#f1f5f9!important;border-color:#cbd5e1!important;color:#0f172a!important}
-body.bp-light .segmented button,body.bp-light .gp-seg button{color:#475569}
-body.bp-light .btn-slate,body.bp-light .filter-pill,body.bp-light .week-micro-filter button,body.bp-light .bp-chip,body.bp-light .wd,body.bp-light .gp-chartwrap,body.bp-light .spark{background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important}
+body.bp-light .segmented button:not([aria-pressed=true]),body.bp-light .gp-seg button:not([aria-pressed=true]){color:#475569}
+body.bp-light .btn-slate,body.bp-light .filter-pill:not(.active),body.bp-light .week-micro-filter button:not([aria-pressed=true]),body.bp-light .bp-chip,body.bp-light .wd,body.bp-light .gp-chartwrap,body.bp-light .spark{background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important}
 body.bp-light .ghost{color:#334155!important;border-color:#cbd5e1!important}
 body.bp-light dialog,body.bp-light .modal-head,body.bp-light .bp-drawer,body.bp-light .bp-drawer-chat,body.bp-light .bp-wiz-steps,body.bp-light .bp-wiz-foot{background:#ffffff!important;color:#0f172a!important;border-color:#e2e8f0!important}
 body.bp-light .toast{background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;box-shadow:0 8px 24px #0f172a22!important}
