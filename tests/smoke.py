@@ -528,6 +528,9 @@ async def browser_checks(part):
             ok('La guía se recorre hasta el final y se cierra') if not await ev("$('modal').open") else fail('La guía no se cierra al terminar')
             await ev("$('nav-more').click()")
             hub = await ev("[...document.querySelectorAll('#nav-tray [data-hub]')].map(b=>b.dataset.hub)")
+            await ev("document.querySelector('#nav-tray [data-hub=\"@profiles\"]').click()"); await pg.wait_for_timeout(350)
+            hub += [n for n, i in (('@report', 'bp-acc-export'), ('@backup', 'bp-drawer-backup'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
+            await ev("toggleLeftDrawer(false)"); await pg.wait_for_timeout(300); await ev("$('nav-more').click()")
             reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view]')].map(b=>b.dataset.view)"))
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods', '@cal'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
             await ev("document.querySelector('#nav-tray [data-hub=micros]').click()"); await pg.wait_for_timeout(100)

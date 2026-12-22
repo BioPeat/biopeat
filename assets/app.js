@@ -556,7 +556,6 @@ function syncThemeUI(){
   const icoSvg=light?MOON_SVG:SUN_SVG;
   if($('bp-theme-btn')){$('bp-theme-btn').innerHTML=icoSvg+'<span class="sr-only">'+nextTxt+'</span>';$('bp-theme-btn').setAttribute('aria-label',switchTxt);}
   if($('bp-top-theme')){$('bp-top-theme').innerHTML=icoSvg;$('bp-top-theme').setAttribute('aria-label',switchTxt);}
-  if($('bp-drawer-theme'))$('bp-drawer-theme').innerHTML='<span class="bp-acc-ico">'+icoSvg+'</span><span class="bp-acc-txt"><b>'+curTxt+'</b></span><em>'+switchTxt+'</em>';
 }
 syncThemeUI();
 function syncLogoTheme(){
@@ -681,9 +680,8 @@ function renderCoach(){
   if(coachAI.date===date&&coachAI.text)html+='<div class="coach-ai-out"><button type="button" class="coach-ai-close" id="coach-ai-close" aria-label="Cerrar sugerencia">×</button><span class="coach-ai-txt">'+esc(coachAI.text)+'</span></div>';
   box.innerHTML=html;
 }
-let mealGroups=[],logOpen='';
-/* Momentos de comida: un color y un dibujo para cada uno, iguales en toda la app. */
-const MEAL_COL={Desayuno:'#f2c765','Media mañana':'#d8a06a',Comida:'#c08a8f',Merienda:'#9488bd',Cena:'#6a90cc','Intra / Partido':'#62b3ad'};
+let logOpen='';
+/* Momentos de comida: un dibujo para cada uno, igual en toda la app. */
 const MEAL_ICO={
   Desayuno:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v4M5 10l2 2M19 10l-2 2"/>',
   'Media mañana':'<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2 2 0 0 1 0 4H16M8 4v2M12 4v2"/>',
@@ -754,8 +752,8 @@ function ratioBar(i,big=false){
   const pos=v=>Math.max(0,Math.min(100,(v-i.min)/(i.max-i.min)*100)),z=ratioZones(i);
   const near=z.near.map(([a,b])=>'<i class="rb-near" style="left:'+pos(a)+'%;width:'+Math.max(0,pos(b)-pos(a))+'%"></i>').join('');
   const marks=[i.zone[0],i.zone[1]].filter(v=>v>i.min&&v<i.max).map(v=>'<b class="rb-goal" style="left:'+pos(v)+'%"></b>').join('');
-  const you=i.v!=null?'<b class="rb-you" style="left:'+pos(i.v)+'%"><span>Tú</span></b>':'';
-  const ends=RATIO_ENDS[i.key]?'<div class="rb-ends"><span>'+RATIO_ENDS[i.key][0]+'</span><span>'+RATIO_ENDS[i.key][1]+'</span></div>':'';
+  const you=i.v!=null?'<b class="rb-you" style="left:'+pos(i.v)+'%">'+(big?'<span>Tú</span>':'')+'</b>':'';
+  const ends=big&&RATIO_ENDS[i.key]?'<div class="rb-ends"><span>'+RATIO_ENDS[i.key][0]+'</span><span>'+RATIO_ENDS[i.key][1]+'</span></div>':'';
   return '<div class="rb'+(big?' big':'')+'">'+near+'<i class="rb-zone" style="left:'+pos(i.zone[0])+'%;width:'+(pos(i.zone[1])-pos(i.zone[0]))+'%"></i>'+marks+you+'</div>'+ends;
 }
 function ratioNeedBase(i,t=totals()){
@@ -843,15 +841,18 @@ function hasZncuSupp(d=day()){
 function renderRatios(){
   const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
   const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
+  const count={ok:0,near:0,warn:0};
   $('ratio-summary').innerHTML=['ca','pufa','c','ad','zncu'].map(k=>{
     const i=ratioInfo(k,t),tone=ratioTone(i),n=ratioNeed(i,t),dot={ok:'✓',near:'≈',warn:'!',none:'·'}[tone];
+    if(tone in count)count[tone]++;
     /* Solo la frase útil: cuánto falta o cuánto sobra. El porqué, al tocar. */
     const amt=tone==='ok'?'':(n.amt.match(/Faltan un[oa]s [^;(]*?(?= para llegar|;| \(|\.(?:\s|$))|[\d.,]+ g por encima de tu máximo/)||[''])[0];
     return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
-      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(i.name)+'</b><strong>'+esc(i.label)+'</strong></span><span class="rg-meta">Meta <b>'+esc(ratioZones(i).goal)+'</b></span>'
-      +ratioBar(i)+(tone==='ok'||tone==='none'?'':'<span class="rg-need">'+esc(amt||n.head)+'</span>')+'</button>'
-      +(k==='zncu'?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
+      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(i.name)+'</b><strong>'+esc(i.label)+'</strong></span>'+ratioBar(i)
+      +'<span class="rg-f"><span class="rg-need">'+(tone==='none'?'':tone==='ok'?'En tu zona':esc(amt||n.head))+'</span><span class="rg-meta">Meta <b>'+esc(ratioZones(i).goal)+'</b></span></span></button>'
+      +(k==='zncu'&&(zn||cfg.cu>0||!(i.v>12))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
   }).join('');
+  $('ratio-count').innerHTML=[['ok','✓','bien'],['near','≈','casi'],['warn','!','por ajustar']].map(([k,s,n])=>count[k]?'<span class="'+k+'" aria-label="'+count[k]+' '+n+'">'+s+' '+count[k]+'</span>':'').join('');
 }
 function cleanGoals(o,fallback){
   const r={};
@@ -898,7 +899,7 @@ function drawMeals(){
   const a=foodEntries(date),y=foodEntries(shift(date,-1)),main=['Desayuno','Media mañana','Comida','Merienda','Cena'],groups=[...new Set([...main,...a.map(e=>e.meal)])],total=totals(a).all.kcal||0;
   $('bp-meals').innerHTML=groups.map(g=>{
     const rows=a.filter(e=>e.meal===g),yr=rows.length?[]:y.filter(e=>e.meal===g),q=esc(g);
-    if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'"><b>'+q+'</b><small>Sin registrar</small></button>'
+    if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'"><b>'+q+'</b><small class="add">+ Añadir</small></button>'
       +(yr.length?'<button class="yesterday" type="button" data-yesterday="'+q+'">Igual que ayer · '+fmt(totals(yr).all.kcal)+' kcal</button>':'')+'</div>';
     const n=totals(rows).all;
     return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><strong>'+fmt(n.kcal)+' <small>kcal</small></strong>'
