@@ -178,6 +178,22 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .lab{text-align:center;color:#fff;min-height:62px;padding-top:4px}
 .lab b{display:block;font:800 27px/1.1 var(--disp);letter-spacing:-.02em;color:var(--gold-hi)}
 
+/* Miniatura del vídeo y vídeo a pantalla completa */
+.go{display:flex;align-items:center}.acts{flex:1;min-width:0}.acts button{padding-left:12px;padding-right:12px;white-space:nowrap}
+.mini{position:relative;flex:none;display:block;width:82px;height:120px;margin-left:16px;border-radius:20px;overflow:hidden;background:#0d1729;box-shadow:0 0 0 3px #fff;transition:transform .14s ease-out;-webkit-tap-highlight-color:transparent}
+.mini:active{transform:scale(.96)}
+.mini video{display:block;width:100%;height:100%;object-fit:cover}
+.mini svg{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px}
+.dock{display:flex}.dv{position:relative;flex:none;width:52px;height:52px;margin-left:10px;border-radius:26px;overflow:hidden;background:#0d1729 url(assets/web/mini.webp?v=98) center/cover}
+.dv svg{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px}
+.full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050a15;padding:10px 14px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.full .fv{position:relative;flex:1;min-height:0;width:100%}
+.full video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.full .tap{position:absolute;top:0;left:0;width:100%;height:100%}.full .tap:focus-visible{outline-offset:-4px}
+.full .tap svg{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;opacity:0;transition:opacity .2s}.full .tap.off svg{opacity:1}
+.full .bye{position:absolute;top:0;right:0;z-index:2;width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:30px;line-height:46px}
+.full .ln{width:100%;max-width:440px;height:4px;margin:10px 0 12px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}.full .ln i{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 0;transition:transform .25s linear}
+.full .cta{width:100%;max-width:440px;flex:none;background:var(--gold);color:var(--ink)}
 /* Vídeo */
 .reel{background:var(--night);color:#fff;padding:64px 0 8px}
 .reel .sub{color:var(--mist);margin-top:14px;font-size:18px}
@@ -269,10 +285,10 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 
 @media(max-width:359px){.phone{width:292px;margin-left:-146px}.cap h2{font-size:27px}.cap p{font-size:15px}.lead{font-size:17px}.tag{font-size:12px}.gap button{font-size:13px;padding:0 8px}.gap .r span b{font-size:14px}.gap .r span em{margin-left:4px;font-size:13px}}
 @media(max-height:660px) and (max-width:959px){.mac{display:none}.pns{margin-top:11px}.plate{height:200px}.caps{top:66px}.phone{top:196px}.stars{top:176px}.hint{display:none}.lead{font-size:16px;margin-top:10px}.go{margin-top:14px}}
-@media(min-width:600px){.cta{width:auto}.alt{display:inline-block;margin-left:20px}.dock .cta,.card .cta{width:100%}.fx{grid-template-columns:repeat(4,1fr)}.fx [aria-expanded="true"]{grid-column:span 2}.caps{text-align:center}.cap p{margin-left:auto;margin-right:auto}.hero{text-align:center}.hero .lead{margin-left:auto;margin-right:auto}.card{border-radius:30px;margin-bottom:24px}}
+@media(min-width:600px){.go{justify-content:center}.acts{flex:none}.acts button{padding:0 30px}.mini{margin-left:28px}.cta{width:auto}.alt{display:inline-block;margin-left:20px}.dock .cta,.card .cta{width:100%}.fx{grid-template-columns:repeat(4,1fr)}.fx [aria-expanded="true"]{grid-column:span 2}.caps{text-align:center}.cap p{margin-left:auto;margin-right:auto}.hero{text-align:center}.hero .lead{margin-left:auto;margin-right:auto}.card{border-radius:30px;margin-bottom:24px}}
 @media(min-width:960px){
   :root{--gut:48px}
-  .hero{text-align:left;height:100vh;display:flex;flex-direction:column}.hero .lead{margin-left:0;font-size:21px;margin-top:22px}
+  .go{justify-content:flex-start}.hero{text-align:left;height:100vh;display:flex;flex-direction:column}.hero .lead{margin-left:0;font-size:21px;margin-top:22px}
   .hero .w{width:100%}.pitch{margin:auto;padding-bottom:12vh}.pitch>*{max-width:560px}
   h1{font-size:clamp(76px,7.6vw,112px)}.go{margin-top:30px}
   .caps{top:0;bottom:0;text-align:left;max-width:1160px;margin:0 auto}
@@ -306,12 +322,12 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <nav class="arc" id="arc"><svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M8 54Q50 -14 92 54"/></svg></nav>
 
   <div class="hero" id="hero"><div class="w">
-    <div class="bar"><span class="brand"><img src="icon-192.png?v=97" alt="" width="38" height="38">BioPeat</span><button type="button" class="lang" id="lang-btn">EN</button></div>
+    <div class="bar"><span class="brand"><img src="icon-192.png?v=98" alt="" width="38" height="38">BioPeat</span><button type="button" class="lang" id="lang-btn">EN</button></div>
   </div><div class="w pitch">
     <h1><span data-lang="es">Mira qué le falta a tu día</span><span data-lang="en">See what your day is missing</span></h1>
     <p class="lead"><span data-lang="es">Apunta lo que comes con una foto o una frase. BioPeat suma calorías, macros y 25 vitaminas y minerales, y te dice qué comer para completarlos.</span><span data-lang="en">Log what you eat with a photo or a sentence. BioPeat adds up calories, macros and 25 vitamins and minerals, and tells you what to eat to complete them.</span></p>
-    <div class="go"><button type="button" class="cta" id="install" data-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
-    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a></div>
+    <div class="go"><div class="acts"><button type="button" class="cta" id="install" data-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
+    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a></div><a class="mini" id="mini" href="#video" data-video aria-label="Ver el vídeo de 35 segundos"><video id="mini-v" muted loop playsinline webkit-playsinline preload="none" poster="assets/web/mini.webp?v=98" src="assets/web/mini.mp4?v=98" tabindex="-1" aria-hidden="true"></video><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
   </div></div>
   <div class="hint" id="hint" aria-hidden="true"><span><span data-lang="es" style="padding:0">Baja y pasa un día con ella</span><span data-lang="en" style="padding:0">Scroll and spend a day with it</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></div>
 
@@ -353,7 +369,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 <section class="reel" id="video"><div class="w">
   <div class="hd"><h2 class="rv"><span data-lang="es">Mírala en 35 segundos</span><span data-lang="en">See it in 35 seconds</span></h2>
   <p class="sub"><span data-lang="es">Toca un momento para ir directo a él.</span><span data-lang="en">Tap a moment to jump right to it.</span></p></div>
-  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=97" width="720" height="1280" src="assets/web/demo-es.mp4?v=97"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
+  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=98" width="720" height="1280" src="assets/web/demo-es.mp4?v=98"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
   <div class="chap" id="chap"><button type="button" data-t="2.3" aria-pressed="false"><span data-lang="es">Escribir</span><span data-lang="en">Typing</span></button><button type="button" data-t="8.7" aria-pressed="false"><span data-lang="es">Foto</span><span data-lang="en">Photo</span></button><button type="button" data-t="14.3" aria-pressed="false"><span data-lang="es">25 nutrientes</span><span data-lang="en">25 nutrients</span></button><button type="button" data-t="18.5" aria-pressed="false"><span data-lang="es">Qué comer</span><span data-lang="en">What to eat</span></button><button type="button" data-t="23.3" aria-pressed="false"><span data-lang="es">Semana</span><span data-lang="en">Week</span></button><button type="button" data-t="26.4" aria-pressed="false"><span data-lang="es">Entrenos</span><span data-lang="en">Workouts</span></button></div>
 </div></section>
 
@@ -409,7 +425,13 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a>
 </nav></div></footer>
 
-<div class="dock" id="mob-bar"><button type="button" class="cta" id="mob-install" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button></div>
+<div class="dock" id="mob-bar"><button type="button" class="cta" id="mob-install" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button><a class="dv" id="dock-v" href="#video" data-video aria-label="Ver el vídeo de 35 segundos"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
+
+<div class="full" id="full" role="dialog" aria-modal="true" aria-label="Vídeo de BioPeat" hidden>
+  <div class="fv"><video id="full-v" muted playsinline webkit-playsinline preload="none"></video><button type="button" class="tap" id="full-t"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><button type="button" class="bye" id="full-x" aria-label="Cerrar">×</button></div>
+  <div class="ln"><i id="full-l"></i></div>
+  <button type="button" class="cta" id="full-i" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
+</div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden><div class="card">
   <button type="button" class="x" id="sh-x" aria-label="Cerrar">×</button>
@@ -724,15 +746,48 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     face();
     reel=function(){
       var s='assets/web/demo-'+(es()?'es':'en');v.setAttribute('aria-label',L(['Vídeo de BioPeat en uso, sin sonido','BioPeat in use, silent video']));
-      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=97';v.src=s+'.mp4?v=97';now=-1;mark();if(seen&&!held)play();}
+      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=98';v.src=s+'.mp4?v=98';now=-1;mark();if(seen&&!held)play();}
       face();
     };
+  })();
+
+  /* ---- Miniatura de la portada: se mueve sola y abre el vídeo a pantalla completa ---- */
+  (function(){
+    var f=$('full'),b=$('full-v'),t=$('full-t'),m=$('mini-v'),ln=$('full-l'),from=null,pushed=false;
+    var lite=calm||!!(navigator.connection&&navigator.connection.saveData);
+    function go(v){var p;try{if(v.error)v.load();p=v.play();}catch(e){}if(p&&p.catch)p.catch(face);}
+    function face(){t.className='tap'+(b.paused?' off':'');t.setAttribute('aria-label',b.paused?L(['Ver el vídeo','Play the video']):L(['Parar el vídeo','Pause the video']));}
+    function shut(){if(f.hidden)return;b.pause();f.hidden=true;D.body.style.overflow='';if(from)from.focus();if(!lite)go(m);}
+    function bye(){shut();if(pushed){pushed=false;history.back();}}
+    function open(e){
+      e.preventDefault();from=this;$('vid').pause();m.pause();
+      var s=$('vid').getAttribute('src');if(b.getAttribute('src')!==s)b.src=s;
+      try{b.currentTime=0;}catch(x){}
+      b.muted=true;f.hidden=false;D.body.style.overflow='hidden';$('full-x').focus();go(b);face();
+      try{history.pushState({video:1},'');pushed=true;}catch(x){}
+    }
+    all('[data-video]').forEach(function(a){a.addEventListener('click',open);});
+    ['play','pause','ended'].forEach(function(e){b.addEventListener(e,face);});
+    b.addEventListener('timeupdate',function(){ln.style.transform='scaleX('+(b.duration?b.currentTime/b.duration:0)+')';});
+    t.addEventListener('click',function(){if(b.paused)go(b);else b.pause();});
+    $('full-x').addEventListener('click',bye);
+    $('full-i').addEventListener('click',function(){pushed=false;shut();});
+    window.addEventListener('popstate',function(){pushed=false;shut();});
+    D.addEventListener('keydown',function(e){
+      if(f.hidden)return;if(e.key==='Escape')bye();
+      if(e.key==='Tab'){var o=[$('full-x'),t,$('full-i')],i=o.indexOf(D.activeElement);e.preventDefault();o[(i+(e.shiftKey?2:1)+(i<0?1:0))%3].focus();}
+    });
+    if(!lite){
+      var on=true,ready=false,run=function(){if(ready&&on&&f.hidden)go(m);else m.pause();};
+      if('IntersectionObserver' in window)new IntersectionObserver(function(e){on=e[e.length-1].isIntersecting;run();}).observe(m);
+      var st=function(){ready=true;run();};if(D.readyState==='complete')st();else window.addEventListener('load',st);
+    }
   })();
 
   /* ---- Idioma ---- */
   function paint(){
     D.title=L(['BioPeat · Mira qué le falta a tu día','BioPeat · See what your day is missing']);
-    $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));$('sh-x').setAttribute('aria-label',L(['Cerrar','Close']));
+    $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));$('sh-x').setAttribute('aria-label',L(['Cerrar','Close']));$('full-x').setAttribute('aria-label',L(['Cerrar','Close']));[$('mini'),$('dock-v')].forEach(function(a){a.setAttribute('aria-label',L(['Ver el vídeo de 35 segundos','Watch the 35-second video']));});$('full').setAttribute('aria-label',L(['Vídeo de BioPeat','BioPeat video']));
     $('inapp-txt').textContent=iOS?L(['Para instalarla, ábrela en Safari.','To install it, open it in Safari.']):L(['Para instalarla, ábrela en Chrome.','To install it, open it in Chrome.']);
     drawStatic();enter(S0.cur);bal();days();sup(1);fx();drawOS();label();reel();measure();
   }
