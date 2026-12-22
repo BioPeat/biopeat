@@ -2,7 +2,7 @@
 
 **Versión actual: v94** (revisión de datos 27)
 
-Documento maestro. Lo lee la IA que programa BioPeat (Gemini «BioPeat Dev» o Claude). Los cambios se entregan en bloques `@@@` y los aplica y prueba `actualizar.html`. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
+Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
 ## 0. App pública (desde v56)
 - **BioPeat la usa cualquiera.** Diego es el creador y el usuario principal, pero **nada suyo está en el código** (desde v58): ni su pauta, ni su desayuno o batido, ni su plan de macros, ni sus nombres de días. Todo eso vive solo en sus datos guardados y se describe en los apartados 1-4 para que la IA lo conozca. Un usuario nuevo: un usuario nuevo empieza con `defaults()` genérico (sin pauta, sin desayuno ni batido fijos, metas genéricas, sin Nesquik ni Haribo) y el **asistente** lo configura (bienvenida, ayuda en cada paso y sugerencias de suplementos de `SUPP_CATALOG`). Al terminar sale la **guía de uso** (`TOUR`, siempre en Más → Guía de uso).

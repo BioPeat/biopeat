@@ -1,6 +1,6 @@
 # AGENTS.md · Reglas para la IA que programa BioPeat
 
-Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev». Escribe siempre en **español de España**, claro y corto. Diego no programa: nunca le pidas que edite código a mano; él solo copia y pega.
+Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de España**, claro y corto. Diego no programa: edita tú los archivos, nunca le pidas que edite, copie o pegue código.
 
 ## 0. Cómo funciona el flujo
 1. Los cambios se desarrollan directamente sobre el repositorio modular (`index.html`, `assets/*`, `cloudflare/worker.js`) o mediante traspasos ZIP de **Puente IA** (`biopeat.github.io/puente-ia/`).
@@ -12,10 +12,9 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - La app usa arquitectura modular (`assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`); `actualizar.html` fue retirado en v81. No crees archivos innecesarios.
 
 ## 2. Cómo editar
-- Entrega los cambios como bloques `@@@ BUSCAR n` / `@@@ CAMBIAR POR` / `@@@ FIN`. El texto de BUSCAR se copia **literalmente** del archivo y debe aparecer **exactamente una vez**. `actualizar.html` rechaza cualquier bloque que no cumpla esto.
 - Cambios centrados en la tarea. No reescribas ni «limpies» partes que no te han pedido.
-- Cada función se define **una sola vez**. Si cambias una función, sustitúyela **en su sitio**; no la dupliques ni la «envuelvas» (`x=function…`, `window.x=…`, `const origX=x`). **Nunca añadas otro `<script>` ni otro `<style>` al final del archivo**: todo va dentro del `<script id="app">` y del `<style>` principal. La v54 lo hizo así y el perfil de mujer volvía a hombre al recargar; `smoke.py` ahora lo rechaza.
-- **Para que no falle la comprobación:** prefiere añadir código en funciones nuevas y enganchar con el cambio más pequeño posible; líneas cortas (<150 caracteres); **sin plantillas con backticks anidadas** dentro de `${}` (construye cada trozo en una variable y únelos con `+`); en BUSCAR usa un fragmento corto y único (≤120 caracteres) aunque la línea sea larguísima; antes de entregar cuenta que ( ) { } [ ] comillas y backticks están cerrados.
+- Cada función se define **una sola vez**. Si cambias una función, sustitúyela **en su sitio**; no la dupliques ni la «envuelvas» (`x=function…`, `window.x=…`, `const origX=x`). **Nunca añadas otro `<script>` ni otro `<style>` al final del archivo**: el código va en `assets/app.js` y los estilos en `assets/styles.css`. La v54 lo hizo así y el perfil de mujer volvía a hombre al recargar; `smoke.py` ahora lo rechaza.
+- Prefiere añadir código en funciones nuevas y enganchar con el cambio más pequeño posible; líneas cortas (<150 caracteres); **sin plantillas con backticks anidadas** dentro de `${}` (construye cada trozo en una variable y únelos con `+`).
 
 ## 3. Reglas del código (su incumplimiento rompió v30-v32)
 - **Metas del día:** usa siempre `targetFor(fecha)`, `dayGoal()` o `goalsFor(fecha)`. **Nunca** guardes metas calculadas dentro de `state.days[fecha]`. El único ajuste por día permitido es `state.days[fecha].macroGoals = {p, f, kcal?}`.
@@ -25,7 +24,7 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - **Perfiles:** el sexo está en `state.profile.sex` (`getSex()`, `isFemale()`); objetivo, semana, desayuno y batido en `state.v54` (`profV()`, limpiado por `cleanV54()` en `migrate()`). Lo de mujer va en `OPT_FEMALE`, `NEW_PROFILE_MICRO` y `femaleWhy()`, siempre con fuente. El asistente es `wizOpen({mode})` + `wizHTML()` + `wizCommit()`; repinta con `wizPaint()` sin mover la ventana. Para guardar el perfil usa `state.profile={...state.profile,...cambios}` (nunca sustituyas el objeto entero: se perdería el sexo).
 - **Clics:** registra manejadores con `onClick(fn)` y atributos `data-*`; nada de `onclick="..."` en el HTML ni `alert()` (usa `toast()`).
 - **Ventanas:** usa `modal(título, html)`. No toques `history` por tu cuenta.
-- **Estilos:** reutiliza las variables de `:root`. Para estilos nuevos, añade un bloque al final del `<style>` con un comentario `/* vNN: qué es */` usando BUSCAR `</style><!--FIN-CSS-->` y poniendo tu CSS delante (esa línea existe también en el archivo ligero).
+- **Estilos:** reutiliza las variables de `:root` y edita `assets/styles.css` siguiendo el apartado de rendimiento (sustituir la regla, no apilar otra encima).
 - **Reutiliza las piezas que ya existen:** `ratioInfo()`/`ratioFixes()` (equilibrios con porqué y cómo), `dayCard(fecha)` (ficha de un día), `monthStats()`/`sparkline()` (tendencias), `macroTone(%)` (colores), `aggregate()`/`weekSummary()` (semana).
 - **IA:** llama siempre a `requestAI()` (vale para Gemini, ChatGPT, Claude, OpenRouter y compatibles). No cambies `callGemini()`, `callChat()`, `AI_PROVIDERS`, el modelo ni el formato `BIOPEAT:` sin que la tarea lo pida. Nunca pongas claves en el código ni textos que digan que solo vale Gemini.
 - **Gimnasio:** las columnas que se reconocen están en `MAP` (alias por orden de prioridad) y las apps en `GYM_APPS`. Para soportar otra app, añade sus cabeceras ahí; no escribas otro importador.
@@ -43,16 +42,11 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 
 ## 5. En cada cambio (obligatorio)
 1. **Versión:** sube `APP_VERSION` exactamente una unidad (`'v37'` → `'v38'`).
-2. **Registro de cambios del script:** en el comentario inicial de `<script id="app">`, añade arriba una línea `   vNN · Gemini · resumen` (o `Claude`), con 3 espacios delante.
+2. **Registro de cambios del script:** en el comentario inicial de `assets/app.js`, añade arriba una línea `vNN · <tu nombre> · resumen` con la misma sangría que las demás.
 3. **Datos:** nunca cambies `STORE`, `migrate()`, `render()`, `storableState()` ni las claves guardadas. Si cambias la forma de los datos: `upgradeToNN(s,o)` + llamada en `migrate()` + sube `APP_REVISION`.
-4. **Respuesta:** «Qué voy a cambiar» (2-5 viñetas) → bloques `@@@` → «Cómo probarlo en el móvil» (1-3 pasos) → «Copia el bloque de código y pégalo en actualizar.html (Paso 2).» Los bloques `@@@` van dentro de **un único bloque de código** para que al copiar no se estropee nada.
+4. **Respuesta:** qué ha cambiado (2-5 viñetas) y cómo probarlo en el móvil (1-3 pasos).
 
-## 6. Tamaño de cada respuesta (Gemini corta las respuestas largas)
-- Como máximo **10 bloques y unas 200 líneas** por respuesta. En BUSCAR, fragmentos cortos (80-120 caracteres).
-- Si el cambio es más grande, **divídelo en partes**. Termina cada una con «PARTE 1 de N. Aplícala, pulsa "Aplicar la siguiente parte encima" y escríbeme SIGUIENTE». Solo la parte 1 sube `APP_VERSION` y añade la línea del Registro (que describe el cambio entero). Las demás no tocan la versión.
-- Nada de explicaciones largas: 2-5 viñetas, los bloques y cómo probarlo.
-
-## 7. App pública (desde v56)
+## 6. App pública (desde v56)
 - La usa cualquiera. **Nunca pongas datos de Diego en el código** (pauta, desayuno, plan de macros, nombres de días, contexto). `defaults()` es un usuario genérico; el asistente lo configura. Lo de Diego vive solo en sus datos guardados y en CONTEXTO_BIOPEAT.md.
 - **Más** (`HUB`) y el **menú lateral** no repiten funciones: Más = secciones de uso diario; menú = perfiles, informe, sugerencias y el chat de IA fijo abajo.
 - **Comparar nutrientes:** `REF_TABLE` (UE y EE. UU. por sexo) y `refMode`; nunca cambian las metas del usuario.
@@ -62,15 +56,15 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - Iconos: usa `ico(nombre)` (tabla `ICON`, iconos de línea). No uses emojis como iconos principales.
 - La guía de uso es `TOUR` (`showTour(i)`). Si añades una función importante, añade una línea a la guía.
 
-### 8. Idiomas (desde v59)
+### 7. Idiomas (desde v59)
 - La app está en **español e inglés**. El código y los textos se escriben **en español**; un traductor (`trTree`, `MutationObserver`) cambia en pantalla cada texto por su traducción de **`I18N_EN`** (una línea por texto, justo antes del bloque «v59: idioma»).
-- **Cada texto visible nuevo necesita su línea en `I18N_EN`**: la clave es el texto en español con cada cifra cambiada por `#` y el valor, el inglés con los mismos `#` en el mismo orden. Ej.: `"Faltan # kcal":"# kcal left",`. Para tener esa tabla en el archivo enfocado, pide a Diego que añada la palabra «ingles» al descargarlo.
+- **Cada texto visible nuevo necesita su línea en `I18N_EN`**: la clave es el texto en español con cada cifra cambiada por `#` y el valor, el inglés con los mismos `#` en el mismo orden. Ej.: `"Faltan # kcal":"# kcal left",`.
 - **Nunca** guardes datos traducidos: los momentos de comida (`Desayuno`, `Comida`…) y los valores de los `<select>` siguen en español. Los nombres que escribe el usuario no se traducen.
 - Fechas y números: usa `LOC()` (no `'es-ES'` a mano) en `toLocaleDateString` y `toLocaleString`.
 - Si un texto no debe traducirse, ponle `data-no-tr="1"`.
 - Otras piezas de v59: `startStats()` (GoatCounter, sin cookies), mudanza de datos (`packMove`, `checkMove`, `#bp-move=` en el enlace), `inicio.html` (web, privacidad y aviso legal).
 
-### 9. Aspecto, modos y lo que se actualiza solo (desde v68)
+### 8. Aspecto, modos y lo que se actualiza solo (desde v68)
 - **Modo claro y oscuro** (`body.bp-light`, preferencia `bp_theme`): todo componente nuevo necesita sus estilos de modo claro (fondo `#f8fafc`, borde `#e2e8f0`, texto `#0f172a`, dorado `#b45309`/`#f59e0b`). Pruébalo en los dos.
 - **Modo resumen** (`body.bp-compact`): solo cifras, gráficos y botones. Todo texto explicativo nuevo (clases `section-note`, `gp-hint`, `rg-goal`…) debe ocultarse en el modo resumen.
 - **Equilibrios del día:** `ratioZones(i)` da la zona «aceptable» (`near`) y la meta corta; `ratioTone(i)` devuelve `ok`, `near`, `warn` o `none`. Colores: verde = bien, lima = aceptable, ámbar = mejorable. La meta se ve siempre en la tarjeta (`.rg-meta`).
@@ -82,7 +76,7 @@ Lo usan el Gem de Gemini «BioPeat Dev» y el proyecto de Claude «BioPeat Dev»
 - **`inicio.html`** comparte `bp_theme` y `bp_lang` con la app y usa su misma estética. Sus textos van en dos bloques `data-lang="es"` / `data-lang="en"`.
 - **Se actualiza solo en GitHub** (no lo hagas a mano): versión, «Qué hace la app (vNN)» e **Historial** de CONTEXTO_BIOPEAT.md (se copia del «Registro de cambios» de index.html) y MAPA_DEL_CODIGO.md. Por eso la línea del Registro de cambios es obligatoria y debe resumir bien el cambio.
 
-### 10. Rendimiento, ligereza y presupuesto de código (obligatorio desde v93)
+### 9. Rendimiento, ligereza y presupuesto de código (obligatorio desde v93)
 - **Presupuesto estricto en cada cambio futuro (diseño o funciones):**
   - **Sin capas CSS apiladas**: al rediseñar un componente, **sustituye** su regla en `assets/styles.css`; nunca apiles otro bloque con `!important` encima. Mantén `styles.css` sin selectores muertos ni propiedades sobreescritas.
   - **Cero lecturas de layout en scroll**: `onScrollFrame()` y `syncDatePill()` solo leen `window.scrollY` contra la caché geométrica `_scGeo` (invalidada en `render()`/`resize`). Nunca llames a `getBoundingClientRect()`, `scrollHeight`, `renderWeekly()` ni `Intl.DateTimeFormat` dentro del manejador de scroll.
