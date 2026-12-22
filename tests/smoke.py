@@ -35,7 +35,8 @@ ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png
            'inicio.html', 'privacy.html', 'terms.html', 'tiktok-studio.html',
            'tiktokyW0KYnBXq0JNMcgjYiC3ABTl98vuT74G.txt',
            'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/i18n-en.js',
-           'assets/web/RedHatDisplay.woff2', 'assets/web/RedHatText.woff2'}
+           'assets/web/RedHatDisplay.woff2', 'assets/web/RedHatText.woff2',
+           'assets/web/demo-es.mp4', 'assets/web/demo-en.mp4', 'assets/web/demo-es.webp', 'assets/web/demo-en.webp'}
 
 def static_checks():
     print('1. Comprobaciones del código')
@@ -451,6 +452,8 @@ async def browser_checks(part):
             await ev("setLang('en')"); await ev(f"go('add');goDate('{DAY}')"); await pg.wait_for_timeout(200)
             r = await ev("({nav:document.querySelector('.nav-item[data-view=today]').innerText,meal:$('meal-select').value,opt:$('meal-select').selectedOptions[0].textContent,lang:document.documentElement.lang,num:fmt(1234.5,1)})")
             ok('Inglés: menú, comidas y números en inglés') if 'Today' in r['nav'] and r['meal'] in ('Comida','Desayuno','Merienda','Cena','Media mañana') and r['opt'] in ('Lunch','Breakfast','Snack','Dinner','Mid-morning') and r['lang'] == 'en' and r['num'] == '1,234.5' else fail('Inglés: ' + str(r))
+            r = await ev("({eggs:parseSmart('2 eggs')[0].name,nada:(toast('Editando 2026-12-20. Los cambios se guardan en esa fecha.'),render(),0)})"); await pg.wait_for_timeout(60); aviso = await ev("$('toast-text').textContent")
+            ok('Inglés: «2 eggs» son huevos y los avisos salen traducidos') if 'Huevo' in r['eggs'] and aviso.startswith('Editing 2026-12-20') else fail('Inglés, huevos o avisos: ' + str([r, aviso]))
             n0 = await ev("day().entries.length")
             await ev("$('smart-input').value='200 ml de leche';$('smart-add').click()"); await pg.wait_for_timeout(300)
             ok('En inglés se sigue guardando el momento en español (los datos no cambian)') if await ev("day().entries.length") == n0 + 1 and await ev("day().entries.at(-1).meal") in ('Comida','Desayuno','Merienda','Cena','Media mañana') else fail('En inglés el momento de la comida se guarda traducido')

@@ -555,7 +555,7 @@ window.I18N_EN={
 "Carbohidratos: # de # gramos, # por ciento. Toca para ver aportes.":"Carbs: # of # grams, # percent. Tap to see contributions.",
 "Proteína: # de # gramos, # por ciento. Toca para ver aportes.":"Protein: # of # grams, # percent. Tap to see contributions.",
 "Grasa: # de # gramos, # por ciento. Toca para ver aportes.":"Fat: # of # grams, # percent. Tap to see contributions.",
-"# por ciento":"# percent","# por ciento de energía":"# percent of energy",
+"# por ciento":"# percent","+ Importar entrenamientos (CSV · Hevy, Strong, Fitbod…)":"+ Import workouts (CSV · Hevy, Strong, Fitbod…)","Instalar":"Install","Pulsa":"Tap","Selecciona un CSV.":"Choose a CSV.","Ingrediente":"Ingredient","Selenio (µg)":"Selenium (µg)","Vitamina E (mg)":"Vitamin E (mg)","# por ciento de energía":"# percent of energy",
 "Semana pasada: # series":"Last week: # sets",
 "Esta semana: # series":"This week: # sets",
 "Saturadas — · Mono — · PUFA — · Sin clasificar —":"Saturated — · Mono — · PUFA — · Unclassified —",
@@ -570,6 +570,8 @@ window.I18N_EN={
 };
 /* Frases con datos en medio: cada {} se rellena, traducido si se puede, en el mismo orden. Las más concretas van antes. */
 window.I18N_TPL=[
+["Analizando foto con {}… {}s", "Analyzing photo with {}… {}s"],
+["Analizando foto… {}s", "Analyzing photo… {}s"],
 ["Añadido a {}: {}. Puedes editar o deshacer.", "Added to {}: {}. You can edit or undo."],
 ["Añadido sin IA (Open Food Facts): {}", "Added without AI (Open Food Facts): {}"],
 ["Añadido: {}", "Added: {}"],

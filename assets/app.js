@@ -984,6 +984,7 @@ const DAYS_EN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Su
 const trPart=s=>trText(s)??trFood(s)??s;
 const TR_TPL=[
  [/^Añadido a ([^:]+): (.+)$/,m=>'Added to '+trPart(m[1])+': '+m[2].split(', ').map(trPart).join(', ')],
+ [/^(\d{1,2} \S+|\S+ \d{1,2}): (\d+) series$/,m=>m[1]+': '+m[2]+' sets'],
  [/^([^·:]+): ((?:Peso|Asistencia) [^·]+)$/,m=>trPart(m[1])+': '+trPart(m[2])],
  [/^([\d.,]+ \S+) de ([^.]+)$/,m=>{const x=trText(m[2]);return x==null?null:m[1]+' of '+x;}],
  [/^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)( [\d-]{10})?(?:: (.+))?$/,m=>DAYS_EN[DAYS.indexOf(m[1])]+(m[2]||'')+(m[3]?': '+trPart(m[3]):'')],

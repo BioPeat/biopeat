@@ -12,8 +12,8 @@
 <meta property="og:title" content="BioPeat · Mira qué le falta a tu día">
 <meta property="og:description" content="Haz una foto o escríbelo. Calorías, macros y 25 vitaminas y minerales. Gratis y sin cuenta.">
 <meta property="og:image" content="https://biopeat.github.io/biopeat/icon-512.png">
-<link rel="icon" href="icon-192.png?v=96">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=96">
+<link rel="icon" href="icon-192.png?v=95">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=95">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="assets/web/RedHatDisplay.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -178,6 +178,18 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .lab{text-align:center;color:#fff;min-height:62px;padding-top:4px}
 .lab b{display:block;font:800 27px/1.1 var(--disp);letter-spacing:-.02em;color:var(--gold-hi)}
 
+/* Vídeo */
+.reel{background:var(--night);color:#fff;padding:64px 0 8px}
+.reel .sub{color:var(--mist);margin-top:14px;font-size:18px}
+.film{position:relative;width:100%;max-width:320px;margin:26px auto 0;border-radius:30px;overflow:hidden;background:#000}
+.film video{display:block;width:100%;height:auto}
+#vid-b{position:absolute;top:0;left:0;width:100%;height:100%}
+#vid-b svg{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;transition:opacity .2s}
+#vid-b.on svg{opacity:0}#vid-b:focus-visible{outline-offset:-6px}
+.film>i{position:absolute;left:0;bottom:0;width:100%;height:5px;background:var(--gold);transform:scaleX(0);transform-origin:0 0;transition:transform .25s linear;pointer-events:none}
+.chap{display:flex;flex-wrap:wrap;justify-content:center;margin:18px -4px 0}
+.chap button{min-height:44px;margin:4px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);font-weight:600;font-size:16px;color:#fff;transition:background-color .2s,color .2s}
+.chap [aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 /* Demos */
 .more{background:var(--night);color:#fff;padding:60px 0 74px}
 .more .sub{color:var(--mist);margin-top:14px;max-width:31em;font-size:18px}
@@ -269,6 +281,8 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   .hint{display:none}
   .stars{left:46%;top:60px;bottom:40px}
   .more,.vows{padding-top:100px;padding-bottom:100px}
+  .reel{padding:100px 0 30px}.reel .w{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-column-gap:70px}.film{grid-column:2;grid-row:1/3;align-self:center;margin-top:0;max-width:340px}.reel .hd{align-self:end}
+  .chap{display:block;margin:26px 0 0}.chap button{display:block;margin:0;padding:0 22px;min-height:56px;border-radius:28px;border-color:transparent;font:800 27px/1.1 var(--disp);letter-spacing:-.02em;text-align:left;color:var(--mist)}.chap button:hover{color:#fff}.chap [aria-pressed="true"],.chap [aria-pressed="true"]:hover{color:var(--ink)}
   .demo{display:grid;grid-template-columns:1fr 1fr;grid-gap:70px;align-items:center;padding:52px 0}.demo h3{font-size:42px}.play{margin:0}
   .fx button{min-height:132px;padding:18px}.vows ul{display:grid;grid-template-columns:1fr 1fr;grid-gap:40px 60px}
   .dawn{background:linear-gradient(#0b1425 0,#33294f 20%,#a14f58 42%,#f39a58 54%,#ffd08a 66%,#fff0d2 82%,#fff8ea 100%)}
@@ -334,6 +348,13 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   </div><div class="tabs" id="tabs" aria-hidden="true"></div></div>
 
   <div class="stars" id="stars"><svg viewBox="118 92 286 322" id="sky25" role="img"></svg><div class="lab num" aria-live="polite" id="lab"></div></div>
+</div></section>
+
+<section class="reel" id="video"><div class="w">
+  <div class="hd"><h2 class="rv"><span data-lang="es">Mírala en 35 segundos</span><span data-lang="en">See it in 35 seconds</span></h2>
+  <p class="sub"><span data-lang="es">Toca un momento para ir directo a él.</span><span data-lang="en">Tap a moment to jump right to it.</span></p></div>
+  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=96" width="720" height="1280" src="assets/web/demo-es.mp4?v=96"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
+  <div class="chap" id="chap"><button type="button" data-t="2.3" aria-pressed="false"><span data-lang="es">Escribir</span><span data-lang="en">Typing</span></button><button type="button" data-t="8.7" aria-pressed="false"><span data-lang="es">Foto</span><span data-lang="en">Photo</span></button><button type="button" data-t="14.3" aria-pressed="false"><span data-lang="es">25 nutrientes</span><span data-lang="en">25 nutrients</span></button><button type="button" data-t="18.5" aria-pressed="false"><span data-lang="es">Qué comer</span><span data-lang="en">What to eat</span></button><button type="button" data-t="23.3" aria-pressed="false"><span data-lang="es">Semana</span><span data-lang="en">Week</span></button><button type="button" data-t="26.4" aria-pressed="false"><span data-lang="es">Entrenos</span><span data-lang="en">Workouts</span></button></div>
 </div></section>
 
 <section class="more" id="funciones"><div class="w">
@@ -678,12 +699,42 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     new IntersectionObserver(function(e){low=e[e.length-1].isIntersecting;onS();}).observe($('install-bottom'));
   }else rv.forEach(function(e){e.className+=' in';});
 
+  /* ---- Vídeo: arranca solo al verse, se para al salir y los capítulos saltan a su momento ---- */
+  var reel;
+  (function(){
+    var v=$('vid'),b=$('vid-b'),bar=$('vid-p'),ch=all('#chap button'),held=calm||!!(navigator.connection&&navigator.connection.saveData),seen=false,now=-1;
+    v.controls=false;v.muted=true;b.hidden=false;
+    function mark(){
+      var t=v.currentTime,n=-1,d=v.duration||0;
+      ch.forEach(function(c,i){if(t>=+c.getAttribute('data-t'))n=i;});
+      if(!t&&v.paused)n=-1;
+      if(n!==now){now=n;ch.forEach(function(c,i){c.setAttribute('aria-pressed',String(i===n));});}
+      bar.style.transform='scaleX('+(d?t/d:0)+')';
+    }
+    function face(){b.className=v.paused?'':'on';b.setAttribute('aria-label',v.paused?L(['Ver el vídeo','Play the video']):L(['Parar el vídeo','Pause the video']));}
+    function play(){var p;try{if(v.error)v.load();p=v.play();}catch(e){}if(p&&p.catch)p.catch(face);}
+    ['play','pause','ended'].forEach(function(e){v.addEventListener(e,face);});
+    v.addEventListener('timeupdate',mark);v.addEventListener('seeked',mark);
+    b.addEventListener('click',function(){held=!v.paused;if(held)v.pause();else play();});
+    ch.forEach(function(c){c.addEventListener('click',function(){
+      var t=+c.getAttribute('data-t')+.3,go=function(){try{v.currentTime=t;}catch(e){}};
+      held=false;if(v.readyState)go();else v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);go();});play();
+    });});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;if(!seen)v.pause();else if(!held)play();},{threshold:.45}).observe(v);
+    face();
+    reel=function(){
+      var s='assets/web/demo-'+(es()?'es':'en');v.setAttribute('aria-label',L(['Vídeo de BioPeat en uso, sin sonido','BioPeat in use, silent video']));
+      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=96';v.src=s+'.mp4?v=96';now=-1;mark();if(seen&&!held)play();}
+      face();
+    };
+  })();
+
   /* ---- Idioma ---- */
   function paint(){
     D.title=L(['BioPeat · Mira qué le falta a tu día','BioPeat · See what your day is missing']);
     $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));$('sh-x').setAttribute('aria-label',L(['Cerrar','Close']));
     $('inapp-txt').textContent=iOS?L(['Para instalarla, ábrela en Safari.','To install it, open it in Safari.']):L(['Para instalarla, ábrela en Chrome.','To install it, open it in Chrome.']);
-    drawStatic();enter(S0.cur);bal();days();sup(1);fx();drawOS();label();measure();
+    drawStatic();enter(S0.cur);bal();days();sup(1);fx();drawOS();label();reel();measure();
   }
   $('lang-btn').addEventListener('click',function(){H.lang=es()?'en':'es';try{localStorage.setItem('bp_lang',H.lang);}catch(e){}paint();});
   drawStars();size();paint();

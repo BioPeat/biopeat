@@ -233,8 +233,9 @@ function parseSmart(raw){
     const expUd=/^ud|^unidad/.test(unit);
     const name=m[3].trim(),all=Object.values(state.foods).filter(f=>!f.legacy);
     let candidates=all.filter(f=>normalize(f.name)===name||(f.keywords||[]).some(k=>normalize(k)===name));
-    if(!candidates.length)candidates=all.filter(f=>normalize(f.name).includes(name)||(f.keywords||[]).some(k=>normalize(k).includes(name)));
-    if(!candidates.length){const sg=name.replace(/(?:es|s)$/,'');if(sg.length>2)candidates=all.filter(f=>(f.keywords||[]).some(k=>normalize(k)===sg)||normalize(f.name).includes(sg));}
+    const starts=(t,q)=>(' '+normalize(t).replace(/[^a-z0-9%]+/g,' ')).includes(' '+q.replace(/[^a-z0-9%]+/g,' ').trim());
+    if(!candidates.length)candidates=all.filter(f=>starts(f.name,name)||(f.keywords||[]).some(k=>starts(k,name)));
+    if(!candidates.length){const sg=name.replace(/(?:es|s)$/,'');if(sg.length>2)candidates=all.filter(f=>(f.keywords||[]).some(k=>normalize(k)===sg)||starts(f.name,sg));}
     if(candidates.length>1){const sg=name.replace(/(?:es|s)$/,''),exact=candidates.filter(f=>(f.keywords||[]).some(k=>[name,sg].includes(normalize(k))));if(exact.length===1)candidates=exact;}
     if(candidates.length===1){
       const f=candidates[0];
