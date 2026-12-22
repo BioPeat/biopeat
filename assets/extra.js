@@ -101,10 +101,10 @@ function logRow(e){
   const food=e.kind==='food',qty=food?e.amount:e.dose,unit=food?e.unit:e.doseUnit,id=esc(e.id),nm=esc(e.name),on=logOpen===e.id,n=food?entryValues(e):null;
   const step=(s,t,a)=>'<button type="button" class="lr-s" data-step="'+s+'" data-step-id="'+id+'" aria-label="'+a+' '+nm+'">'+t+'</button>';
   const num=qty==null?'':step('-','−','Menos')+'<input type="number" min="0.001" max="1000000" step="any" value="'+qty+'" data-quantity="'+id+'" aria-label="Cantidad de '+nm+'"><small>'+esc(unit)+'</small>'+step('+','+','Más');
-  const mac=n?'<div class="lr-m"><span style="--m:var(--m-c)">'+fmt(n.c)+' g</span><span style="--m:var(--m-p)">'+fmt(n.p)+' g</span><span style="--m:var(--m-f)">'+fmt(n.f)+' g</span></div>':'';
+  const sub=[qty==null?'':fmt(qty,food?0:3)+' '+esc(unit),n?fmt(n.c)+' C · '+fmt(n.p)+' P · '+fmt(n.f)+' G':''].filter(Boolean).join(' · ');
   return '<div class="lr'+(on?' open':'')+'"><button type="button" class="lr-b" data-log-open="'+id+'" aria-expanded="'+on+'"><b>'+esc(e.name.replace(/\s*\((g|ml)\)$/,''))+'</b>'
-    +(qty==null?'':'<small>'+fmt(qty,food?0:3)+' '+esc(unit)+'</small>')+(n?'<em>'+fmt(n.kcal)+'</em>':'')+'</button>'
-    +'<div class="lr-x"'+(on?'':' hidden')+'>'+mac+'<div class="lr-t">'+num+'<button type="button" class="lr-s edit" data-edit-entry="'+id+'" aria-label="Editar '+nm+'">'+ico('pen')+'</button>'
+    +(sub?'<small>'+sub+'</small>':'')+(n?'<em>'+fmt(n.kcal)+'</em>':'')+'</button>'
+    +'<div class="lr-x"'+(on?'':' hidden')+'><div class="lr-t">'+num+'<button type="button" class="lr-s edit" data-edit-entry="'+id+'" aria-label="Editar '+nm+'">'+ico('pen')+'</button>'
     +'<button type="button" class="lr-s del" data-remove="'+id+'" aria-label="Eliminar '+nm+'">'+ico('bin')+'</button></div></div></div>';
 }
 function renderLog(){
@@ -112,9 +112,12 @@ function renderLog(){
   const groups=[...new Set(order)].filter(g=>food.some(e=>e.meal===g));
   const html=groups.map(g=>{const rows=food.filter(e=>e.meal===g),q=esc(g);
     return '<section class="card mea" data-group="'+q+'"><header>'+mealMark(g)+'<h3>'+q+'</h3><em>'+fmt(totals(rows).all.kcal)+' kcal</em><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'">+</button></header>'+rows.map(logRow).join('')+'</section>';}).join('');
-  const sup=supp.length?'<details class="card mea" data-group="supp"'+(supp.some(e=>e.id===logOpen)?' open':'')+'><summary><i class="mm" style="--m:#94a3b8">'+ico('pill')+'</i><h3>Suplementos</h3><em>'+supp.length+'</em></summary>'+supp.map(logRow).join('')+'</details>':'';
+  const sup=supp.length?'<details class="card mea" data-group="supp"'+(supp.some(e=>e.id===logOpen)?' open':'')+'><summary><i class="mm">'+ico('pill')+'</i><h3>Suplementos</h3><em>'+supp.length+'</em></summary>'+supp.map(logRow).join('')+'</details>':'';
   $('full-log').innerHTML=(html||'<button type="button" class="card mea-none" data-view="add">'+ico('plus')+'<b>Añade tu primera comida del día</b></button>')+sup;
-  $('log-kcal').textContent=fmt(totals().all.kcal);
+  const t=totals().all,lg=dayGoal();
+  $('log-kcal').textContent=fmt(t.kcal);
+  $('log-goal').textContent='de '+fmt(lg.kcal)+' kcal';
+  $('log-macros').innerHTML='<span>'+fmt(t.c)+' g hidratos</span> · <span>'+fmt(t.p)+' g proteína</span> · <span>'+fmt(t.f)+' g grasa</span>';
   $('clear-foods').hidden=!food.length;
   renderMealChart();
 }
@@ -2483,10 +2486,11 @@ function renderMicrosForDay(){
   const pufaRef=day().ratioGoals17?.pufa??state.profile.pufa??4,pufa={k:'pufa',name:'PUFA',unit:'g',group:'LIPO'};
   const px={name:'PUFA',unit:'g',kind:'limit',goal:pufaRef,value:t.all.pufa,food:t.food.pufa,supp:t.supp.pufa,known:t.known.pufa>0,partial:t.missing.pufa>0};
   const pick=fn=>MICRO.filter(fn).map(m=>[m,metric(m,t)]);
-  const groups=[['Hoy',pick(m=>!DEPOSIT.has(m.k))],['Media de 7 días',pick(m=>DEPOSIT.has(m.k)&&m.k!=='fe')],['Mejor por debajo',[[pufa,px],...pick(m=>m.k==='fe')]]];
-  $('micros-grid').innerHTML=groups.map(([title,items])=>{
+  const groups=[['Hoy',pick(m=>!DEPOSIT.has(m.k)),'Hay que cubrirlos cada día. Toca uno para ver qué te lo da.'],
+    ['Media de 7 días',pick(m=>DEPOSIT.has(m.k)&&m.k!=='fe'),'El cuerpo los guarda: cuenta la semana, no el día.'],['Mejor por debajo',[[pufa,px],...pick(m=>m.k==='fe')],'Aquí, cuanto menos, mejor.']];
+  $('micros-grid').innerHTML=groups.map(([title,items,sub])=>{
     const vis=items.filter(([m,x])=>pass(m,x));
-    return vis.length?'<h2 class="t">'+title+'</h2><div class="mis">'+vis.map(([m,x])=>microCardHTML(m,x,personal)).join('')+'</div>':'';
+    return vis.length?'<h2 class="t">'+title+'</h2><p class="sub">'+sub+'</p><div class="mis">'+vis.map(([m,x])=>microCardHTML(m,x,personal)).join('')+'</div>':'';
   }).join('')||'<p class="empty">Ningún nutriente en este filtro.</p>';
   document.querySelectorAll('[data-microfilter]').forEach(b=>b.classList.toggle('active',b.dataset.microfilter===microFilter));
 }
@@ -2556,7 +2560,7 @@ function fatData(entries=effectiveEntries(),estimate=fatEstimate){
   return {values,total,unknown,estimated,classified,coverage:total?classified/total*100:0,rows,issues};
 }
 function energyData(entries=effectiveEntries()){
-  const t=totals(entries),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'#70d4fc'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'#6ee7b7'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'#fde68a'}];
+  const t=totals(entries),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'var(--m-c)'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'var(--m-p)'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'var(--m-f)'}];
   return {t,items,total:items.reduce((s,x)=>s+x.kcal,0)};
 }
 function segmentedBar(items,total,attr){
@@ -2572,7 +2576,7 @@ function renderMealChart(){
   renderFat();
 }
 function renderFat(){
-  const d=fatData(),items=[{key:'satFat',name:'Saturada',value:d.values.satFat,color:'#fbbf24'},{key:'monoFat',name:'Mono',value:d.values.monoFat,color:'#fde68a'},{key:'pufa',name:'PUFA',value:d.values.pufa,color:'#fb7185'},{key:'unknown',name:'Sin dato',value:d.unknown,color:'#94a3b8'}];
+  const d=fatData(),items=[{key:'satFat',name:'Saturada',value:d.values.satFat,color:'var(--m-f)'},{key:'monoFat',name:'Mono',value:d.values.monoFat,color:'var(--m-c)'},{key:'pufa',name:'PUFA',value:d.values.pufa,color:'var(--bad)'},{key:'unknown',name:'Sin dato',value:d.unknown,color:'#94a3b8'}];
   $('fat-panel').hidden=!d.total;
   $('fat-segments').innerHTML=segmentedBar(items,d.total,'data-fat-type');
   $('fat-legend').innerHTML=items.filter(x=>x.key!=='unknown'||x.value>.05).map(x=>'<button type="button" class="lk" data-fat-type="'+x.key+'"><i style="background:'+x.color+'"></i>'+x.name+'<b>'+(d.total?fmt(x.value/d.total*100):0)+'%</b></button>').join('');
@@ -3042,7 +3046,7 @@ function upgradeTo16(s,o){
   s.appRevision=16;
 }
 $('ai-mode').dispatchEvent(new Event('change'));
-const MACROS=[['kcal','Energía','kcal','#fbbf24'],['p','Proteína','g','#6ee7b7'],['c','Hidratos','g','#70d4fc'],['f','Grasas','g','#fde68a']];
+const MACROS=[['kcal','Energía','kcal','var(--m-kcal)'],['p','Proteína','g','var(--m-p)'],['c','Hidratos','g','var(--m-c)'],['f','Grasas','g','var(--m-f)']];
 let weekBasis='included',weekMicroView='cards',weekMicroFilter='all',calendarMonth=date.slice(0,7),calendarSelected=date,calendarMetric='kcal';
 function upgradeTo17(s,o){
   s.appRevision=17;
@@ -3108,7 +3112,7 @@ function renderWeekRatios(s){
   const cap=ratioAggregate(s,'ca','phos'),cp=ratioAggregate(s,'c','p'),cm=ratioAggregate(s,'ca','mg'),nk=ratioAggregate(s,'na','k'),pu=aggregate('pufa',s);
   $('week-ratios').innerHTML=[['cap','Calcio : fósforo',cap.value==null?'—':fmt(cap.value,2)+' : 1',cap.days+' días con ambos datos'+(cap.partial?' · parcial':'')+' · tu referencia '+fmt(goalsFor(s.dates[0]).cap,2)+' : 1'],['cp','Hidrato : proteína',cp.value==null?'—':fmt(cp.value,2)+' : 1','Gramos, no calorías · '+cp.days+' días'],['camg','Calcio : magnesio',cm.value==null?'—':fmt(cm.value,2)+' : 1','En masa · sin meta universal'],['nak','Sodio : potasio',nk.value==null?'—':fmt(nk.value,2)+' : 1','En masa · sin meta universal'],['pufa','PUFA / presupuesto personal',pctText(pu),pu.known?fmt(pu.value,2)+' g / '+(pu.goal?fmt(pu.goal,2)+' g':'sin meta'):'Sin datos']].map(([key,name,v,note])=>`<button class="ratio-card" data-weekratio="${key}"><span>${esc(name)}</span><strong>${esc(v)}</strong><small>${esc(note)}</small></button>`).join('');
   const entries=s.included.flatMap(r=>r.entries),e=energyData(entries),fat=fatData(entries);
-  $('week-composition').innerHTML=`<div class="week-composition"><h3>Reparto de energía de macros</h3><div class="composition-strip">${e.items.filter(x=>x.kcal>0).map(x=>`<button data-weekdetail="${x.key}" style="flex:${x.kcal};background:${x.color}" aria-label="${x.name}: ${e.total?fmt(x.kcal/e.total*100):0} por ciento de la energía de macros"></button>`).join('')}</div><p>${e.items.map(x=>x.name+' '+(e.total?fmt(x.kcal/e.total*100)+'%':'—')).join(' · ')}</p><small>Denominador = kcal calculadas 4/4/9. Puede diferir de las fichas y glicina aparte.</small><h3 style="margin-top:15px">Tipos de grasa registrados / estimados</h3><div class="composition-strip">${[['satFat','Saturadas','#fde68a'],['monoFat','Monoinsaturadas','#70d4fc'],['pufa','Poliinsaturadas','#c4b5fd'],['unknown','Otras / sin clasificar','#91a4bc']].map(([key,n,col])=>{const v=key==='unknown'?fat.unknown:fat.values[key];return v>0?`<button data-weekfat="${key}" style="flex:${v};background:${col}" aria-label="${n}: ${fat.total?fmt(v/fat.total*100):0} por ciento"></button>`:'';}).join('')}</div><p>${[['satFat','Saturadas'],['monoFat','Mono'],['pufa','PUFA'],['unknown','Sin clasificar']].map(([key,n])=>n+' '+(fat.total?fmt((key==='unknown'?fat.unknown:fat.values[key])/fat.total*100)+'%':'—')).join(' · ')}</p><small>${fmt(fat.coverage)}% de la grasa clasificada. ${fmt(fat.estimated,2)} g de perfiles genéricos estimados. No se inventa una meta porcentual de Peat.</small></div>`;
+  $('week-composition').innerHTML=`<div class="week-composition"><h3>Reparto de energía de macros</h3><div class="composition-strip">${e.items.filter(x=>x.kcal>0).map(x=>`<button data-weekdetail="${x.key}" style="flex:${x.kcal};background:${x.color}" aria-label="${x.name}: ${e.total?fmt(x.kcal/e.total*100):0} por ciento de la energía de macros"></button>`).join('')}</div><p>${e.items.map(x=>x.name+' '+(e.total?fmt(x.kcal/e.total*100)+'%':'—')).join(' · ')}</p><small>Denominador = kcal calculadas 4/4/9. Puede diferir de las fichas y glicina aparte.</small><h3 style="margin-top:15px">Tipos de grasa registrados / estimados</h3><div class="composition-strip">${[['satFat','Saturadas','var(--m-f)'],['monoFat','Monoinsaturadas','var(--m-c)'],['pufa','Poliinsaturadas','var(--bad)'],['unknown','Otras / sin clasificar','var(--no)']].map(([key,n,col])=>{const v=key==='unknown'?fat.unknown:fat.values[key];return v>0?`<button data-weekfat="${key}" style="flex:${v};background:${col}" aria-label="${n}: ${fat.total?fmt(v/fat.total*100):0} por ciento"></button>`:'';}).join('')}</div><p>${[['satFat','Saturadas'],['monoFat','Mono'],['pufa','PUFA'],['unknown','Sin clasificar']].map(([key,n])=>n+' '+(fat.total?fmt((key==='unknown'?fat.unknown:fat.values[key])/fat.total*100)+'%':'—')).join(' · ')}</p><small>${fmt(fat.coverage)}% de la grasa clasificada. ${fmt(fat.estimated,2)} g de perfiles genéricos estimados. No se inventa una meta porcentual de Peat.</small></div>`;
 }
 function renderWeekTable(s){$('week-table').innerHTML='<details><summary class="wt-sum">Ver tabla detallada de los 25 nutrientes por día</summary><table style="width:100%;text-align:left;font-size:12px;"><caption>Totales diarios. * Composición parcial. % semanales en las tarjetas, no medias de porcentajes.</caption><thead><tr><th>Día</th><th>Estado</th>'+MACROS.map(x=>'<th>'+x[1]+'</th>').join('')+'<th>PUFA g</th><th>Ca:P</th></tr></thead><tbody>'+s.rows.map((r,i)=>'<tr><th><button class="wt-day" data-week-day="'+r.dt+'">'+DAYS[i].slice(0,3)+' '+r.dt.slice(5)+'</button></th><td>'+(!r.has?'Sin registro':r.d.complete?'Completo':'Parcial')+'</td>'+MACROS.map(([k])=>'<td>'+(metricValue(r,k).known?fmt(metricValue(r,k).value,k==='kcal'?0:1):'—')+'</td>').join('')+'<td>'+(r.has&&r.t.known.pufa?fmt(r.t.all.pufa,2)+(r.t.missing.pufa?'*':''):'—')+'</td><td>'+(r.has&&r.t.known.ca&&r.t.all.phos>0?fmt(r.t.all.ca/r.t.all.phos,2)+(r.t.missing.ca||r.t.missing.phos?'*':''):'—')+'</td></tr>').join('')+'</tbody></table></details>';}
 function weeklyDetail(key,oneDate=null){
@@ -3211,6 +3215,7 @@ function renderWeekly(){
   weekSource=$('week-source').value;weekScope=$('week-scope').value;
   const s=weekSummary(),dates=s.dates,today=localDate(),inc=s.included,sum={included:inc,denominator:inc},L=dayLetters();
   $('week-range').textContent=niceDate(dates[0])+' – '+niceDate(dates[6]);
+  $('week-days-n').textContent=inc.length?'Media de '+inc.length+(inc.length===1?' día':' días')+' con comidas frente a tu meta.':'Aún no hay comidas esta semana.';
   $('week-rings').innerHTML=MACRO4.map(([k,n,u])=>{
     const a=aggregate(k,sum),avg=a.value/(inc.length||1);
     return '<button class="r4 '+macroTone(a.pct)+'" type="button" data-weekdetail="'+k+'" aria-label="'+n+': '+pctText(a)+' de tu meta de media"><span>'+ringSVG(a.pct,'var(--st)')+'<b>'+pctText(a)+'</b></span><em>'+n+'</em><small>'+(a.known?fmt(avg)+' '+u:'—')+'</small></button>';
@@ -3567,7 +3572,8 @@ const GP_GROUPS=[
   ['Glúteo',/cadera|hip thrust|swing/],
   ['Cuádriceps',/sentadilla|extension de pierna|extensiones a una pierna|zancada|bulgara|split squat|subida al cajon|step/]
 ];
-const GP_COLORS={'Pecho':'#f472b6','Espalda':'#60a5fa','Hombro':'#fbbf24','Bíceps':'#34d399','Tríceps':'#a78bfa','Antebrazo':'#94a3b8','Cuádriceps':'#fb923c','Isquios':'#f87171','Glúteo':'#e879f9','Gemelos':'#2dd4bf','Core':'#facc15','Cuello':'#cbd5e1','Pliometría':'#38bdf8','Otros':'#64748b'};
+const GP_COLORS={'Pecho':'#d9b25f','Espalda':'#6f9cc7','Hombro':'#8d86bd','Bíceps':'#6fae98','Tríceps':'#4f8a93','Antebrazo':'#8a97a8','Cuádriceps':'#b9845f',
+  'Isquios':'#a86b6b','Glúteo':'#a987a8','Gemelos':'#7da3a8','Core':'#c9b98a','Cuello':'#b4bfcc','Pliometría':'#5f86b5','Otros':'#64748b'};
 function gpGroup(name){const n=gpNorm(name).replace(/aduccion|abduccion/,'cadera');for(const [g,re] of GP_GROUPS)if(re.test(n))return g;return 'Otros';}
 function gpWorkSets(s){return (s.sets||[]).filter(x=>!/warm|calent/i.test(x.type||''));}
 let gpModelCache={sig:'',model:null};
@@ -3703,7 +3709,7 @@ function gpPointDetail(e){
   const kv=(n,v,x)=>'<span>'+n+'<b>'+v+'</b>'+(x||'')+'</span>';
   const cells=[help&&h.assist!=null?kv('Asistencia',gpF(h.assist,1)+' kg',d(prev?.assist,h.assist)):'',!help&&h.top?kv('Peso máx.',gpF(h.top,1)+' kg',d(h.top,prev?.top)):'',
     h.e1rm?kv('1RM est.',gpF(h.e1rm,1)+' kg',d(h.e1rm,prev?.e1rm)):'',h.volume?kv('Volumen',gpF(h.volume)+' kg',d(h.volume,prev?.volume,0)):h.totalReps?kv('Reps totales',h.totalReps,d(h.totalReps,prev?.totalReps,0)):'',h.maxDur?kv('Mejor tiempo',h.maxDur+' s',d(h.maxDur,prev?.maxDur,0)):''].join('');
-  return '<button type="button" class="gp-pd gpd" data-gp-session="'+esc(h.s.id)+'"><div class="row between"><b>'+esc(gpDate(h.date,{weekday:'short',day:'numeric',month:'short'}))+'</b>'+(h.pr?'<span class="gp-chip pr">🏆 '+esc(h.pr)+'</span>':'')+'</div><p class="gp-sets">'+esc(h.label)+'</p><div class="gp-pd-grid">'+cells+'</div></button>';
+  return '<button type="button" class="gp-pd gpd" data-gp-session="'+esc(h.s.id)+'"><div class="row between"><b>'+esc(gpDate(h.date,{weekday:'short',day:'numeric',month:'short'}))+'</b>'+(h.pr?'<span class="gp-chip pr">'+ico('cup')+esc(h.pr)+'</span>':'')+'</div><p class="gp-sets">'+esc(h.label)+'</p><div class="gp-pd-grid">'+cells+'</div></button>';
 }
 function gpRepTable(e){
   if(!['weighted','added','assisted'].includes(e.type))return '';
@@ -3716,7 +3722,7 @@ function gpKpis(model){
   const S=model.sessions,today=localDate(),mon=gpMonday(today),week=S.filter(s=>s.date>=mon).length;
   let streak=0;for(let w=mon,k=0;k<200;w=shift(w,-7),k++){if(S.some(s=>s.date>=w&&s.date<shift(w,7)))streak++;else if(w!==mon)break;}
   const prs=gpPRs(model).filter(p=>p.h.date>=shift(today,-30)).length;
-  return [[week,'esta semana'],[streak,'semanas seguidas'],['🏆 '+prs,'récords del mes']].map(([v,n])=>'<div class="k3"><b>'+v+'</b><span>'+n+'</span></div>').join('');
+  return [[week,'esta semana'],[streak,'semanas seguidas'],[ico('cup')+prs,'récords del mes']].map(([v,n])=>'<div class="k3"><b>'+v+'</b><span>'+n+'</span></div>').join('');
 }
 function gpWeekData(model,w){
   const ss=model.sessions.filter(s=>s.date>=w&&s.date<shift(w,7)),by={};let sets=0;
@@ -3779,8 +3785,8 @@ function gpExDetail(model){
   const kpi=(v,n,c)=>'<div class="k3 '+(c||'')+'"><b>'+v+'</b><span>'+n+'</span></div>',seg=(at,list,on)=>'<div class="gp-seg" role="group">'+list.map(([v,t])=>'<button type="button" data-gp-'+at+'="'+v+'" aria-pressed="'+(on===v)+'">'+t+'</button>').join('')+'</div>';
   return '<div class="ks">'+kpi(last,'última')+(best?kpi(gpF(best,1)+' kg','1RM est.'):bestTop?kpi(gpF(bestTop,1)+' kg','máximo'):kpi(e.count,'sesiones'))+(tot==null?'':kpi((tot>=0?'+':'')+gpF(tot,0)+'%','desde el inicio',(k==='assist'?-tot:tot)>=0?'up':'down'))+'</div>'
     +'<div class="gp-chartwrap">'+gpChart(e)+'</div><div id="gp-point">'+gpPointDetail(e)+'</div>'+seg('metric',opts.map(m=>[m,GP_METRICS[m].t]),GP.metric)+seg('range',[['3m','3 m'],['6m','6 m'],['1y','1 año'],['all','Todo']],GP.range)
-    +(gpNext(e)?'<p class="gp-next">🎯 '+esc(gpNext(e))+'</p>':'')+gpRepTable(e)
-    +'<details class="gp-hist"><summary>Historial ('+e.count+')</summary>'+e.hist.slice().reverse().map(h=>'<button type="button" class="gp-hrow" data-gp-session="'+esc(h.s.id)+'"><span>'+esc(gpDate(h.date,{day:'numeric',month:'short',year:'2-digit'}))+'</span><b>'+esc(h.label)+'</b>'+(h.pr?'<em>🏆</em>':'')+'</button>').join('')+'</details>';
+    +(gpNext(e)?'<p class="gp-next">'+esc(gpNext(e))+'</p>':'')+gpRepTable(e)
+    +'<details class="gp-hist"><summary>Historial ('+e.count+')</summary>'+e.hist.slice().reverse().map(h=>'<button type="button" class="gp-hrow" data-gp-session="'+esc(h.s.id)+'"><span>'+esc(gpDate(h.date,{day:'numeric',month:'short',year:'2-digit'}))+'</span><b>'+esc(h.label)+'</b>'+(h.pr?'<em>'+ico('cup')+'</em>':'')+'</button>').join('')+'</details>';
 }
 function gpDayFood(dt){const d=state.days?.[dt],food=(d?.entries||[]).filter(e=>e.kind==='food');if(!food.length)return null;const t=totals(food).all;return {kcal:t.kcal,p:t.p,c:t.c,complete:d.complete===true};}
 function gpNutrition(model){
@@ -3794,14 +3800,14 @@ function gpNutrition(model){
 }
 function gpRecentPRs(model){
   const p=gpPRs(model).slice(0,8);if(!p.length)return '<p class="gp-empty">Aún no hay récords detectados.</p>';
-  return p.map(x=>`<button type="button" class="gp-prrow" data-gp-ex="${esc(x.e.key)}"><span>🏆</span><b>${esc(x.e.name)}</b><em>${esc(x.txt)}</em><small>${esc(gpDate(x.h.date))}</small></button>`).join('');
+  return p.map(x=>`<button type="button" class="gp-prrow" data-gp-ex="${esc(x.e.key)}"><span>${ico('cup')}</span><b>${esc(x.e.name)}</b><em>${esc(x.txt)}</em><small>${esc(gpDate(x.h.date))}</small></button>`).join('');
 }
 function gpSessions(model){
   const S=model.sessions.slice().reverse().slice(0,GP.limit),prBy={};
   for(const x of gpPRs(model))prBy[x.h.s.id]=(prBy[x.h.s.id]||0)+1;
   return S.map(s=>{
     const ws=gpWorkSets(s),grp={};for(const x of ws){const g=gpGroup(x.exercise);grp[g]=(grp[g]||0)+1;}
-    return '<button type="button" class="gp-ses" data-gp-session="'+esc(s.id)+'"><div class="row between"><b>'+esc(s.title)+'</b>'+(prBy[s.id]?'<span class="gp-chip pr">🏆 '+prBy[s.id]+'</span>':'')+'</div><small>'+esc(gpDate(s.date,{weekday:'short',day:'numeric',month:'short'}))+(s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':'')+' · '+ws.length+' series</small>'
+    return '<button type="button" class="gp-ses" data-gp-session="'+esc(s.id)+'"><div class="row between"><b>'+esc(s.title)+'</b>'+(prBy[s.id]?'<span class="gp-chip pr">'+ico('cup')+prBy[s.id]+'</span>':'')+'</div><small>'+esc(gpDate(s.date,{weekday:'short',day:'numeric',month:'short'}))+(s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':'')+' · '+ws.length+' series</small>'
       +'<div class="gp-ses-bar">'+Object.entries(grp).map(([g,c])=>'<i style="flex:'+c+';background:'+GP_COLORS[g]+'" title="'+esc(g)+'"></i>').join('')+'</div></button>';
   }).join('')+(model.sessions.length>GP.limit?'<button type="button" class="btn ghost small full" data-gp-more="1">Ver más sesiones</button>':'');
 }
@@ -3809,7 +3815,7 @@ function gpSessionModal(id){
   const model=gpModel(),s=model.sessions.find(x=>x.id===id);if(!s)return;
   const by=new Map();for(const st of gpWorkSets(s)){const k=gpKey(st.exercise);if(!by.has(k))by.set(k,[]);by.get(k).push(st);}
   const prs=gpPRs(model).filter(x=>x.h.s.id===id);
-  let html=`<p class="gp-hint">${esc(gpDate(s.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':''}</p>${prs.length?`<p class="gp-next">🏆 ${prs.map(x=>esc(x.e.name+': '+x.txt)).join(' · ')}</p>`:''}`;
+  let html=`<p class="gp-hint">${esc(gpDate(s.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':''}</p>${prs.length?`<p class="gp-next">${prs.map(x=>esc(x.e.name+': '+x.txt)).join(' · ')}</p>`:''}`;
   for(const [k,sets] of by){const e=model.ex.get(k),h=e.hist.find(x=>x.s.id===id),i=e.hist.indexOf(h),prev=i>0?e.hist[i-1]:null;
     html+=`<div class="gp-sm-ex"><button type="button" class="gp-sm-name" data-gp-ex="${esc(k)}"><i style="background:${GP_COLORS[e.group]}"></i>${esc(sets[0].exercise)} ›</button><div class="gp-sm-sets">${sets.map((st,j)=>{const ps=prev?.sets[j];let cmp='';if(ps&&st.reps>0&&ps.reps>0){const sign=e.type==='assisted'?-1:1,w=Math.abs(st.weight||0)*sign,pw=Math.abs(ps.weight||0)*sign;cmp=w>pw||(w===pw&&st.reps>ps.reps)?'<em class="up">▲</em>':w<pw||(w===pw&&st.reps<ps.reps)?'<em class="down">▼</em>':'<em>=</em>';}return `<span class="${e.outlier(st)?'flag':''}">${st.reps>0?(e.type==='assisted'&&st.weight?'asist. '+gpF(Math.abs(st.weight),1)+' kg × '+st.reps:st.weight>0?gpF(st.weight,1)+' kg × '+st.reps:st.reps+' reps'):st.duration>0?st.duration+' s':'—'}${st.rpe?' @'+st.rpe:''}${cmp}</span>`;}).join('')}</div>${prev?`<small>Anterior (${esc(gpDate(prev.date))}): ${esc(prev.label)}</small>`:'<small>Primera vez registrada</small>'}</div>`;}
   const n=gpDayFood(s.date);if(n)html+=`<p class="gp-next">🍽 Ese día: ${gpF(n.kcal)} kcal · ${gpF(n.p)} g de proteína · ${gpF(n.c)} g de hidratos${n.complete?'':' (día parcial)'}</p>`;
@@ -3902,7 +3908,7 @@ function showHelp(){showTour(0);}
 function toggleTray(open){
   const t=$('nav-tray');
   if(t.hidden===!open)return;
-  if(open)t.innerHTML=HUB.map(([v,ic,n])=>'<button type="button" class="nt'+(v===view?' on':'')+'" data-hub="'+v+'"><i>'+ico(ic)+'</i><span>'+n+'</span></button>').join('');
+  if(open)t.innerHTML=HUB.map(([v,ic,n],i)=>(i%4?'':'<b class="nt-t">'+HUB_T[i/4]+'</b>')+'<button type="button" class="nt'+(v===view?' on':'')+'" data-hub="'+v+'"><i>'+ico(ic)+'</i><span>'+n+'</span></button>').join('');
   t.hidden=$('nav-shade').hidden=!open;
   $('nav-more').setAttribute('aria-expanded',String(open));
   if(open){$('bottom-nav').classList.remove('no-lens');$('bottom-nav').style.setProperty('--i',4);document.body.classList.remove('nav-mini');}else setNav(view);
@@ -4154,7 +4160,7 @@ function showUpdate(v){
   updateShown=true;
   try{navigator.serviceWorker?.getRegistration?.().then(r=>r?.update?.());}catch(e){}
   const bar=document.createElement('div');bar.className='update-bar';bar.setAttribute('role','status');
-  bar.innerHTML=`<span>✨ Hay una versión nueva (v${v}). Tus datos se conservan.</span><button type="button" class="btn btn-amber small" id="update-now">Actualizar</button><button type="button" class="btn ghost small" id="update-later" aria-label="Más tarde">×</button>`;
+  bar.innerHTML=`<span>Hay una versión nueva (v${v}). Tus datos se conservan.</span><button type="button" class="btn btn-amber small" id="update-now">Actualizar</button><button type="button" class="btn ghost small" id="update-later" aria-label="Más tarde">×</button>`;
   document.body.append(bar);
   $('update-now').onclick=()=>location.reload();
   $('update-later').onclick=()=>bar.remove();
@@ -4374,7 +4380,7 @@ function wizHTML(){
     const pv=wizPreview(),row=(t,l)=>t?'<div class="bp-sum-day"><b>'+l+'</b><strong>'+fmt(t.kcal)+' kcal</strong><span>P '+fmt(t.p)+' g · H '+fmt(t.c)+' g · G '+fmt(t.f)+' g</span></div>':'';
     const sup=w.plan.filter(p=>p.enabled).length;
     body='<div class="bp-wiz-box"><h3>'+esc(w.name||'Tu perfil')+' · '+sexBadge(w.sex)+'</h3><div class="bp-sum-grid">'+row(pv.train,'Día de entreno')+row(pv.rest,'Día de descanso')+'</div>'
-      +'<ul class="bp-sum-list"><li>🎯 '+esc(GOAL_TYPES[w.goalType].name)+'</li><li>📅 '+w.dayTypes.filter(t=>t!=='rest').length+' días de entreno a la semana</li><li>🥛 <span>'+(w.breakfast.enabled?'Desayuno habitual configurado':'Sin desayuno fijo')+'</span> · <span>'+(w.shake.enabled?'batido':'sin batido')+'</span></li><li>💊 '+(sup?sup+' suplementos':'Sin suplementos')+'</li><li>☁ Copia automática en la nube lista (sin cuenta; enlace personal en Ajustes).</li>'+(fem?'<li>♀ Referencias de mujer: hierro, zinc, magnesio y notas de Peat para mujer.</li>':'')+'</ul>'
+      +'<ul class="bp-sum-list"><li>'+esc(GOAL_TYPES[w.goalType].name)+'</li><li>'+w.dayTypes.filter(t=>t!=='rest').length+' días de entreno a la semana</li><li>🥛 <span>'+(w.breakfast.enabled?'Desayuno habitual configurado':'Sin desayuno fijo')+'</span> · <span>'+(w.shake.enabled?'batido':'sin batido')+'</span></li><li>💊 '+(sup?sup+' suplementos':'Sin suplementos')+'</li><li>☁ Copia automática en la nube lista (sin cuenta; enlace personal en Ajustes).</li>'+(fem?'<li>♀ Referencias de mujer: hierro, zinc, magnesio y notas de Peat para mujer.</li>':'')+'</ul>'
       +'<p class="subtext">Todo se puede cambiar después desde el menú (logo) → Perfiles → ⚙.</p></div>';
   }
   const foot='<div class="bp-wiz-foot">'+(s>1?'<button type="button" class="btn btn-slate" data-wiz-nav="-1">‹ Atrás</button>':'<span></span>')+(s<WIZ_STEPS.length?'<button type="button" class="btn btn-amber" data-wiz-nav="1">Siguiente ›</button>':'<button type="button" class="btn btn-emerald" data-wiz-save="1">✓ Guardar perfil</button>')+'</div>';
@@ -4495,7 +4501,7 @@ function showPostWizInstallBanner(name){
   const bar=document.createElement('div');
   bar.id='bp-postwiz-inst';
   bar.className='backup-reminder';
-  bar.innerHTML=`<div><b>📲 Instala BioPeat en tu móvil</b><span>Tu perfil «${esc(name)}» se conservará en la app instalada.</span></div><button class="btn btn-amber" id="bp-pw-inst-go" type="button">Instalar</button><button class="btn ghost small" id="bp-pw-inst-x" type="button" aria-label="Cerrar">×</button>`;
+  bar.innerHTML=`<div><b>Instala BioPeat en tu móvil</b><span>Tu perfil «${esc(name)}» se conservará en la app instalada.</span></div><button class="btn btn-amber" id="bp-pw-inst-go" type="button">Instalar</button><button class="btn ghost small" id="bp-pw-inst-x" type="button" aria-label="Cerrar">×</button>`;
   const main=$('view-today');
   if(main)main.prepend(bar);
   $('bp-pw-inst-go').onclick=()=>attempt(triggerPWAInstall);
@@ -4581,7 +4587,7 @@ const WIZ_HELP=[
  'Revisa tus metas. En Más → Ajustes puedes guardar tu enlace personal por si desinstalas o cambias de móvil.'
 ];
 function benfoUser(){return (state.plan||[]).some(p=>normalize(p.name).includes('benfotiamina'));}
-const ICON={
+const ICON={cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.5 4.5 3.7 4.7M16 5.5h3.5c0 3-1.5 4.5-3.7 4.7M12 13v4M8.5 20h7M10 17h4"/>',
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
@@ -4620,8 +4626,9 @@ function showTour(i=0){
 }
 onClick(e=>{const t=e.target.closest('[data-tour]');if(!t||!$('bp-tour')||!$('modal').open)return;if(t.dataset.tour==='end'){prefs.set('bp_tour56','1');$('modal').close();return;}showTour(t.dataset.tour);});
 const HUB=[['micros','nutri','Nutrientes'],['supplements','pill','Pauta'],['exercise','gym','Gimnasio'],['@cal','week','Calendario'],
- ['@foods','jar','Despensa'],['settings','gear','Ajustes'],['@profiles','user','Perfiles'],['@chat','spark','Tu IA'],
- ['@report','doc','Informe IA'],['@backup','save','Copia'],['@tour','book','Guía'],['@idea','bulb','Sugerir']];
+  ['@foods','jar','Despensa'],['@chat','spark','Tu IA'],['@report','doc','Informe IA'],['@tour','book','Guía'],
+  ['@profiles','user','Perfiles'],['settings','gear','Ajustes'],['@backup','save','Copia'],['@idea','bulb','Sugerir']];
+const HUB_T=['Seguimiento','Herramientas','Tu cuenta'];
 function hubAction(v){
   toggleTray(false);
   if(SCREENS[v]){go(v);return;}
@@ -4635,7 +4642,7 @@ function hubAction(v){
   else{const d=$(v==='@report'?'bp-acc-export':'bp-acc-profiles');d.open=true;}
 }
 onClick(e=>{const t=e.target.closest('[data-hub]');if(t)hubAction(t.dataset.hub);});
-const FB_CATS=[['idea','✨ Nueva función'],['mejora','🛠 Cambio o mejora'],['peat','🥛 Idea Peat o de nutrición'],['error','🐞 Algo falla']];
+const FB_CATS=[['idea','Nueva función'],['mejora','Cambio o mejora'],['peat','🥛 Idea Peat o de nutrición'],['error','🐞 Algo falla']];
 let fbCat='idea',fbSending=false;
 function openFeedback(){
   const cats=FB_CATS.map(([k,n])=>'<button type="button" class="bp-chip'+(k===fbCat?' on':'')+'" data-fb-cat="'+k+'" aria-pressed="'+(k===fbCat)+'">'+n+'</button>').join('');

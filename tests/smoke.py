@@ -484,7 +484,7 @@ async def browser_checks(part):
             print('6i. v68: zona aceptable, meta visible, gimnasio por semanas y días, primera vez')
             r = await ev("(()=>{const i={key:'ca',v:1.01,ok:false,zone:[1.2,2]},j={key:'ca',v:.6,ok:false,zone:[1.2,2]},k={key:'pufa',v:4.6,ok:false,zone:[0,4]};return [ratioTone(i),ratioTone(j),ratioTone(k),ratioZones(i).goal];})()")
             ok('Calcio : fósforo 1,01 con meta 1,2 sale como «aceptable»') if r[0] == 'near' and r[1] == 'warn' and r[2] == 'near' and '1,2' in r[3] else fail('Zona aceptable: ' + str(r))
-            r = await ev("(()=>{go('today');return [...document.querySelectorAll('#ratio-summary .eq .rb-zone')].map(b=>b.outerHTML)})()")
+            r = await ev("(()=>{go('today');return [...document.querySelectorAll('#ratio-summary .rg .rb-zone')].map(b=>b.outerHTML)})()")
             ok('Cada equilibrio dibuja su zona buena') if len(r) == 5 and all(x for x in r) else fail('Metas en las tarjetas: ' + str(r))
             await ev("go('exercise')"); await pg.wait_for_timeout(300)
             r = await ev("({w:document.querySelectorAll('#gp-weekly .gp-vb').length,c:document.querySelectorAll('#gp-heat .gp-heat>div').length,on:document.querySelectorAll('#gp-heat .gp-heat button').length,ch:document.querySelectorAll('#gp-weekly [data-gp-wmus]').length})")
