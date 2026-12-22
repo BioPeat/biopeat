@@ -195,6 +195,11 @@ function recipe(kind){
   if(kind==='shake'&&cfg.useWhey!==false){const whey=Number($('whey').value);if(whey>0&&state.foods.whey)rows.push(['whey',whey]);}
   return rows.map(([id,g])=>fromFood(id,g,cfg.meal||(kind==='breakfast'?'Desayuno':'Merienda')));
 }
+/* Energía y macros de una receta fija, con el color de cada macro. */
+function presetSum(a){
+  const m=(k,n,v)=>'<span><i style="background:var(--m-'+k+')"></i><b>'+fmt(v)+' g</b> '+n+'</span>';
+  return '<strong>'+fmt(a.kcal)+' <small>kcal</small></strong>'+m('c','hidratos',a.c)+m('p','proteína',a.p)+m('f','grasa',a.f);
+}
 function renderPresetInfo(){
   for(const [kind,area,info] of [['breakfast','breakfast-area','breakfast-info'],['shake','shake-area','shake-info']]){
     const cfg=profV()[kind],box=$(area);
@@ -203,7 +208,7 @@ function renderPresetInfo(){
     box.querySelector('h3').textContent=cfg.title;
     box.querySelector('.ps-d').textContent=presetDesc(cfg,kind==='shake');
     if(kind==='shake')box.querySelector('.ps-w').hidden=cfg.useWhey===false;
-    try{$(info).textContent=fmt(totals(recipe(kind)).all.kcal)+' kcal';}catch(e){$(info).textContent='Completa las fichas de los ingredientes.';}
+    try{$(info).innerHTML=presetSum(totals(recipe(kind)).all);}catch(e){$(info).textContent='Completa las fichas de los ingredientes.';}
   }
   $('preset-empty').hidden=profV().breakfast.enabled||profV().shake.enabled;
   $('whey-label').textContent=$('whey').value+' g';
@@ -475,7 +480,7 @@ function renderFoods(forceList=false){
   const nameOf=new Map(all.map(f=>[f.id,normalize(f.name)]));
   const foods=all.filter(f=>(foodsFilter!=='incomplete'||!complete(f))&&(!q||foodMatches(f,q))).sort((a,b)=>(complete(b)-complete(a))||((use.get(b.id)?.count||0)-(use.get(a.id)?.count||0))||a.name.localeCompare(b.name,'es'));
   const max=foodsAll?foods.length:q?80:40;
-  $('foods-list').innerHTML=foods.slice(0,max).map(f=>{const u=use.get(f.id),usual=u?.usual??(f.unit==='ml'?250:100);return complete(f)?`<div class="pantry-row"><div><b>${esc(f.name)}</b><small>${fmt(f.nutrients.kcal)} kcal · ${fmt(f.nutrients.p,1)} g prot. · ${fmt(f.nutrients.c,1)} g carb. · ${fmt(f.nutrients.f,1)} g grasa /100 ${esc(f.unit)}${u?' · '+u.count+'× · sueles '+fmt(u.usual,1)+' '+esc(f.unit):''}</small></div><input type="number" min="0.1" max="10000" step="any" value="${usual}" data-pantry-amount="${esc(f.id)}" aria-label="Cantidad de ${esc(f.name)} en ${esc(f.unit)}"><button class="btn btn-emerald" type="button" data-pantry-add="${esc(f.id)}" aria-label="Añadir ${esc(f.name)}">+</button><button class="btn ghost" type="button" data-edit-food="${esc(f.id)}" aria-label="Editar ${esc(f.name)}">✎</button></div>`:`<div class="pantry-row incomplete"><div><b>${esc(f.name)}</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div><button class="btn ghost small" type="button" data-edit-food="${esc(f.id)}">Completar</button></div>`;}).join('')+(foods.length>max?'<button class="btn ghost full" type="button" data-foods-more>Ver '+(foods.length-max)+' más</button>':'')||'<p class="empty">Ningún alimento coincide.</p>';
+  $('foods-list').innerHTML=foods.slice(0,max).map(f=>{const u=use.get(f.id),usual=u?.usual??(f.unit==='ml'?250:100);return complete(f)?`<div class="pantry-row"><div><b>${esc(f.name)}</b><small>${fmt(f.nutrients.kcal)} kcal/100 ${esc(f.unit)}<br>${fmt(f.nutrients.c)} C · ${fmt(f.nutrients.p)} P · ${fmt(f.nutrients.f)} G</small></div><input type="number" min="0.1" max="10000" step="any" value="${usual}" data-pantry-amount="${esc(f.id)}" aria-label="Cantidad de ${esc(f.name)} en ${esc(f.unit)}"><button class="btn btn-emerald" type="button" data-pantry-add="${esc(f.id)}" aria-label="Añadir ${esc(f.name)}">+</button><button class="btn ghost" type="button" data-edit-food="${esc(f.id)}" aria-label="Editar ${esc(f.name)}">✎</button></div>`:`<div class="pantry-row incomplete"><div><b>${esc(f.name)}</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div><button class="btn ghost small" type="button" data-edit-food="${esc(f.id)}">Completar</button></div>`;}).join('')+(foods.length>max?'<button class="btn ghost full" type="button" data-foods-more>Ver '+(foods.length-max)+' más</button>':'')||'<p class="empty">Ningún alimento coincide.</p>';
 }
 $('foods-card')?.addEventListener('toggle',()=>{if($('foods-card').open&&foodsDirty)renderFoods(true);});
 function nutrientSources(key){
@@ -1002,7 +1007,10 @@ function deleteProfileById(id){
   refreshDrawerSummary();
   toast('Perfil eliminado: '+removedName);
 }
+/* El menú se pone al día en los ratos libres: al abrirlo solo hay que moverlo. */
+let drawerDirty=true;
 function refreshDrawerSummary(){
+  drawerDirty=false;
   renderProfilesList();
   const box=$('bp-drawer-stats');
   if(!box)return;
@@ -1023,16 +1031,11 @@ function toggleLeftDrawer(force){
   const dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),btn=$('bp-menu-btn');
   if(!dr||!bg)return;
   const open=typeof force==='boolean'?force:dr.hidden;
-  dr.hidden=!open;
-  bg.hidden=!open;
-  document.body.style.overflow=open?'hidden':'';
-  if(btn)btn.setAttribute('aria-expanded',String(open));
-  if(open){
-    profEditingId='';
-    profDeletingId='';
-    dr.querySelectorAll('.bp-acc').forEach(d=>{d.open=false;});
-    refreshDrawerSummary();
-  }
+  dr.hidden=bg.hidden=!open;
+  btn?.setAttribute('aria-expanded',String(open));
+  if(open){if(drawerDirty)setTimeout(refreshDrawerSummary,calmMotion()?0:280);return;}
+  profEditingId=profDeletingId='';
+  dr.querySelectorAll('.bp-acc[open]').forEach(d=>{d.open=false;});
 }
 function buildAIExportText(rangeOverride){
   const range=rangeOverride||($('bp-export-range')?$('bp-export-range').value:'all');
@@ -2014,17 +2017,20 @@ async function initRest({raw,seed,recovery,firstRun,moveCode,syncCode}){
   else if(!recovery)queueSave(true);else toast('No se pudo recuperar una copia anterior. Conserva el archivo original antes de modificar datos.');
 }
 function upgradeTo11(s,o){s.appRevision=11;}
+/* La lente se mueve sola: cambiarla en la barra entera obligaba a recalcular todos sus iconos. */
+function lensAt(i){document.querySelector('.nav-lens').style.transform='translateX('+(i*100).toFixed(1)+'%)';}
 function setNav(v){
   $('gym-access').classList.toggle('active',v==='exercise');
-  const nav=$('bottom-nav'),more=$('nav-more'),slot=NAV_SLOT[v]??4,hub=slot===4?HUB.find(h=>h[0]===v):null;
+  const nav=$('bottom-nav'),more=$('nav-more'),slot=NAV_SLOT[v]??4,hub=slot===4&&v!=='exercise'?HUB.find(h=>h[0]===v):null;
   if(!navMoreHTML)navMoreHTML=more.innerHTML;
   /* El último hueco enseña en qué sitio de «Más» estás. */
   if((more.dataset.at||'')!==(hub?v:'')){more.dataset.at=hub?v:'';more.innerHTML=hub?'<span class="nav-icon" aria-hidden="true">'+ico(hub[1])+'</span><span>'+hub[2]+'</span>':navMoreHTML;}
-  nav.classList.toggle('no-lens',v==='add');
-  nav.style.setProperty('--i',slot);
+  nav.classList.toggle('no-lens',v==='add'||v==='exercise');
+  lensAt(slot);
   nav.querySelectorAll('.nav-item').forEach((b,i)=>{
-    b.classList.toggle('active',i===slot);
-    if(i===slot)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    const on=i===slot&&v!=='exercise';
+    b.classList.toggle('active',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
 }
 const NAV_SLOT={today:0,log:1,add:2,week:3};
@@ -2040,13 +2046,13 @@ function setTab(id){
 /* Cada pantalla recuerda por dónde ibas cuando vuelves a ella desde la barra. */
 const screenY={};
 const calmMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function showScreen(v){
+function showScreen(v,slid){
   if(v===view)return;
   const dir=SWIPE.indexOf(v)>SWIPE.indexOf(view)?1:-1;
   screenY[view]=window.scrollY||0;
   view=v;
   viewEl(v).style.setProperty('--from',dir*36+'px');
-  document.body.classList.add('moved');
+  document.body.classList.toggle('moved',!slid);
   document.body.classList.remove('nav-mini');
   document.body.dataset.view=v;
   setNav(v);
@@ -2062,13 +2068,13 @@ function reveal(el,opts){
   if(v!==view){flushLazy(v);showScreen(v);window.scrollTo({top:0,behavior:'instant'});}
   el.scrollIntoView({block:'start',behavior:calmMotion()?'instant':'smooth',...opts});
 }
-function go(v,focus){
+function go(v,focus,slid){
   if(!SCREENS[v])return;
   toggleTray(false);
   flushLazy(v);
   if(v==='settings')$('settings-details').open=true;
   const same=v===view;
-  showScreen(v);
+  showScreen(v,slid);
   if(focus==='photo'){openPhoto();return;}
   if(focus==='shake'){reveal($('shake-area'));return;}
   if(same)window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
@@ -2088,7 +2094,7 @@ function bindNavDrag(){
     at=pos(x);
     nav.classList.remove('no-lens');
     nav.classList.add('dragging');
-    nav.style.setProperty('--i',at.toFixed(3));
+    lensAt(at);
   },{passive:false});
   const end=ok=>{
     if(at<0)return;
@@ -2236,15 +2242,36 @@ function bindDraggableBtn(el,storeKey){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('click',e=>{el.blur?.();if(Date.now()<bpDragMovedUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
 }
-/* Deslizar a los lados cambia de sección: la pantalla y la lente de la barra siguen al dedo. */
+/* Deslizar a los lados: la pantalla vecina (o el menú, desde la primera) va pegada al dedo.
+   Durante el gesto solo se mueven capas; el cambio de sección se hace al terminar. */
 function bindDrawerGestures(){
-  const main=document.querySelector('main'),nav=$('bottom-nav'),slot=v=>NAV_SLOT[v]??4;
-  let x0=0,y0=0,t0=0,dx=0,lock=-1,sec=null;
-  const still=()=>{nav.classList.remove('dragging');if(sec){sec.style.transform=sec.style.opacity=sec.style.transition='';sec=null;}};
-  const next=()=>SWIPE[SWIPE.indexOf(view)+(dx<0?1:-1)];
+  const main=document.querySelector('main'),nav=$('bottom-nav'),strip=$('day-strip'),dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),slot=v=>NAV_SLOT[v]??4;
+  let x0=0,y0=0,t0=0,dx=0,lock=-1,W=0,cur=null,to='',peek=null,offY=0,stripH=0,menu=false,done=null,timer=0;
+  const next=()=>SWIPE[SWIPE.indexOf(view)+(dx<0?1:-1)]||'';
   const sideways=el=>{for(;el&&el!==main;el=el.parentElement)if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;return false;};
+  const wipe=el=>{if(el){el.classList.remove('peek','slide');el.style.transform='';}};
+  const hidePeek=()=>{wipe(peek);peek=null;to='';strip.style.opacity='';};
+  const settle=()=>{clearTimeout(timer);const f=done;done=null;f?.();};
+  const after=(ms,f)=>{done=f;if(calmMotion())settle();else timer=setTimeout(settle,ms);};
+  const showPeek=v=>{
+    hidePeek();to=v;
+    if(!v)return;
+    flushLazy(v);
+    const a=SCREENS[view].day,b=SCREENS[v].day;
+    if(a)stripH=strip.offsetHeight+18;
+    offY=window.scrollY-(screenY[v]||0)+(a&&!b?-stripH:!a&&b?stripH:0);
+    peek=viewEl(v);
+    peek.classList.add('peek');
+  };
+  const place=x=>{
+    cur.style.transform='translate3d('+x+'px,0,0)';
+    if(peek)peek.style.transform='translate3d('+(x+(x<0?W:-W))+'px,'+offY+'px,0)';
+  };
+  const menuAt=x=>{const w=dr.offsetWidth;dr.style.transform='translate3d('+Math.min(0,x-w)+'px,0,0)';bg.style.opacity=Math.max(0,Math.min(1,x/w));};
+  const menuOff=open=>{dr.classList.remove('drag');dr.style.transform=bg.style.opacity='';bg.classList.remove('drag');toggleLeftDrawer(open);};
+  const fast=e=>Math.abs(dx)>40&&Math.abs(dx)/(e.timeStamp-t0)>.35;
   main.addEventListener('touchstart',e=>{
-    if(lock===1)still();
+    settle();
     lock=-1;
     if(e.touches.length!==1||$('modal').open||e.target.closest('input,select,textarea')||sideways(e.target))return;
     lock=0;dx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=e.timeStamp;
@@ -2254,30 +2281,59 @@ function bindDrawerGestures(){
     dx=e.touches[0].clientX-x0;
     if(!lock){
       const dy=Math.abs(e.touches[0].clientY-y0);
-      if(Math.abs(dx)<12&&dy<12)return;
+      if(Math.abs(dx)<10&&dy<10)return;
       if(Math.abs(dx)<dy*1.3){lock=-1;return;}
-      lock=1;sec=viewEl(view);nav.classList.add('dragging');
+      lock=1;W=innerWidth;
+      menu=dx>0&&!next();
+      if(menu){dr.classList.add('drag');bg.classList.add('drag');dr.hidden=bg.hidden=false;}
+      else{cur=viewEl(view);cur.classList.add('slide');nav.classList.add('dragging');}
     }
-    if(!sec)return;
-    const to=next(),k=to?1:.25,part=Math.min(1,Math.abs(dx)/innerWidth*1.7);
-    sec.style.transform='translateX('+(dx*k).toFixed(1)+'px)';
-    sec.style.opacity=(1-Math.min(.65,Math.abs(dx*k)/innerWidth)).toFixed(2);
-    if(to)nav.style.setProperty('--i',(slot(view)+(slot(to)-slot(view))*part).toFixed(3));
+    if(menu){menuAt(dx);return;}
+    const v=next();
+    if(v!==to)showPeek(v);
+    place(v?dx:dx*.25);
+    if(!v)return;
+    const part=Math.min(1,Math.abs(dx)/W);
+    lensAt(slot(view)+(slot(v)-slot(view))*part);
+    if(SCREENS[view].day&&!SCREENS[v].day)strip.style.opacity=1-Math.min(1,part*2);
   },{passive:true});
   const end=(e,ok)=>{
     if(lock!==1){lock=-1;return;}
     lock=-1;
-    const far=Math.abs(dx),to=next(),yes=ok&&(far>innerWidth*.26||(far>40&&far/(e.timeStamp-t0)>.45));
-    if(yes&&to){still();go(to,'keep');return;}
-    const s=sec;sec=null;nav.classList.remove('dragging');setNav(view);
-    if(s){s.style.transition='transform .2s ease,opacity .2s ease';s.style.transform=s.style.opacity='';setTimeout(()=>{s.style.transition='';},220);}
-    if(yes&&dx>0)toggleLeftDrawer(true);
+    const yes=ok&&(Math.abs(dx)>W*.26||fast(e));
+    if(menu){menu=false;menuOff(yes&&dx>0);return;}
+    nav.classList.remove('dragging');
+    const go2=yes&&to,old=cur;
+    old.classList.add('glide');peek?.classList.add('glide');
+    if(go2){place(dx<0?-W:W);setNav(to);}
+    else{old.style.transform='translate3d(0,0,0)';if(peek)peek.style.transform='translate3d('+(dx<0?W:-W)+'px,'+offY+'px,0)';setNav(view);}
+    after(230,()=>{
+      old.classList.remove('glide');peek?.classList.remove('glide');
+      wipe(old);hidePeek();cur=null;
+      if(go2)go(go2,'keep',true);
+    });
   };
   main.addEventListener('touchend',e=>end(e,true));
   main.addEventListener('touchcancel',e=>end(e,false));
-  let mx=0,my=0;const dr=$('bp-drawer');
-  dr.addEventListener('touchstart',e=>{mx=e.touches[0].clientX;my=e.touches[0].clientY;},{passive:true});
-  dr.addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-mx,y=Math.abs(e.changedTouches[0].clientY-my);if(x<-55&&-x>y*1.6)toggleLeftDrawer(false);});
+  /* Cerrar el menú arrastrándolo hacia la izquierda. */
+  let mx=0,my=0,ml=-1;
+  for(const el of [dr,bg]){
+    el.addEventListener('touchstart',e=>{ml=sideways(e.target)?-1:0;mx=e.touches[0].clientX;my=e.touches[0].clientY;t0=e.timeStamp;dx=0;},{passive:true});
+    el.addEventListener('touchmove',e=>{
+      if(ml<0)return;
+      dx=e.touches[0].clientX-mx;
+      if(!ml){
+        const dy=Math.abs(e.touches[0].clientY-my);
+        if(Math.abs(dx)<10&&dy<10)return;
+        if(dx>0||-dx<dy*1.3){ml=-1;return;}
+        ml=1;dr.classList.add('drag');bg.classList.add('drag');
+      }
+      menuAt(dr.offsetWidth+Math.min(0,dx));
+    },{passive:true});
+    const stop=(e,ok)=>{if(ml===1)menuOff(!(ok&&dx<0&&(-dx>dr.offsetWidth*.28||fast(e))));ml=-1;};
+    el.addEventListener('touchend',e=>stop(e,true));
+    el.addEventListener('touchcancel',e=>stop(e,false));
+  }
 }
 bindDraggableBtn($('bp-menu-btn'),'bp_drag_menu_v66');
 bindDraggableBtn($('gym-access'),'bp_drag_gym_v66');
@@ -2334,6 +2390,13 @@ function coachPrompt(){
   return 'Eres el asistente de nutrición de '+profileDescription()+'.'+(isFemale()?' Ten en cuenta lo que Peat escribió para mujeres («Nutrition for Women», «From PMS to Menopause»): al menos 80 g de proteína, comidas frecuentes con hidratos fáciles y sin restringir la sal.':'')+' Su enfoque se inspira en Ray Peat: prioriza leche, queso, zumo de naranja, fruta madura, miel o azúcar, patata, arroz, huevos, marisco, gelatina y carne con caldo; evita aceites vegetales y PUFA. Ahora son las '+new Date().toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})+' y el próximo momento es: '+meal+'.\nHoy lleva: '+fmt(t.all.kcal)+'/'+fmt(g.kcal)+' kcal, '+fmt(t.all.p)+'/'+fmt(g.p)+' g proteína, '+fmt(t.all.c)+'/'+fmt(g.c)+' g hidratos, '+fmt(t.all.fc,1)+'/'+fmt(g.f)+' g grasa computable ('+fmt(t.all.f,1)+' g totales). Equilibrios: Ca:P '+(t.all.phos>0?fmt(t.all.ca/t.all.phos,2):'—')+' (meta ≥ '+fmt(ref.cap,2)+'), PUFA '+fmt(t.all.pufa,1)+'/'+fmt(ref.pufa,1)+' g, A:D (7d) '+adStr+', Zn:Cu '+znStr+'.\n'+(lows.length?'Micros diarios bajos hoy: '+lows.join(', ')+'.\n':'')+(deps.length?'Depósitos semanales bajos: '+deps.join(', ')+'.\n':'')+'Lo que suele comer: '+(habits.join('; ')||'sin historial aún')+'.\n'+(state.aiNotes?'Sus notas: '+state.aiNotes.slice(0,800)+'\n':'')+'Propón UNA comida concreta y sencilla para '+meal.toLowerCase()+', con cantidades en g o ml, usando preferentemente lo que suele comer. Ajusta las cantidades a lo que le falta sin pasarse de energía. Después, en una línea, cómo quedarían sus macros. Máximo 4 líneas, texto plano, sin saludos ni avisos.';
 }
 onClick(e=>{if(e.target.closest('#coach-ideas-toggle')){coachOpen=!coachOpen;renderCoach();return;}if(e.target.closest('#coach-ai-close')){coachAI={date:'',text:'',meal:'',busy:false};renderCoach();return;}const ca=e.target.closest('[data-coach-add]');if(ca){attempt(()=>coachQuickAdd(ca.dataset.coachAdd));return;}if(!e.target.closest('#coach-ai-btn'))return;attempt(async()=>{if(!aiConnected()){openAISetup();throw Error('Conecta la IA para pedir sugerencias.');}coachAI={...coachAI,busy:true};renderCoach();const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000),prof=aiTaskProfile('coach');let lastS=0;const onChunk=txt=>{coachAI.text=String(txt).slice(0,900);const now=Date.now();if(now-lastS<90)return;lastS=now;const out=document.querySelector('#day-coach .coach-ai-out');if(out){const txtEl=out.querySelector('.coach-ai-txt');if(txtEl)txtEl.textContent=coachAI.text;else out.textContent=coachAI.text;}else{coachAI.meal=$('meal-select').value;renderCoach();}};try{const r=await requestAI(coachPrompt(),null,c.signal,prof.modelHint,null,{think:prof.think,temp:0.45,onChunk});coachAI={date,text:String(typeof r==='string'?r:JSON.stringify(r)).trim().slice(0,900),meal:$('meal-select').value,busy:false};}catch(err){coachAI={...coachAI,busy:false};throw err;}finally{clearTimeout(tm);renderCoach();}});});
+/* Los 7 días que forman el nivel de un depósito. */
+function tankDaysHTML(r,goal){
+  const max=Math.max(goal||0,...r.days.map(d=>d.value||0))||1,L=dayLetters();
+  return '<div class="tkd"><p>Lo que ha entrado cada día</p><div class="tws">'+(goal?'<b class="tw-line" style="--g:'+goal/max+'"></b>':'')+r.days.map(d=>{
+    const w=(new Date(d.dt+'T12:00:00').getDay()+6)%7;
+    return '<span class="tw '+(d.value>=goal?'ok':'low')+'"><b></b><span><i style="height:'+(d.value||0)/max*100+'%"></i></span><small data-no-tr="1">'+L[w]+'</small></span>';}).join('')+'</div></div>';
+}
 function nutrientDetailStandard(key){
   nutrientSources(key);
   const t=totals(),goal=['kcal','p','c','f'].includes(key)?dayGoal()[key]:key==='pufa'?(day().ratioGoals17?.pufa??state.profile.pufa):state.targets[key],m=MICRO.find(m=>m.k===key)||{unit:key==='kcal'?'kcal':'g'};
@@ -2345,7 +2408,13 @@ function nutrientDetailStandard(key){
   if(key==='f'&&SAT_W<1)head.insertAdjacentHTML('beforeend',`<p class="progress-note"><b>Cómo cuenta tu grasa:</b> llevas ${fmt(t.all.f,1)} g en total, de ellas ${fmt(t.all.satFat,1)} g saturadas. Para tu meta de grasa la saturada cuenta ×${fmt(SAT_W,1)}, así que cuentan ${fmt(t.all.fc,1)} g. Los kcal sí cuentan todo. Es una regla tuya: la grasa saturada de leche, mantequilla o coco es la que mejor encaja con Peat; la que se vigila es el PUFA.</p>`);
   if(key==='p'){const gelG=effectiveEntries().filter(e=>(e.kind==='food'&&/gelatina?|colageno|collagen|caldo|broth/i.test(normalize(e.name)))||e.planId==='s_gel').reduce((s,e)=>s+(e.kind==='food'?(entryValues(e).p||0):(Number(e.dose)||0)*.85),0),glyG=t.all.glycine||0,protTot=(t.all.p||0)+glyG,gelPct=protTot>0?(gelG+glyG)/protTot*100:0;head.insertAdjacentHTML('beforeend',`<p class="progress-note"><b>Balance gelatina / músculo (Peat):</b> hoy llevas unos ${fmt(gelG+glyG,1)} g entre gelatina/caldo (${fmt(gelG,1)} g) y glicina libre (${fmt(glyG,1)} g), aprox. ${fmt(gelPct)}% de tu proteína+glicina. Peat proponía equilibrar carnes musculares con ~25–30 % de gelatina o caldo por su aporte de glicina.</p>`);}
   const mm=MICRO.find(x=>x.k===key);
-  if(mm&&DEPOSIT.has(key)){const r=rollingMicro(key),g=state.targets[key];head.insertAdjacentHTML('beforeend',`<p class="progress-note"><b>Depósito de 7 días: ${g?fmt(r.value/g*100)+'%':'—'}</b> · ${fmt(r.value*7,2)} de ${g?fmt(g*7,2):'—'} ${mm.unit} en los últimos 7 días${r.open?' cerrados (hasta ayer)':''}. Se llena con lo que tomas y cada día sale el más antiguo, así que si dejas de tomarlo baja. ${r.unlogged?r.unlogged+' días sin registro cuentan como 0.':'Los 7 días tienen registro.'}${r.open?` Hoy aún no cuenta: ${r.todayValue>0?'lleva '+fmt(r.todayValue,2)+' '+mm.unit+' y suma ('+fmt(r.todayValue/7,2)+' de media) ':'suma '}cuando marques el día como completo o empieces mañana.`:''}</p><div class="dep-bars" style="height:46px">${r.days.map((d,i)=>d.value==null?'<i class="none"></i>':`<i class="${i===6&&!r.open?'today':''}" style="height:${Math.max(4,Math.min(100,(g?d.value/g:0)/2*100))}%"></i>`).join('')}</div><p class="progress-note">Barras: aporte de cada día (la mitad de la altura = tu meta diaria). Rayado = sin registro.</p>`);}
+  if(mm&&DEPOSIT.has(key)){const r=rollingMicro(key),g=state.targets[key];head.insertAdjacentHTML('beforeend',`<p class="progress-note"><b>Depósito de 7 días: ${g?fmt(r.value/g*100)+'%':'—'}</b> · ${fmt(r.value*7,2)} de ${g?fmt(g*7,2):'—'} ${mm.unit} en los últimos 7 días${r.open?' cerrados (hasta ayer)':''}. Se llena con lo que tomas y cada día sale el más antiguo, así que si dejas de tomarlo baja. ${r.unlogged?r.unlogged+' días sin registro cuentan como 0.':'Los 7 días tienen registro.'}${r.open?` Hoy aún no cuenta: ${r.todayValue>0?'lleva '+fmt(r.todayValue,2)+' '+mm.unit+' y suma ('+fmt(r.todayValue/7,2)+' de media) ':'suma '}cuando marques el día como completo o empieces mañana.`:''}</p>`);}
+  if(mm&&DEPOSIT.has(key)){
+    const r=rollingMicro(key);
+    head.querySelector('strong').textContent=goal?fmt(r.value/goal*100)+'%':fmt(r.value,1);
+    head.querySelector('strong+span').textContent='Nivel: '+fmt(r.value,1)+(goal?' / '+fmt(goal,1):'')+' '+m.unit+' de media en 7 días';
+    head.insertAdjacentHTML('beforeend',tankDaysHTML(r,goal));
+  }
   if(OPT[key]||MICRO.some(x=>x.k===key))head.insertAdjacentHTML('beforeend',optRefHTML(key,goal,m.unit));
   const more=document.createElement('details');
   more.className='more';more.innerHTML='<summary>Más detalles</summary>';
@@ -2466,33 +2535,45 @@ ${top?`<h3 class="rd-h">Lo que más aporta hoy</h3>${top}`:''}
 }
 onClick(e=>{const b=e.target.closest('[data-ratio-add]');if(!b)return;attempt(()=>{const [id,amt]=b.dataset.ratioAdd.split('|'),meal=$('meal-select').value,entry=fromFood(id,Number(amt),meal);if(b.classList.contains('gap-fix'))gapOpen=null;addEntries([entry],'Añadido a '+meal+': '+entry.name+' · '+fmt(entry.amount)+' '+entry.unit);$('modal').close();});});
 /* Ficha de un nutriente: nombre, porcentaje, barra con su zona y cantidad. La fuente y el detalle, al tocar. */
-function microCardHTML(m,x,personal){
-  const goal=personal&&x.goal?x.goal:null,z=optInfo(m.k,x.goal),isMax=!refMode&&(x.kind==='limit'||m.k==='pufa'),u=x.unit||m.unit;
+/* Tres maneras de dibujar un nutriente: diario (barra), depósito (tanque con su nivel) y con tope (barra con límite). */
+function microCardHTML(m,x,personal,type){
+  const goal=personal&&x.goal?x.goal:null,z=optInfo(m.k,x.goal),isMax=!refMode&&(x.kind==='limit'||m.k==='pufa'),u=x.unit||m.unit,name=esc(x.name||m.name);
   const st=!x.known||!goal?'none':optState(m.k,x.value,x.goal),pct=goal&&x.known?x.value/goal*100:null;
   let scale=goal||1;if(z.kind==='band'&&z.hi)scale=z.hi*1.15;else if(isMax&&z.hi)scale=z.hi*1.3;
-  const food=goal||x.known?Math.min(100,x.food/scale*100):0,supp=goal?Math.max(0,Math.min(100-food,x.supp/scale*100)):0,at=v=>Math.min(100,v/scale*100);
-  let zone='';
-  if(goal&&z.kind==='band')zone='<i class="mc-zone" style="left:'+at(z.lo)+'%;width:'+Math.max(2,at(z.hi)-at(z.lo))+'%"></i>';
-  else if(goal&&isMax&&z.hi)zone='<i class="mc-zone" style="left:0;width:'+at(z.hi)+'%"></i>';
-  const aim=!goal||z.kind==='ref'?'':z.kind==='band'?fmt(z.lo,1)+'–'+fmt(z.hi,1):(isMax?'máx. ':'')+fmt(isMax?z.hi??goal:goal,1);
-  const say=esc(x.name||m.name)+': '+(x.known?fmt(x.value,2)+' '+esc(u):'sin datos')+(goal?'. '+esc(optLine(m.k,x.goal,u)):'')+'. Comida '+fmt(x.food,2)+', pauta '+fmt(x.supp,2);
-  return '<button type="button" class="mi '+st+'" data-micro="'+m.k+'" aria-label="'+say+'"><b>'+esc(x.name||m.name)+'</b><em>'+(pct==null?(x.known?'·':'—'):fmt(pct)+'%')+'</em>'
-    +'<span class="mi-bar">'+zone+'<i class="mi-f" style="width:'+food+'%"></i><i class="mi-s" style="width:'+supp+'%"></i></span><small>'+(x.known?fmt(x.value,x.value<10?1:0):'—')+(aim?' / '+aim:'')+' '+esc(u)+'</small></button>';
+  const at=v=>Math.min(100,v/scale*100),food=goal&&x.known?at(x.food):0,supp=goal?Math.max(0,Math.min(100-food,x.supp/scale*100)):0;
+  const zone=!goal?null:z.kind==='band'?[at(z.lo),Math.max(4,at(z.hi)-at(z.lo))]:isMax&&z.hi?[0,at(z.hi)]:null;
+  const say=name+': '+(x.known?fmt(x.value,2)+' '+esc(u):'sin datos')+(goal?'. '+esc(optLine(m.k,x.goal,u)):'')+'. Comida '+fmt(x.food,2)+', pauta '+fmt(x.supp,2);
+  const val=pct==null||isMax?(x.known?fmt(x.value,x.value<10?1:0)+' '+esc(isMax?u:''):'—'):fmt(pct)+'%';
+  const open='<button type="button" class="mi '+type+' '+st+'" data-micro="'+m.k+'" aria-label="'+say+'">';
+  if(type==='tk'){
+    const was=rollingMicro(m.k,shift(date,-1)).value,d=x.value-was,dir=!x.known||Math.abs(d)<=was*.01?'':d>0?'up':'down';
+    return open+'<span class="tk-b"><i class="tk-l" style="height:'+(food+supp)+'%"></i>'+(zone?'<i class="mc-zone" style="bottom:'+zone[0]+'%;height:'+zone[1]+'%"></i>':'')
+      +'<em>'+(st==='ok'&&pct>=100?'Lleno':val)+'</em></span><b>'+name+'</b><small class="'+dir+'">'+(dir==='up'?'▲ Subiendo':dir==='down'?'▼ Bajando':x.known?'Estable':'Sin datos')+'</small></button>';
+  }
+  return open+'<b>'+name+'</b><span class="mi-bar">'+(zone?'<i class="mc-zone" style="left:'+zone[0]+'%;width:'+zone[1]+'%"></i>':'')
+    +'<i class="mi-f" style="width:'+food+'%"></i><i class="mi-s" style="width:'+supp+'%"></i></span><em>'+val+(isMax&&z.hi?'<small>máx. '+fmt(z.hi,1)+'</small>':'')+'</em></button>';
 }
+const MICRO_G=[['dy','sun','Diarios','Se gastan cada día: cúbrelos hoy.'],['tk','tank','Depósitos','Se guardan: el nivel sube si los tomas y baja si no.'],['li','stop','Con tope','Mejor no pasarse de la marca.']];
 function renderMicrosForDay(){
   const personal=$('micro-mode').value!=='amounts',t=totals();
   const pass=(m,x)=>microFilter==='all'||m.group===microFilter||(microFilter==='unknown'&&(!x.known||x.partial));
   const pufaRef=day().ratioGoals17?.pufa??state.profile.pufa??4,pufa={k:'pufa',name:'PUFA',unit:'g',group:'LIPO'};
   const px={name:'PUFA',unit:'g',kind:'limit',goal:pufaRef,value:t.all.pufa,food:t.food.pufa,supp:t.supp.pufa,known:t.known.pufa>0,partial:t.missing.pufa>0};
-  const pick=fn=>MICRO.filter(fn).map(m=>[m,metric(m,t)]);
-  const groups=[['Hoy',pick(m=>!DEPOSIT.has(m.k)),'Hay que cubrirlos cada día. Toca uno para ver qué te lo da.'],
-    ['Media de 7 días',pick(m=>DEPOSIT.has(m.k)&&m.k!=='fe'),'El cuerpo los guarda: cuenta la semana, no el día.'],['Mejor por debajo',[[pufa,px],...pick(m=>m.k==='fe')],'Aquí, cuanto menos, mejor.']];
-  $('micros-grid').innerHTML=groups.map(([title,items,sub])=>{
-    const vis=items.filter(([m,x])=>pass(m,x));
-    return vis.length?'<h2 class="t">'+title+'</h2><p class="sub">'+sub+'</p><div class="mis">'+vis.map(([m,x])=>microCardHTML(m,x,personal)).join('')+'</div>':'';
+  const pick=fn=>MICRO.filter(fn).map(m=>[m,metric(m,t)]),fill=([m,x])=>m.k==='phos'?9e9:x.goal?x.value/x.goal:0;
+  const items={dy:pick(m=>!DEPOSIT.has(m.k)).sort((a,b)=>fill(a)-fill(b)),tk:pick(m=>DEPOSIT.has(m.k)&&m.k!=='fe'),li:[[pufa,px],...pick(m=>m.k==='fe')]};
+  const good=([m,x])=>x.known&&x.goal&&optState(m.k,x.value,x.goal)==='ok';
+  $('micros-top').innerHTML='<div class="mg3">'+MICRO_G.map(([g,ic,title])=>{
+    const l=items[g].filter(([m])=>m.k!=='phos'),n=l.filter(good).length;
+    return '<button type="button" class="mg" data-mgroup="'+g+'">'+ico(ic)+'<strong>'+n+'<small>/'+l.length+'</small></strong><span>'+title+'</span><i><i style="width:'+n/l.length*100+'%"></i></i></button>';
+  }).join('')+'</div>';
+  $('micros-grid').innerHTML=MICRO_G.map(([g,ic,title,sub])=>{
+    const vis=items[g].filter(([m,x])=>pass(m,x));
+    return vis.length?'<section class="card" id="mg-'+g+'"><h2 class="t">'+ico(ic)+title+'</h2><p class="sub">'+sub+'</p><div class="mis-'+g+'">'
+      +vis.map(([m,x])=>microCardHTML(m,x,personal,g)).join('')+'</div></section>':'';
   }).join('')||'<p class="empty">Ningún nutriente en este filtro.</p>';
   document.querySelectorAll('[data-microfilter]').forEach(b=>b.classList.toggle('active',b.dataset.microfilter===microFilter));
 }
+onClick(e=>{const b=e.target.closest('[data-mgroup]');if(b)reveal($('mg-'+b.dataset.mgroup));});
 function nutrientDetailForDay(key){
   if(key!=='b1'||!benfoUser()){nutrientDetailStandard(key);return;}
   const b=benfotiamineTotals(),t=totals(),goal=state.targets.b1,pct=goal?b.total/goal*100:null;
@@ -2668,12 +2749,18 @@ function addExtra(id,amount){
   addEntries([entry],'Extra añadido: '+fmt(dose,3)+' '+p.unit);
 }
 function shakePreview(){
+  $('whey').style.setProperty('--p',$('whey').value/40*100+'%');
   try{
-    const now=totals().all.p,goal=dayGoal().p,after=now+totals(recipe('shake')).all.p,w=v=>goal>0?Math.min(100,v/goal*100)+'%':'0%';
+    const now=totals().all.p,goal=dayGoal().p,shake=recipe('shake'),add=totals(shake).all.p,pct=v=>goal>0?fmt(v/goal*100)+'%':'—';
+    const we=shake.find(e=>e.foodId==='whey'),wp=we?entryValues(we).p:0,after=now+add,w=v=>goal>0?Math.min(100,v/goal*100)+'%':'0%';
+    $('shake-before').textContent=pct(now);
+    $('shake-after').textContent=pct(after);
     $('shake-nowbar').style.width=w(now);
     $('shake-afterbar').style.width=w(after);
-    $('shake-grams').textContent='Proteína: '+fmt(now)+' → '+fmt(after)+' / '+fmt(goal)+' g';
-  }catch(e){$('shake-grams').textContent='Completa las fichas de los ingredientes.';}
+    $('shake-grams').textContent=fmt(now,1)+' → '+fmt(after,1)+' g / '+fmt(goal,1)+' g';
+    $('shake-advice').textContent=!(goal>0)?'Define una meta para comparar.':after>=goal?'Con este batido llegas a tu meta.':'Después te faltarían '+fmt(goal-after,1)+' g.';
+    $('shake-contribution').textContent='Este batido suma '+fmt(add,1)+' g de proteína: '+fmt(add-wp,1)+' g de la base y '+fmt(wp,1)+' g de la whey.';
+  }catch(e){$('shake-advice').textContent='Completa las fichas de los ingredientes.';}
 }
 function renderPresets(){
   renderPresetInfo();
@@ -3199,7 +3286,7 @@ function renderTrends(){
   const b1=$('trend-metric').querySelector('option[value="b1"]');
   if(b1)b1.textContent=benfoUser()?'B1 / benfotiamina':'B1 · Tiamina';
   const max=Math.max(120,...trendWeeks.map(w=>w.a.pct||0)),last=trendWeeks.filter(w=>w.comparable).slice(-2);
-  $('trend-chart').innerHTML='<b class="tw-line" style="--g:'+100/max+'"></b>'+trendWeeks.map((w,i)=>'<button type="button" class="tw '+macroTone(w.a.pct)+(w.comparable?'':' part')+'" data-trendweek="'+i+'" aria-label="Semana '+w.start+', '
+  $('trend-chart').innerHTML='<b class="tw-line" style="--g:'+100/max+'"></b>'+trendWeeks.map((w,i)=>'<button type="button" class="tw '+metricTone(trendKey,w.a.pct)+(w.comparable?'':' part')+'" data-trendweek="'+i+'" aria-label="Semana '+w.start+', '
     +(w.a.pct==null?'sin dato':fmt(w.a.pct)+' por ciento')+', '+w.complete+' de 7 días completos"><b>'+(w.a.pct==null?'':fmt(w.a.pct))+'</b><span><i style="height:'+(w.a.pct==null?0:Math.max(2,w.a.pct/max*100))+'%"></i></span><small data-no-tr="1">'+Number(w.start.slice(8))+'/'+Number(w.start.slice(5,7))+'</small></button>').join('');
   const d=last.length===2?last[1].a.pct-last[0].a.pct:null;
   $('trend-delta').innerHTML=d==null?'':'<b class="dl">'+(Math.abs(d)<1?'= estable':(d>0?'▲ +':'▼ ')+fmt(d)+' %')+'</b>';
@@ -3208,6 +3295,14 @@ const MACRO4=[['kcal','Energía','kcal'],['c','Hidratos','g'],['p','Proteína','
 let lastWeekSum=null,weekMicrosDirty=false,weekCalcDirty=false;
 $('week-micros-section')?.addEventListener('toggle',()=>{if($('week-micros-section').open&&weekMicrosDirty&&lastWeekSum){weekMicrosDirty=false;renderWeekMicros(lastWeekSum);if(LANG==='en'&&typeof trTree==='function'){trBusy=true;try{trTree($('week-micros-section'));flushTr();}finally{trBusy=false;}}}});
 $('week-calc').addEventListener('toggle',e=>{if(e.target.open&&weekCalcDirty&&lastWeekSum){weekCalcDirty=false;renderWeekRatios(lastWeekSum);renderWeekTable(lastWeekSum);if(LANG==='en'&&typeof trTree==='function'){trBusy=true;try{trTree(e.target);flushTr();}finally{trBusy=false;}}}});
+/* Color de un % según la métrica: macros por tu margen, micros por su zona ideal y PUFA por su tope. */
+function metricTone(k,p){
+  if(p==null)return 'none';
+  if(k==='pufa')return p<=100?'ok':'high';
+  if(MACRO4.some(x=>x[0]===k))return macroTone(p);
+  const g=state.targets[k];
+  return optState(k,p/100*g,g);
+}
 function macroTone(p){const c=state.compare17||cleanCompare();return p==null?'none':p<c.macroLow?'low':p>c.macroHigh?'high':'ok';}
 function dayMacroPct(dt,k){const r=dayRow(dt);if(!r.has)return null;const v=metricValue(r,k),g=targetOf(dt,k);return v.known&&g?v.value/g*100:null;}
 function renderWeekly(){
@@ -3260,29 +3355,48 @@ function monthStats(month,key){
   monthStatsCache.set(ck,res);
   return res;
 }
-function sparkline(pts){
-  const W=340,H=70,max=150,x=i=>8+i*(W-16)/Math.max(1,pts.length-1),y=p=>H-6-Math.min(max,p)/max*(H-12);
-  let path='',dots='';pts.forEach((p,i)=>{if(p==null)return;path+=(path&&pts[i-1]!=null?'L':'M')+x(i).toFixed(1)+' '+y(p).toFixed(1);dots+=`<circle cx="${x(i)}" cy="${y(p)}" r="2.6" class="${macroTone(p)}"/>`;});
-  const c=state.compare17||cleanCompare();
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect x="0" width="${W}" y="${y(c.macroHigh)}" height="${y(c.macroLow)-y(c.macroHigh)}" class="sp-band"/><line x1="0" x2="${W}" y1="${y(100)}" y2="${y(100)}" class="sp-100"/><path d="${path}" class="sp-line"/>${dots}</svg>`;
+function sparkline(pts,key){
+  const W=340,H=150,L=34,B=20,peak=Math.max(...pts.filter(p=>p!=null)),max=peak>150?200:150,n=pts.length;
+  const x=i=>L+6+i*(W-L-14)/Math.max(1,n-1),y=p=>H-B-Math.min(max,p)/max*(H-B-10),c=state.compare17||cleanCompare(),z=optInfo(key,state.targets[key]);
+  const zone=MACRO4.some(m=>m[0]===key)?[c.macroLow,c.macroHigh]:key==='pufa'||z.kind==='max'?[0,100]:z.kind==='band'?[z.lo/z.goal*100,z.hi/z.goal*100]:[100,max];
+  let line='',dots='',last=null,first=null;
+  pts.forEach((p,i)=>{
+    if(p==null)return;
+    line+=(line?'L':'M')+x(i).toFixed(1)+' '+y(p).toFixed(1);first??=i;last=i;
+    dots+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p).toFixed(1)+'" r="4" class="'+metricTone(key,p)+'"/>';
+  });
+  const area=last>first?'<path d="'+line+'L'+x(last).toFixed(1)+' '+(H-B)+'L'+x(first).toFixed(1)+' '+(H-B)+'Z" class="sp-area"/>':'';
+  const ax=[0,100,max].map(v=>'<text x="'+(L-4)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'%</text>').join('')
+    +[1,8,15,22,29].filter(d=>d<=n).map(d=>'<text x="'+x(d-1)+'" y="'+(H-4)+'" text-anchor="middle">'+d+'</text>').join('');
+  const zy=y(Math.min(max,zone[1])),sel=calendarSelected.slice(0,7)===calendarMonth?x(Number(calendarSelected.slice(8))-1):null;
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><rect x="'+L+'" width="'+(W-L)+'" y="'+zy+'" height="'+(y(zone[0])-zy)+'" class="sp-band"/>'
+    +(sel==null?'':'<path d="M'+sel+' 8V'+(H-B)+'" class="sp-sel"/>')+'<path d="M'+L+' '+y(100)+'H'+W+'" class="sp-100"/>'+area+'<path d="'+line+'" class="sp-line"/>'+dots+ax+'</svg>';
+}
+function calMetricInfo(k){
+  const b=k==='b1'&&benfoUser(),m=MICRO.find(x=>x.k===k);
+  return MACRO4.find(x=>x[0]===k)||(k==='pufa'?['pufa','PUFA','g']:[k,b?'Benfotiamina':m.name,m.unit]);
 }
 function renderCalendar(){
   if(!/^20\d\d-\d\d$|^2100-\d\d$/.test(calendarMonth)||!validDate(calendarMonth+'-01'))calendarMonth=date.slice(0,7);
   $('calendar-month').value=calendarMonth;
-  const key=calendarMetric,m=MACRO4.find(x=>x[0]===key),first=calendarMonth+'-01',start=weekday(first),st=monthStats(calendarMonth,key),today=localDate();
+  const key=calendarMetric,m=calMetricInfo(key),first=calendarMonth+'-01',start=weekday(first),st=monthStats(calendarMonth,key),today=localDate();
   if(!calendarPicked&&!dayRow(calendarSelected).has){const last=st.pts.map((p,i)=>({p,dt:calendarMonth+'-'+String(i+1).padStart(2,'0')})).filter(x=>x.p!=null&&x.dt<=today).at(-1);if(last)calendarSelected=last.dt;}
   document.querySelectorAll('[data-calmetric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calmetric===key)));
+  $('cal-micro').value=MACRO4.some(x=>x[0]===key)?'':key;
+  $('cal-micro').classList.toggle('on',!!$('cal-micro').value);
   const valid=st.pts.map((p,i)=>({p,i})).filter(x=>x.p!=null),last=valid.slice(-7),prev=valid.slice(-14,-7),avg=a=>a.reduce((s,x)=>s+x.p,0)/a.length;
   const d=last.length>=3&&prev.length>=3?avg(last)-avg(prev):null;
-  $('calendar-summary').innerHTML=st.n?'<div class="cs '+macroTone(st.avgPct)+'"><strong>'+fmt(st.avgPct)+'%</strong><span>'+m[1]+'<small>'+fmt(st.avgVal)+' '+m[2]+' al día</small></span>'
-    +(d==null?'':'<b class="dl">'+(Math.abs(d)<3?'= estable':(d>0?'▲ +':'▼ ')+fmt(d)+' %')+'</b>')+'</div>'+sparkline(st.pts):'<p class="muted">Sin datos este mes.</p>';
+  $('calendar-summary').innerHTML=st.n?'<div class="cs '+metricTone(key,st.avgPct)+'"><strong>'+fmt(st.avgPct)+'%</strong><span>'+esc(m[1])+'<small>'+fmt(st.avgVal,st.avgVal<10?1:0)+' '+esc(m[2])+' al día</small></span>'
+    +(d==null?'':'<b class="dl">'+(Math.abs(d)<3?'= estable':(d>0?'▲ +':'▼ ')+fmt(d)+' %')+'</b>')+'</div>'+sparkline(st.pts,key):'<p class="muted">Sin datos este mes.</p>';
   $('calendar-grid').innerHTML=Array.from({length:start},()=>'<span aria-hidden="true"></span>').join('')+st.pts.map((p,i)=>{
     const dt=calendarMonth+'-'+String(i+1).padStart(2,'0'),r=dayRow(dt);
-    return '<button type="button" class="cx '+macroTone(p)+(dt===calendarSelected?' sel':'')+(dt===today?' today':'')+(r.has&&!r.d.complete?' part':'')+'" data-calday="'+dt+'" aria-label="'+dt+': '+(p==null?'sin datos':fmt(p)+' por ciento de '+m[1].toLowerCase())+'">'+(i+1)+'</button>';}).join('');
+    return '<button type="button" class="cx '+metricTone(key,p)+(dt===calendarSelected?' sel':'')+(dt===today?' today':'')+(r.has&&!r.d.complete?' part':'')+'" data-calday="'+dt+'" aria-label="'+dt+': '+(p==null?'sin datos':fmt(p)+' por ciento de '+m[1].toLowerCase())+'">'+(i+1)+'</button>';}).join('');
   $('calendar-detail').innerHTML=dayCard(calendarSelected);
   if(!$('compare-form').contains(document.activeElement)){$('compare-low').value=state.compare17.macroLow;$('compare-high').value=state.compare17.macroHigh;}
 }
 onClick(e=>{const b=e.target.closest('[data-calmetric]');if(!b)return;calendarMetric=b.dataset.calmetric;renderCalendar();});
+for(const m of MICRO){const op=document.createElement('option');op.value=m.k;op.textContent=m.name;$('cal-micro').append(op);}
+$('cal-micro').onchange=e=>{calendarMetric=e.target.value||'kcal';renderCalendar();};
 const MEALS=['Desayuno','Media mañana','Comida','Merienda','Cena','Intra / Partido','Otro'];
 function splitMeals(raw){
   const norm=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -3918,7 +4032,7 @@ function toggleTray(open){
   if(open)t.innerHTML=HUB.map(([v,ic,n],i)=>(i%4?'':'<b class="nt-t">'+HUB_T[i/4]+'</b>')+'<button type="button" class="nt'+(v===view?' on':'')+'" data-hub="'+v+'"><i>'+ico(ic)+'</i><span>'+n+'</span></button>').join('');
   t.hidden=$('nav-shade').hidden=!open;
   $('nav-more').setAttribute('aria-expanded',String(open));
-  if(open){$('bottom-nav').classList.remove('no-lens');$('bottom-nav').style.setProperty('--i',4);document.body.classList.remove('nav-mini');}else setNav(view);
+  if(open){$('bottom-nav').classList.remove('no-lens');lensAt(4);document.body.classList.remove('nav-mini');}else setNav(view);
 }
 $('nav-more').onclick=openMoreMenu;
 $('nav-shade').onclick=()=>toggleTray(false);
@@ -4107,7 +4221,7 @@ function prepareLazy(){
   const vs=['week','exercise','log','add','micros','supplements','settings','today'];
   /* Si estás desplazando la página, espera a que pares. */
   const calm=f=>()=>{if(performance.now()-scrollAt<500)preTimer=setTimeout(()=>idle(calm(f)),500);else f();};
-  const next=calm(()=>{const v=vs.shift();flushLazy(v);idle(calm(()=>{warmView(v);if(vs.length)idle(next);}));});
+  const next=calm(()=>{const v=vs.shift();flushLazy(v);idle(calm(()=>{warmView(v);if(vs.length)idle(next);else if(drawerDirty&&$('bp-drawer').hidden)idle(calm(refreshDrawerSummary));}));});
   preTimer=setTimeout(()=>idle(next),700);
 }
 function flushSteps(done){
@@ -4117,6 +4231,7 @@ function flushSteps(done){
 }
 function withTrBusy(fn){const was=trBusy;trBusy=true;try{fn();flushTr();}finally{trBusy=was;}}
 function scheduleLazyRender(){
+  drawerDirty=true;
   if(!lazyRaf)lazyRaf=requestAnimationFrame(()=>{lazyRaf=0;syncDatePill();});
   clearTimeout(lazyIdleTimer);
   lazyIdleTimer=setTimeout(()=>{lazyIdleTimer=0;flushSteps(prepareLazy);},60);
@@ -4611,6 +4726,9 @@ const ICON={cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.5 4.5 3.7 4.7M
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  nutri:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>',
  gym:'<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19"/>',
+ tank:'<rect x="5" y="3" width="14" height="18" rx="4"/><path d="M5 12c2.3-1.6 4.7 1.6 7 0s4.7-1.6 7 0"/>',
+ stop:'<path d="M12 3v11M7 9l5 5 5-5M4 20h16"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  chart:'<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
  save:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
@@ -4624,21 +4742,46 @@ const ICON={cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.5 4.5 3.7 4.7M
 /* Iniciales de los días en el idioma de la app. */
 function dayLetters(){return LANG==='en'?['M','T','W','T','F','S','S']:['L','M','X','J','V','S','D'];}
 function ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[n]||'')+'</svg>';}
+/* Guía: recorre la app de verdad y señala cada cosa. [pantalla, qué señala, título, texto, dibujo] */
 const TOUR=[
- ['plus','Añade en segundos','Escribe «200 ml de leche y 2 plátanos», haz una foto o toca uno de tus rápidos.'],
- ['ring','Mira cómo vas','El anillo es tu energía del día. Verde: bien. Ámbar: te falta. Violeta: te pasas.'],
- ['week','Desliza a los lados','Cambia de sección deslizando la pantalla o el dedo por la barra de abajo.'],
- ['spark','«Más» lo tiene todo','Nutrientes, gimnasio, calendario, copias, perfiles y tu IA.']
+ ['today','','Así funciona BioPeat','','flow'],
+ ['today','.nav-add','Apunta lo que comes','Toca + cada vez que comas algo.',''],
+ ['add','#meal-composer','Escríbelo como lo dirías','Una frase vale para toda la comida. También puedes hacer una foto o escanear un producto.',''],
+ ['today','.energy-card','Mira cuánto llevas','El número grande es lo comido. Cuando la barra se llena, has llegado a tu meta.',''],
+ ['week','#week-rings','Los colores avisan','','tones'],
+ ['micros','#micros-top','Vitaminas y minerales','','groups'],
+ ['today','.nav-glass','Desliza para moverte','Pasa el dedo hacia los lados y cambias de pantalla. En «Más» está todo lo demás.','swipe']
 ];
+const TOUR_ART={
+  flow:()=>'<div class="tr-flow"><span>'+ico('plus')+'<b>Apuntas</b></span><i>›</i><span>'+ico('ring')+'<b>Ves cómo vas</b></span><i>›</i><span>'+ico('bulb')+'<b>Sabes qué comer</b></span></div>',
+  tones:()=>'<ul class="tr-l"><li><i style="background:var(--ok)"></i><b>Verde</b>vas bien</li><li><i style="background:var(--lo)"></i><b>Naranja</b>te falta</li><li><i style="background:var(--hi)"></i><b>Lila</b>te has pasado</li></ul>',
+  groups:()=>'<ul class="tr-l"><li>'+ico('sun')+'<b>Diarios</b>cúbrelos cada día</li><li>'+ico('tank')+'<b>Depósitos</b>se llenan y se vacían</li><li>'+ico('stop')+'<b>Con tope</b>mejor no pasarse</li></ul>',
+  swipe:()=>'<div class="tr-swipe" aria-hidden="true"><i></i></div>'
+};
 function showTour(i=0){
-  const n=TOUR.length,k=Math.max(0,Math.min(n-1,Number(i)||0)),[ic,title,text]=TOUR[k];
-  const back=k?'<button type="button" class="btn btn-slate" data-tour="'+(k-1)+'">‹ Atrás</button>':'<button type="button" class="btn ghost" data-tour="end">Saltar</button>';
-  const next=k<n-1?'<button type="button" class="btn btn-amber" data-tour="'+(k+1)+'">Siguiente ›</button>':'<button type="button" class="btn btn-emerald" data-tour="end">¡Empezar!</button>';
-  const html='<div id="bp-tour" class="bp-tour"><div class="bp-tour-ico">'+ico(ic)+'</div><h3>'+esc(title)+'</h3><p>'+text+'</p><div class="bp-tour-dots">'+TOUR.map((_,j)=>'<i class="'+(j===k?'on':'')+'"></i>').join('')+'</div><div class="bp-wiz-foot">'+back+next+'</div></div>';
-  if($('bp-tour')&&$('modal').open){$('bp-tour').outerHTML=html;$('modal').scrollTop=0;}
-  else modal('Guía',html);
+  const n=TOUR.length,k=Math.max(0,Math.min(n-1,Number(i)||0)),[v,sel,title,text,art]=TOUR[k];
+  go(v);
+  window.scrollTo({top:0,behavior:'instant'});
+  const back=k?'<button type="button" class="btn btn-slate" data-tour="'+(k-1)+'">Atrás</button>':'<button type="button" class="btn ghost" data-tour="end">Saltar</button>';
+  const next='<button type="button" class="btn btn-amber" data-tour="'+(k<n-1?k+1:'end')+'">'+(k<n-1?'Siguiente':'Empezar')+'</button>';
+  const dots='<div class="tr-dots">'+TOUR.map((_,j)=>'<i class="'+(j===k?'on':'')+'"></i>').join('')+'</div>';
+  const card='<h3>'+esc(title)+'</h3>'+(art?TOUR_ART[art]():'')+(text?'<p>'+text+'</p>':'')+'<div class="tr-foot">'+back+dots+next+'</div>';
+  if(!$('bp-tour')||!$('modal').open){
+    $('modal').classList.add('tour');
+    modal('Guía','<div id="bp-tour"><i class="tr-hole"></i><div class="tr-card" role="status"></div></div>');
+  }
+  const box=$('bp-tour').querySelector('.tr-card'),hole=$('bp-tour').querySelector('.tr-hole'),el=sel?document.querySelector(sel):null;
+  box.innerHTML=card;
+  let r=el?.getBoundingClientRect();
+  if(r&&r.bottom>innerHeight*.62&&r.top>innerHeight*.3&&!el.closest('.bottom-nav')){window.scrollBy(0,r.top-140);r=el.getBoundingClientRect();}
+  const pad=8,on=r&&r.width;
+  hole.style.cssText=on?'left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px':'left:50%;top:42%;width:0;height:0;border-color:transparent';
+  const low=on&&r.top+r.height/2>innerHeight/2;
+  box.style.cssText=!on?'top:50%;translate:0 -50%':low?'bottom:'+(innerHeight-r.top+pad+14)+'px':'top:'+(r.bottom+pad+14)+'px';
+  box.querySelector('[data-tour]:last-child').focus({preventScroll:true});
 }
-onClick(e=>{const t=e.target.closest('[data-tour]');if(!t||!$('bp-tour')||!$('modal').open)return;if(t.dataset.tour==='end'){prefs.set('bp_tour56','1');$('modal').close();return;}showTour(t.dataset.tour);});
+$('modal').addEventListener('close',()=>$('modal').classList.remove('tour'));
+onClick(e=>{const t=e.target.closest('[data-tour]');if(!t||!$('bp-tour')||!$('modal').open)return;if(t.dataset.tour==='end'){prefs.set('bp_tour56','1');$('modal').close();go('today');return;}showTour(t.dataset.tour);});
 const HUB=[['micros','nutri','Nutrientes'],['supplements','pill','Pauta'],['exercise','gym','Gimnasio'],['@cal','week','Calendario'],
   ['@foods','jar','Despensa'],['@chat','spark','Tu IA'],['@report','doc','Informe IA'],['@tour','book','Guía'],
   ['@profiles','user','Perfiles'],['settings','gear','Ajustes'],['@backup','save','Copia'],['@idea','bulb','Sugerir']];

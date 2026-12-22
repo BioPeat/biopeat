@@ -683,7 +683,7 @@ function renderCoach(){
 }
 let mealGroups=[],logOpen='';
 /* Momentos de comida: un color y un dibujo para cada uno, iguales en toda la app. */
-const MEAL_COL={Desayuno:'#e0b85e','Media mañana':'#c0a76f',Comida:'#9c987f',Merienda:'#7a8c95',Cena:'#5b7ca3','Intra / Partido':'#8d86bd'};
+const MEAL_COL={Desayuno:'#f2c765','Media mañana':'#d8a06a',Comida:'#c08a8f',Merienda:'#9488bd',Cena:'#6a90cc','Intra / Partido':'#62b3ad'};
 const MEAL_ICO={
   Desayuno:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v4M5 10l2 2M19 10l-2 2"/>',
   'Media mañana':'<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2 2 0 0 1 0 4H16M8 4v2M12 4v2"/>',
@@ -849,7 +849,7 @@ function renderRatios(){
     const amt=tone==='ok'?'':(n.amt.match(/Faltan un[oa]s [^;(]*?(?= para llegar|;| \(|\.(?:\s|$))|[\d.,]+ g por encima de tu máximo/)||[''])[0];
     return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
       +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(i.name)+'</b><strong>'+esc(i.label)+'</strong></span><span class="rg-meta">Meta <b>'+esc(ratioZones(i).goal)+'</b></span>'
-      +ratioBar(i)+(tone==='ok'?'':'<span class="rg-need">'+esc(amt||n.head)+'</span>')+'</button>'
+      +ratioBar(i)+(tone==='ok'||tone==='none'?'':'<span class="rg-need">'+esc(amt||n.head)+'</span>')+'</button>'
       +(k==='zncu'?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
   }).join('');
 }
@@ -901,7 +901,7 @@ function drawMeals(){
     if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'"><b>'+q+'</b><small>Sin registrar</small></button>'
       +(yr.length?'<button class="yesterday" type="button" data-yesterday="'+q+'">Igual que ayer · '+fmt(totals(yr).all.kcal)+' kcal</button>':'')+'</div>';
     const n=totals(rows).all;
-    return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><small>'+rows.length+(rows.length===1?' alimento':' alimentos')+' · '+fmt(n.kcal)+' kcal</small>'
+    return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><strong>'+fmt(n.kcal)+' <small>kcal</small></strong>'
       +'<i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%"></i></i><small>'+fmt(n.c)+' C · '+fmt(n.p)+' P · '+fmt(n.f)+' G</small></button>';
   }).join('');
   $('bp-meals').querySelectorAll('[data-meal-card]').forEach(b=>b.onclick=()=>{go('log');const el=$('full-log').querySelector('[data-group="'+CSS.escape(b.dataset.mealCard)+'"]');if(el)reveal(el,{block:'center'});});
