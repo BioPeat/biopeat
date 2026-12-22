@@ -328,7 +328,7 @@ function toast(text,canUndo=false){
 let extraReady=false,extraLoading=null,heldTap=null;
 const EXTRA_URL='assets/extra.js?v='+APP_VERSION.slice(1);
 /* Cada sección es una pantalla: body[data-view] dice cuál se ve. day: la pantalla depende del día elegido. */
-const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Registro',day:true},week:{name:'Progreso'},micros:{name:'Micros',day:true},
+const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Comidas',day:true},week:{name:'Progreso'},micros:{name:'Micros',day:true},
   supplements:{name:'Suplementos',day:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
 /* Las secciones que no se ven al abrir van en <template id="bp-rest">: se colocan en su sitio al cargar el resto. */
 function mountRest(){const t=$('bp-rest');if(t)t.replaceWith(t.content);}
@@ -373,7 +373,7 @@ function paintDayRing(){
 function syncHead(){
   const s=SCREENS[view],at=new Date(date+'T12:00:00'),today=localDate();
   let name=s.name,sub='';
-  if(view==='today'&&date!==today)name=date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
+  if(s.day&&view!=='add')name=date===today?'Hoy':date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
   if(s.day){
     const act=view==='today'?activityName(dayGoal().activity??weekday(date)):'';
     sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
@@ -591,7 +591,7 @@ function macroCard(key,name){
     +'<small data-macro-remaining="'+key+'"></small></button>';
 }
 function renderToday(){
-  const t=totals(),g=dayGoal(),pct=g.kcal>0?t.all.kcal/g.kcal*100:0,names={c:'Carbohidratos',p:'Proteína',f:'Grasa'},fac={c:4,p:4,f:9};
+  const t=totals(),g=dayGoal(),pct=g.kcal>0?t.all.kcal/g.kcal*100:0,names={c:'Hidratos',p:'Proteína',f:'Grasa'},fac={c:4,p:4,f:9};
   if(!$('energy-card')){
     $('kpis').innerHTML='<button class="energy-card" id="energy-card" type="button" data-macro="kcal"><span class="ec-t">Energía del día</span>'
       +'<span class="ec-n"><strong id="energy-current">0</strong> kcal</span><b id="energy-pct">0%</b><span id="energy-target"></span><span id="energy-remaining"></span>'
@@ -841,8 +841,9 @@ function renderRatios(){
   const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
   const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
   const count={ok:0,near:0,warn:0};
-  $('ratio-summary').innerHTML=['ca','pufa','c','ad','zncu'].map(k=>{
-    const i=ratioInfo(k,t),tone=ratioTone(i),n=ratioNeed(i,t),dot={ok:'✓',near:'≈',warn:'!',none:'·'}[tone];
+  const order=['warn','near','none','ok'],all=['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t);return {k,i,tone:ratioTone(i)};});
+  $('ratio-summary').innerHTML=all.sort((a,b)=>order.indexOf(a.tone)-order.indexOf(b.tone)).map(({k,i,tone})=>{
+    const n=ratioNeed(i,t),dot={ok:'✓',near:'≈',warn:'!',none:'·'}[tone];
     if(tone in count)count[tone]++;
     /* Solo la frase útil: cuánto falta o cuánto sobra. El porqué, al tocar. */
     const amt=tone==='ok'?'':(n.amt.match(/Faltan un[oa]s [^;(]*?(?= para llegar|;| \(|\.(?:\s|$))|[\d.,]+ g por encima de tu máximo/)||[''])[0];

@@ -368,7 +368,7 @@ async def browser_checks(part):
             z = await ev("(()=>({se:[optState('se',57,150),optState('se',150,150),optState('se',250,150)],phos:optState('phos',1500,1200),fe:[optState('fe',10,14),optState('fe',20,14)],ca:[optState('ca',1000,2000),optState('ca',2100,2000)],i:optInfo('i',150),a:optInfo('vitA',3000)}))()")
             ok('Zonas ideales: selenio, hierro, calcio y fósforo se valoran bien') if z['se'] == ['low', 'ok', 'high'] and z['phos'] == 'ref' and z['fe'] == ['ok', 'high'] and z['ca'] == ['low', 'ok'] and z['i']['lo'] == 150 and z['i']['hi'] == 225 and z['a']['hi'] == 3800 else fail('Zonas ideales incorrectas: ' + str(z))
             await ev("go('micros')")
-            c = await ev("(()=>{const q=k=>document.querySelector('#micros-grid [data-micro=\"'+k+'\"]');return {se:!!q('se')?.querySelector('.mc-zone'),seTxt:q('se')?.getAttribute('aria-label')||'',phosCls:q('phos')?.className||'',phosTxt:q('phos')?.getAttribute('aria-label')||'',n:document.querySelectorAll('#micros-grid .mi[aria-label]').length}})()")
+            c = await ev("(()=>{const q=k=>document.querySelector('#micros-grid [data-micro=\"'+k+'\"]');return {se:!!q('fe')?.querySelector('.mc-zone')&&!!q('se')?.querySelector('.tk-l'),seTxt:q('se')?.getAttribute('aria-label')||'',phosCls:q('phos')?.className||'',phosTxt:q('phos')?.getAttribute('aria-label')||'',n:document.querySelectorAll('#micros-grid .mi[aria-label]').length}})()")
             ok('Cada ficha dibuja su zona ideal y la dice al lector de pantalla') if c['se'] and 'Zona 100-200' in c['seTxt'] and c['n'] > 15 else fail('Tarjetas sin zona ideal: ' + str(c))
             ok('El fósforo es solo referencia (sin verde ni rojo)') if 'ok' not in c['phosCls'].split() and 'bad' not in c['phosCls'].split() and 'referencia' in c['phosTxt'] else fail('El fósforo se valora como meta: ' + str(c))
             await ev("renderWeekly()")
@@ -529,10 +529,10 @@ async def browser_checks(part):
             await ev("$('nav-more').click()"); await pg.wait_for_timeout(350)
             hub = await ev("[...document.querySelectorAll('#bp-hub [data-hub]')].map(b=>b.dataset.hub)")
             hub += [n for n, i in (('@chat', 'bp-chat-form'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
-            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view],.header-actions [data-view]')].map(b=>b.dataset.view)"))
+            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view],.day-tabs [data-view]')].map(b=>b.dataset.view)"))
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
-            await ev("document.querySelector('#bp-hub [data-hub=supplements]').click()"); await pg.wait_for_timeout(350)
-            ok('Un acceso de «Más» abre su sección y cierra el menú') if await ev("view==='supplements'&&$('bp-drawer').hidden") else fail('El menú «Más» no abre la sección o no se cierra')
+            await ev("document.querySelector('#bp-hub [data-hub=settings]').click()"); await pg.wait_for_timeout(350)
+            ok('Un acceso de «Más» abre su sección y cierra el menú') if await ev("view==='settings'&&$('bp-drawer').hidden") else fail('El menú «Más» no abre la sección o no se cierra')
             sw = "async([dx,dy])=>{const m=document.querySelector('main'),s=[...m.children].find(x=>x.offsetHeight)||m,x0=200,y0=400,t=(k,x,y)=>{const o=new Touch({identifier:1,target:s,clientX:x,clientY:y});s.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[o],changedTouches:[o]}));};t('touchstart',x0,y0);for(let i=1;i<=6;i++)t('touchmove',x0+dx*i/6,y0+dy*i/6);t('touchend',x0+dx,y0+dy);await new Promise(r=>setTimeout(r,300));return view;}"
             await ev("go('today')")
             r = [await pg.evaluate(sw, [-160, 5]), await pg.evaluate(sw, [160, 5]), await pg.evaluate(sw, [-30, 200])]
@@ -541,7 +541,7 @@ async def browser_checks(part):
             for _ in order[1:]: seen.append(await pg.evaluate(sw, [-160, 0]))
             ok('Deslizar a los lados cambia de sección; hacia abajo, no') if r[0] == order[1] and r[1] == 'today' and r[2] == 'today' and seen == order else fail('Deslizar entre secciones: ' + str([r, seen, order]))
             tabs = await ev("[...document.querySelectorAll('[data-tab]')].map(b=>{const [v,p]=b.dataset.tab.split(':');b.click();return b.dataset.tab+'='+[...document.querySelectorAll('[data-panel]')].filter(x=>x.dataset.panel.startsWith(v+':')&&!x.hidden).every(x=>x.dataset.panel.split(':')[1].split(' ').includes(p));})")
-            ok(f'Pestañas de Semana y Gimnasio ({len(tabs)})') if len(tabs) == 6 and all(x.endswith('true') for x in tabs) else fail('Pestañas: ' + str(tabs))
+            ok(f'Pestañas de Semana y Gimnasio ({len(tabs)})') if len(tabs) == 8 and all(x.endswith('true') for x in tabs) else fail('Pestañas: ' + str(tabs))
             await ev("openFeedback()")
             f = await ev("(()=>{$('fb-title').value='Recetas';$('fb-text').value='Poder guardar recetas con varios ingredientes';const x=feedbackText();return x.title+'|'+x.body.slice(0,40)})()")
             ok('El formulario de sugerencias prepara el texto') if f.startswith('[BioPeat]') and 'Recetas' in f else fail('Sugerencias: ' + f)
@@ -763,10 +763,10 @@ async def browser_checks(part):
             ok('La despensa recuerda todo lo comido y cada perfil ve lo suyo') if not mal else fail('La despensa olvida cosas: ' + ', '.join(mal))
             await ev("go('add')")
 
-            # 8b. Controles flotantes al hacer scroll (logo, tema arriba-derecha, gym flotante)
+            # 8b. Controles flotantes al hacer scroll (logo y tema arriba)
             await ev("window.scrollTo(0, 700)")
             await pg.wait_for_timeout(150)
-            top_ok = await ev("(()=>{syncDatePill();return $('bp-menu-btn').classList.contains('scrolled') && !$('bp-top-theme').hidden && $('bp-top-theme').getBoundingClientRect().right>320 && $('gym-access').getBoundingClientRect().width>=40;})()")
+            top_ok = await ev("(()=>{syncDatePill();return $('bp-menu-btn').classList.contains('scrolled') && !$('bp-top-theme').hidden && $('bp-top-theme').getBoundingClientRect().right>320;})()")
             ok('Controles flotantes visibles al hacer scroll') if top_ok else fail('Controles flotantes no aparecen al hacer scroll')
 
             # 8b2. Cada sección es una pantalla: solo se ve una, recuerda la altura y la barra se puede deslizar
@@ -777,7 +777,7 @@ async def browser_checks(part):
               const tap=v=>document.querySelector('.bottom-nav [data-view='+v+']').click();
               tap('today');await w(60);window.scrollTo({top:600,behavior:'instant'});await w(60);const y=scrollY;tap('week');await w(60);
               if(scrollY>5)out.arriba=scrollY;tap('today');await w(60);if(Math.abs(scrollY-y)>5)out.recuerda=[y,scrollY];
-              openAISetup();await w(60);if(vis()!=='view-add')out.reveal=vis();
+              openAISetup();await w(60);if(vis()!=='view-settings')out.reveal=vis();
               const g=document.querySelector('.nav-glass'),b=g.getBoundingClientRect(),t=x=>new Touch({identifier:1,target:g,clientX:x,clientY:b.top+20});
               const f=(n,x)=>g.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[t(x)],changedTouches:[t(x)]}));
               f('touchstart',b.left+20);f('touchmove',b.left+b.width*.45);f('touchmove',b.left+b.width*.7);f('touchend',b.left+b.width*.7);await w(60);
@@ -868,7 +868,7 @@ async def browser_checks(part):
                 c2, p2, e2, gate = await boot(now, pf, 'lento')
                 await p2.wait_for_function("()=>document.body?.dataset.painted==='true'", timeout=8000)
                 r = await p2.evaluate("({kcal:document.getElementById('energy-current').textContent,rat:document.querySelectorAll('#ratio-summary [data-ratio-key]').length,comidas:document.querySelectorAll('#bp-meals [data-meal-card]').length,listo:document.body.dataset.ready||''})")
-                await p2.evaluate("document.querySelector('.bottom-nav [data-view=log]').click()")
+                await p2.evaluate("document.querySelector('.day-tabs [data-view=log]').click()")
                 gate.set()
                 await p2.wait_for_function("()=>document.body.dataset.ready==='true'&&view==='log'", timeout=8000)
                 good = r['rat'] == 5 and r['comidas'] >= 3 and int(re.sub(r'\D', '', r['kcal']) or 0) > 500 and not r['listo'] and not e2

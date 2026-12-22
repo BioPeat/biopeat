@@ -1,5 +1,9 @@
 "use strict";
 window.I18N_EN={
+"Lo de siempre":"Your usuals",
+"Tu día":"Your day",
+"día a día":"day by day",
+"ahora":"now",
 "Casi en tu rango":"Almost in your range",
 "Otra medida…":"Another metric…",
 "Otra medida":"Another metric",
