@@ -2029,18 +2029,19 @@ function upgradeTo11(s,o){s.appRevision=11;}
 /* La lente se mueve sola: cambiarla en la barra entera obligaba a recalcular todos sus iconos. */
 function lensAt(i){document.querySelector('.nav-lens').style.transform='translateX('+(i*100).toFixed(1)+'%)';}
 function setNav(v){
-  $('gym-access').classList.toggle('active',v==='exercise');
   const nav=$('bottom-nav'),slot=NAV_SLOT[v]??4;
-  nav.classList.toggle('no-lens',v==='add'||v==='exercise');
+  $('gym-access').classList.toggle('active',v==='exercise');
+  $('nav-more').classList.toggle('active',NAV_SLOT[v]==null&&v!=='exercise');
+  nav.classList.toggle('no-lens',v==='add'||NAV_SLOT[v]==null);
   lensAt(slot);
   nav.querySelectorAll('.nav-item').forEach((b,i)=>{
-    const on=i===slot&&v!=='exercise';
+    const on=i===NAV_SLOT[v];
     b.classList.toggle('active',on);
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
 }
-const NAV_SLOT={today:0,log:1,add:2,week:3};
-const SWIPE=['today','log','add','week','exercise','micros','supplements','settings'];
+const NAV_SLOT={today:0,log:1,add:2,week:3,micros:4};
+const SWIPE=['today','log','add','week','micros','exercise','supplements','settings'];
 /* Pestañas dentro de una pantalla: data-tab="grupo:nombre" en el botón y data-panel en su contenido. */
 function setTab(id){
   const g=id.split(':')[0];
@@ -2401,7 +2402,7 @@ function tankDaysHTML(r,goal){
   const max=Math.max(goal||0,...r.days.map(d=>d.value||0))||1,L=dayLetters();
   return '<div class="tkd"><p>Lo que ha entrado cada día</p><div class="tws">'+(goal?'<b class="tw-line" style="--g:'+goal/max+'"></b>':'')+r.days.map(d=>{
     const w=(new Date(d.dt+'T12:00:00').getDay()+6)%7;
-    return '<span class="tw '+(d.value>=goal?'ok':'low')+'"><b></b><span><i style="height:'+(d.value||0)/max*100+'%"></i></span><small data-no-tr="1">'+L[w]+'</small></span>';}).join('')+'</div></div>';
+    return '<span class="tw"><b></b><span><i style="height:'+(d.value||0)/max*100+'%"></i></span><small data-no-tr="1">'+L[w]+'</small></span>';}).join('')+'</div></div>';
 }
 function nutrientDetailStandard(key){
   nutrientSources(key);
@@ -2421,7 +2422,11 @@ function nutrientDetailStandard(key){
     head.querySelector('strong+span').innerHTML='<span>Media de 7 días</span> · '+fmt(r.value,r.value<100?1:0)+(goal?' / '+fmt(goal,1):'')+' '+esc(m.unit);
     head.insertAdjacentHTML('beforeend',tankDaysHTML(r,goal));
   }
-  if(mm&&goal)head.classList.add(optState(key,DEPOSIT.has(key)?rollingMicro(key).value:cv,goal));
+  if(mm&&goal&&key!=='phos'){
+    const st=optState(key,DEPOSIT.has(key)?rollingMicro(key).value:cv,goal),say={ok:'En tu rango',low:'Por debajo de tu rango',high:'Por encima de tu rango'}[st];
+    head.classList.add(st);
+    if(say)head.querySelector('strong').insertAdjacentHTML('beforeend','<small>'+say+'</small>');
+  }
   if(OPT[key]||MICRO.some(x=>x.k===key))head.insertAdjacentHTML('beforeend',optRefHTML(key,goal,m.unit));
   const more=document.createElement('details');
   more.className='more';more.innerHTML='<summary>Más detalles</summary>';
@@ -2559,6 +2564,7 @@ function microCardHTML(m,x,personal,type){
     return open+'<span class="tk-b"><i class="tk-l" style="height:'+(food+supp)+'%"></i>'+(zone?'<i class="mc-zone" style="bottom:'+zone[0]+'%;height:'+zone[1]+'%"></i>':'')
       +'<em>'+(st==='ok'&&pct>=100?'Lleno':val)+'</em></span><b>'+name+'</b><small class="'+dir+'">'+(dir==='up'?'▲ Subiendo':dir==='down'?'▼ Bajando':x.known?'Estable':'Sin datos')+'</small></button>';
   }
+  if(m.k==='phos')return open+'<b>'+name+'</b><small>Se mira junto al calcio</small></button>';
   return open+'<b>'+name+'</b><span class="mi-bar">'+(zone?'<i class="mc-zone" style="left:'+zone[0]+'%;width:'+zone[1]+'%"></i>':'')
     +'<i class="mi-f" style="width:'+food+'%"></i><i class="mi-s" style="width:'+supp+'%"></i></span><em>'+val+(isMax&&z.hi?'<small>máx. '+fmt(z.hi,1)+'</small>':'')+'</em></button>';
 }
@@ -2661,9 +2667,8 @@ function fatDetail(key){
 function energyDetail(key){
   const d=energyData(),x=d.items.find(x=>x.key===key);
   if(!x)return;
-  const rows=effectiveEntries().map(e=>({e,v:entryValues(e)[key]||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v),mx=rows.length?rows[0].v:1;
   modal(x.name,'<div class="detail-progress"><strong>'+(d.total?fmt(x.kcal/d.total*100)+'%':'Sin datos')+'</strong><span>'+fmt(x.grams)+' g · '+fmt(x.kcal)+' kcal</span></div>'
-    +rows.map(r=>'<div class="src"><b>'+esc(r.e.name)+'</b><em>'+fmt(r.v,1)+' g</em><i><i style="width:'+r.v/mx*100+'%"></i></i></div>').join(''));
+    +sourceBars(sourceRows(key),'g'));
 }
 function portionCandidates(q=''){
   const use=usageStats(),qq=normalize(q),today=day().entries.filter(e=>e.kind==='food').map(e=>({mode:'entry',id:e.id,name:e.name,meta:'Hoy · '+fmt(e.amount,1)+' '+e.unit,unit:e.unit,amount:e.amount}));
@@ -3748,9 +3753,9 @@ function gpSessionMetrics(e,sets){
   return m;
 }
 const GP_METRICS={
-  combo:{t:'Peso + reps',u:'kg'},top:{t:'Peso máximo',u:'kg',k:'top'},e1rm:{t:'1RM estimado',u:'kg',k:'e1rm'},repsAtTop:{t:'Reps con el peso máx.',u:'reps',k:'repsAtTop'},
-  bestReps:{t:'Mejor serie (reps)',u:'reps',k:'bestReps'},totalReps:{t:'Reps totales',u:'reps',k:'totalReps'},volume:{t:'Volumen',u:'kg',k:'volume'},
-  assist:{t:'Asistencia (menos es mejor)',u:'kg',k:'assist'},maxDur:{t:'Mejor tiempo',u:'s',k:'maxDur'},totalDur:{t:'Tiempo total',u:'s',k:'totalDur'},nSets:{t:'Series',u:'',k:'nSets'}
+  combo:{t:'Todo',u:'kg'},top:{t:'Peso',u:'kg',k:'top'},e1rm:{t:'1RM',u:'kg',k:'e1rm'},repsAtTop:{t:'Reps máx.',u:'reps',k:'repsAtTop'},
+  bestReps:{t:'Mejor serie',u:'reps',k:'bestReps'},totalReps:{t:'Reps totales',u:'reps',k:'totalReps'},volume:{t:'Volumen',u:'kg',k:'volume'},
+  assist:{t:'Asistencia',u:'kg',k:'assist'},maxDur:{t:'Mejor tiempo',u:'s',k:'maxDur'},totalDur:{t:'Tiempo total',u:'s',k:'totalDur'},nSets:{t:'Series',u:'',k:'nSets'}
 };
 function gpMetricsFor(e){return {weighted:['combo','e1rm','top','repsAtTop','bestReps','volume'],added:['combo','top','bestReps','totalReps','volume'],assisted:['combo','assist','bestReps','totalReps'],bodyweight:['bestReps','totalReps','nSets'],time:['maxDur','totalDur'],distance:['nSets']}[e.type]||['nSets'];}
 function gpRangeHist(e){if(GP.range==='all')return e.hist;const from=shift(localDate(),-{'3m':92,'6m':183,'1y':366}[GP.range]);return e.hist.filter(h=>h.date>=from);}
@@ -3915,7 +3920,7 @@ function gpExDetail(model){
   const l=e.last,best=e.type==='weighted'?Math.max(...e.hist.map(h=>h.e1rm||0)):null,bestTop=Math.max(0,...e.hist.map(h=>h.top||0)),first=e.hist[0];
   const k=e.type==='weighted'?'e1rm':e.type==='assisted'?'assist':e.type==='bodyweight'?'bestReps':e.type==='time'?'maxDur':'top',tot=l[k]!=null&&first[k]?(l[k]-first[k])/first[k]*100:null;
   const last=e.type==='assisted'&&l.assist!=null?gpF(l.assist,1)+' kg × '+l.repsAtAssist:l.top?gpF(l.top,1)+' kg × '+l.repsAtTop:l.bestReps?l.bestReps+' reps':l.maxDur?l.maxDur+' s':'—';
-  const kpi=(v,n,c)=>'<div class="k3 '+(c||'')+'"><b>'+v+'</b><span>'+n+'</span></div>',seg=(at,list,on)=>'<div class="gp-seg" role="group">'+list.map(([v,t])=>'<button type="button" data-gp-'+at+'="'+v+'" aria-pressed="'+(on===v)+'">'+t+'</button>').join('')+'</div>';
+  const kpi=(v,n,c)=>'<div class="k3 '+(c||'')+'"><b>'+v+'</b><span>'+n+'</span></div>',seg=(at,list,on)=>'<div class="gp-seg'+(at==='range'?' gp-seg-s':' three')+'" role="group">'+list.map(([v,t])=>'<button type="button" data-gp-'+at+'="'+v+'" aria-pressed="'+(on===v)+'">'+t+'</button>').join('')+'</div>';
   const nx=gpNext(e);
   return (nx?'<p class="gp-next">'+esc(nx)+'</p>':'')
     +'<div class="ks">'+kpi(last,'última')+(best?kpi(gpF(best,1)+' kg','1RM est.'):bestTop?kpi(gpF(bestTop,1)+' kg','máximo'):kpi(e.count,'sesiones'))
@@ -4044,11 +4049,10 @@ function showHelp(){showTour(0);}
 function toggleTray(open){
   const t=$('nav-tray');
   if(t.hidden===!open)return;
-  if(open)t.innerHTML=HUB.map(([v,ic,n])=>'<button type="button" class="nt'+(v===view?' on':'')+'" data-hub="'+v+'"><i>'+ico(ic)+'</i><span>'+n+'</span></button>').join('')
-    +'<button type="button" class="nt-p" data-hub="@profiles">'+ico('user')+'<b>Perfiles, informe y copia</b></button>';
+  if(open)t.innerHTML=HUB.map(([v,ic,n])=>'<button type="button" class="nt'+(v===view?' on':'')+'" data-hub="'+v+'"><i>'+ico(ic)+'</i><span>'+n+'</span></button>').join('');
   t.hidden=$('nav-shade').hidden=!open;
   $('nav-more').setAttribute('aria-expanded',String(open));
-  if(open){$('bottom-nav').classList.remove('no-lens');lensAt(4);document.body.classList.remove('nav-mini');}else setNav(view);
+  if(open){$('nav-more').classList.add('active');document.body.classList.remove('nav-mini');}else setNav(view);
 }
 $('nav-more').onclick=openMoreMenu;
 $('nav-shade').onclick=()=>toggleTray(false);
@@ -4500,7 +4504,7 @@ function wizHTML(){
       const grp=(g,t,d)=>{const xs=cat.filter(c=>c.g===g);return xs.length?'<details class="bp-wiz-box"'+(g==='peat'?' open':'')+'><summary>'+t+' ('+xs.length+')</summary><p class="subtext">'+d+'</p><div class="bp-cat-list">'+xs.map(catBtn).join('')+'</div></details>':'';};
       const units=['mg','µg','g','UI','cápsulas','gotas'].map(u=>'<option>'+u+'</option>').join(''),keys='<option value="">No suma a ningún nutriente</option>'+MICRO.map(m=>'<option value="'+m.k+'">'+esc(m.name)+' ('+m.unit+')</option>').join('');
       const own='<details class="bp-wiz-box"><summary>Añadir otro a mano</summary><div class="inline-form"><label class="wide">Nombre<input type="text" id="wiz-c-name" maxlength="80" placeholder="Ej.: Vitamina B6"></label><label>Dosis por toma<input type="number" inputmode="decimal" id="wiz-c-dose" min="0.001" step="any" value="1"></label><label>Unidad<select id="wiz-c-unit">'+units+'</select></label><label class="wide">Qué nutriente aporta<select id="wiz-c-key">'+keys+'</select></label><label>Cantidad del nutriente<input type="number" inputmode="decimal" id="wiz-c-val" min="0" step="any" placeholder="Según etiqueta"></label><label>Momento<select id="wiz-c-slot">'+['Desayuno','Comida','Merienda','Cena','Antes de dormir'].map(s=>'<option>'+s+'</option>').join('')+'</select></label></div><button type="button" class="btn btn-emerald full" data-wiz-custom="1">+ Añadir a mi pauta</button></details>';
-      body='<div class="bp-wiz-box"><h3>Suplementos que tomas</h3><p class="subtext">Solo los que tomas de verdad: se suman solos cada día. Puedes cambiar los días y los detalles después en «Tu pauta».</p>'+(rows?'<div class="bp-supp-grid">'+rows+'</div>':'<p class="empty">Ninguno. Si no tomas suplementos, déjalo así.</p>')+'</div>'
+      body='<div class="bp-wiz-box"><h3>Suplementos que tomas</h3><p class="subtext">Solo los que tomas de verdad: se suman solos cada día. Puedes cambiar los días y los detalles después en «Suplementos».</p>'+(rows?'<div class="bp-supp-grid">'+rows+'</div>':'<p class="empty">Ninguno. Si no tomas suplementos, déjalo así.</p>')+'</div>'
         +'<div class="bp-wiz-box"><input type="search" id="wiz-cat-q" placeholder="Buscar suplemento (D3, magnesio, B1, hierro…)" autocomplete="off"></div>'
         +grp('peat','Sugerencias con enfoque Peat','No son una recomendación médica. Toca para añadir y ajusta la dosis a tu etiqueta.')
         +grp('comun','Otros habituales','Muy usados por la población. Si Peat los desaconsejaba, se indica por qué.')
@@ -4713,7 +4717,7 @@ const WIZ_HELP=[
  'Con estos datos se calculan tus calorías y tus metas. Se guardan en tu dispositivo y puedes activar respaldo cifrado automático.',
  'Elige qué buscas y marca qué días entrenas: abajo ves cómo cambian tus calorías y macros en tiempo real.',
  'Si desayunas o tomas un batido casi siempre igual, configúralo y lo añadirás cada día con un toque. Si no, déjalos en «No».',
- 'Lo que añadas aquí se suma solo cada día a tus nutrientes. Si un día no tomas algo, lo desmarcas en «Tu pauta».',
+ 'Lo que añadas aquí se suma solo cada día a tus nutrientes. Si un día no tomas algo, lo desmarcas en «Suplementos».',
  'Revisa tus metas. En Más → Ajustes puedes guardar tu enlace personal por si desinstalas o cambias de móvil.'
 ];
 function benfoUser(){return (state.plan||[]).some(p=>normalize(p.name).includes('benfotiamina'));}
@@ -4749,9 +4753,9 @@ const TOUR=[
  ['today','.nav-add','Apunta lo que comes','Toca + cada vez que comas algo.',''],
  ['add','#meal-composer','Escríbelo como lo dirías','Una frase vale para toda la comida. También puedes hacer una foto o escanear un producto.',''],
  ['today','.energy-card','Mira cuánto llevas','El número grande es lo comido. Cuando la barra se llena, has llegado a tu meta.',''],
- ['week','#week-rings','Los colores avisan','','tones'],
+ ['micros','#mg-dy','Los colores avisan','','tones'],
  ['micros','#micros-top','Vitaminas y minerales','','groups'],
- ['today','.nav-glass','Desliza para moverte','Pasa el dedo hacia los lados y cambias de pantalla. En «Más» está todo lo demás.','swipe']
+ ['today','.bottom-nav','Desliza para moverte','Pasa el dedo hacia los lados y cambias de pantalla. El botón de la izquierda guarda todo lo demás.','swipe']
 ];
 const TOUR_ART={
   flow:()=>'<div class="tr-flow"><span>'+ico('plus')+'<b>Apuntas</b></span><i>›</i><span>'+ico('ring')+'<b>Ves cómo vas</b></span><i>›</i><span>'+ico('bulb')+'<b>Sabes qué comer</b></span></div>',
@@ -4775,16 +4779,18 @@ function showTour(i=0){
   box.innerHTML=card;
   let r=el?.getBoundingClientRect();
   if(r&&r.bottom>innerHeight*.62&&r.top>innerHeight*.3&&!el.closest('.bottom-nav')){window.scrollBy(0,r.top-140);r=el.getBoundingClientRect();}
+  /* Si lo señalado es muy alto, basta con enseñar su principio. */
+  if(r)r={left:r.left,top:r.top,width:r.width,height:Math.min(r.height,innerHeight*.42)};
   const pad=8,on=r&&r.width;
   hole.style.cssText=on?'left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px':'left:50%;top:42%;width:0;height:0;border-color:transparent';
   const low=on&&r.top+r.height/2>innerHeight/2;
-  box.style.cssText=!on?'top:50%;translate:0 -50%':low?'bottom:'+(innerHeight-r.top+pad+14)+'px':'top:'+(r.bottom+pad+14)+'px';
+  box.style.cssText=!on?'top:50%;translate:0 -50%':low?'bottom:'+(innerHeight-r.top+pad+14)+'px':'top:'+(r.top+r.height+pad+14)+'px';
   box.focus({preventScroll:true});
 }
 $('modal').addEventListener('close',()=>$('modal').classList.remove('tour'));
 onClick(e=>{const t=e.target.closest('[data-tour]');if(!t||!$('bp-tour')||!$('modal').open)return;if(t.dataset.tour==='end'){prefs.set('bp_tour56','1');$('modal').close();go('today');return;}showTour(t.dataset.tour);});
-const HUB=[['micros','nutri','Nutrientes'],['supplements','pill','Pauta'],['exercise','gym','Gimnasio'],['@cal','week','Calendario'],
-  ['@foods','jar','Despensa'],['@chat','spark','Tu IA'],['@tour','book','Guía'],['settings','gear','Ajustes']];
+const HUB=[['supplements','pill','Suplementos'],['@cal','week','Calendario'],['@foods','jar','Despensa'],
+  ['@me','user','Perfil e IA'],['@tour','book','Guía'],['settings','gear','Ajustes']];
 function hubAction(v){
   toggleTray(false);
   if(SCREENS[v]){go(v);return;}
@@ -4792,7 +4798,6 @@ function hubAction(v){
   if(v==='@foods'){go('add');revealSection('foods-card');return;}
   if(v==='@tour'){showTour(0);return;}
   toggleLeftDrawer(true);
-  if(v==='@chat')$('bp-chat-input').focus();
 }
 onClick(e=>{const t=e.target.closest('[data-hub]');if(t)hubAction(t.dataset.hub);});
 const FB_CATS=[['idea','Nueva función'],['mejora','Cambio o mejora'],['peat','🥛 Idea Peat o de nutrición'],['error','🐞 Algo falla']];

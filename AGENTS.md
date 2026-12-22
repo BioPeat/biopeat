@@ -50,14 +50,14 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 
 ## 6. App pública (desde v56)
 - La usa cualquiera. **Nunca pongas datos de Diego en el código** (pauta, desayuno, plan de macros, nombres de días, contexto). `defaults()` es un usuario genérico; el asistente lo configura. Lo de Diego vive solo en sus datos guardados y en CONTEXTO_BIOPEAT.md.
-- **Más** (`HUB`, bloques `HUB_T`) es la bandeja que da acceso a todo lo que no está en la barra. El **menú lateral** (logo) tiene perfiles, informe, sugerencias, modo claro/oscuro y el chat de IA fijo abajo.
-- **Pantallas (v102):** cada sección es una pantalla. `SCREENS` las define, `go(vista)` las abre, `SWIPE` es su orden al deslizar y `reveal(el)` abre la pantalla de un elemento. Las pestañas internas usan `data-tab="grupo:nombre"` y `data-panel` (`setTab`). Orden de la barra: Hoy · Registro · + · Semana · Más.
+- **Más** (`HUB`, botón redondo de la izquierda) es la bandeja que da acceso a todo lo que no está en la barra. El **menú lateral** (logo, o «Perfil e IA» en Más) tiene perfiles, informe, copia, sugerencias y el chat de IA fijo abajo. Nada se repite entre los dos.
+- **Pantallas (v102):** cada sección es una pantalla. `SCREENS` las define, `go(vista)` las abre, `SWIPE` es su orden al deslizar y `reveal(el)` abre la pantalla de un elemento. Las pestañas internas usan `data-tab="grupo:nombre"` y `data-panel` (`setTab`). Barra: Más (redondo) · [Hoy · Registro · + · Progreso · Micros] · Gimnasio (redondo), con el + en el centro exacto. `NAV_SLOT` dice qué hueco es cada pantalla y `lensAt(i)` mueve la lente (nunca con una variable CSS en la barra: recalculaba todo). Al deslizar, la pantalla vecina y el menú lateral van pegados al dedo (`bindDrawerGestures`): el cambio de datos se hace al terminar.
 - **Comparar nutrientes:** `REF_TABLE` (UE y EE. UU. por sexo) y `refMode`; nunca cambian las metas del usuario.
 - Sugerencias de suplementos: solo en `SUPP_CATALOG` (`g:'peat'` o `g:'comun'`, con su «por qué»; si Peat lo desaconsejaba, dilo). «Lo básico de Peat»: `PEAT_BASIC`, `PEAT_BREAKFAST`, `PEAT_SHAKE`. No son recomendaciones médicas.
 - Textos para cualquier persona: tú/usted genérico, sin «tu pauta de K2» ni cifras de Diego.
 - Una mano: las ventanas son hojas inferiores en el móvil; los accesos nuevos van al centro **Más** (`HUB`) y no a la parte de arriba de la pantalla. Botones de al menos 44 px.
 - Iconos: usa `ico(nombre)` (tabla `ICON`, iconos de línea). No uses emojis como iconos principales.
-- La guía de uso es `TOUR` (`showTour(i)`). Si añades una función importante, añade una línea a la guía.
+- La guía de uso es `TOUR` (`showTour(i)`): cada paso abre una pantalla real y señala un elemento. Si añades una función importante, añade una línea a la guía.
 
 ### 7. Idiomas (desde v59)
 - La app está en **español e inglés**. El código y los textos se escriben **en español**; un traductor (`trTree`, `MutationObserver`) cambia en pantalla cada texto por su traducción de **`I18N_EN`** (una línea por texto, justo antes del bloque «v59: idioma»).
@@ -69,6 +69,9 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 
 ### 8. Aspecto, modos y lo que se actualiza solo (desde v68)
 - **Modo claro y oscuro** (`body.bp-light`, preferencia `bp_theme`): usa siempre las variables de color, que ya cambian con el modo: `--gold`, `--ok`/`--lo`/`--hi`/`--bad` (estados), `--m-c`/`--m-p`/`--m-f` (macros), `--card`, `--surf`, `--line`, `--sel` (elegido) y `--trk` (fondo de barra). No escribas colores sueltos. Pruébalo en los dos.
+- **Letra (v103):** solo los tamaños `--f1`…`--f6` y los pesos 500 y 700. **Colores (v103):** hidratos azul, proteína rosa y grasa dorado (`--m-*`) son identidad; verde, naranja y lila (`--ok`/`--lo`/`--hi`, o `--st` con las clases `ok`/`low`/`high`) son solo estado. Un color no se usa para otra cosa.
+- **Micros (v103):** tres grupos (`MICRO_G`): diarios (barra), depósitos (frasco con el nivel de 7 días, `DEPOSIT`) y con tope. **Mes:** la evolución va arriba, con las 4 macros y todos los micros (`#cal-micro`). **Tendencia:** `renderMoves()` compara 4 semanas con las 4 anteriores.
+- **Aportes de un nutriente:** `sourceRows(k)` + `sourceBars(rows,unidad)`: cada alimento una vez y sin filas a cero.
 - **Aspecto sobrio (v102):** esquinas de 14 px o menos, barras de 5 px y anillos finos. El color solo donde lleve la atención, sin bloques de color grandes. El modo resumen se retiró en v102: la app entera ya va con el texto justo.
 - **Equilibrios del día:** `ratioZones(i)` da la zona «aceptable» (`near`) y la meta corta; `ratioTone(i)` devuelve `ok`, `near`, `warn` o `none`. Colores: verde = bien, lima = aceptable, ámbar = mejorable. La meta se ve siempre en la tarjeta (`.rg-meta`).
 - **Gimnasio (v69):** `gpWeekly` («Series por semana»: barras apiladas por músculo, 12 semanas, línea de media, filtro por músculo con `data-gp-wmus` y detalle debajo con `data-gp-wsel`), `gpHeat` («Constancia»: mapa de días L-D × semanas, 3 o 6 meses con `data-gp-hr`, intensidad por series y detalle del día con `data-gp-hday`) y `gpWeekModal`. Estado en `GP` (wSel, wMus, hRange, hSel).

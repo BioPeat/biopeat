@@ -328,8 +328,8 @@ function toast(text,canUndo=false){
 let extraReady=false,extraLoading=null,heldTap=null;
 const EXTRA_URL='assets/extra.js?v='+APP_VERSION.slice(1);
 /* Cada sección es una pantalla: body[data-view] dice cuál se ve. day: la pantalla depende del día elegido. */
-const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Registro',day:true},week:{name:'Semana'},micros:{name:'Nutrientes',day:true},
-  supplements:{name:'Tu pauta',day:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
+const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Registro',day:true},week:{name:'Progreso'},micros:{name:'Micros',day:true},
+  supplements:{name:'Suplementos',day:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
 /* Las secciones que no se ven al abrir van en <template id="bp-rest">: se colocan en su sitio al cargar el resto. */
 function mountRest(){const t=$('bp-rest');if(t)t.replaceWith(t.content);}
 function loadExtra(){
@@ -604,7 +604,7 @@ function renderToday(){
   $('energy-target').textContent='Objetivo: '+fmt(g.kcal)+' kcal';
   $('energy-remaining').textContent=left<0?'+'+fmt(-left)+' kcal':'Faltan '+fmt(left)+' kcal';
   $('energy-fill').style.width=Math.min(100,pct)+'%';
-  $('energy-planned').textContent=t.supp.kcal?'Incluye '+fmt(t.supp.kcal)+' kcal de tu pauta':'';
+  $('energy-planned').textContent=t.supp.kcal?'Incluye '+fmt(t.supp.kcal)+' kcal de tus suplementos':'';
   ec.classList.toggle('over',pct>(state.compare17||cleanCompare()).macroHigh);
   ec.setAttribute('aria-label','Energía: '+fmt(t.all.kcal)+' de '+fmt(g.kcal)+' kcal');
   for(const key in names){
@@ -669,14 +669,13 @@ function renderCoach(){
   const over=pct('kcal')>105,full=over||['c','p','f'].every(k=>pct(k)>=92);
   if(!d.entries.some(e=>e.kind==='food')&&!coachCandidates().length){box.innerHTML='';return;}
   const ideas=full?[]:coachIdeas(t,g,ref,meal);
-  const gaps=[['c','C'],['p','P'],['f','G']].filter(([k])=>g[k]-cnt(k)>3).map(([k,n])=>'<span>'+fmt(g[k]-cnt(k))+' g '+n+'</span>').join(' · ');
   const tip=t.all.pufa>ref.pufa?'PUFA alto: hoy evita aceites vegetales y frutos secos.'
-    :t.all.phos>0&&t.all.ca/t.all.phos<ref.cap?'Calcio bajo: leche o queso lo suben.':'';
-  let html='<div class="cb"><div><b>'+(over?'Energía cubierta':full?'Metas cubiertas':'Te falta hoy')+'</b><small>'+(!full&&gaps||'<span>'+fmt(pct('kcal'))+' % de tu energía</span>')+'</small></div>'
+    :t.all.phos>0&&t.all.ca/t.all.phos<ref.cap?'Calcio bajo: leche o queso.':'';
+  let html='<div class="cb"><div><b>'+(over?'Energía cubierta':full?'Metas cubiertas':'Qué comer ahora')+'</b>'+(tip?'<small class="cb-tip">'+tip+'</small>':'')+'</div>'
     +(ideas.length?'<button type="button" class="cb-b" id="coach-ideas-toggle" aria-expanded="'+coachOpen+'">Ideas</button>':'')
-    +'<button type="button" class="cb-b" id="coach-ai-btn"'+(coachAI.busy?' disabled':'')+'>'+(coachAI.busy?'Pensando…':'✦ IA')+'</button></div>'+(tip?'<p class="cb-tip">'+tip+'</p>':'');
+    +'<button type="button" class="cb-b" id="coach-ai-btn"'+(coachAI.busy?' disabled':'')+'>'+(coachAI.busy?'Pensando…':'✦ IA')+'</button></div>';
   if(coachOpen&&ideas.length)html+='<div class="ci">'+ideas.map(c=>'<button type="button" class="ci-row" data-coach-add="'+esc(c.key)+'" aria-label="Añadir '+esc(c.label)+'">'
-    +'<b>'+esc(c.label)+'</b><small>+'+fmt(c.n.c||0)+' C · +'+fmt(c.n.p||0)+' P · +'+fmt(c.n.f||0)+' G · '+fmt(c.n.kcal||0)+' kcal</small><span aria-hidden="true">+</span></button>').join('')+'</div>';
+    +'<b>'+esc(c.label.replace(/^(\d+ \S+) (de .+) \(\1\)$/,'$1 $2'))+'</b><small>+'+fmt(c.n.c||0)+' C · +'+fmt(c.n.p||0)+' P · +'+fmt(c.n.f||0)+' G · '+fmt(c.n.kcal||0)+' kcal</small><span aria-hidden="true">+</span></button>').join('')+'</div>';
   if(coachAI.date===date&&coachAI.text)html+='<div class="coach-ai-out"><button type="button" class="coach-ai-close" id="coach-ai-close" aria-label="Cerrar sugerencia">×</button><span class="coach-ai-txt">'+esc(coachAI.text)+'</span></div>';
   box.innerHTML=html;
 }

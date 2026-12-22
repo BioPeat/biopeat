@@ -528,13 +528,13 @@ async def browser_checks(part):
             ok('La guía se recorre hasta el final y se cierra') if not await ev("$('modal').open") else fail('La guía no se cierra al terminar')
             await ev("$('nav-more').click()")
             hub = await ev("[...document.querySelectorAll('#nav-tray [data-hub]')].map(b=>b.dataset.hub)")
-            await ev("document.querySelector('#nav-tray [data-hub=\"@profiles\"]').click()"); await pg.wait_for_timeout(350)
-            hub += [n for n, i in (('@report', 'bp-acc-export'), ('@backup', 'bp-drawer-backup'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
+            await ev("document.querySelector('#nav-tray [data-hub=\"@me\"]').click()"); await pg.wait_for_timeout(350)
+            hub += [n for n, i in (('@chat', 'bp-chat-form'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@backup', 'bp-drawer-backup'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
             await ev("toggleLeftDrawer(false)"); await pg.wait_for_timeout(300); await ev("$('nav-more').click()")
-            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view]')].map(b=>b.dataset.view)"))
+            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view],#gym-access')].map(b=>b.dataset.view)"))
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods', '@cal'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
-            await ev("document.querySelector('#nav-tray [data-hub=micros]').click()"); await pg.wait_for_timeout(100)
-            ok('Un acceso de «Más» abre su sección y cierra la bandeja') if await ev("view==='micros'&&$('nav-tray').hidden") else fail('La bandeja «Más» no abre la sección o no se cierra')
+            await ev("document.querySelector('#nav-tray [data-hub=supplements]').click()"); await pg.wait_for_timeout(100)
+            ok('Un acceso de «Más» abre su sección y cierra la bandeja') if await ev("view==='supplements'&&$('nav-tray').hidden") else fail('La bandeja «Más» no abre la sección o no se cierra')
             sw = "async([dx,dy])=>{const m=document.querySelector('main'),s=[...m.children].find(x=>x.offsetHeight)||m,x0=200,y0=400,t=(k,x,y)=>{const o=new Touch({identifier:1,target:s,clientX:x,clientY:y});s.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[o],changedTouches:[o]}));};t('touchstart',x0,y0);for(let i=1;i<=6;i++)t('touchmove',x0+dx*i/6,y0+dy*i/6);t('touchend',x0+dx,y0+dy);await new Promise(r=>setTimeout(r,300));return view;}"
             await ev("go('today')")
             r = [await pg.evaluate(sw, [-160, 5]), await pg.evaluate(sw, [160, 5]), await pg.evaluate(sw, [-30, 200])]
