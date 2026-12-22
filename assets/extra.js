@@ -117,7 +117,7 @@ function renderLog(){
   const t=totals().all,lg=dayGoal();
   $('log-kcal').textContent=fmt(t.kcal);
   $('log-goal').textContent='de '+fmt(lg.kcal)+' kcal';
-  $('log-macros').innerHTML='<span>'+fmt(t.c)+' g hidratos</span> · <span>'+fmt(t.p)+' g proteína</span> · <span>'+fmt(t.f)+' g grasa</span>';
+  $('log-macros').innerHTML='<span>'+fmt(t.c)+' g hidratos</span> · <span>'+fmt(t.p)+' g proteína</span> · <span>'+fmt(t.fc)+' g grasa</span>';
   $('clear-foods').hidden=!food.length;
   renderMealChart();
 }
