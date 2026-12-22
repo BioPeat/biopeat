@@ -848,6 +848,29 @@ toast('Descargados icon-192.png, icon-512.png y maskable. Súbelos a GitHub junt
 syncAppIcons();
 onClick(e=>{if(e.target.closest('#download-icons'))attempt(downloadAppIcons);});
 let quotaWarned=false;
+function markBig(key,on){
+  if(bigParts.has(key)===on)return;
+  if(on)bigParts.add(key);else bigParts.delete(key);
+  syncSet(BIG_KEY,[...bigParts].join(','));
+}
+/* Guarda en IndexedDB lo que no cabe. La copia vieja de localStorage solo se quita cuando la nueva ya está escrita. */
+const bigWant={};
+function keepBig(key,lsKey,raw,onFail){
+  bigWant[key]=raw;
+  writeQueue=writeQueue.then(async()=>{
+    if(bigWant[key]!==raw)return;
+    try{if(!db)db=await openDB();await idbReadWrite('readwrite',raw,key);}
+    catch(e){db=await openDB();await idbReadWrite('readwrite',raw,key);}
+    if(bigWant[key]!==raw)return;
+    try{localStorage.removeItem(lsKey);}catch(e){}
+    markBig(key,true);storageStatus();
+  }).catch(onFail);
+}
+function fitsLocal(key,lsKey,raw){
+  try{localStorage.setItem(lsKey,raw);}catch(e){return false;}
+  bigWant[key]=null;markBig(key,false);
+  return true;
+}
 function resetProfileSessionUI(){
   drawerChatCtl?.abort();aiController?.abort();gymController?.abort();
   drawerChatHistory=[];renderDrawerChat();
@@ -858,11 +881,11 @@ function resetProfileSessionUI(){
 function saveProfilesStore(st){
   profilesMem=st;
   const raw=JSON.stringify(st);
-  try{localStorage.setItem(PROFILES_KEY,raw);}
-  catch(e){
-    writeQueue=writeQueue.then(async()=>{if(!db)db=await openDB();await idbReadWrite('readwrite',raw,'profiles');}).catch(()=>{});
+  if(storeLocked||fitsLocal('profiles',PROFILES_KEY,raw))return raw;
+  keepBig('profiles',PROFILES_KEY,raw,()=>{
     if(!quotaWarned){quotaWarned=true;toast('El almacenamiento local está casi lleno: guarda una copia JSON por seguridad.');}
-  }
+  });
+  return raw;
 }
 function syncCurrentProfileToStore(snapObj=null,immediate=true){
   if(!ready)return;
@@ -1516,7 +1539,6 @@ function applyCloudBundle(o,rev=1){
   undoStack=[];
   setSyncRev(rev);
   prefs.set('bp_cloud_has_data','1');
-  try{localStorage.setItem(STORE,JSON.stringify(storableState()));}catch(e){}
   dayTotalsCache=null;rollCache.clear();ensureDay();save(true);render();refreshDrawerSummary();
 }
 async function cloudPull(keyStr,opts={}){
@@ -1817,17 +1839,21 @@ onClick(e=>{
   if(e.target.closest('[data-modal-cancel]')){$('modal').close();}
 });
 function mirrorToIDB(raw,profRaw){
-  openDB().then(d=>{db=d;return Promise.all([idbReadWrite('readwrite',raw,'current'),profRaw?idbReadWrite('readwrite',profRaw,'profiles'):null,getSyncKey()?idbReadWrite('readwrite',getSyncKey(),'sync_key'):null]);}).catch(()=>{});
+  writeQueue=writeQueue.then(async()=>{
+    db=await openDB();
+    if(raw)await idbReadWrite('readwrite',raw,'current');
+    if(profRaw)await idbReadWrite('readwrite',profRaw,'profiles');
+    if(getSyncKey())await idbReadWrite('readwrite',getSyncKey(),'sync_key');
+  }).catch(()=>{});
 }
 let lastSavedBytes=0,deferredSaveTimer=null,deferredRaw='',storagePersistedReq=false;
 function flushDeferredSave(){
   if(saveQueued&&ready){saveQueued=false;save();}
   if(!deferredSaveTimer)return;
   clearTimeout(deferredSaveTimer);deferredSaveTimer=null;
-  if(!ready)return;
-  try{saveProfilesStore(ensureProfilesStore());}catch(e){}
-  let profRaw='';try{profRaw=localStorage.getItem(PROFILES_KEY)||'';}catch(e){}
-  if(deferredRaw&&storageMode==='local')mirrorToIDB(deferredRaw,profRaw);
+  if(!ready||storeLocked)return;
+  let profRaw='';try{profRaw=saveProfilesStore(ensureProfilesStore());}catch(e){}
+  if(deferredRaw&&['local','idb'].includes(storageMode))mirrorToIDB(storageMode==='local'?deferredRaw:'',profRaw);
 }
 window.addEventListener('pagehide',()=>{flushQueuedSave(true);if(cloudState.timer){clearTimeout(cloudState.timer);cloudState.timer=null;cloudPush({keepalive:true}).catch(()=>{});}});
 function save(skipCloud=false){
@@ -1838,18 +1864,14 @@ function save(skipCloud=false){
   const snap=storableState(),raw=JSON.stringify(snap);
   lastSavedBytes=raw.length;deferredRaw=raw;
   syncCurrentProfileToStore(snap,false);
-  if(storageMode==='local'){
-    try{
-      localStorage.setItem(STORE,raw);
-      storageStatus();
-      clearTimeout(deferredSaveTimer);
-      deferredSaveTimer=setTimeout(flushDeferredSave,180);
-      if(!skipCloud)scheduleCloudPush();
-      return;
-    }catch(e){storageMode='idb';}
-  }
-  if(storageMode==='idb'){
-    writeQueue=writeQueue.then(async()=>{if(!db)db=await openDB();await idbReadWrite('readwrite',raw);saveProfilesStore(ensureProfilesStore());let pr='';try{pr=localStorage.getItem(PROFILES_KEY)||'';}catch(e){}if(pr)await idbReadWrite('readwrite',pr,'profiles');storageStatus();}).catch(()=>{try{sessionStorage.setItem(STORE,raw);storageMode='session';}catch(e){storageMode='memory';}storageStatus();});
+  if(storageMode==='local'&&!fitsLocal('current',STORE,raw))storageMode='idb';
+  if(storageMode==='idb')keepBig('current',STORE,raw,()=>{
+    try{sessionStorage.setItem(STORE,raw);storageMode='session';}catch(e){storageMode='memory';}storageStatus();
+  });
+  if(['local','idb'].includes(storageMode)){
+    storageStatus();
+    clearTimeout(deferredSaveTimer);
+    deferredSaveTimer=setTimeout(flushDeferredSave,180);
     if(!skipCloud)scheduleCloudPush();
     return;
   }
@@ -1956,10 +1978,11 @@ async function initRest({raw,seed,recovery,firstRun,moveCode,syncCode}){
     if(q.get('dev')==='1'){if($('bp-dev-tools'))$('bp-dev-tools').hidden=false;if($('download-icons'))$('download-icons').hidden=false;}
     if(q.get('instalar')==='ios'&&!matchMedia('(display-mode: standalone)').matches&&navigator.standalone!==true&&!prefs.get('bp_ios_hint_off')&&$('bp-ios-hint'))$('bp-ios-hint').hidden=false;
     let prof=false;try{prof=!!localStorage.getItem(PROFILES_KEY);}catch(e){}
-    if(firstRun||(!raw&&!seed&&!prof)||(q.has('empezar')&&!hasFood&&!state.plan.length))state.v54.onboardingDone=false;
+    if(storeLocked)state.v54.onboardingDone=true;
+    else if(firstRun||(!raw&&!seed&&!prof)||(q.has('empezar')&&!hasFood&&!state.plan.length))state.v54.onboardingDone=false;
     if(q.has('empezar')||q.has('instalar'))history.replaceState(null,'',location.pathname);}
   let recOk=false;
-  if(!raw&&!seed&&!moveCode&&!syncCode&&!getSyncKey()){recOk=await trySilentPassMgrRecovery();if(recOk)state.v54.onboardingDone=true;}
+  if(!storeLocked&&!raw&&!seed&&!moveCode&&!syncCode&&!getSyncKey()){recOk=await trySilentPassMgrRecovery();if(recOk)state.v54.onboardingDone=true;}
   await new Promise(flushSteps);
   if(LANG==='en')withTrBusy(()=>trTree(document.body));
   if(heldTap?.isConnected){const t=heldTap;heldTap=null;t.click();}
@@ -1972,7 +1995,8 @@ async function initRest({raw,seed,recovery,firstRun,moveCode,syncCode}){
     else{const a=new URLSearchParams(location.search).get('a');if(a==='add'||a==='week')setTimeout(()=>go(a),300);}
     if(!recOk&&syncEnabled()&&getSyncKey())scheduleAutoCloudPull(120);
   }
-  if(!recovery)queueSave(true);else toast('No se pudo recuperar una copia anterior. Conserva el archivo original antes de modificar datos.');
+  if(storeLocked)toast('No se han podido leer tus datos. No se ha borrado nada: cierra la app y vuelve a abrirla.');
+  else if(!recovery)queueSave(true);else toast('No se pudo recuperar una copia anterior. Conserva el archivo original antes de modificar datos.');
 }
 function upgradeTo11(s,o){s.appRevision=11;}
 function setNav(v){
@@ -4701,8 +4725,7 @@ onClick(e=>{
   if(e.target.closest('#move-cancel')){window.__bpMove=null;$('modal').close();}
   if(e.target.closest('#move-ok')&&window.__bpMove){
     const o=window.__bpMove;window.__bpMove=null;
-    try{localStorage.setItem(PROFILES_KEY,JSON.stringify(o.store));localStorage.setItem(STORE,JSON.stringify(o.main));}catch(err){toast('No se pudo guardar: '+err.message);return;}
-    profilesMem=null;$('modal').close();
+    saveProfilesStore(clone(o.store));$('modal').close();
     state=migrate(clone(o.main));ensureDay();save();render();refreshDrawerSummary();
     toast('Datos traídos. Ya puedes usar BioPeat en esta dirección.');
   }
@@ -4770,4 +4793,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
    v47 · Gemini · Cálculo exacto de micronutrientes (incluyendo sal de cocinado y estimación en platos de IA), clasificación completa de tipos de grasa y mayor diferencia entre modo resumen y explicaciones en toda la app.
    v46 · Gemini · Arreglo estético de Equilibrio del día en modo resumen conservando toda su información y modo resumen mucho más compacto y diferenciado en toda la app.
 */
-extraLoaded('v99');
+extraLoaded('v100');

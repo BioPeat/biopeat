@@ -671,6 +671,38 @@ async def browser_checks(part):
                 n += vn
             ok(f'{n} botones pulsados sin errores ({part[2:]})') if not bad else None
 
+        if part == 'lleno':
+            print('6k. v100: espacio del navegador lleno')
+            await load(FIXTURE.read_text(encoding='utf-8'))
+            async def recargar():
+                await pg.reload(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await pg.wait_for_timeout(500)
+            plato = "const e=n=>cleanEntry({kind:'food',name:n,meal:'Cena',amount:200,basis:200,unit:'g',nutrients:{kcal:300,p:20,c:30,f:10}});const fin=async()=>{flushQueuedSave(true);await writeQueue;await writeQueue;};"
+            ver = "({m:storageMode,big:[...bigParts].sort().join(),p:activeProfileName(),n:day().entries.filter(e=>/^Lleno/.test(e.name)).length,otros:Object.values(ensureProfilesStore().items).map(i=>i.name+':'+Object.values(i.data.days).flatMap(d=>d.entries).filter(e=>/^Lleno/.test(e.name)).length).sort().join()})"
+            await ev("async()=>{" + plato + """
+              const st=ensureProfilesStore();st.items.otro={id:'otro',name:'Otro',updated:1,data:defaults()};st.order.push('otro');saveProfilesStore(st);await fin();
+              let s='x'.repeat(1e6),i=0;while(s.length>20){try{localStorage.setItem('junk'+i++,s);}catch(x){s=s.slice(0,s.length/2);}}
+              for(let k=0;k<9;k++)addEntries([e('Lleno '+k)]);await fin();}""")
+            m0 = await ev("storageMode"); await recargar(); r1 = await ev(ver)
+            good = m0 == 'idb' and r1['n'] == 9 and r1['otros'] == 'Mi perfil:9,Otro:0' and r1['p'] == 'Mi perfil'
+            ok('Con el espacio lleno no se pierde lo último al recargar') if good else fail(f'Espacio lleno: {m0} {r1}')
+            await ev("async()=>{" + plato + "switchProfile('otro');addEntries([e('Lleno del otro')]);await fin();}")
+            await recargar(); r2 = await ev(ver)
+            ok('… ni se mezclan los perfiles') if r2['p'] == 'Otro' and r2['n'] == 1 and r2['otros'] == 'Mi perfil:9,Otro:1' else fail(f'Perfiles con espacio lleno: {r2}')
+            # Si IndexedDB no responde: avisa, no sobrescribe y no sube nada a la nube
+            await ev("async()=>{for(const k of Object.keys(localStorage))if(k.startsWith('junk'))localStorage.removeItem(k);const r=JSON.stringify(storableState());keepBig('current',STORE,r,()=>{});keepBig('profiles',PROFILES_KEY,JSON.stringify(ensureProfilesStore()),()=>{});await writeQueue;ready=false;}")
+            await pg.add_init_script("if(sessionStorage.getItem('sin_idb')){IDBFactory.prototype.open=()=>{throw Error('bloqueado');};}")
+            antes = json.dumps(vaults, sort_keys=True)
+            await ev("sessionStorage.setItem('sin_idb','1')"); await recargar()
+            r3 = await ev("async()=>{" + plato + "const t=$('toast-text').textContent,w=$('modal').open;addEntries([e('Lleno falso')]);await fin();const c=await cloudPush({force:true});return {t,w,c,ls:!!localStorage.getItem(STORE)||!!localStorage.getItem(PROFILES_KEY),big:localStorage.getItem(BIG_KEY)};}")
+            good = 'No se han podido leer' in r3['t'] and not r3['w'] and r3['c'] is False and not r3['ls'] and 'current' in (r3['big'] or '') and json.dumps(vaults, sort_keys=True) == antes
+            ok('Si no se pueden leer los datos avisa y no sobrescribe nada') if good else fail(f'Lectura fallida: {r3}')
+            await ev("sessionStorage.clear()"); await recargar(); r4 = await ev(ver)
+            ok('Al volver a abrir recupera todo') if r4['n'] == 1 and r4['otros'] == 'Mi perfil:9,Otro:1' else fail(f'Tras el fallo: {r4}')
+            await ev("async()=>{" + plato + "addEntries([e('Lleno libre')]);await fin();}")
+            await recargar(); r5 = await ev(ver)
+            ok('Con espacio libre vuelve al guardado normal') if r5['m'] == 'local' and r5['big'] == '' and r5['n'] == 2 else fail(f'Vuelta a lo normal: {r5}')
+            check_errs('espacio lleno')
+
         if part == 'v81':
             print('8. Comprobaciones v81 (despensa por unidades, topbar, inicio.html, inglés automático)')
             # 8a. Despensa por unidades: «una galleta príncipe» NO debe guardar 1 g
@@ -823,7 +855,7 @@ async def browser_checks(part):
         await b.close()
 
 # Bloques independientes: cada uno carga sus propios datos en su propio navegador.
-PARTS = ['base', 'ingles', 'publica', 'perfiles', 'nube', 'v81', 'arranque',
+PARTS = ['base', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
          '7-today+add', '7-log+settings', '7-micros', '7-supplements+week', '7-exercise']
 
 async def run_part(part):

@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v100 · Claude · Si se llena el espacio rápido del navegador, los datos pasan solos al almacén grande y al abrir se lee siempre la última versión (antes se perdía lo último). Si no se pueden leer, avisa y no sobrescribe nada, ni aquí ni en la nube.
    v99 · Claude · Mi despensa ya no olvida: lo que escribes sin IA también se guarda, y sale todo lo que hayas comido alguna vez aunque no tuviera ficha (cada perfil, lo suyo). Se encuentra con las palabras en otro orden, en plural o en inglés, y «Ver más» enseña la lista entera.
    v98 · Claude · Web de inicio: miniatura del vídeo en la portada y en la barra fija; al tocarla se ve a pantalla completa.
    v97 · Claude · El mismo plato da los mismos micronutrientes en español y en inglés: manda el plato y no el acompañamiento («pan con tomate» es pan; «sardinas en aceite», sardinas) y se reconocen decenas de nombres más en inglés. En inglés también se usa tu despensa y «1 naranja» ya es la fruta, no el zumo.
@@ -97,7 +98,7 @@ function findRef(text,strict=false){
   }
   return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v99', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v100', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -424,7 +425,7 @@ const CLOUD_OFF_KEY='bp_cloud_off',SYNC_KEY_STORE='bp_sync_key',SYNC_REV_KEY='bp
 const cloudState={busy:false,err:'',lastAt:0,timer:null};
 const syncGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
 const syncSet=(k,v)=>{try{if(v==null||v==='')localStorage.removeItem(k);else localStorage.setItem(k,String(v));}catch(e){}};
-const syncEnabled=()=>prefs.get(CLOUD_OFF_KEY)!=='1'&&!!window.crypto?.subtle;
+const syncEnabled=()=>!storeLocked&&prefs.get(CLOUD_OFF_KEY)!=='1'&&!!window.crypto?.subtle;
 const validSyncKey=k=>typeof k==='string'&&/^[A-Za-z0-9_-]{32,128}$/.test(k);
 const getSyncKey=()=>{const k=syncGet(SYNC_KEY_STORE);return validSyncKey(k)?k:'';};
 const getSyncRev=()=>Number(syncGet(SYNC_REV_KEY))||0;
@@ -442,6 +443,21 @@ function storageStatus(){
   if(extraReady)renderCloudStatus();
 }
 function idbReadWrite(mode,value,key='current'){return new Promise((resolve,reject)=>{try{const tx=db.transaction('state',mode),st=tx.objectStore('state');let result;const req=mode==='readonly'?st.get(key):st.put(value,key);req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);}catch(e){reject(e);}});}
+/* Lo que no cabe en localStorage vive en IndexedDB. BIG_KEY apunta qué partes («current», «profiles») hay que leer de allí. */
+const BIG_KEY='bp_in_idb',bigParts=new Set(syncGet(BIG_KEY).split(',').filter(Boolean));
+let storeLocked=false;
+async function readBig(){
+  for(let i=0;i<3;i++){
+    try{
+      db=await openDB();
+      const main=bigParts.has('current')?await idbReadWrite('readonly',null,'current'):'';
+      const prof=bigParts.has('profiles')?stripProto(JSON.parse(await idbReadWrite('readonly',null,'profiles'))):null;
+      if((!bigParts.has('current')||main)&&(!bigParts.has('profiles')||prof?.items))return {main,prof};
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,250));
+  }
+  return null;
+}
 async function openDB(){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{settled=true;reject(Error('Almacenamiento bloqueado'));},1500);try{const req=indexedDB.open('biopeat_v10',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>{if(settled){req.result.close();return;}settled=true;clearTimeout(timer);resolve(req.result);};req.onerror=()=>{settled=true;clearTimeout(timer);reject(req.error);};req.onblocked=()=>{settled=true;clearTimeout(timer);reject(Error('Almacenamiento bloqueado'));};}catch(e){clearTimeout(timer);settled=true;reject(e);}});}
 function fastLoadLocal(raw){
   const o=stripProto(JSON.parse(raw));
@@ -468,7 +484,13 @@ async function loadSaved(raw){try{return fastLoadLocal(raw);}catch(e){if(extraRe
     let raw=null,seed=null,recovery=false,firstRun=false;
   try{const el=$('biopeat-seed');if(el){await loadExtra();seed=migrate(stripProto(JSON.parse(el.textContent)));}}catch(e){recovery=true;}
   try{raw=localStorage.getItem(STORE);localStorage.setItem('bp_test','1');localStorage.removeItem('bp_test');storageMode='local';}catch(e){storageMode='memory';}
-  if(storageMode!=='local'){try{db=await openDB();const alternate=await idbReadWrite('readonly');if(alternate)raw=alternate;const altP=await idbReadWrite('readonly',null,'profiles');if(altP&&!profilesMem){try{profilesMem=stripProto(JSON.parse(altP));}catch(e){}}const altK=await idbReadWrite('readonly',null,'sync_key');if(altK&&validSyncKey(altK)&&!getSyncKey())syncSet(SYNC_KEY_STORE,altK);await idbReadWrite('readwrite',raw||JSON.stringify(seed||state));storageMode='idb';}catch(e){try{const saved=sessionStorage.getItem(STORE);if(saved)raw=saved;sessionStorage.setItem('bp_test','1');sessionStorage.removeItem('bp_test');storageMode='session';}catch(e){storageMode='memory';}}}
+  if(storageMode==='local'&&bigParts.size&&!seed){
+    const big=await readBig();
+    if(big){if(big.main)raw=big.main;if(big.prof)profilesMem=big.prof;}
+    else{storeLocked=true;storageMode='memory';raw=null;}
+  }
+  if(storeLocked);
+  else if(storageMode!=='local'){try{db=await openDB();const alternate=await idbReadWrite('readonly');if(alternate)raw=alternate;const altP=await idbReadWrite('readonly',null,'profiles');if(altP&&!profilesMem){try{profilesMem=stripProto(JSON.parse(altP));}catch(e){}}const altK=await idbReadWrite('readonly',null,'sync_key');if(altK&&validSyncKey(altK)&&!getSyncKey())syncSet(SYNC_KEY_STORE,altK);await idbReadWrite('readwrite',raw||JSON.stringify(seed||state));storageMode='idb';}catch(e){try{const saved=sessionStorage.getItem(STORE);if(saved)raw=saved;sessionStorage.setItem('bp_test','1');sessionStorage.removeItem('bp_test');storageMode='session';}catch(e){storageMode='memory';}}}
   else if(!raw&&!seed){try{db=await openDB();const alt=await idbReadWrite('readonly',null,'current'),altP=await idbReadWrite('readonly',null,'profiles'),altK=await idbReadWrite('readonly',null,'sync_key');if(altK&&validSyncKey(altK)&&!getSyncKey())syncSet(SYNC_KEY_STORE,altK);if(alt){await loadExtra();migrate(stripProto(JSON.parse(alt)));raw=alt;try{localStorage.setItem(STORE,alt);}catch(e){}}if(altP){const ps=stripProto(JSON.parse(altP));if(ps&&ps.items){try{if(!localStorage.getItem(PROFILES_KEY))localStorage.setItem(PROFILES_KEY,JSON.stringify(ps));}catch(e){}profilesMem=ps;}}}catch(e){}}
   if(raw){try{const saved=await loadSaved(raw);state=seed&&seed.updated>saved.updated?seed:saved;}catch(e){recovery=true;state=seed||defaults();}}else if(seed)state=seed;
   if(!raw&&!seed){try{const old=localStorage.getItem('biopeat_diario_v8'),older=localStorage.getItem('biopeat_diego_pro_v6');if(old||older)await loadExtra();if(old)state=migrate(stripProto(JSON.parse(old)));else{if(older)state=migrate(stripProto(JSON.parse(older)));else firstRun=!localStorage.getItem(PROFILES_KEY);}}catch(e){recovery=true;}}
