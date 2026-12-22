@@ -35,7 +35,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 - **Zonas ideales de micronutrientes:** solo existen en la tabla `OPT` (`kind`, `lo`, `hi`, `src`, `ref`) y se leen con `optInfo()`/`optState()`/`optLine()`. No crees listas de bandas, límites o notas en otro sitio, ni compares a mano con `LIMIT`. Cada cifra nueva lleva su fuente (`src`) y su texto `ref`; si no hay fuente, `kind:'min'` con la meta del usuario.
 
 ## 4. Estilo de la interfaz (para que todo se entienda igual)
-- **Cada bloque responde a una pregunta** en lenguaje normal («¿Cómo voy?», «¿Qué me falta?») con una línea gris debajo que explica qué se ve.
+- **Cada bloque lleva un título corto** y, si hace falta, una sola línea gris (`.sub`) que dice qué se ve o qué se puede tocar. Nada más de texto a la vista: lo demás, al tocar.
 - **Colores siempre con el mismo significado:** verde = en tu rango o bien · ámbar = por debajo o mejorable · violeta = por encima · gris = sin datos. Borde discontinuo = día sin marcar completo.
 - **Primero el dato y una frase sencilla**; los detalles, al tocar (ventana) o plegados en `<details>`.
 - Si algo está mal, di **por qué importa** (1-2 frases Peat) y **cómo corregirlo** con alimentos y cantidades concretas, con botón para añadirlo.
@@ -50,7 +50,8 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 
 ## 6. App pública (desde v56)
 - La usa cualquiera. **Nunca pongas datos de Diego en el código** (pauta, desayuno, plan de macros, nombres de días, contexto). `defaults()` es un usuario genérico; el asistente lo configura. Lo de Diego vive solo en sus datos guardados y en CONTEXTO_BIOPEAT.md.
-- **Más** (`HUB`) y el **menú lateral** no repiten funciones: Más = secciones de uso diario; menú = perfiles, informe, sugerencias y el chat de IA fijo abajo.
+- **Más** (`HUB`, bloques `HUB_T`) es la bandeja que da acceso a todo lo que no está en la barra. El **menú lateral** (logo) tiene perfiles, informe, sugerencias, modo claro/oscuro y el chat de IA fijo abajo.
+- **Pantallas (v102):** cada sección es una pantalla. `SCREENS` las define, `go(vista)` las abre, `SWIPE` es su orden al deslizar y `reveal(el)` abre la pantalla de un elemento. Las pestañas internas usan `data-tab="grupo:nombre"` y `data-panel` (`setTab`). Orden de la barra: Hoy · Registro · + · Semana · Más.
 - **Comparar nutrientes:** `REF_TABLE` (UE y EE. UU. por sexo) y `refMode`; nunca cambian las metas del usuario.
 - Sugerencias de suplementos: solo en `SUPP_CATALOG` (`g:'peat'` o `g:'comun'`, con su «por qué»; si Peat lo desaconsejaba, dilo). «Lo básico de Peat»: `PEAT_BASIC`, `PEAT_BREAKFAST`, `PEAT_SHAKE`. No son recomendaciones médicas.
 - Textos para cualquier persona: tú/usted genérico, sin «tu pauta de K2» ni cifras de Diego.
@@ -67,8 +68,8 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 - Otras piezas de v59: `startStats()` (GoatCounter, sin cookies), mudanza de datos (`packMove`, `checkMove`, `#bp-move=` en el enlace), `inicio.html` (web, privacidad y aviso legal).
 
 ### 8. Aspecto, modos y lo que se actualiza solo (desde v68)
-- **Modo claro y oscuro** (`body.bp-light`, preferencia `bp_theme`): todo componente nuevo necesita sus estilos de modo claro (fondo `#f8fafc`, borde `#e2e8f0`, texto `#0f172a`, dorado `#b45309`/`#f59e0b`). Pruébalo en los dos.
-- **Modo resumen** (`body.bp-compact`): solo cifras, gráficos y botones. Todo texto explicativo nuevo (clases `section-note`, `gp-hint`, `rg-goal`…) debe ocultarse en el modo resumen.
+- **Modo claro y oscuro** (`body.bp-light`, preferencia `bp_theme`): usa siempre las variables de color, que ya cambian con el modo: `--gold`, `--ok`/`--lo`/`--hi`/`--bad` (estados), `--m-c`/`--m-p`/`--m-f` (macros), `--card`, `--surf`, `--line`, `--sel` (elegido) y `--trk` (fondo de barra). No escribas colores sueltos. Pruébalo en los dos.
+- **Aspecto sobrio (v102):** esquinas de 14 px o menos, barras de 5 px y anillos finos. El color solo donde lleve la atención, sin bloques de color grandes. El modo resumen se retiró en v102: la app entera ya va con el texto justo.
 - **Equilibrios del día:** `ratioZones(i)` da la zona «aceptable» (`near`) y la meta corta; `ratioTone(i)` devuelve `ok`, `near`, `warn` o `none`. Colores: verde = bien, lima = aceptable, ámbar = mejorable. La meta se ve siempre en la tarjeta (`.rg-meta`).
 - **Gimnasio (v69):** `gpWeekly` («Series por semana»: barras apiladas por músculo, 12 semanas, línea de media, filtro por músculo con `data-gp-wmus` y detalle debajo con `data-gp-wsel`), `gpHeat` («Constancia»: mapa de días L-D × semanas, 3 o 6 meses con `data-gp-hr`, intensidad por series y detalle del día con `data-gp-hday`) y `gpWeekModal`. Estado en `GP` (wSel, wMus, hRange, hSel).
 - **«Para llegar a tus metas de hoy»** (`renderCoach`/`coachCandidates`): solo propone alimentos que el usuario ya come. Un usuario nuevo sin comidas no ve el recuadro.
@@ -85,7 +86,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
   - **Renderizado incremental y lazy por viewport**: `render()` solo repinta secciones cuya firma de datos cambió (`_rSig`), difiere vistas fuera de pantalla a `lazyDirty` + `flushLazy()` en reposo/navegación, y en inglés `trTree()` solo recorre los contenedores modificados (nunca `document.body` entero en cada toque).
   - **Números y fechas**: siempre con `fmt()` y `dfmt()`; `toLocaleString` es lo que más frenaba cada toque.
   - **Toques instantáneos**: cualquier `change()` debe responder en **< 10 ms** en móvil (4× CPU). Nunca hagas `structuredClone(state)` síncrono antes de pintar ni `blur(>10px)` en barras fijas.
-  - **GPU ligera y sin jank**: `contain: layout style` en tarjetas (nunca en `.header-bar` por el botón `fixed`), `content-visibility: auto` en vistas fuera de pantalla, transiciones explícitas (`transform`/`opacity`, nunca `transition: all`).
+  - **GPU ligera y sin jank**: `contain: layout style` en tarjetas (nunca en `.header-bar` por el botón `fixed`), `content-visibility: hidden` en las pantallas ocultas, que siguen calculadas (no las pases a `display:none`: cambiar de sección tardaría casi el doble; `warmView()` las prepara en ratos libres), transiciones explícitas (`transform`/`opacity`, nunca `transition: all`).
   - **IA rápida y completa**: fotos reducidas a ≤ 768 px (calidad 0,72) en equilibrado/rápido, prompt compacto (< 3.000 caracteres), caché local en memoria y 25 micronutrientes en las unidades exactas de `MICRO` (`µg RAE` en Vit A, `µg` en D/K/B7/B9/B12/Se/I, `mg` en el resto).
   - **Verificación antes de publicar**: `python tools/security_check.py` + `python tests/smoke.py` + medir rendimiento objetivo si se toca render, scroll, CSS o arranque.
 

@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v101** (revisión de datos 27)
+**Versión actual: v102** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,18 +80,18 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v101)
-Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más** (no cambiar el orden) y botón redondo de **Gimnasio**.
+## 6. Qué hace la app (v102)
+Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
 - **Hoy:** energía, anillos de macros (% sin tope, «Te faltan X g»), recomendación del día + «Pedir sugerencia a la IA», **Equilibrio del día** (5 tarjetas: Ca:P, PUFA, hidratos:proteína, A:D, Zn:Cu; cada una con semáforo ✓/!, barra con zona verde y «Tú», y una frase sencilla; al tocarla: «¿Por qué importa?» (explicación Peat) y «Cómo llegar hoy» con alimentos y cantidades exactas que se añaden con un toque), comidas del día con «Igual que ayer», «Marcar día completo», «Vista Resumen».
 - Al añadir la primera comida de un día, el día anterior se marca solo como completo (v35).
 - **Añadir:** texto libre de varias comidas en un mensaje (sin IA si reconoce los alimentos), foto con IA, «Foto en Gemini» (copiar prompt + pegar respuesta `BIOPEAT:`), manual, rápidos/favoritos, desayuno, batido, suplemento extra, Mi despensa (lo que analiza la IA se guarda y se reutiliza).
-- **Registro:** buscador, grupos por comida, − / + / ✎ / ×, deshacer, probar una ración, reparto de energía y tipos de grasa.
-- **Tus nutrientes:** tres bloques (Escudo Peat: PUFA y hierro · Diarios · Tanques de 7 días), tarjetas o mapa, filtros.
+- **Registro:** energía y macros del día arriba, tarjetas por comida (tocar un alimento = − / + / editar / borrar), suplementos plegados, reparto de energía, tipos de grasa, deshacer y probar una ración.
+- **Nutrientes:** tarjetas en tres bloques (Hoy · Media de 7 días · Mejor por debajo) y filtros.
 - **Tu pauta:** las tomas de hoy por momento del día (se suman solas; tocar = no tomada hoy), «+ Toma extra», «Lo que te aporta tu pauta» (qué parte de cada meta cubren los suplementos frente a la comida) y el editor de la pauta habitual plegado.
-- **Semana:** 4 preguntas numeradas: 1 ¿Cómo voy? (media diaria de los días con comidas frente a la meta, 4 anillos y una frase), 2 Día a día (7 barras de energía; tocar = ficha del día), 3 ¿Qué me falta? (resumen con 4 filtros: te faltan / te pasas / en zona / sin datos; cada hueco se abre al tocarlo y propone alimentos de tu despensa, con vasos o huevos si encajan, que se añaden a hoy con un toque; «Ver N más»; los 25 micros plegados), 4 ¿Voy mejorando? (8 semanas). Debajo, el **calendario**: selector Energía/Proteína/Hidratos/Grasa, media del mes, tendencia (últimos 7 días frente a los 7 anteriores), gráfico de línea del mes y cuadrícula con color por día (verde en rango, ámbar por debajo, violeta por encima, gris sin datos) y 3 barritas de macros; tocar un día = ficha rápida. Opciones de cálculo y tablas, plegadas al final.
-- **Gimnasio:** importación del CSV de **cualquier app** (reconoce solas Hevy, Strong, Fitbod, FitNotes y CSV genéricos en inglés o español con `MAP` y `GYM_APPS`; libras→kg, metros→km, fechas DD/MM o MM/DD deducidas, columna «series» que se expande; si no reconoce el formato, el usuario elige una vez la fecha y el ejercicio y se recuerda en `bp_gym_maps`), progresión por peso y repeticiones, 1RM (Epley), récords, volumen, reparto muscular, constancia, nutrición en días de entreno, análisis con IA.
+- **Semana:** tres pestañas. Semana (4 anillos con la media, 7 barras de energía con la ficha del día y vitaminas con 4 filtros: faltan / sobran / bien / sin datos), Mes (calendario por color y macro) y Tendencia (últimas 8 semanas).
+- **Gimnasio** (pestañas Resumen · Ejercicios · Sesiones): importación del CSV de **cualquier app** (reconoce solas Hevy, Strong, Fitbod, FitNotes y CSV genéricos en inglés o español con `MAP` y `GYM_APPS`; libras→kg, metros→km, fechas DD/MM o MM/DD deducidas, columna «series» que se expande; si no reconoce el formato, el usuario elige una vez la fecha y el ejercicio y se recuerda en `bp_gym_maps`), progresión por peso y repeticiones, 1RM (Epley), récords, volumen, reparto muscular, constancia, nutrición en días de entreno, análisis con IA.
 - **Metas genéricas de partida** (usuario nuevo, `MICRO`): vit. E 15 mg, K 120 µg, C 90 mg, B1 1,2 mg, B2 1,3, B3 16, B5 5, B6 1,7, biotina 30 µg, B12 2,4 µg, magnesio 400 mg, potasio 3.500 mg, zinc 11 mg (resto igual). B1 solo se trata como «benfotiamina» si la pauta la incluye (`benfoUser()`).
 - **Más → Ajustes:** sexo (♂/♀), botón del asistente, perfil, metas, conexión IA, notas para la IA (+ «Aplicar instrucciones con IA»), estado de la app, copias JSON/HTML (en el móvil se comparten; al restaurar se ve un resumen antes).
 - **Avisos:** «Hay una versión nueva» al volver a la app si GitHub tiene una más reciente; aviso sin conexión.
@@ -122,6 +122,7 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v102 · Claude:** Rediseño completo: cada sección en su pantalla (se cambia deslizando o con la barra de cristal), bandeja «Más» con todo, colores sobrios y menos texto. Registro, Semana, Gimnasio, Nutrientes y menú lateral nuevos; añadir comida va más rápido.
 - **v101 · Claude:** La portada (inicio.html) cuenta sin cookies de qué red llegan las visitas y cuántas abren la app.
 - **v100 · Claude:** Si se llena el espacio rápido del navegador, los datos pasan solos al almacén grande y al abrir se lee siempre la última versión (antes se perdía lo último). Si no se pueden leer, avisa y no sobrescribe nada, ni aquí ni en la nube.
 - **v99 · Claude:** Mi despensa ya no olvida: lo que escribes sin IA también se guarda, y sale todo lo que hayas comido alguna vez aunque no tuviera ficha (cada perfil, lo suyo). Se encuentra con las palabras en otro orden, en plural o en inglés, y «Ver más» enseña la lista entera.
@@ -129,7 +130,6 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **v97 · Claude:** El mismo plato da los mismos micronutrientes en español y en inglés: manda el plato y no el acompañamiento («pan con tomate» es pan; «sardinas en aceite», sardinas) y se reconocen decenas de nombres más en inglés. En inglés también se usa tu despensa y «1 naranja» ya es la fruta, no el zumo.
 - **v96 · Claude:** Web de inicio (inicio.html) nueva: un día completo que avanza al bajar, demos que se tocan, vídeo de la app e instalación guiada en cualquier navegador. En inglés, la app entera sale traducida desde el primer arranque.
 - **v95 · Claude:** Arranque en dos partes: «Hoy» se pinta primero (app.js) y el resto llega justo después (extra.js); toques más rápidos. Las bebidas con alcohol conservan sus calorías. El aspecto no cambia.
-- **v94 · Antigravity:** IA del menú («Pregunta a tu IA»): espera generosa al modelo principal (45 s inicial, 28 s texto / 35 s foto en general) sin degradar mientras hace streaming, fallback solo por saturación/cuota/error real o timeout agotado, salida hasta 4096 tokens para evitar respuestas cortadas e indicador vivo de espera con cancelación.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).
