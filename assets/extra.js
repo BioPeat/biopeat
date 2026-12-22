@@ -664,7 +664,7 @@ function openPhoto(){
   $('gemini-panel').hidden=true;
   $('photo-panel').hidden=false;
   syncAddTools();
-  $('photo-panel').scrollIntoView({block:'start'});
+  reveal($('photo-panel'));
 }
 async function shrinkPhoto(file){
   try{
@@ -906,7 +906,6 @@ function renderProfilesList(){
   const curName=activeProfileName();
   if($('bp-prof-pill'))$('bp-prof-pill').textContent=curName;
   if($('bp-drawer-sub'))$('bp-drawer-sub').textContent='Perfil activo: '+curName;
-  if($('header-user-name'))$('header-user-name').textContent=curName;
   const html=st.order.filter(id=>st.items[id]).map(id=>{
     const item=st.items[id],isAct=id===st.activeId,dObj=isAct?state:(item.data||{});
     const pr=dObj.profile||{weight:70,height:172,age:30};
@@ -1904,8 +1903,8 @@ window.addEventListener('popstate',()=>{if(skipPops>0){skipPops--;return;}if(!$(
 $('toast-close').onclick=()=>$('toast').hidden=true;
 $('toast-undo').onclick=undo;
 $('undo-log').onclick=undo;
-$('prev-date').onclick=()=>goDate(shift(date,-1));
-$('next-date').onclick=()=>goDate(shift(date,1));
+$('prev-date').onclick=()=>goDate(shift(date,-7));
+$('next-date').onclick=()=>goDate(shift(date,7));
 $('go-today').onclick=()=>goDate(localDate());
 $('date').onchange=()=>{if($('date').value)goDate($('date').value);};
 $('new-plan').onclick=()=>editPlan();
@@ -2000,38 +1999,78 @@ async function initRest({raw,seed,recovery,firstRun,moveCode,syncCode}){
 }
 function upgradeTo11(s,o){s.appRevision=11;}
 function setNav(v){
-  scrollNav=v;
   $('gym-access').classList.toggle('active',v==='exercise');
   if(['micros','supplements','settings'].includes(v))v='more';
-  document.querySelectorAll('.nav-item').forEach(b=>{const active=b.dataset.view===v;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current');});
+  const items=[...document.querySelectorAll('.nav-glass .nav-item')],i=items.findIndex(b=>b.dataset.view===v),nav=$('bottom-nav');
+  nav.classList.toggle('no-lens',i<0||v==='add');
+  if(i>=0)nav.style.setProperty('--i',i);
+  nav.querySelectorAll('.nav-item').forEach(b=>{
+    const active=b.dataset.view===v;
+    b.classList.toggle('active',active);
+    if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
 }
-let goScrollCancel=null;
-function scrollToEl(el,behavior){
-  if(!el)return;
-  if(goScrollCancel){goScrollCancel();goScrollCancel=null;}
-  el.scrollIntoView({block:'start',behavior});
-  if(behavior!=='smooth')return;
-  let settleTimer=0,done=false;
-  const stop=()=>{if(done)return;done=true;clearTimeout(settleTimer);clearTimeout(maxTimer);window.removeEventListener('scroll',onScr);window.removeEventListener('touchstart',stop);window.removeEventListener('wheel',stop);if(goScrollCancel===stop)goScrollCancel=null;};
-  const check=()=>{if(done)return;stop();const top=el.getBoundingClientRect().top;if(Math.abs(top)>32)el.scrollIntoView({block:'start',behavior:'auto'});};
-  const onScr=()=>{clearTimeout(settleTimer);settleTimer=setTimeout(check,140);};
-  const maxTimer=setTimeout(check,900);
-  goScrollCancel=stop;
-  window.addEventListener('scroll',onScr,{passive:true});
-  window.addEventListener('touchstart',stop,{passive:true,once:true});
-  window.addEventListener('wheel',stop,{passive:true,once:true});
+/* Cada pantalla recuerda por dónde ibas cuando vuelves a ella desde la barra. */
+const screenY={};
+const calmMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function showScreen(v){
+  if(v===view)return;
+  screenY[view]=window.scrollY||0;
+  view=v;
+  document.body.classList.add('moved');
+  document.body.classList.remove('nav-mini');
+  document.body.dataset.view=v;
+  setNav(v);
+  syncHead();
+  invalidateScrollGeo();
+}
+/* Enseña un elemento: abre su pantalla si hace falta y baja hasta él. */
+function reveal(el,opts){
+  const s=el?.closest('main>section');
+  if(!s)return;
+  const v=s.id==='weekly'?'week':s.id==='exercise'?'exercise':s.id.slice(5);
+  if(v!==view){flushLazy(v);showScreen(v);window.scrollTo({top:0,behavior:'instant'});}
+  el.scrollIntoView({block:'start',behavior:calmMotion()?'instant':'smooth',...opts});
 }
 function go(v,focus){
-  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-  flushLazy(v==='week'?'weekly':v==='exercise'?'gym':v);
-  if(v==='week'||v==='exercise'){view=v;setNav(v);scrollToEl($(v==='week'?'weekly':'exercise'),behavior);return;}
-  if(!['today','add','log','micros','supplements','settings'].includes(v))return;
+  if(!SCREENS[v])return;
+  flushLazy(v);
   if(v==='settings')$('settings-details').open=true;
-  view=v;
-  setNav(v);
+  const same=v===view;
+  showScreen(v);
   if(focus==='photo'){openPhoto();return;}
-  scrollToEl(focus==='shake'?$('shake-area'):$('view-'+v),behavior);
+  if(focus==='shake'){reveal($('shake-area'));return;}
+  if(same)window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
+  else window.scrollTo({top:focus==='keep'?screenY[v]||0:0,behavior:'instant'});
+  onScrollFrame();
 }
+/* Deslizar el dedo por la barra mueve la lente; al soltar se abre esa sección. */
+function bindNavDrag(){
+  const nav=$('bottom-nav'),glass=nav.querySelector('.nav-glass'),items=[...glass.querySelectorAll('.nav-item')];
+  let x0=0,at=-1,box=null;
+  const pos=x=>Math.max(0,Math.min(items.length-1,(x-box.left)/box.width*items.length-.5));
+  glass.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;at=-1;box=glass.getBoundingClientRect();},{passive:true});
+  glass.addEventListener('touchmove',e=>{
+    const x=e.touches[0].clientX;
+    if(at<0&&Math.abs(x-x0)<10)return;
+    if(e.cancelable)e.preventDefault();
+    at=pos(x);
+    nav.classList.remove('no-lens');
+    nav.classList.add('dragging');
+    nav.style.setProperty('--i',at.toFixed(3));
+  },{passive:false});
+  const end=ok=>{
+    if(at<0)return;
+    const b=items[Math.round(at)];
+    at=-1;
+    nav.classList.remove('dragging');
+    setNav(view);
+    if(ok)b.click();
+  };
+  glass.addEventListener('touchend',()=>end(true));
+  glass.addEventListener('touchcancel',()=>end(false));
+}
+bindNavDrag();
 function toggleTheme(){
   bpTheme=bpTheme==='light'?'dark':'light';
   try{localStorage.setItem(THEME_KEY,bpTheme);}catch(e){}
@@ -2039,22 +2078,14 @@ function toggleTheme(){
   syncLogoTheme();
 }
 onClick(e=>{if(e.target.closest('[data-theme-toggle]'))toggleTheme();});
-let scrollNav='',scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
+let lastScrollY=0,scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
 try{localStorage.removeItem('bp_pos_menu');localStorage.removeItem('bp_pos_gym');}catch(e){}
-function scRefs(){if(!_scRefs)_scRefs={mb:$('bp-menu-btn'),tt:$('bp-top-theme'),hbar:document.querySelector('.header-bar'),pill:$('date-pill'),dateCard:$('date')?.closest('section'),wk:$('weekly'),ex:$('exercise'),st:$('view-settings'),gym:$('gym-access')};return _scRefs;}
+function scRefs(){if(!_scRefs)_scRefs={mb:$('bp-menu-btn'),tt:$('bp-top-theme'),hbar:document.querySelector('.header-bar'),pill:$('date-pill'),dateCard:$('day-strip')};return _scRefs;}
 function getScrollGeo(){
   const ih=innerHeight;
   if(_scGeo&&_scGeo.ih===ih)return _scGeo;
-  const sy=window.scrollY||0,{hbar,dateCard,wk,ex,st}=scRefs();
-  if(!scrollViews)scrollViews=[...document.querySelectorAll('main>.view, main>#weekly, main>#exercise')];
-  const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {top:r.top+sy,bottom:r.bottom+sy};};
-  _scGeo={
-    ih,
-    hbarB:hbar?hbar.getBoundingClientRect().bottom+sy:60,
-    dateB:dateCard?dateCard.getBoundingClientRect().bottom+sy:160,
-    wk:rect(wk),ex:rect(ex),st:rect(st),
-    views:scrollViews.map(el=>({id:el.id==='weekly'?'week':el.id==='exercise'?'exercise':el.id.slice(5),top:el.getBoundingClientRect().top+sy}))
-  };
+  const sy=window.scrollY||0,{hbar,dateCard}=scRefs(),bottom=el=>el?el.getBoundingClientRect().bottom+sy:60;
+  _scGeo={ih,hbarB:bottom(hbar),dateB:SCREENS[view].day?bottom(dateCard):0};
   return _scGeo;
 }
 function applyMenuBtnState(geo){
@@ -2088,7 +2119,7 @@ function applyMenuBtnState(geo){
 }
 let _pillDateKey='',_pillDateTxt='',_pillDateToday=true;
 function syncDatePill(geo){
-  const {pill,dateCard,gym}=scRefs();
+  const {pill,dateCard}=scRefs();
   if(!pill||!dateCard)return;
   const sy=window.scrollY||0,g=geo||getScrollGeo();
   const dk=date+'|'+LANG;
@@ -2097,14 +2128,11 @@ function syncDatePill(geo){
     _pillDateToday=date===localDate();
     _pillDateTxt=(_pillDateToday?'Hoy · ':'Editando · ')+dfmt(new Date(date+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'});
   }
-  const inGym=Boolean(g.ex&&(g.ex.top-sy)<g.ih*0.55&&(g.ex.bottom-sy)>120);
-  const inSet=Boolean(g.st&&(g.st.top-sy)<g.ih*0.55&&(g.st.bottom-sy)>120);
-  const nextHidden=(g.dateB-sy)>0||inGym||inSet;
+  const nextHidden=!SCREENS[view].day||(g.dateB-sy)>0;
   if(_scState.pillHidden!==nextHidden){pill.hidden=nextHidden;_scState.pillHidden=nextHidden;}
   if(_scState.pillText!==_pillDateTxt){pill.textContent=_pillDateTxt;_scState.pillText=_pillDateTxt;}
   if(_scState.pillPast!==!_pillDateToday){pill.classList.toggle('past',!_pillDateToday);_scState.pillPast=!_pillDateToday;}
   applyMenuBtnState(g);
-  if(gym&&_scState.inGym!==inGym){gym.classList.toggle('active',inGym);_scState.inGym=inGym;}
 }
 function clampBtnPos(el,x,y){
   const w=el.offsetWidth||46,h=el.offsetHeight||46;
@@ -2179,13 +2207,13 @@ function bindDraggableBtn(el,storeKey){
 }
 function bindDrawerGestures(){
   let sx=0,sy=0,active=false,inDate=false;
-  const dateSection=$('date')?.closest('section');
+  const dateSection=$('day-strip');
   document.addEventListener('touchstart',e=>{
     if(e.touches.length!==1||$('modal')?.open)return;
     const t=e.target;
-    if(t.closest('#bp-menu-btn,#gym-access,input[type=range],.days-scroll,.micro-filter-bar,.bp-chips,.bp-chat-chips,.week-heatmap,.week-table,.trend-chart,.gp-seg'))return;
+    if(t.closest('#bp-menu-btn,#gym-access,.bottom-nav,input[type=range],.days-scroll,.micro-filter-bar,.bp-chips,.bp-chat-chips,.week-heatmap,.week-table,.trend-chart,.gp-seg'))return;
     sx=e.touches[0].clientX;sy=e.touches[0].clientY;
-    inDate=Boolean(t.closest('.datebar')||dateSection?.contains(t));
+    inDate=dateSection.contains(t);
     active=true;
   },{passive:true});
   document.addEventListener('touchend',e=>{
@@ -2216,19 +2244,19 @@ function onResizeFrame(){
   const gm=$('gym-access');
   if(gm&&gm.classList.contains('bp-custom-pos')){const r=gm.getBoundingClientRect();clampBtnPos(gm,r.left,r.top);}
 }
-$('date-pill').onclick=()=>$('date').closest('section').scrollIntoView({block:'start',behavior:'smooth'});
-let scrollViews=null;
+$('date-pill').onclick=()=>window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
+$('date').addEventListener('click',e=>{try{e.target.showPicker();}catch(err){}});
 function onScrollFrame(){
   scrollPending=false;
-  const sy=window.scrollY||0,g=getScrollGeo(),lim=sy+g.ih*.32;
-  let current='today';
-  for(const v of g.views)if(v.top<lim)current=v.id;
-  view=current;if(current!==scrollNav){scrollNav=current;setNav(current);}syncDatePill(g);
-  if(lazyDirty.weekly||lazyDirty.gym||lazyDirty.micros||lazyDirty.log||lazyDirty.supps||lazyDirty.settings||lazyDirty.foods||lazyDirty.presets)scheduleLazyRender(true);
+  const sy=window.scrollY||0,dy=sy-lastScrollY;
+  /* La barra se encoge al bajar y vuelve a su tamaño al subir. */
+  if(sy<80||dy<-8)document.body.classList.remove('nav-mini');
+  else if(dy>8)document.body.classList.add('nav-mini');
+  if(Math.abs(dy)>8)lastScrollY=sy;
+  syncDatePill(getScrollGeo());
 }
 const queueScrollFrame=()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(onScrollFrame);};
 window.addEventListener('scroll',queueScrollFrame,{passive:true});
-document.addEventListener('contentvisibilityautostatechange',()=>{invalidateScrollGeo();queueScrollFrame();},true);
 for(const id of ['bio-temp','bio-pulse','bio-energy'])$(id)?.addEventListener('change',()=>attempt(()=>{
   let rawT=$('bio-temp').value,convF=false;
   if(rawT!==''&&Number.isFinite(Number(rawT))){const nT=Number(rawT);if(nT>=92&&nT<=107){rawT=String(Number(((nT-32)*5/9).toFixed(1)));$('bio-temp').value=rawT;convF=true;}}
@@ -2525,7 +2553,7 @@ function energyDetail(key){
   if(!x)return;
   const rows=effectiveEntries().filter(e=>(entryValues(e)[key]||0)>0).sort((a,b)=>entryValues(b)[key]-entryValues(a)[key]);
   modal('Calorías de '+x.name.toLowerCase(),`<div class="detail-progress"><strong>${d.total?fmt(x.kcal/d.total*100,1)+'%':'Sin datos'}</strong><span>${fmt(x.grams,1)} g · ${fmt(x.kcal)} kcal calculadas</span></div>${rows.map(e=>`<div class="plan-item"><div><b>${esc(e.name)}</b><p class="progress-note">${esc(e.meal)}</p></div><strong>${fmt(entryValues(e)[key],1)} g</strong></div>`).join('')}<p class="section-note">Porcentaje del reparto de macros calculado con 4/4/9, no porcentaje de tu objetivo diario.</p>${key==='f'?'<button class="btn btn-slate full" id="open-fat-detail">Ver tipos de grasa</button>':''}`);
-  if(key==='f')$('open-fat-detail').onclick=()=>afterModal(()=>$('fat-panel').scrollIntoView({behavior:'smooth',block:'center'}));
+  if(key==='f')$('open-fat-detail').onclick=()=>afterModal(()=>reveal($('fat-panel')));
 }
 function portionCandidates(q=''){
   const use=usageStats(),qq=normalize(q),today=day().entries.filter(e=>e.kind==='food').map(e=>({mode:'entry',id:e.id,name:e.name,meta:'Hoy · '+fmt(e.amount,1)+' '+e.unit,unit:e.unit,amount:e.amount}));
@@ -2614,7 +2642,7 @@ $('extra-form').onsubmit=e=>{e.preventDefault();attempt(()=>addExtra($('extra-se
 $('extra-customform').onsubmit=e=>{e.preventDefault();attempt(()=>{const m=MICRO.find(m=>m.k===$('extra-micro').value),value=number($('extra-microdose').value,.001,1e6),entry=cleanEntry({id:uid(),kind:'supp',name:m.name+' · extra',meal:$('extra-meal').value,amount:1,basis:1,unit:'toma',dose:value,doseUnit:m.unit,nutrients:{[m.k]:value},auto:false,confirmed:true,source:'Aporte nutricional introducido por el usuario según su etiqueta; no es peso de cápsula ni recomendación.'});addEntries([entry],'Micronutriente extra añadido');});};
 onClick(e=>{const b=e.target.closest('[data-extra-quick]');if(!b)return;attempt(()=>{const p=extraTemplates.find(p=>p.id===b.dataset.extraQuick);addExtra(p.id,p.dose);});});
 $('add-menu-toggle').onclick=()=>{const m=$('add-menu');m.hidden=!m.hidden;$('add-menu-toggle').setAttribute('aria-expanded',String(!m.hidden));};
-onClick(e=>{const b=e.target.closest('[data-add-action]');if(!b)return;const a=b.dataset.addAction;$('add-menu').hidden=true;$('add-menu-toggle').setAttribute('aria-expanded','false');let el;if(a==='extra'){$('extra-panel').open=true;el=$('extra-panel');}if(a==='presets')el=$('preset-area');if(a==='text')el=$('meal-composer');if(a==='photo'){$('photo-panel').hidden=false;el=$('photo-panel');}if(a==='week')el=$('weekly');el?.scrollIntoView({block:'start',behavior:'smooth'});});
+onClick(e=>{const b=e.target.closest('[data-add-action]');if(!b)return;const a=b.dataset.addAction;$('add-menu').hidden=true;$('add-menu-toggle').setAttribute('aria-expanded','false');let el;if(a==='extra'){$('extra-panel').open=true;el=$('extra-panel');}if(a==='presets')el=$('preset-area');if(a==='text')el=$('meal-composer');if(a==='photo'){$('photo-panel').hidden=false;el=$('photo-panel');}if(a==='week'){go('week');return;}reveal(el);});
 const LENS={
  energy:{title:'Energía y contexto',text:'La energía registrada se compara con tu planificación personal. Una barra no mide metabolismo, función tiroidea ni gasto real. Revisa primero si has anotado todo el día antes de interpretar un déficit.',peat:'Peat discute conjuntamente la disponibilidad de energía, carbohidratos y proteínas. No se deriva de ese enfoque un reparto universal para ti.',source:'https://raypeat.com/articles/articles/fats-functions-malfunctions.shtml',action:'Sugerencia de uso: revisa raciones y comidas pendientes, no intentes completar una barra con suplementos.'},
  protein:{title:'Proteína, glicina y variedad',text:'La proteína alimentaria y la glicina libre se mantienen separadas. Sin un perfil de aminoácidos no se puede calcular tu balance de glicina, triptófano o metionina.',peat:'Peat presta atención a las diferencias entre proteínas musculares y gelatina. Eso no convierte la glicina aislada en proteína completa ni justifica una dosis automática.',source:'https://raypeat.com/articles/articles/gelatin.shtml',action:'Sugerencia de uso: abre los alimentos que aportan proteína y comprueba sus cantidades; el batido es una opción, no una obligación.'},
@@ -2962,7 +2990,7 @@ function syncAI(){const ok=aiConnected();$('ai-pill').textContent=ok?($('ai-pill
 let aiPrefsReady=false;
 function saveAIPrefs(){if(!aiPrefsReady)return;try{if($('ai-remember').checked)localStorage.setItem(AI_PREF,JSON.stringify({key:$('gemini-key').value.trim(),model:$('gemini-model').value.trim(),mode:$('ai-mode').value,proxy:$('proxy-url').value.trim(),base:$('ai-base').value.trim(),speed:$('ai-speed')?.value||'balanced'}));else localStorage.removeItem(AI_PREF);}catch(e){}}
 function loadAIPrefs(){try{const p=JSON.parse(localStorage.getItem(AI_PREF)||'null');aiPrefsReady=true;if(!p)return;if(p.mode&&$('ai-mode').querySelector('option[value="'+p.mode+'"]'))$('ai-mode').value=p.mode;if(p.key)$('gemini-key').value=p.key;const isDir=$('ai-mode').value==='direct',upgraded=isDir&&typeof p.model==='string'&&OLD_GEMINI_RE.test(p.model.trim());if(p.model!=null)$('gemini-model').value=upgraded?AI_PROVIDERS.direct.model:p.model;if(p.proxy)$('proxy-url').value=p.proxy;if(p.base)$('ai-base').value=p.base;if(p.speed&&$('ai-speed')?.querySelector('option[value="'+p.speed+'"]'))$('ai-speed').value=p.speed;$('ai-remember').checked=true;if(upgraded)saveAIPrefs();}catch(e){aiPrefsReady=true;}}
-function openAISetup(){$('ai-setup').open=true;$('ai-setup').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>{if($('ai-mode').value==='direct'&&!$('gemini-key').value)$('gemini-key').focus({preventScroll:true});},350);}
+function openAISetup(){$('ai-setup').open=true;reveal($('ai-setup'));setTimeout(()=>{if($('ai-mode').value==='direct'&&!$('gemini-key').value)$('gemini-key').focus({preventScroll:true});},350);}
 $('connect-ai').onclick=openAISetup;
 for(const id of ['gemini-key','gemini-model','proxy-url','ai-base'])$(id).addEventListener('input',()=>{$('ai-pill').dataset.tested='';saveAIPrefs();syncAI();});
 $('ai-mode').addEventListener('change',()=>{$('ai-pill').dataset.tested='';syncProvider();saveAIPrefs();syncAI();});
@@ -3083,7 +3111,7 @@ $('btn-prometabolic').onclick=()=>{
 };
 $('compare-form').onsubmit=e=>{e.preventDefault();attempt(()=>{const cmp=cleanCompare({macroLow:$('compare-low').value,macroHigh:$('compare-high').value});change(()=>state.compare17=cmp,'Rango de comparación actualizado');});};
 onClick(e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.weekdetail)weeklyDetail(b.dataset.weekdetail);if(b.dataset.weekratio)weekRatioDetail(b.dataset.weekratio);if(b.dataset.weekfat){const s=weekSummary(),d=fatData(s.included.flatMap(r=>r.entries)),key=b.dataset.weekfat,names={satFat:'Saturadas',monoFat:'Monoinsaturadas',pufa:'Poliinsaturadas',unknown:'Sin clasificar'},v=key==='unknown'?d.unknown:d.values[key];modal(names[key]+' · semana',`<div class="detail-progress"><strong>${d.total?fmt(v/d.total*100,1)+'%':'Sin datos'}</strong><span>${fmt(v,2)} g / ${fmt(d.total,2)} g de grasa registrada</span></div><p class="section-note">${fmt(d.estimated,2)} g del perfil total se estiman con fichas genéricas. El resto desconocido no se convierte en monoinsaturadas. No se establece una proporción ideal universal.</p>`);}
-if(b.dataset.weekmicroview){weekMicroView=b.dataset.weekmicroview;renderWeekMicros(weekSummary());}if(b.dataset.weekmicrofilter){weekMicroFilter=b.dataset.weekmicrofilter;renderWeekMicros(weekSummary());}if(b.dataset.heatday)weeklyDetail(b.dataset.heatkey,b.dataset.heatday);if(b.dataset.calday){calendarSelected=b.dataset.calday;calendarPicked=true;renderCalendar();}if(b.dataset.editday)openDay(b.dataset.editday);if(b.dataset.openDay)openDay(b.dataset.openDay);if(b.dataset.daymetric)weeklyDetail(b.dataset.daymetric,b.dataset.daymetricdate);if(b.dataset.completeDay)change(()=>state.days[b.dataset.completeDay].complete=!state.days[b.dataset.completeDay].complete,'Estado del día actualizado');if(b.dataset.calweek){const dt=b.dataset.calweek,base=shift(date,-weekday(date)),target=shift(dt,-weekday(dt));weekOffset=Math.round((new Date(target+'T12:00:00')-new Date(base+'T12:00:00'))/(7*864e5));renderWeekly();$('weekly').scrollIntoView({behavior:'smooth'});}if(b.dataset.calendarfocus){calendarSelected=b.dataset.calendarfocus;calendarMonth=calendarSelected.slice(0,7);renderCalendar();$('calendar').scrollIntoView({behavior:'smooth'});}});
+if(b.dataset.weekmicroview){weekMicroView=b.dataset.weekmicroview;renderWeekMicros(weekSummary());}if(b.dataset.weekmicrofilter){weekMicroFilter=b.dataset.weekmicrofilter;renderWeekMicros(weekSummary());}if(b.dataset.heatday)weeklyDetail(b.dataset.heatkey,b.dataset.heatday);if(b.dataset.calday){calendarSelected=b.dataset.calday;calendarPicked=true;renderCalendar();}if(b.dataset.editday)openDay(b.dataset.editday);if(b.dataset.openDay)openDay(b.dataset.openDay);if(b.dataset.daymetric)weeklyDetail(b.dataset.daymetric,b.dataset.daymetricdate);if(b.dataset.completeDay)change(()=>state.days[b.dataset.completeDay].complete=!state.days[b.dataset.completeDay].complete,'Estado del día actualizado');if(b.dataset.calweek){const dt=b.dataset.calweek,base=shift(date,-weekday(date)),target=shift(dt,-weekday(dt));weekOffset=Math.round((new Date(target+'T12:00:00')-new Date(base+'T12:00:00'))/(7*864e5));renderWeekly();go('week');}if(b.dataset.calendarfocus){calendarSelected=b.dataset.calendarfocus;calendarMonth=calendarSelected.slice(0,7);renderCalendar();reveal($('calendar'));}});
 const targetsFormHandler=e=>{if(e.target.id!=='targets-form')return;e.preventDefault();attempt(()=>{const fd=new FormData(e.target),goals={},mode=fd.get('targetMode'),g=pre=>cleanDayGoals({p:fd.get(pre+'_p'),f:fd.get(pre+'_f')})||{p:null,f:null};for(const m of MICRO){const v=fd.get(m.k);goals[m.k]=v===''?null:number(v,.001,1e6);}
   const all=g('m_all'),w=g('m_w'),r=g('m_r'),t=cleanDayGoals({p:fd.get('m_t_p'),f:fd.get('m_t_f')});
   if(mode==='split'&&(w.p==null)!==(r.p==null))throw Error('Rellena proteína y grasa en los dos tipos de día, o deja los cuatro vacíos.');
@@ -3105,7 +3133,7 @@ function revealSection(id){
   if(!el)return;
   let d=el.tagName==='DETAILS'?el:el.closest('details');
   while(d){d.open=true;d=d.parentElement?.closest('details');}
-  el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  reveal(el);
 }
 let trendKey='kcal',trendWeeks=[],hevyPreview=null,gymBusy=false,gymController=null;
 function summaryFor(start){
@@ -3602,7 +3630,7 @@ function gpNext(e){
 function gpChart(e){
   const H=gpRangeHist(e),mt=GP.metric,M=GP_METRICS[mt];
   if(!H.length)return '<p class="gp-empty">Sin sesiones en este rango.</p>';
-  const cw=$('gp-exdetail')?.clientWidth||innerWidth,mob=cw<560,W=Math.round(Math.min(900,Math.max(340,cw-10))),HT=mob?250:290,pl=mob?36:40,pr=mt==='combo'?(mob?28:36):12,pt=18,pb=30,iw=W-pl-pr,ih=HT-pt-pb;
+  const cw=$('gp-exdetail')?.clientWidth||Math.min(innerWidth,720)-66,mob=cw<560,W=Math.round(Math.min(900,Math.max(340,cw-10))),HT=mob?250:290,pl=mob?36:40,pr=mt==='combo'?(mob?28:36):12,pt=18,pb=30,iw=W-pl-pr,ih=HT-pt-pb;
   const x=i=>pl+(H.length===1?iw/2:i*iw/(H.length-1));
   const mainKey=mt==='combo'?(e.type==='assisted'?'assist':'top'):M.k,vals=H.map(h=>h[mainKey]),def=vals.filter(v=>v!=null);
   if(!def.length)return '<p class="gp-empty">Este ejercicio no tiene datos para esta métrica.</p>';
@@ -3763,7 +3791,7 @@ function gpClick(e){
   if(t.dataset.gpWmus!=null){GP.wMus=t.dataset.gpWmus;$('gp-weekly').innerHTML=gpWeekly(gpModel());return;}
   if(t.dataset.gpHr){GP.hRange=t.dataset.gpHr;GP.hSel='';$('gp-heat').innerHTML=gpHeat(gpModel());return;}
   if(t.dataset.gpHday){GP.hSel=GP.hSel===t.dataset.gpHday?'':t.dataset.gpHday;$('gp-heat').innerHTML=gpHeat(gpModel());return;}
-  if(t.dataset.gpEx){gpSelect(t.dataset.gpEx);GP.q='';$('gp-q').value='';afterModal(()=>{renderGym();$('gp-exdetail').scrollIntoView({block:'start',behavior:'smooth'});});return;}
+  if(t.dataset.gpEx){gpSelect(t.dataset.gpEx);GP.q='';$('gp-q').value='';afterModal(()=>{renderGym();reveal($('gp-exdetail'));});return;}
   if(t.dataset.gpList){GP.listOpen=true;$('gp-exlist').innerHTML=gpExList(gpModel());return;}
   if(t.dataset.gpMetric){GP.metric=t.dataset.gpMetric;renderGym();return;}
   if(t.dataset.gpRange){GP.range=t.dataset.gpRange;const ex=gpModel().ex.get(GP.ex);GP.sel=ex?gpRangeHist(ex).length-1:-1;renderGym();return;}
@@ -3823,7 +3851,7 @@ $('hevy-commit').onclick=()=>attempt(()=>{if(!hevyPreview?.validated)throw Error
 $('hevy-map-panel').addEventListener('change',()=>{if(hevyPreview)hevyPreview.validated=null;$('hevy-preview').hidden=true;});
 $('gym-ai').onclick=()=>attempt(analyzeGym);
 $('gym-cancel').onclick=()=>gymController?.abort();
-onClick(e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.briefscroll)revealSection(b.dataset.briefscroll);if(b.dataset.trendweek!==undefined){const w=trendWeeks[Number(b.dataset.trendweek)];if(w){const base=shift(date,-weekday(date));weekOffset=Math.round((new Date(w.start+'T12:00:00')-new Date(base+'T12:00:00'))/(7*864e5));renderWeekly();$('weekly').scrollIntoView({block:'start',behavior:'smooth'});}}if(b.dataset.gymday)openDay(b.dataset.gymday);if(b.dataset.deleteworkout){change(()=>state.workouts18=state.workouts18.filter(s=>s.id!==b.dataset.deleteworkout),'Sesión eliminada de esta copia; puedes deshacer');$('modal').close();}});
+onClick(e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.briefscroll)revealSection(b.dataset.briefscroll);if(b.dataset.trendweek!==undefined){const w=trendWeeks[Number(b.dataset.trendweek)];if(w){const base=shift(date,-weekday(date));weekOffset=Math.round((new Date(w.start+'T12:00:00')-new Date(base+'T12:00:00'))/(7*864e5));renderWeekly();go('week');}}if(b.dataset.gymday)openDay(b.dataset.gymday);if(b.dataset.deleteworkout){change(()=>state.workouts18=state.workouts18.filter(s=>s.id!==b.dataset.deleteworkout),'Sesión eliminada de esta copia; puedes deshacer');$('modal').close();}});
 for(const m of MICRO){if($('trend-metric').querySelector('option[value="'+m.k+'"]'))continue;const op=document.createElement('option');op.value=m.k;op.textContent=m.name;$('trend-metric').append(op);}
 const niceDate=d=>dfmt(new Date(d+'T12:00:00'),{day:'numeric',month:'short'});
 let modalReturnFocus=null;
@@ -3919,7 +3947,7 @@ function toggleAddPanel(id){
   const opening=$(id).hidden;
   $('photo-panel').hidden=true;
   $('gemini-panel').hidden=true;
-  if(opening){$(id).hidden=false;if(id==='gemini-panel'){$('prompt-text').value=photoPrompt($('meal-select').value,'');$('bp-paste-meal').value=$('meal-select').value;}$(id).scrollIntoView({behavior:'smooth',block:'start'});}
+  if(opening){$(id).hidden=false;if(id==='gemini-panel'){$('prompt-text').value=photoPrompt($('meal-select').value,'');$('bp-paste-meal').value=$('meal-select').value;}reveal($(id));}
   syncAddTools();
 }
 $('bp-photo').onclick=()=>toggleAddPanel('photo-panel');
@@ -3996,42 +4024,36 @@ function migrate(o){
   upgradeTo27(s,o);
   return s;
 }
-function nearView(el){const r=el.getBoundingClientRect();return r.top<innerHeight+900&&r.bottom>-900;}
-function flushLazy(force='',geo=null,sy=null){
-  const all=force==='all'||force==='idle';
-  const near=(box,el)=>{if(geo===false)return false;if(box&&sy!=null)return (box.top-sy)<geo.ih+900&&(box.bottom-sy)>-900;return el?nearView(el):false;};
+/* force: pantalla que hay que tener lista ('' = la que se ve). */
+function flushLazy(force=''){
+  const on=v=>v===(force||view);
   const dirtyTr=[];
-  if(lazyDirty.presets&&(all||force==='add'||near(null,$('preset-area')))){lazyDirty.presets=false;renderPresets();dirtyTr.push($('preset-area'));}
-  if(lazyDirty.log&&(all||force==='log'||near(null,$('view-log')))){lazyDirty.log=false;renderLog();filterLog();dirtyTr.push($('view-log'));}
-  if(lazyDirty.micros&&(all||force==='micros'||near(null,$('view-micros')))){lazyDirty.micros=false;renderMicros();dirtyTr.push($('view-micros'));}
-  if(lazyDirty.supps&&(all||force==='supplements'||near(null,$('view-supplements')))){lazyDirty.supps=false;renderSupps();dirtyTr.push($('view-supplements'));}
-  if(lazyDirty.settings&&(all||force==='settings'||near(null,$('view-settings')))){const focus=document.activeElement;if(!focus||!$('view-settings').contains(focus)){lazyDirty.settings=false;renderSettings();dirtyTr.push($('view-settings'));}}
-  if(lazyDirty.foods&&(all||force==='add'||near(null,$('bp-fast')))){lazyDirty.foods=false;drawQuickFoods();renderFoods();dirtyTr.push($('bp-fast'),$('foods-card'));}
+  if(lazyDirty.presets&&on('add')){lazyDirty.presets=false;renderPresets();dirtyTr.push($('preset-area'));}
+  if(lazyDirty.log&&on('log')){lazyDirty.log=false;renderLog();filterLog();dirtyTr.push($('view-log'));}
+  if(lazyDirty.micros&&on('micros')){lazyDirty.micros=false;renderMicros();dirtyTr.push($('view-micros'));}
+  if(lazyDirty.supps&&on('supplements')){lazyDirty.supps=false;renderSupps();dirtyTr.push($('view-supplements'));}
+  if(lazyDirty.settings&&on('settings')){const focus=document.activeElement;if(!focus||!$('view-settings').contains(focus)){lazyDirty.settings=false;renderSettings();dirtyTr.push($('view-settings'));}}
+  if(lazyDirty.foods&&on('add')){lazyDirty.foods=false;drawQuickFoods();renderFoods();dirtyTr.push($('bp-fast'),$('foods-card'));}
   if(dirtyTr.length){
     for(const rt of dirtyTr)if(rt){clampNotes(rt);decimalInputs(rt);}
     if(LANG==='en'&&typeof trTree==='function'){trBusy=true;try{for(const rt of dirtyTr)if(rt)trTree(rt);flushTr();}finally{trBusy=false;}}
   }
-  if(lazyDirty.weekly&&(force==='weekly'||force==='gym'||near(geo?.wk,$('weekly')))){lazyDirty.weekly=false;renderWeekly();invalidateScrollGeo();}
-  if(lazyDirty.gym&&(force==='gym'||near(geo?.ex,$('exercise')))){lazyDirty.gym=false;renderGym();invalidateScrollGeo();}
+  if(lazyDirty.weekly&&on('week')){lazyDirty.weekly=false;renderWeekly();invalidateScrollGeo();}
+  if(lazyDirty.gym&&on('exercise')){lazyDirty.gym=false;renderGym();invalidateScrollGeo();}
 }
 let lazyRaf=0,lazyIdleTimer=0,preTimer=0;
 function prepareLazy(){
   clearTimeout(preTimer);
   const idle=window.requestIdleCallback||(f=>setTimeout(f,60));
-  preTimer=setTimeout(()=>idle(()=>{flushLazy('weekly',false);idle(()=>flushLazy('gym',false));}),700);
+  preTimer=setTimeout(()=>idle(()=>{flushLazy('week');idle(()=>flushLazy('exercise'));}),700);
 }
 function flushSteps(done){
   const steps=['add','log','micros','supplements','settings',''].filter(v=>!v||({add:lazyDirty.presets||lazyDirty.foods,log:lazyDirty.log,micros:lazyDirty.micros,supplements:lazyDirty.supps,settings:lazyDirty.settings})[v]);
-  const next=()=>{{const v=steps.shift();flushLazy(v,v?false:null);}if(steps.length)setTimeout(next,0);else if(done)done();};
+  const next=()=>{{const v=steps.shift();flushLazy(v);}if(steps.length)setTimeout(next,0);else if(done)done();};
   next();
 }
 function withTrBusy(fn){const was=trBusy;trBusy=true;try{fn();flushTr();}finally{trBusy=was;}}
-function scheduleLazyRender(fromScroll=false){
-  if(fromScroll){
-    clearTimeout(lazyIdleTimer);
-    lazyIdleTimer=setTimeout(()=>{lazyIdleTimer=0;flushLazy('',getScrollGeo(),window.scrollY||0);},35);
-    return;
-  }
+function scheduleLazyRender(){
   if(!lazyRaf)lazyRaf=requestAnimationFrame(()=>{lazyRaf=0;syncDatePill();});
   clearTimeout(lazyIdleTimer);
   lazyIdleTimer=setTimeout(()=>{lazyIdleTimer=0;flushSteps(prepareLazy);},60);
@@ -4627,9 +4649,9 @@ function bindSheetSwipe(){
   dlg.addEventListener('touchend',()=>{if(y0==null)return;dlg.style.transform='';if(dy>90)dlg.close();y0=null;dy=0;});
 }
 function bindDateSwipe(){
-  const card=$('date').closest('section');let x0=null,y0=0;
-  card.addEventListener('touchstart',e=>{if(e.target.closest('input,button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
-  card.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=Math.abs(e.changedTouches[0].clientY-y0);x0=null;if(Math.abs(dx)>70&&dy<45)goDate(shift(date,dx<0?1:-1));},{passive:true});
+  const card=$('day-strip');let x0=null,y0=0;
+  card.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  card.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=Math.abs(e.changedTouches[0].clientY-y0);x0=null;if(Math.abs(dx)>70&&dy<45)goDate(shift(date,dx<0?7:-7));},{passive:true});
 }
 bindSheetSwipe();
 bindDateSwipe();
@@ -4648,7 +4670,7 @@ async function setLang(l,quiet){
   try{localStorage.setItem('bp_lang',l);}catch(e){}
   document.documentElement.lang=l;
   if(changed){untrTree(document.body);resetRenderSigs();}
-  if(changed&&ready){render();flushLazy('weekly');flushLazy('gym');refreshDrawerSummary();const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_VERSION;}
+  if(changed&&ready){render();flushLazy('week');flushLazy('exercise');refreshDrawerSummary();const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_VERSION;}
   if(l==='en'){trTree(document.body);trObserver.takeRecords();}
   syncTrObserver();
   document.querySelectorAll('[data-set-lang]').forEach(b=>{const on=b.dataset.setLang===l;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});

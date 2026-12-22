@@ -465,7 +465,10 @@ async def browser_checks(part):
             ok('En inglés se sigue guardando el momento en español (los datos no cambian)') if await ev("day().entries.length") == n0 + 1 and await ev("day().entries.at(-1).meal") in ('Comida','Desayuno','Merienda','Cena','Media mañana') else fail('En inglés el momento de la comida se guarda traducido')
             SP = r"""(()=>{let a=0,b=0;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,textarea,[hidden]')||p.offsetParent===null)continue;const t=n.nodeValue.trim();if(!/[a-z]{3}/i.test(t))continue;a++;if(/\b(los|las|tus|para|qué|días|semana|añadir|hoy|está|aquí)\b/i.test(t))b++;}return [a,b];})()"""
             await ev("document.querySelectorAll('details').forEach(d=>d.open=true);renderWeekly();renderGym()"); await pg.wait_for_timeout(300)
-            tot, sp = await ev(SP)
+            tot = sp = 0
+            for v in ['today', 'add', 'log', 'micros', 'supplements', 'week', 'exercise', 'settings']:
+                await ev(f"go('{v}')"); await pg.wait_for_timeout(120)
+                x, y = await ev(SP); tot += x; sp += y
             ok(f'Inglés: {round(100*(1-sp/max(1,tot)))} % de los textos visibles traducidos ({sp} quedan en español)') if sp / max(1, tot) < 0.06 else fail(f'Inglés: quedan muchos textos en español ({sp} de {tot})')
             await ev("setLang('es')"); await pg.wait_for_timeout(150)
             ok('Vuelve al español sin recargar') if 'Hoy' in await ev("document.querySelector('.nav-item[data-view=today]').innerText") and await ev("$('meal-select').selectedOptions[0].textContent") in ('Comida','Desayuno','Merienda','Cena','Media mañana') else fail('No vuelve al español')
@@ -751,6 +754,24 @@ async def browser_checks(part):
             await pg.wait_for_timeout(150)
             top_ok = await ev("(()=>{syncDatePill();return $('bp-menu-btn').classList.contains('scrolled') && !$('bp-top-theme').hidden && $('bp-top-theme').getBoundingClientRect().right>320 && $('gym-access').getBoundingClientRect().width>=40;})()")
             ok('Controles flotantes visibles al hacer scroll') if top_ok else fail('Controles flotantes no aparecen al hacer scroll')
+
+            # 8b2. Cada sección es una pantalla: solo se ve una, recuerda la altura y la barra se puede deslizar
+            r = await ev("""(async()=>{
+              const w=ms=>new Promise(r=>setTimeout(r,ms)),out={},vis=()=>[...document.querySelectorAll('main>section')].filter(s=>s.offsetParent).map(s=>s.id).join();
+              const ids={today:'view-today',add:'view-add',log:'view-log',micros:'view-micros',supplements:'view-supplements',week:'weekly',exercise:'exercise',settings:'view-settings'};
+              for(const v in ids){go(v);if(vis()!==ids[v])out[v]=vis();}
+              const tap=v=>document.querySelector('.bottom-nav [data-view='+v+']').click();
+              tap('today');await w(60);window.scrollTo({top:600,behavior:'instant'});await w(60);const y=scrollY;tap('week');await w(60);
+              if(scrollY>5)out.arriba=scrollY;tap('today');await w(60);if(Math.abs(scrollY-y)>5)out.recuerda=[y,scrollY];
+              openAISetup();await w(60);if(vis()!=='view-add')out.reveal=vis();
+              const g=document.querySelector('.nav-glass'),b=g.getBoundingClientRect(),t=x=>new Touch({identifier:1,target:g,clientX:x,clientY:b.top+20});
+              const f=(n,x)=>g.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[t(x)],changedTouches:[t(x)]}));
+              f('touchstart',b.left+20);f('touchmove',b.left+b.width*.45);f('touchmove',b.left+b.width*.7);f('touchend',b.left+b.width*.7);await w(60);
+              if(vis()!=='weekly')out.deslizar=vis();if(!$('bp-drawer').hidden)out.menu=1;
+              const d=date;go('log');$('prev-date').click();if(date!==shift(d,-7)||$('go-today').hidden)out.semana=date;goDate(d);
+              if(document.querySelectorAll('#week-days .ds-day').length!==7)out.dias=1;
+              go('add');return out;})()""")
+            ok('Pantallas: una cada vez, recuerdan la altura y la barra se desliza') if not r else fail(f'Pantallas: {r}')
 
             # 8c. inicio.html en navegador normal + simulador + Instagram UA
             inicio_url = f'http://127.0.0.1:{port}/inicio.html'

@@ -326,8 +326,11 @@ function toast(text,canUndo=false){
 /* Arranque en dos fases: app.js pinta «Hoy» y después entra extra.js con el resto. Un toque que llegue antes se guarda y se repite al terminar. */
 let extraReady=false,extraLoading=null,heldTap=null;
 const EXTRA_URL='assets/extra.js?v='+APP_VERSION.slice(1);
+/* Cada sección es una pantalla: body[data-view] dice cuál se ve. day: la pantalla depende del día elegido. */
+const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Registro',day:true},week:{name:'Semana'},micros:{name:'Nutrientes',day:true},
+  supplements:{name:'Tu pauta',day:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
 /* Las secciones que no se ven al abrir van en <template id="bp-rest">: se colocan en su sitio al cargar el resto. */
-function mountRest(){const t=$('bp-rest');if(t){clampNotes(t.content);t.replaceWith(t.content);}$('bp-rest-gap')?.remove();}
+function mountRest(){const t=$('bp-rest');if(t){clampNotes(t.content);t.replaceWith(t.content);}}
 function loadExtra(){
   if(extraReady)return Promise.resolve();
   mountRest();
@@ -351,18 +354,52 @@ function holdTap(e){if(extraReady)return;e.preventDefault();e.stopImmediatePropa
 document.addEventListener('click',holdTap,true);
 const CLICK_HANDLERS=[];
 document.addEventListener('click',e=>{for(const h of CLICK_HANDLERS){try{h(e);}catch(err){console.error(err);}}});
+/* Aro de cada día de la cabecera: energía frente a la meta de ese día. */
+function dayRing(dt){
+  const d=state.days[dt];
+  if(!d||!d.entries.some(e=>e.kind==='food'))return {cls:'none',dash:0};
+  const g=goalsFor(dt).kcal,pct=g>0?totals(effectiveEntries(d)).all.kcal/g*100:0;
+  return {cls:tone(pct),dash:Math.min(100,Math.round(pct))};
+}
+function paintDayRing(){
+  const b=$('week-days').querySelector('[data-date="'+date+'"]'),r=dayRing(date);
+  if(!b)return;
+  b.classList.remove('none','below','met','above');
+  b.classList.add(r.cls);
+  b.querySelector('.ds-fill').setAttribute('stroke-dasharray',r.dash+' 100');
+}
+/* Título de la pantalla y, debajo, el día elegido (o el perfil en Ajustes). */
+function syncHead(){
+  const s=SCREENS[view],at=new Date(date+'T12:00:00'),today=localDate();
+  let name=s.name,sub='';
+  if(view==='today'&&date!==today)name=date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
+  if(s.day){
+    const act=view==='today'?activityName(dayGoal().activity??weekday(date)):'';
+    sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'long'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
+  }else if(view==='settings')sub='<span>'+esc(activeProfileName())+'</span>';
+  $('screen-title').textContent=name;
+  $('screen-sub').innerHTML=sub;
+  $('screen-sub').hidden=!sub;
+  $('go-today').hidden=!s.day||date===today;
+}
 function renderHeader(){
   if(!mealTouched&&$('meal-select'))$('meal-select').value=mealByHour();
   const i=weekday(date),start=shift(date,-i);
   $('date').value=date;
   $('date-label').textContent=dfmt(new Date(date+'T12:00:00'),{month:'short',year:'numeric'});
-  if($('header-user-name'))$('header-user-name').textContent=activeProfileName();
   if($('bp-prof-pill'))$('bp-prof-pill').textContent=activeProfileName();
-  if(typeof syncThemeUI==='function')syncThemeUI();
-  if(typeof syncLogoTheme==='function')syncLogoTheme();
-  $('header-profile').innerHTML=sexBadge(getSex())+` · ${fmt(state.profile.weight,1)} kg · ${fmt(state.profile.height)} cm · TMB ${fmt(bmr())} kcal`;
-  $('week-days').innerHTML=DAYS.map((d,j)=>{const dt=shift(start,j);return `<button class="day-btn ${dt===date?'active':''}" data-date="${dt}" aria-label="${d} ${dt}" aria-pressed="${dt===date}"><span class="d-name">${['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'][j]}</span><span class="d-sub">${dt.slice(8)} · ${esc(DAY_TYPES[profV().dayTypes[j]]?.name||'')}</span></button>`;}).join('');
-  $('day-context').textContent=`${DAYS[i]} · ${activityName(dayGoal().activity??i)} · Objetivo ${fmt(dayGoal().kcal)} kcal`;
+  syncThemeUI();
+  syncLogoTheme();
+  const today=localDate();
+  $('week-days').innerHTML=DAYS.map((_,j)=>{
+    const dt=shift(start,j),on=dt===date,r=dayRing(dt),at=new Date(dt+'T12:00:00');
+    const cls='ds-day '+r.cls+(on?' active':'')+(dt===today?' is-today':'')+(dt>today?' future':'');
+    const svg='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/>'
+      +'<circle class="ds-fill" cx="20" cy="20" r="17.5" pathLength="100" stroke-dasharray="'+r.dash+' 100"/></svg>';
+    return '<button class="'+cls+'" type="button" data-date="'+dt+'" data-no-tr="1" aria-label="'+dfmt(at,{weekday:'long',day:'numeric'})+'" aria-pressed="'+on+'">'
+      +'<small>'+dfmt(at,{weekday:'narrow'})+'</small><span class="ds-ring">'+svg+'<b>'+Number(dt.slice(8))+'</b></span></button>';
+  }).join('');
+  syncHead();
 }
 function entryValues(e){const n=e.kind==='food'?inferredNutrients(e):e.nutrients;return Object.fromEntries(Object.entries(n).map(([k,v])=>[k,v*e.amount/e.basis]));}
 function summary(entries){
@@ -516,7 +553,7 @@ function syncThemeUI(){
   const curTxt=light?(en?'Light mode':'Modo claro'):(en?'Dark mode':'Modo oscuro');
   const switchTxt=light?(en?'Switch to dark':'Cambiar a oscuro'):(en?'Switch to light':'Cambiar a claro');
   const icoSvg=light?MOON_SVG:SUN_SVG;
-  if($('bp-theme-btn')){$('bp-theme-btn').innerHTML=icoSvg+'<span>'+nextTxt+'</span>';$('bp-theme-btn').setAttribute('aria-label',switchTxt);}
+  if($('bp-theme-btn')){$('bp-theme-btn').innerHTML=icoSvg+'<span class="sr-only">'+nextTxt+'</span>';$('bp-theme-btn').setAttribute('aria-label',switchTxt);}
   if($('bp-top-theme')){$('bp-top-theme').innerHTML=icoSvg;$('bp-top-theme').setAttribute('aria-label',switchTxt);}
   if($('bp-drawer-theme'))$('bp-drawer-theme').innerHTML='<span>'+icoSvg+'<b>'+curTxt+'</b></span><em>'+switchTxt+'</em>';
 }
@@ -532,7 +569,6 @@ function syncLogoTheme(){
 }
 let _scRefs=null,_scState={atTop:null,floating:null,pillHidden:null,pillText:'',pillPast:null,inGym:null},_scGeo=null;
 function invalidateScrollGeo(){_scGeo=null;}
-/* Al mostrarse una sección (content-visibility) cambia su altura real: hay que volver a medir las posiciones una vez. */
 const anim=new WeakMap();
 function animateValue(el,to,suffix='%',digits=0){
   if(!el)return;
@@ -869,7 +905,7 @@ function storableState(){
 const lazyDirty={weekly:true,gym:true,micros:false,log:false,supps:false,settings:false,foods:false,presets:false};
 /* Semana y Gimnasio se dejan listos cuando no hay nada que hacer, para que al ir a ellos ya estén. */
 /* Repinta lo pendiente vista a vista, con un respiro entre ellas para no bloquear un toque. */
-let _rSig={},_foodsRef=null;
+let _rSig={},_foodsRef=null,_daysRef=null;
 function resetRenderSigs(){_rSig={};}
 function render(){
   rollCache=new Map();
@@ -885,8 +921,10 @@ function render(){
     const d=day(),t=dayTotalsCache,g=dayGoal();
     const profSig=LANG+'|'+activeProfileName()+'|'+getSex()+'|'+state.profile.weight+'|'+state.profile.height+'|'+state.profile.age+'|'+state.profile.pufa+'|'+state.profile.cap+'|'+state.targetMode+'|'+JSON.stringify(state.macroGoals)+'|'+JSON.stringify(state.v54)+'|'+state.plan.length+'|'+Object.keys(state.foods).length+'|'+(state.favorites22?.length||0)+'|'+(state.aiNotes||'')+'|'+Object.keys(state.days).length+'|'+(state.workouts18?.length||0);
     const daySig=date+'|'+LANG+'|'+d.entries.length+'|'+t.all.kcal.toFixed(1)+'|'+t.all.p.toFixed(1)+'|'+t.all.c.toFixed(1)+'|'+t.all.f.toFixed(1)+'|'+t.all.ca.toFixed(1)+'|'+t.all.fe.toFixed(2)+'|'+t.all.mg.toFixed(1)+'|'+t.all.vitA.toFixed(1)+'|'+t.all.vitC.toFixed(1)+'|'+t.all.vitD.toFixed(2)+'|'+t.supp.kcal.toFixed(1)+'|'+JSON.stringify(d.macroGoals||null)+'|'+JSON.stringify(d.ratioGoals17||null)+'|'+JSON.stringify(d.bio||null)+'|'+d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal).join(',');
-    const headerSig=date+'|'+profSig+'|'+g.kcal;
-    if(_rSig.header!==headerSig){_rSig.header=headerSig;renderHeader();dirtyRoots.push(document.querySelector('.header-bar'),$('date')?.closest('section'));}
+    if(_daysRef!==state.days){_daysRef=state.days;_rSig.header='';}
+    const headerSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal;
+    if(_rSig.header!==headerSig){_rSig.header=headerSig;renderHeader();dirtyRoots.push(document.querySelector('.header-bar'));}
+    else if(_rSig.today!==daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text)paintDayRing();
     const todaySig=daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text;
     if(_rSig.today!==todaySig){_rSig.today=todaySig;renderToday();drawMeals();dirtyRoots.push($('view-today'));}
     syncDayComplete();
@@ -919,7 +957,7 @@ function render(){
     if(LANG==='en'&&typeof trTree==='function'){
       trBusy=true;
       try{
-        const first=isFirst&&(extraReady?[document.body]:document.querySelectorAll('.header-bar,.bp-date-card,#view-today,.bottom-nav,#date-pill'));
+        const first=isFirst&&(extraReady?[document.body]:document.querySelectorAll('.header-bar,#day-strip,#view-today,.bottom-nav,#date-pill'));
         const roots=[...(first||dirtyRoots)];
         roots.forEach(trTree);
         flushTr(roots);
