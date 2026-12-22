@@ -73,7 +73,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 - **Informe para IA** (`buildAIExportText`): empieza con `aiFrameworkLines()`, que explica a cualquier IA las reglas Peat, los 5 equilibrios y la zona de cada micronutriente (lee OPT, ratioInfo y ratioZones, así que se actualiza solo).
 - **Modo claro:** los textos grises sobre blanco, como mínimo `#475569` (nunca `#c5d2e3` ni `#a9bbd2`).
 - **Primera vez:** el asistente sale solo si el dispositivo no tiene datos, y también al entrar con `?empezar=1` (los botones de `inicio.html`) si no hay comidas ni pauta.
-- **`inicio.html`** comparte `bp_theme` y `bp_lang` con la app y usa su misma estética. Sus textos van en dos bloques `data-lang="es"` / `data-lang="en"`.
+- **`inicio.html`** comparte `bp_lang` con la app y tiene estética propia, de un solo tema (amarillo yema, azul mantel y tinta). Sus imágenes y letras están en `assets/web/` y los valores de la demo salen de `assets/data.js`. Sus textos van en dos bloques `data-lang="es"` / `data-lang="en"`.
 - **Se actualiza solo en GitHub** (no lo hagas a mano): versión, «Qué hace la app (vNN)» e **Historial** de CONTEXTO_BIOPEAT.md (se copia del «Registro de cambios» de index.html) y MAPA_DEL_CODIGO.md. Por eso la línea del Registro de cambios es obligatoria y debe resumir bien el cambio.
 
 ### 9. Rendimiento, ligereza y presupuesto de código (obligatorio desde v93)

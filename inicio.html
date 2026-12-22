@@ -1,1228 +1,556 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://biopeat-api.dramirezcp7.workers.dev https://*.goatcounter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
-<title>BioPeat · Nutrición metabólica, fotos con IA y 25 micronutrientes</title>
-<meta name="description" content="Apunta tus comidas en segundos con foto o texto. Calorías, macros, 25 vitaminas y minerales, calcio:fósforo, PUFA y gimnasio. Gratis, sin cuenta y cifrado E2EE.">
-<meta name="theme-color" content="#090807">
-<meta property="og:title" content="BioPeat · Nutrición metabólica y fotos con IA">
-<meta property="og:description" content="Fotos con IA en segundos, 25 vitaminas y minerales, calcio:fósforo, PUFA, temperatura/pulso y gimnasio. Gratis, sin cuenta y cifrado E2EE.">
-<meta property="og:image" content="icon-512.png?v=93">
-<link rel="icon" href="icon-192.png?v=93">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=93">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://biopeat-api.dramirezcp7.workers.dev https://*.goatcounter.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>BioPeat · Mira qué te da lo que comes</title>
+<meta name="description" content="Haz una foto o escribe lo que comes y mira tus calorías, macros y 25 vitaminas y minerales. Gratis, sin cuenta y sin anuncios.">
+<meta name="theme-color" content="#ffc21a">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BioPeat · Mira qué te da lo que comes">
+<meta property="og:description" content="Haz una foto o escríbelo. Calorías, macros y 25 vitaminas y minerales. Gratis y sin cuenta.">
+<meta property="og:image" content="https://biopeat.github.io/biopeat/icon-512.png">
+<link rel="icon" href="icon-192.png?v=95">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=95">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/web/BagelFatOne.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 (function(){
-  try{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('./?empezar=1');return;}}catch(e){}
-  var d=document.documentElement,t='dark',l='en';
-  try{
-    var q=new URLSearchParams(location.search),ql=q.get('lang');
-    if(ql==='es'||ql==='en'){l=ql;localStorage.setItem('bp_lang',l);}
-    else{
-      var sl=localStorage.getItem('bp_lang');
-      if(sl==='es'||sl==='en')l=sl;
-      else{
-        var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
-        l=/^es\b/i.test(nav)?'es':'en';
-      }
-    }
-    t=localStorage.getItem('bp_theme')==='light'?'light':'dark';
-  }catch(e){}
-  d.dataset.theme=t;d.lang=l==='es'?'es':'en';
+  try{if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true){location.replace('./?empezar=1');return;}}catch(e){}
+  var l='en',q=/[?&]lang=(es|en)\b/.exec(location.search),s=null;
+  try{s=localStorage.getItem('bp_lang');}catch(e){}
+  if(q){l=q[1];try{localStorage.setItem('bp_lang',l);}catch(e){}}
+  else if(s==='es'||s==='en')l=s;
+  else l=/^es\b/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'en')?'es':'en';
+  document.documentElement.lang=l;
 })();
 </script>
 <style>
-:root{
-  --bg:#090807;
-  --bg-2:#12100d;
-  --surface:#181410;
-  --surface-2:#221c16;
-  --line:rgba(248,236,216,.11);
-  --line-2:rgba(248,236,216,.22);
-  --ink:#f8f3eb;
-  --ink-2:#cdc2b4;
-  --muted:#a19585;
-  --gold:#f0ae3c;
-  --gold-hi:#ffd073;
-  --gold-soft:rgba(240,174,60,.14);
-  --gold-ink:#140f08;
-  --ok:#34d399;
-  --ok-soft:rgba(52,211,153,.14);
-  --warn:#f59e0b;
-  --sky:#38bdf8;
-  --nav-bg:rgba(9,8,7,.86);
-  --font-display:'Bricolage Grotesque',system-ui,-apple-system,sans-serif;
-  --font-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
-  --t-h2:clamp(1.65rem,4.2vw,2.75rem);
-  --t-body:1rem;
-  --t-sm:0.875rem;
-  --ease:cubic-bezier(0.22,1,0.36,1);
-}
-html[data-theme="light"]{
-  --bg:#faf6ee;
-  --bg-2:#f1eadc;
-  --surface:#ffffff;
-  --surface-2:#f4ede1;
-  --line:rgba(24,19,14,.10);
-  --line-2:rgba(24,19,14,.20);
-  --ink:#17130e;
-  --ink-2:#463e35;
-  --muted:#5d5348;
-  --gold:#9a5407;
-  --gold-hi:#b4650c;
-  --gold-soft:rgba(154,84,7,.10);
-  --gold-ink:#ffffff;
-  --ok:#0f766e;
-  --ok-soft:rgba(15,118,110,.11);
-  --warn:#b45309;
-  --sky:#0369a1;
-  --nav-bg:rgba(250,246,238,.90);
-}
+@font-face{font-family:'Bagel Fat One';src:url(assets/web/BagelFatOne.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(assets/web/Figtree.woff2) format('woff2');font-weight:400 800;font-display:swap}
+:root{--yolk:#ffc21a;--yolk-hi:#ffe08a;--blue:#1b3fc4;--blue-dk:#12298a;--ink:#211304;--milk:#fffdf6;--soft:#5b4526;--red:#e8431f;--gut:20px;
+  --disp:'Bagel Fat One','Arial Black',system-ui,sans-serif;--body:Figtree,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:var(--font-body);
-  font-size:var(--t-body);
-  line-height:1.58;
-  overflow-x:clip;
-  padding-bottom:84px;
-  transition:background-color .2s var(--ease),color .2s var(--ease);
-}
-@media(min-width:769px){body{padding-bottom:0}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--yolk);color:var(--ink);font:400 17px/1.5 var(--body);overflow-x:hidden}
 html[lang="es"] [data-lang="en"],html[lang="en"] [data-lang="es"]{display:none!important}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1;letter-spacing:-.01em}
+h2{font-size:38px;font-size:clamp(36px,9.6vw,68px)}
+p{margin:0}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .num{font-variant-numeric:tabular-nums}
-.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--gold);color:var(--gold-ink);padding:10px 16px;font-weight:700}
+.w{max-width:1180px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:12px 18px;z-index:90}
 .skip:focus{left:0}
-.w{width:min(1080px,100%);margin:0 auto;padding:0 18px}
-@media(min-width:769px){.w{padding:0 28px}}
 
-/* In-app browser notice (Instagram / TikTok / Facebook) */
-.inapp-bar{
-  position:relative;z-index:95;
-  background:var(--gold);color:var(--gold-ink);
-  font-size:var(--t-sm);font-weight:600;
-  padding:10px 16px;
-}
-.inapp-inner{
-  width:min(1080px,100%);margin:0 auto;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-}
-.inapp-copy-btn{
-  border:0;border-radius:999px;padding:10px 16px;min-height:44px;
-  background:rgba(0,0,0,.16);color:inherit;font-size:var(--t-sm);font-weight:700;
-  transition:transform .12s var(--ease),background-color .15s var(--ease);
-}
-.inapp-copy-btn:active{transform:scale(.97)}
+.inapp{background:var(--ink);color:#fff;font-size:15px;line-height:1.35}
+.inapp .w{display:flex;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+.inapp button{flex:none;margin-left:14px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--yolk);color:var(--ink);font-weight:700}
 
-/* Header */
-header.top{
-  position:fixed;inset:0 0 auto 0;z-index:80;
-  border-bottom:1px solid transparent;
-  transition:background-color .2s var(--ease),border-color .2s var(--ease);
-}
-header.top.has-inapp{position:sticky;top:0}
-header.top.scrolled{
-  background:var(--nav-bg);
-  border-bottom-color:var(--line);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
-.brand{
-  display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:-.03em;
-}
-.brand-mark{
-  width:32px;height:32px;border-radius:9px;overflow:hidden;
-  background:#fffdf7;border:1px solid var(--line-2);flex:none;
-}
-.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
-.nav-links{display:none;align-items:center;gap:24px;font-size:var(--t-sm);color:var(--ink-2);font-weight:500}
-.nav-links a{transition:color .16s var(--ease)}
-.nav-links a:hover{color:var(--ink)}
-@media(min-width:820px){.nav-links{display:flex}}
-.nav-controls{display:flex;align-items:center;gap:8px}
-.ctrl-btn{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:44px;height:44px;padding:0 12px;border-radius:11px;
-  border:1px solid var(--line);background:transparent;
-  font-size:var(--t-sm);font-weight:600;color:var(--ink-2);
-  transition:border-color .16s var(--ease),color .16s var(--ease),transform .1s var(--ease);
-}
-.ctrl-btn:hover{border-color:var(--line-2);color:var(--ink)}
-.ctrl-btn:active{transform:scale(.96)}
+/* Portada */
+.hero{position:relative;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;min-height:44px;align-items:center;font-family:var(--disp);font-size:23px;text-decoration:none}
+.brand img{width:38px;height:38px;border-radius:11px;margin-right:10px}
+.lang{min-width:48px;height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.pitch{padding:10px 0 30px}
+h1{font-size:52px;font-size:clamp(46px,14.4vw,104px);line-height:.92}
+.lead{margin-top:16px;font-size:18px;line-height:1.42;font-weight:500;max-width:31em}
+.go{margin-top:22px}
+.cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:60px;padding:0 30px;border-radius:30px;background:var(--ink);color:#fff;font-weight:800;font-size:19px;text-decoration:none;transition:transform .14s ease-out}
+.cta:active{transform:scale(.97)}
+.cta svg{width:22px;height:22px;margin-right:10px;flex:none}
+.alt{display:block;text-align:center;margin-top:4px;padding:11px 0;font-weight:600;font-size:16px;text-underline-offset:4px}
 
-/* Hero: full-bleed atmospheric top, centered monumental headline + interactive stage */
-.hero{
-  position:relative;
-  padding:92px 0 56px;
-  background:
-    radial-gradient(85% 58% at 50% -6%, rgba(240,174,60,.20) 0%, rgba(240,174,60,.04) 48%, transparent 74%),
-    radial-gradient(50% 42% at 86% 24%, rgba(52,211,153,.09) 0%, transparent 66%);
-}
-html[data-theme="light"] .hero{
-  background:
-    radial-gradient(85% 58% at 50% -6%, rgba(240,174,60,.22) 0%, rgba(240,174,60,.05) 48%, transparent 74%),
-    radial-gradient(50% 42% at 86% 24%, rgba(15,118,110,.07) 0%, transparent 66%);
-}
-@media(min-width:769px){.hero{padding:116px 0 78px}}
-.hero-head{
-  max-width:780px;margin:0 auto;text-align:center;
-}
-.hero h1{
-  margin:0;
-  font-family:var(--font-display);
-  font-weight:800;
-  font-size:clamp(2.45rem,8.4vw,5.15rem);
-  line-height:.95;
-  letter-spacing:-.038em;
-  color:var(--ink);
-}
-.hero-sub{
-  margin:18px auto 0;
-  max-width:52ch;
-  font-size:var(--t-body);
-  color:var(--ink-2);
-}
-.hero-cta-wrap{
-  margin:26px auto 0;
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-}
-.cta-primary{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  min-height:54px;padding:0 28px;border-radius:999px;border:0;
-  background:var(--gold);color:var(--gold-ink);
-  font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;
-  box-shadow:0 12px 30px rgba(240,174,60,.28);
-  transition:transform .14s var(--ease),background-color .16s var(--ease),box-shadow .16s var(--ease);
-}
-.cta-primary:hover{background:var(--gold-hi);transform:translateY(-1px)}
-.cta-primary:active{transform:scale(.975)}
-.cta-primary svg{width:20px;height:20px;flex:none}
-.cta-note{
-  font-size:var(--t-sm);color:var(--muted);
-}
-.cta-note a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+/* Mesa interactiva */
+.table{position:relative;background-color:var(--blue);color:#fff;
+  background-image:linear-gradient(90deg,rgba(255,255,255,.075) 50%,transparent 50%),linear-gradient(rgba(255,255,255,.075) 50%,transparent 50%);background-size:56px 56px;
+  padding:42px 0 46px}
+.table::before{content:"";position:absolute;left:0;right:0;top:-1px;height:14px;background:radial-gradient(circle at 14px 0,var(--yolk) 13.5px,transparent 14px) repeat-x;background-size:28px 14px}
+.demo{max-width:520px;margin:0 auto;padding:0 16px}
+.demo-t{font-family:var(--disp);font-size:27px;line-height:1.05;text-align:center}
+.foods{display:grid;grid-template-columns:repeat(3,1fr);margin:16px -4px 0}
+.food{position:relative;padding:4px 2px 8px;text-align:center;font-size:14px;line-height:1.2;color:#fff;border-radius:16px}
+.food:focus-visible{outline-color:#fff}
+.food svg{width:86px;height:86px;margin:0 auto 5px;transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.food .pl{fill:var(--blue-dk);stroke:rgba(255,255,255,.42);stroke-width:2;stroke-dasharray:5 5}
 
-/* Interactive live phone workbench */
-.stage-wrap{
-  margin:38px auto 0;
-  max-width:860px;
-}
-.stage-switch{
-  display:inline-grid;grid-template-columns:1fr 1fr;
-  padding:4px;border-radius:14px;
-  background:var(--surface);border:1px solid var(--line);
-  margin:0 auto 18px;width:min(360px,100%);
-}
-.stage-switch-wrap{text-align:center}
-.stage-tab{
-  border:0;background:transparent;color:var(--muted);
-  min-height:42px;border-radius:10px;padding:0 14px;
-  font-size:var(--t-sm);font-weight:700;
-  transition:background-color .18s var(--ease),color .18s var(--ease);
-}
-.stage-tab[aria-selected="true"]{
-  background:var(--gold);color:var(--gold-ink);
-}
-.stage{
-  background:var(--surface);
-  border:1px solid var(--line-2);
-  border-radius:26px;
-  padding:20px;
-  box-shadow:0 24px 60px rgba(0,0,0,.36);
-}
-html[data-theme="light"] .stage{box-shadow:0 20px 50px rgba(24,19,14,.09)}
-@media(min-width:769px){.stage{padding:26px 28px}}
+.food b{display:block;font-weight:700;font-size:15px}
+.food[aria-pressed="true"] svg{transform:scale(1.06)}
+.food[aria-pressed="true"] .pl{fill:var(--milk);stroke:none}
 
-/* Live Simulator Tab */
-.sim-grid{
-  display:grid;gap:20px;
-}
-@media(min-width:760px){.sim-grid{grid-template-columns:1.05fr 1fr;align-items:start;gap:26px}}
-.sim-top{
-  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  padding-bottom:14px;border-bottom:1px solid var(--line);
-}
-.sim-kcal-val{
-  font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,5vw,2.7rem);
-  line-height:1;letter-spacing:-.035em;
-}
-.sim-kcal-meta{font-size:var(--t-sm);color:var(--muted)}
-.sim-bars{display:grid;gap:11px;margin-top:14px}
-.sbar-row{display:grid;gap:5px}
-.sbar-head{display:flex;justify-content:space-between;font-size:var(--t-sm);font-weight:600}
-.sbar-head span:last-child{color:var(--ink-2)}
-.sbar-track{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
-.sbar-fill{
-  height:100%;border-radius:999px;width:0;
-  transition:width .24s var(--ease);
-}
-.sbar-fill.c{background:var(--sky)}
-.sbar-fill.p{background:var(--ok)}
-.sbar-fill.f{background:var(--gold)}
+.food i{position:absolute;top:2px;right:50%;margin-right:-46px;width:26px;height:26px;border-radius:50%;background:var(--yolk);color:var(--ink);font:800 19px/25px var(--body);font-style:normal}
+.food[aria-pressed="true"] i{background:var(--ink);color:#fff}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;margin:16px 2px 14px}
+.sum .k{font-family:var(--disp);font-size:42px;line-height:.9;white-space:nowrap}
+.mac{display:flex;text-align:right}
+.mac div{margin-left:15px;font-size:14px;line-height:1.2}
+.mac b{display:block;font-size:18px;white-space:nowrap}
+.comb{max-width:370px;margin:0 auto}
+.row{display:flex;margin-top:-13px}
+.row:first-child{margin-top:0}
+.row:nth-child(even){padding-left:9.09%}
+.row:nth-child(odd){padding-right:9.09%}
+.hx{position:relative;width:20%;padding:1.5px}
+.hx>span{display:block;position:relative;padding-top:115%;overflow:hidden;background:var(--blue-dk);-webkit-clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hx em,.hx em u{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hx em,.hx s{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;font-style:normal;text-decoration:none}
+.hx em{background:var(--yolk);transform:translateY(100%)}
+.hx u{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;text-align:center;text-decoration:none;font-size:13px;line-height:17px;font-weight:700;color:#fff}
+.hx u b{display:block;font-weight:600}
+.hx em u{color:var(--ink)}
+.hx.full em{background:var(--yolk-hi)}
+.msg{margin:16px auto 0;text-align:center;font-weight:600;font-size:17px;line-height:1.35;max-width:23em;min-height:46px}
+@media(max-width:359px){.sum .k{font-size:33px}.mac div{margin-left:10px;font-size:13px}.mac b{font-size:16px}.hx u{font-size:11px;line-height:14px}}
+.fine{margin-top:12px;text-align:center;font-size:13px;line-height:1.4;opacity:.86}
 
-.sim-ratios{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-  margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
-}
-.srat{display:grid;gap:2px}
-.srat-label{font-size:var(--t-sm);color:var(--muted)}
-.srat-val{font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
-.srat-val.ok{color:var(--ok)}
-.srat-val.warn{color:var(--warn)}
+/* Foto */
+.photo{background:var(--milk);padding:68px 0 70px}
+.photo .txt p{margin-top:16px;color:var(--soft);font-size:18px;max-width:33em}
+.cam{position:relative;margin:30px auto 0;max-width:480px;border-radius:30px;overflow:hidden;background:#c9552b}
+.cam svg{width:100%;height:auto}
+.tag{position:absolute;padding:7px 11px 8px;border-radius:12px;background:var(--milk);color:var(--ink);font-size:13px;line-height:1.2;box-shadow:0 3px 0 rgba(33,19,4,.35);transition:opacity .22s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tag b{display:block;font-size:15px}
+.cam.wait .tag{opacity:0;transform:translateY(10px)}
+.cam.wait .tot{opacity:0}
+.t1{left:4%;top:9%}.t2{right:4%;top:18%}.t3{right:5%;top:60%}.t4{left:4%;top:64%}
+.flash{position:absolute;top:0;right:0;bottom:0;left:0;background:#fff;opacity:0;pointer-events:none}
+.cam.snap .flash{animation:fl .42s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.cambar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--ink);color:#fff}
+.tot{transition:opacity .25s;font-size:15px;line-height:1.3}
+.tot b{display:block;font-family:var(--disp);font-weight:400;font-size:28px;line-height:1}
+.shut{flex:none;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px var(--ink),0 0 0 3px #fff;margin:3px}
+.shut:active{transform:scale(.93)}
+.shut:focus-visible{outline-color:var(--yolk);outline-offset:6px}
+.or{margin-top:26px;padding-top:22px;border-top:3px solid var(--ink)}
+.or q{display:block;quotes:none;margin-top:10px;padding:15px 18px;border-radius:20px 20px 20px 4px;background:var(--yolk);font-weight:700;font-size:18px;line-height:1.3}
+.or q::before,.or q::after{content:none}
 
-.sim-foods-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
-}
-.sim-foods-title{font-weight:700;font-size:var(--t-body)}
-.sim-reset{
-  border:0;background:transparent;color:var(--muted);font-size:var(--t-sm);font-weight:600;
-  padding:4px 8px;border-radius:8px;
-}
-.sim-reset:hover{color:var(--ink)}
-.food-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.food-btn{
-  display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
-  min-height:58px;padding:10px 12px;border-radius:14px;
-  border:1px solid var(--line);background:var(--surface-2);
-  transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .1s var(--ease);
-}
-.food-btn:active{transform:scale(.975)}
-.food-btn strong{font-size:var(--t-sm);font-weight:700;line-height:1.25}
-.food-btn span{font-size:var(--t-sm);color:var(--muted);line-height:1.2}
-.food-btn.on{
-  border-color:var(--gold);background:var(--gold-soft);
-}
-.food-btn.on strong{color:var(--ink)}
-.sim-micros{
-  margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-}
-.smicro{display:grid;gap:1px}
-.smicro span{font-size:var(--t-sm);color:var(--muted)}
-.smicro b{font-size:var(--t-sm);font-weight:700}
+/* Pantallas */
+.screens{background:var(--red);color:#fff;padding:68px 0 0;overflow:hidden}
+.rail{display:flex;margin-top:32px;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 0 0 var(--gut)}
+.rail::-webkit-scrollbar{display:none}
+.sc{flex:none;width:78%;max-width:330px;margin-right:22px;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:space-between}
+.sc h3{font-size:26px}
+.sc p{margin:9px 0 22px;font-size:17px;line-height:1.4}
+.ph{border:9px solid var(--ink);border-bottom:0;border-radius:36px 36px 0 0;overflow:hidden;background:#0b1424;height:430px}
+.ph img{width:100%;height:auto}
 
-/* AI Photo Demo Tab */
-.ai-grid{display:grid;gap:18px}
-@media(min-width:760px){.ai-grid{grid-template-columns:1fr 1.15fr;align-items:center;gap:24px}}
-.ai-presets{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
-  margin-bottom:14px;
-}
-.ai-preset{
-  border:0;background:transparent;color:var(--muted);
-  min-height:38px;border-radius:9px;padding:4px 8px;
-  font-size:var(--t-sm);font-weight:600;
-  transition:background-color .16s var(--ease),color .16s var(--ease);
-}
-.ai-preset[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.ai-plate{
-  position:relative;border-radius:18px;overflow:hidden;
-  background:radial-gradient(circle at 50% 42%, var(--surface-2) 0%, var(--bg-2) 100%);
-  border:1px solid var(--line);
-  aspect-ratio:4/3;display:grid;place-items:center;padding:14px;
-}
-.ai-plate svg{width:100%;height:100%;max-height:210px}
-.ai-scan-line{
-  position:absolute;left:0;right:0;height:3px;top:0;
-  background:linear-gradient(90deg,transparent,var(--gold),var(--ok),transparent);
-  opacity:0;pointer-events:none;
-}
-.ai-plate.scanning .ai-scan-line{
-  opacity:1;
-  animation:scanMove .42s var(--ease) forwards;
-}
-@keyframes scanMove{
-  0%{transform:translateY(0);opacity:1}
-  100%{transform:translateY(220px);opacity:0}
-}
-.ai-res-head{
-  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  padding-bottom:10px;border-bottom:1px solid var(--line);
-}
-.ai-res-head strong{font-family:var(--font-display);font-size:1.2rem;font-weight:800}
-.ai-res-time{font-size:var(--t-sm);color:var(--ok);font-weight:700}
-.ai-items{display:grid;gap:8px;margin:12px 0}
-.ai-item{
-  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--t-sm);
-}
-.ai-item:last-child{border-bottom:0}
-.ai-item b{font-weight:700}
-.ai-item span{color:var(--ink-2)}
-.ai-micro-row{
-  display:flex;flex-wrap:wrap;gap:12px 18px;
-  padding-top:10px;border-top:1px solid var(--line);
-  font-size:var(--t-sm);color:var(--ink-2);
-}
-.ai-micro-row strong{color:var(--ink)}
+/* Promesas */
+.vows{background:var(--milk);padding:70px 0 64px}
+.vows ul{list-style:none;margin:0;padding:0}
+.vows li{padding:19px 0 20px;border-bottom:3px solid var(--ink)}
+.vows li:last-child{border:0}
+.vows strong{display:block;font:400 44px/1 var(--disp);font-size:clamp(42px,12vw,84px);letter-spacing:-.01em}
+.vows li>span{display:block;color:var(--soft);font-size:17px;line-height:1.42;max-width:34em}
+.vows li>span{margin-top:9px}
 
-/* Editorial sections */
-section.sec{
-  padding:56px 0;
-  border-top:1px solid var(--line);
-}
-@media(min-width:769px){section.sec{padding:82px 0}}
-.sec h2{
-  margin:0;
-  font-family:var(--font-display);font-weight:800;
-  font-size:var(--t-h2);line-height:1.06;letter-spacing:-.03em;
-  max-width:20ch;
-}
-.sec-intro{
-  margin:12px 0 0;max-width:56ch;color:var(--ink-2);
-}
+/* Instalar */
+.inst{background:var(--yolk);padding:70px 0 60px}
+.os{display:flex;margin:24px 0 0;border-radius:26px;background:rgba(33,19,4,.12);padding:4px;max-width:440px}
+.os button{flex:1;min-height:46px;border-radius:23px;font-weight:700;font-size:16px}
+.os button[aria-selected="true"]{background:var(--ink);color:#fff}
+.steps{list-style:none;margin:24px 0 26px;padding:0;max-width:440px}
+.steps li{display:flex;align-items:center;min-height:62px;padding:9px 0;font-size:18px;line-height:1.32;font-weight:500}
+.steps svg{flex:none;width:52px;height:52px;margin-right:16px}
 
-/* Asymmetric capabilities layout */
-.cap-grid{
-  margin-top:34px;
-  display:grid;gap:28px;
-}
-@media(min-width:769px){.cap-grid{grid-template-columns:1fr 1fr;gap:36px 52px}}
-.cap-item{
-  padding-top:18px;border-top:1px solid var(--line);
-  display:grid;gap:6px;align-content:start;
-}
-.cap-item h3{
-  margin:0;font-family:var(--font-display);font-weight:700;
-  font-size:1.15rem;letter-spacing:-.015em;
-}
-.cap-item p{margin:0;color:var(--ink-2);max-width:52ch}
+.faq{background:var(--milk);padding:66px 0 60px}
+.faq details{border-bottom:2px solid var(--ink)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:62px;padding:14px 0;font-weight:700;font-size:18px;line-height:1.3}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 30px/1 var(--disp);margin-left:16px}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 0 20px;color:var(--soft);max-width:42em}
+.faq .list{margin-top:24px;max-width:820px}
+.legal{margin-top:46px;font-size:15px;color:var(--soft)}
+.legal h3{font:800 17px/1.3 var(--body);color:var(--ink);letter-spacing:0;margin-bottom:6px}
+.legal div+div{margin-top:24px}
+.legal p{max-width:46em}
 
-/* Comparison table */
-.cmp-wrap{margin-top:30px;overflow-x:auto}
-table.cmp{
-  width:100%;border-collapse:collapse;font-size:var(--t-body);
-}
-table.cmp th,table.cmp td{
-  text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);
-}
-table.cmp th{font-size:var(--t-sm);font-weight:700;color:var(--muted)}
-table.cmp td:first-child{font-weight:600;color:var(--ink)}
-table.cmp td:nth-child(2){font-weight:700;color:var(--ok)}
-table.cmp td:nth-child(3){color:var(--muted)}
+footer{background:var(--ink);color:#fff;padding:30px 0 120px;font-size:16px}
+footer a{display:inline-block;padding:11px 20px 11px 0}
 
-/* Install section */
-.inst-box{
-  margin-top:28px;
-  display:grid;gap:24px;
-}
-@media(min-width:769px){.inst-box{grid-template-columns:1.15fr .85fr;align-items:center;gap:40px}}
-.os-tabs{
-  display:inline-grid;grid-template-columns:repeat(3,1fr);
-  padding:4px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
-  margin-bottom:18px;width:min(360px,100%);
-}
-.os-tab{
-  border:0;background:transparent;color:var(--muted);
-  min-height:40px;border-radius:9px;font-size:var(--t-sm);font-weight:700;
-  transition:background-color .16s var(--ease),color .16s var(--ease);
-}
-.os-tab[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
-.os-steps{margin:0;padding:0;list-style:none;display:grid;gap:12px}
-.os-steps li{
-  display:flex;gap:12px;align-items:baseline;color:var(--ink-2);
-}
-.os-steps b{
-  font-family:var(--font-display);font-weight:800;color:var(--gold);flex:none;
-}
-.inst-cta-panel{
-  padding:24px;border-radius:22px;background:var(--surface);border:1px solid var(--line-2);
-  display:grid;gap:12px;justify-items:start;
-}
-.inst-cta-panel p{margin:0;color:var(--ink-2)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);transform:translateY(110%);visibility:hidden;transition:transform .25s ease-out,visibility 0s .25s}
+.dock.on{transform:none;visibility:visible;transition:transform .25s ease-out}
+.dock .cta{background:var(--yolk);color:var(--ink);min-height:54px;font-size:18px}
+.dock .cta:focus-visible{outline-color:#fff}
 
-/* Legal & footer */
-.legal-grid{
-  margin-top:24px;display:grid;gap:24px;
-}
-@media(min-width:769px){.legal-grid{grid-template-columns:1fr 1fr;gap:44px}}
-.legal-block h3{margin:0 0 8px;font-family:var(--font-display);font-size:1.15rem;font-weight:700}
-.legal-block p{margin:0;color:var(--ink-2);font-size:var(--t-sm)}
-footer.foot{
-  border-top:1px solid var(--line);padding:28px 0 36px;
-  font-size:var(--t-sm);color:var(--muted);
-}
-.foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.foot-links{display:flex;flex-wrap:wrap;gap:18px}
-.foot-links a:hover{color:var(--ink)}
+.sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(33,19,4,.72)}
+.card{width:100%;max-width:480px;max-height:92%;overflow:auto;background:var(--milk);border-radius:28px 28px 0 0;padding:24px 22px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));animation:up .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{0%{transform:translateY(60px)}100%{transform:none}}
+.card h2{font-size:31px;padding-right:50px}
+.card .x{float:right;width:44px;height:44px;margin:-8px -8px 0 0;font-size:30px;line-height:44px}
+.card .steps{margin:16px 0 18px}
+.card .cta+.cta,.card .cta2{margin-top:10px}
+.cta2{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border-radius:27px;border:3px solid var(--ink);font-weight:700;text-decoration:none}
 
-/* Sticky mobile install bar */
-.mob-bar{
-  position:fixed;inset:auto 12px max(10px,env(safe-area-inset-bottom)) 12px;z-index:75;
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:8px 10px 8px 14px;border-radius:18px;
-  background:var(--surface);border:1px solid var(--line-2);
-  box-shadow:0 12px 32px rgba(0,0,0,.42);
-  transform:translateY(120%);opacity:0;pointer-events:none;
-  transition:transform .24s var(--ease),opacity .2s var(--ease);
+@media(min-width:600px){.cta{width:auto}.alt{display:inline-block;margin:0 0 0 22px}.sc{width:330px}.card{border-radius:28px;margin-bottom:24px}.card .cta{width:100%}}
+@media(min-width:960px){
+  :root{--gut:40px}
+  .hero{display:flex;min-height:720px;height:100vh;max-height:940px}
+  .hero-l{width:50%;display:flex;flex-direction:column;padding:0 44px 0 max(40px,calc((100vw - 1260px)/2))}
+  .pitch{margin:auto 0;padding:10px 0 60px}
+  .alt{display:inline-block}
+  h1{font-size:clamp(70px,7.1vw,108px)}
+  .lead{font-size:21px;margin-top:22px}
+  .go{margin-top:30px}
+  .table{width:50%;padding:0;display:flex;align-items:center}
+  .table::before{top:0;bottom:0;left:-1px;right:auto;width:14px;height:auto;background:radial-gradient(circle at 0 14px,var(--yolk) 13.5px,transparent 14px) repeat-y;background-size:14px 28px}
+  .demo{width:500px}
+  .foods{grid-template-columns:repeat(6,1fr);margin-top:14px}
+  .food svg{width:72px;height:72px}.food i{margin-right:-38px;width:22px;height:22px;line-height:21px;font-size:16px}
+  .food b{font-size:14px}.food{font-size:13px;align-self:start}
+  .photo,.screens,.vows,.inst,.faq{padding-top:104px}
+  .photo{padding-bottom:104px}
+  .photo .w,.inst .w{display:grid;grid-template-columns:1fr 1fr;grid-gap:72px;align-items:center}
+  .cam{margin:0;max-width:none}
+  .rail{max-width:1180px;margin:52px auto 0;padding:0 40px;overflow:visible}
+  .sc{width:auto;flex:1;max-width:none;margin-right:40px}.sc:last-child{margin-right:0}
+  .sc h3{font-size:32px}.ph{height:500px}
+  .vows li{display:grid;grid-template-columns:1fr 1fr;grid-gap:40px;align-items:center;padding:24px 0}
+  .vows li>span{margin:0;font-size:19px}
+  .legal{display:grid;grid-template-columns:1fr 1fr;grid-gap:50px}.legal div+div{margin:0}
+  .dock{display:none}
+  footer{padding-bottom:30px}
+  footer .w{display:flex;justify-content:space-between;align-items:center}
+  .sheet{align-items:center}.card{margin:0}
 }
-.mob-bar.show{transform:translateY(0);opacity:1;pointer-events:auto}
-@media(min-width:769px){.mob-bar{display:none}}
-.mob-bar-txt{display:grid;line-height:1.25}
-.mob-bar-txt b{font-family:var(--font-display);font-size:var(--t-sm)}
-.mob-bar-txt span{font-size:0.8125rem;color:var(--muted)}
-.mob-bar-btn{
-  border:0;border-radius:12px;min-height:42px;padding:0 16px;flex:none;
-  background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:var(--t-sm);
-}
-
-/* Install modal dialog */
-dialog.inst-dlg{
-  width:min(440px,calc(100% - 28px));
-  border:1px solid var(--line-2);border-radius:22px;padding:22px;
-  background:var(--surface);color:var(--ink);
-  box-shadow:0 24px 60px rgba(0,0,0,.55);
-}
-dialog.inst-dlg::backdrop{background:rgba(0,0,0,.64);backdrop-filter:blur(4px)}
-.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.dlg-head h3{margin:0;font-family:var(--font-display);font-size:1.25rem}
-.dlg-close{
-  border:1px solid var(--line);background:transparent;color:var(--ink);
-  width:44px;height:44px;border-radius:11px;font-size:1.2rem;
-}
-.dlg-body{display:grid;gap:14px;color:var(--ink-2);font-size:var(--t-sm)}
-.dlg-body ol{margin:0;padding-left:18px;display:grid;gap:8px}
-.dlg-actions{display:grid;gap:8px;margin-top:6px}
-
-/* Scroll reveal (never stuck at 0 if reduced-motion or no JS) */
-.rev{transition:opacity .42s var(--ease),transform .42s var(--ease)}
-.js .rev{opacity:0;transform:translateY(14px)}
-.js .rev.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .js .rev{opacity:1;transform:none}
-  .ai-plate.scanning .ai-scan-line{animation:none}
-  *,*::before,*::after{transition-duration:.01ms!important}
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">
-  <span data-lang="es">Saltar al contenido</span>
-  <span data-lang="en">Skip to content</span>
-</a>
+<a class="skip" href="#main"><span data-lang="es">Saltar al contenido</span><span data-lang="en">Skip to content</span></a>
 
-<div class="inapp-bar" id="inapp-bar" hidden>
-  <div class="inapp-inner">
-    <span>
-      <span data-lang="es">Estás dentro de Instagram o TikTok. Toca los tres puntos arriba y elige Abrir en Chrome o Safari para instalar BioPeat en un toque.</span>
-      <span data-lang="en">You are inside an in-app browser. Tap the top menu and choose Open in Safari or Chrome to install BioPeat in one tap.</span>
-    </span>
-    <button type="button" class="inapp-copy-btn" id="inapp-copy">
-      <span data-lang="es">Copiar enlace</span>
-      <span data-lang="en">Copy link</span>
-    </button>
-  </div>
-</div>
-
-<header class="top" id="top-hdr">
-  <div class="w nav">
-    <a class="brand" href="#top" aria-label="BioPeat">
-      <span class="brand-mark"><img src="icon-192.png?v=93" alt="" width="32" height="32"></span>
-      <span>BioPeat</span>
-    </a>
-    <nav class="nav-links" aria-label="Navegación principal">
-      <a href="#probar"><span data-lang="es">Probar en vivo</span><span data-lang="en">Try live</span></a>
-      <a href="#ventajas"><span data-lang="es">Qué mide</span><span data-lang="en">What it tracks</span></a>
-      <a href="#comparativa"><span data-lang="es">Comparativa</span><span data-lang="en">Compare</span></a>
-      <a href="#instalar"><span data-lang="es">Instalar</span><span data-lang="en">Install</span></a>
-    </nav>
-    <div class="nav-controls">
-      <button type="button" class="ctrl-btn" id="lang-btn" aria-label="Cambiar idioma">EN</button>
-      <button type="button" class="ctrl-btn" id="theme-btn" aria-label="Cambiar tema">☀</button>
-    </div>
-  </div>
-</header>
+<div class="inapp" id="inapp-bar" hidden><div class="w">
+  <span id="inapp-txt"></span>
+  <button type="button" id="inapp-go"><span data-lang="es">Abrir</span><span data-lang="en">Open</span></button>
+</div></div>
 
 <main id="main">
-  <section class="hero" id="top">
-    <div class="w">
-      <div class="hero-head">
-        <h1>
-          <span data-lang="es">Tu nutrición metabólica, clara en dos segundos.</span>
-          <span data-lang="en">Metabolic nutrition, crystal clear in two seconds.</span>
-        </h1>
-        <p class="hero-sub">
-          <span data-lang="es">Haz una foto o escribe lo que comes. BioPeat calcula macros, 25 vitaminas y minerales, calcio:fósforo y PUFA gratis y sin crear cuenta.</span>
-          <span data-lang="en">Snap a photo or type what you eat. BioPeat tracks macros, 25 vitamins and minerals, calcium:phosphorus, and PUFA free with no account.</span>
-        </p>
-        <div class="hero-cta-wrap">
-          <button type="button" class="cta-primary" id="install">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span data-lang="es">Instalar app gratis</span>
-            <span data-lang="en">Install free app</span>
-          </button>
-          <span class="cta-note">
-            <span data-lang="es">Funciona sin conexión en Android y iPhone · <a href="./?empezar=1">Abrir ahora en el navegador</a></span>
-            <span data-lang="en">Works offline on Android and iPhone · <a href="./?empezar=1">Open now in browser</a></span>
-          </span>
-        </div>
-      </div>
-
-      <div class="stage-wrap" id="probar">
-        <div class="stage-switch-wrap">
-          <div class="stage-switch" role="tablist" aria-label="Modo de demostración">
-            <button type="button" class="stage-tab" role="tab" id="tab-sim" aria-selected="true" aria-controls="panel-sim">
-              <span data-lang="es">Simulador en vivo</span>
-              <span data-lang="en">Live simulator</span>
-            </button>
-            <button type="button" class="stage-tab" role="tab" id="tab-ai" aria-selected="false" aria-controls="panel-ai">
-              <span data-lang="es">Foto con IA</span>
-              <span data-lang="en">AI photo scan</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="stage">
-          <!-- Tab 1: Live Interactive Day Simulator -->
-          <div id="panel-sim" role="tabpanel" aria-labelledby="tab-sim">
-            <div class="sim-grid">
-              <div>
-                <div class="sim-top">
-                  <div>
-                    <div class="sim-kcal-val num" id="sim-kcal">1.185 kcal</div>
-                    <div class="sim-kcal-meta">
-                      <span data-lang="es">Meta de ejemplo · 2.400 kcal</span>
-                      <span data-lang="en">Sample goal · 2,400 kcal</span>
-                    </div>
-                  </div>
-                  <div class="sim-kcal-meta num" id="sim-pct">49%</div>
-                </div>
-
-                <div class="sim-bars">
-                  <div class="sbar-row">
-                    <div class="sbar-head">
-                      <span><span data-lang="es">Carbohidratos</span><span data-lang="en">Carbohydrates</span></span>
-                      <span class="num" id="sim-c">148 / 320 g</span>
-                    </div>
-                    <div class="sbar-track"><div class="sbar-fill c" id="bar-c" style="width:46%"></div></div>
-                  </div>
-                  <div class="sbar-row">
-                    <div class="sbar-head">
-                      <span><span data-lang="es">Proteína</span><span data-lang="en">Protein</span></span>
-                      <span class="num" id="sim-p">62 / 120 g</span>
-                    </div>
-                    <div class="sbar-track"><div class="sbar-fill p" id="bar-p" style="width:52%"></div></div>
-                  </div>
-                  <div class="sbar-row">
-                    <div class="sbar-head">
-                      <span><span data-lang="es">Grasa total</span><span data-lang="en">Total fat</span></span>
-                      <span class="num" id="sim-f">37 / 70 g</span>
-                    </div>
-                    <div class="sbar-track"><div class="sbar-fill f" id="bar-f" style="width:53%"></div></div>
-                  </div>
-                </div>
-
-                <div class="sim-ratios">
-                  <div class="srat">
-                    <span class="srat-label">Ca : P</span>
-                    <strong class="srat-val num ok" id="sim-cap">1,34 : 1</strong>
-                  </div>
-                  <div class="srat">
-                    <span class="srat-label">PUFA</span>
-                    <strong class="srat-val num ok" id="sim-pufa">2,1 g</strong>
-                  </div>
-                  <div class="srat">
-                    <span class="srat-label">C : P</span>
-                    <strong class="srat-val num warn" id="sim-cp">2,4 : 1</strong>
-                  </div>
-                </div>
-
-                <div class="sim-micros">
-                  <div class="smicro"><span>Vit A</span><b class="num" id="sim-va">1.420 UI</b></div>
-                  <div class="smicro"><span>Vit C</span><b class="num" id="sim-vc">150 mg</b></div>
-                  <div class="smicro"><span>Calcio</span><b class="num" id="sim-ca">1.080 mg</b></div>
-                  <div class="smicro"><span>B12</span><b class="num" id="sim-b12">2,6 µg</b></div>
-                </div>
-              </div>
-
-              <div>
-                <div class="sim-foods-head">
-                  <span class="sim-foods-title">
-                    <span data-lang="es">Toca alimentos para añadir o quitar</span>
-                    <span data-lang="en">Tap foods to add or remove</span>
-                  </span>
-                  <button type="button" class="sim-reset" id="sim-reset">
-                    <span data-lang="es">Reiniciar</span>
-                    <span data-lang="en">Reset</span>
-                  </button>
-                </div>
-                <div class="food-list" id="sim-food-list">
-                  <button type="button" class="food-btn on" id="sim-quick-add" data-food="oj">
-                    <strong><span data-lang="es">Zumo de naranja</span><span data-lang="en">Orange juice</span></strong>
-                    <span class="num">300 ml · 135 kcal</span>
-                  </button>
-                  <button type="button" class="food-btn on" data-food="milk">
-                    <strong><span data-lang="es">Leche entera + miel</span><span data-lang="en">Whole milk + honey</span></strong>
-                    <span class="num">400 ml · 340 kcal</span>
-                  </button>
-                  <button type="button" class="food-btn on" data-food="eggs">
-                    <strong><span data-lang="es">2 huevos + mantequilla</span><span data-lang="en">2 eggs + butter</span></strong>
-                    <span class="num">130 g · 255 kcal</span>
-                  </button>
-                  <button type="button" class="food-btn on" data-food="cheese">
-                    <strong><span data-lang="es">Queso curado</span><span data-lang="en">Aged cheese</span></strong>
-                    <span class="num">60 g · 240 kcal</span>
-                  </button>
-                  <button type="button" class="food-btn" data-food="beef">
-                    <strong><span data-lang="es">Ternera + patata</span><span data-lang="en">Beef + potato</span></strong>
-                    <span class="num">380 g · 490 kcal</span>
-                  </button>
-                  <button type="button" class="food-btn" data-food="liver">
-                    <strong><span data-lang="es">Hígado de ternera</span><span data-lang="en">Beef liver</span></strong>
-                    <span class="num">60 g · 105 kcal</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tab 2: Interactive AI Photo Scan Demo -->
-          <div id="panel-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
-            <div class="ai-presets" role="group" aria-label="Platos de ejemplo">
-              <button type="button" class="ai-preset" data-ai-meal="0" aria-pressed="true">
-                <span data-lang="es">Desayuno solar</span>
-                <span data-lang="en">Solar breakfast</span>
-              </button>
-              <button type="button" class="ai-preset" data-ai-meal="1" aria-pressed="false">
-                <span data-lang="es">Ternera y patata</span>
-                <span data-lang="en">Beef &amp; potato</span>
-              </button>
-              <button type="button" class="ai-preset" data-ai-meal="2" aria-pressed="false">
-                <span data-lang="es">Merienda láctea</span>
-                <span data-lang="en">Dairy snack</span>
-              </button>
-            </div>
-            <div class="ai-grid">
-              <div class="ai-plate" id="ai-plate">
-                <div class="ai-scan-line" aria-hidden="true"></div>
-                <svg id="ai-svg" viewBox="0 0 320 240" aria-hidden="true"></svg>
-              </div>
-              <div>
-                <div class="ai-res-head">
-                  <strong id="ai-title">Desayuno solar</strong>
-                  <span class="ai-res-time num" id="ai-speed-tag">1,4 s</span>
-                </div>
-                <div class="ai-items" id="ai-items"></div>
-                <div class="ai-micro-row num" id="ai-micros"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+<section class="hero" id="top">
+  <div class="hero-l w">
+    <div class="bar">
+      <a class="brand" href="#top"><img src="icon-192.png?v=95" alt="" width="38" height="38">BioPeat</a>
+      <button type="button" class="lang" id="lang-btn">EN</button>
     </div>
-  </section>
-
-  <section class="sec rev" id="ventajas">
-    <div class="w">
-      <h2>
-        <span data-lang="es">Todo lo que importa en una sola pantalla rápida</span>
-        <span data-lang="en">Everything that matters on one fast screen</span>
-      </h2>
-      <p class="sec-intro">
-        <span data-lang="es">Sin anuncios, sin pantallas de carga y sin laberintos de menús. Abre la app, apunta tu comida y sigue con tu día.</span>
-        <span data-lang="en">No ads, no loading screens, and no menu mazes. Open the app, log your meal, and get back to your day.</span>
+    <div class="pitch">
+      <h1><span data-lang="es">Mira qué te da lo que comes.</span><span data-lang="en">See what your food gives you.</span></h1>
+      <p class="lead">
+        <span data-lang="es">Haz una foto o escríbelo. BioPeat te dice las calorías, los macros y 25 vitaminas y minerales, y qué comer para lo que te falta.</span>
+        <span data-lang="en">Take a photo or type it. BioPeat shows calories, macros and 25 vitamins and minerals, and what to eat to cover the gaps.</span>
       </p>
-
-      <div class="cap-grid">
-        <div class="cap-item">
-          <h3>
-            <span data-lang="es">Fotos con IA que desglosan todo el plato</span>
-            <span data-lang="en">AI photos that break down the entire plate</span>
-          </h3>
-          <p>
-            <span data-lang="es">Separa proteína, guarnición y grasa de cocción, estima gramos y completa las 25 vitaminas y minerales con base USDA y BEDCA. Compatible con Gemini y Groq gratis.</span>
-            <span data-lang="en">Separates protein, sides, and cooking fat, estimates grams, and completes all 25 vitamins and minerals from USDA and BEDCA data. Works with free Gemini and Groq keys.</span>
-          </p>
-        </div>
-
-        <div class="cap-item">
-          <h3>
-            <span data-lang="es">Equilibrios reales al estilo Ray Peat</span>
-            <span data-lang="en">Real Ray Peat metabolic ratios</span>
-          </h3>
-          <p>
-            <span data-lang="es">Controla calcio frente a fósforo, límite diario de PUFA, proporción carbohidratos a proteína, vitamina A frente a D, zinc frente a cobre y temperatura con pulso en reposo.</span>
-            <span data-lang="en">Track calcium to phosphorus, daily PUFA budget, carb to protein ratio, vitamin A to D, zinc to copper, and optional resting temperature and pulse.</span>
-          </p>
-        </div>
-
-        <div class="cap-item">
-          <h3>
-            <span data-lang="es">Gimnasio y nutrición conectados en el calendario</span>
-            <span data-lang="en">Gym and nutrition connected on one calendar</span>
-          </h3>
-          <p>
-            <span data-lang="es">Importa tu CSV de Hevy, Strong, Fitbod o FitNotes en dos toques. Revisa series semanales por músculo, récords y cómo rinde tu entrenamiento según lo que comes.</span>
-            <span data-lang="en">Import CSV files from Hevy, Strong, Fitbod, or FitNotes in two taps. Review weekly sets per muscle, PRs, and how training pairs with your food intake.</span>
-          </p>
-        </div>
-
-        <div class="cap-item">
-          <h3>
-            <span data-lang="es">Sincronización cifrada de extremo a extremo sin cuenta</span>
-            <span data-lang="en">End-to-end encrypted sync with zero account</span>
-          </h3>
-          <p>
-            <span data-lang="es">Tus datos viven en tu móvil y se respaldan cifrados con AES-256-GCM en tu bóveda privada. Usa un enlace personal para sincronizar dos dispositivos sin dar tu correo.</span>
-            <span data-lang="en">Your data lives on your phone and backs up with AES-256-GCM encryption. Use one private link to sync across devices without sharing an email.</span>
-          </p>
-        </div>
+      <div class="go">
+        <button type="button" class="cta" id="install" data-install>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+          <span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span>
+        </button>
+        <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="sec rev" id="comparativa">
-    <div class="w">
-      <h2>
-        <span data-lang="es">Por qué la gente cambia a BioPeat</span>
-        <span data-lang="en">Why people switch to BioPeat</span>
-      </h2>
-      <div class="cmp-wrap">
-        <table class="cmp">
-          <thead>
-            <tr>
-              <th><span data-lang="es">Qué buscas</span><span data-lang="en">What you need</span></th>
-              <th>BioPeat</th>
-              <th><span data-lang="es">Apps típicas</span><span data-lang="en">Typical trackers</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span data-lang="es">Precio y suscripciones</span><span data-lang="en">Price and paywalls</span></td>
-              <td><span data-lang="es">Gratis para siempre</span><span data-lang="en">Free forever</span></td>
-              <td><span data-lang="es">10 a 20 € al mes</span><span data-lang="en">$10 to $20 / month</span></td>
-            </tr>
-            <tr>
-              <td><span data-lang="es">Registro y privacidad</span><span data-lang="en">Account and privacy</span></td>
-              <td><span data-lang="es">Sin cuenta · cifrado E2EE</span><span data-lang="en">No account · E2EE sync</span></td>
-              <td><span data-lang="es">Cuenta obligatoria y anuncios</span><span data-lang="en">Required login and ads</span></td>
-            </tr>
-            <tr>
-              <td><span data-lang="es">Vitaminas, minerales y PUFA</span><span data-lang="en">Vitamins, minerals &amp; PUFA</span></td>
-              <td><span data-lang="es">25 micros + 5 ratios Peat</span><span data-lang="en">25 micros + 5 Peat ratios</span></td>
-              <td><span data-lang="es">Bloqueados en plan Pro</span><span data-lang="en">Locked behind Pro</span></td>
-            </tr>
-            <tr>
-              <td><span data-lang="es">Velocidad en móvil</span><span data-lang="en">Mobile speed</span></td>
-              <td><span data-lang="es">Instantánea y offline</span><span data-lang="en">Instant and offline</span></td>
-              <td><span data-lang="es">Lenta y depende de red</span><span data-lang="en">Slow, server-dependent</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec rev" id="instalar">
-    <div class="w">
-      <h2>
-        <span data-lang="es">Instálala en tu móvil en cinco segundos</span>
-        <span data-lang="en">Install on your phone in five seconds</span>
-      </h2>
-      <p class="sec-intro">
-        <span data-lang="es">Es una app web progresiva: ocupa menos de 1 MB, no pasa por tiendas y funciona igual que una app nativa a pantalla completa.</span>
-        <span data-lang="en">A progressive web app under 1 MB. No app store needed, full-screen native feel, and instant offline launch.</span>
-      </p>
-
-      <div class="inst-box">
-        <div>
-          <div class="os-tabs" role="tablist" aria-label="Sistema operativo">
-            <button type="button" class="os-tab" role="tab" data-os="android" aria-selected="true">Android</button>
-            <button type="button" class="os-tab" role="tab" data-os="ios" aria-selected="false">iPhone</button>
-            <button type="button" class="os-tab" role="tab" data-os="desktop" aria-selected="false">
-              <span data-lang="es">Ordenador</span><span data-lang="en">Desktop</span>
-            </button>
-          </div>
-          <ol class="os-steps" id="os-steps"></ol>
-        </div>
-
-        <div class="inst-cta-panel">
-          <p>
-            <span data-lang="es">Empieza hoy con tus metas calculadas a medida. Podrás importar comidas, conectar tu IA gratuita y activar tu copia cifrada en un minuto.</span>
-            <span data-lang="en">Start today with tailored goals. Log meals, connect your free AI key, and enable encrypted cloud backup in one minute.</span>
-          </p>
-          <button type="button" class="cta-primary" id="install-bottom">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-            <span data-lang="es">Instalar o abrir BioPeat</span>
-            <span data-lang="en">Install or open BioPeat</span>
-          </button>
+  <div class="table" id="probar">
+    <div class="demo">
+      <p class="demo-t"><span data-lang="es">Pruébala: ¿qué has desayunado?</span><span data-lang="en">Try it: what was breakfast?</span></p>
+      <div class="foods" id="foods"></div>
+      <div class="sum">
+        <div class="k num"><span id="sim-kcal">0 kcal</span></div>
+        <div class="mac num">
+          <div><b id="m-p">0 g</b><span data-lang="es">proteína</span><span data-lang="en">protein</span></div>
+          <div><b id="m-c">0 g</b><span data-lang="es">hidratos</span><span data-lang="en">carbs</span></div>
+          <div><b id="m-f">0 g</b><span data-lang="es">grasa</span><span data-lang="en">fat</span></div>
         </div>
       </div>
+      <div class="comb" id="comb"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <p class="fine"><span data-lang="es">Porcentaje de las metas diarias con las que empieza la app. Valores de su base de alimentos.</span><span data-lang="en">Share of the daily goals the app starts with. Values from its food database.</span></p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="sec rev" id="privacidad">
-    <div class="w">
-      <h2>
-        <span data-lang="es">Privacidad y aviso legal</span>
-        <span data-lang="en">Privacy and legal notice</span>
-      </h2>
-      <div class="legal-grid">
-        <div class="legal-block">
-          <h3><span data-lang="es">Tus datos son solo tuyos</span><span data-lang="en">Your data stays yours</span></h3>
-          <p>
-            <span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Sin cookies de rastreo ni venta de datos.</span>
-            <span data-lang="en">BioPeat stores your meals, metrics, and workouts locally on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. No tracking cookies and no data sales.</span>
-          </p>
-        </div>
-        <div class="legal-block" id="aviso-legal">
-          <h3><span data-lang="es">Herramienta informativa, no médica</span><span data-lang="en">Informational tool, not medical advice</span></h3>
-          <p>
-            <span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos nutricionales y referencias son orientativos y no sustituyen el consejo de un profesional sanitario.</span>
-            <span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Nutritional estimates and references are informational and do not replace professional medical advice.</span>
-          </p>
-        </div>
-      </div>
+<section class="photo" id="foto"><div class="w">
+  <div class="txt">
+    <h2><span data-lang="es">Una foto y el plato se explica solo.</span><span data-lang="en">One photo and the plate explains itself.</span></h2>
+    <p><span data-lang="es">La IA separa cada alimento, calcula los gramos y rellena sus nutrientes. Tú solo corriges si hace falta.</span><span data-lang="en">AI separates each food, estimates the grams and fills in the nutrients. You only correct it if needed.</span></p>
+    <div class="or">
+      <span data-lang="es">¿Sin foto? Escríbelo como se lo dirías a alguien:</span><span data-lang="en">No photo? Type it the way you would say it:</span>
+      <q><span data-lang="es">200 ml de leche y 2 plátanos</span><span data-lang="en">200 ml of milk and 2 bananas</span></q>
     </div>
-  </section>
+  </div>
+  <div class="cam" id="cam">
+    <svg viewBox="0 0 480 470" role="img" aria-label="Plato con ternera, patata, zanahoria y mantequilla">
+      <rect width="480" height="470" fill="#c9552b"/>
+      <path d="M0 84h480M0 204h480M0 330h480" stroke="#b04720" stroke-width="5"/>
+      <ellipse cx="252" cy="262" rx="196" ry="190" fill="#8f3616"/>
+      <circle cx="240" cy="240" r="192" fill="#fffdf6"/><circle cx="240" cy="240" r="146" fill="#f3e9d2"/>
+      <path d="M120 236c-14-62 44-108 112-96 48 8 70 44 52 84-16 36-52 40-82 62-30 20-72 4-82-50z" fill="#5d2413"/>
+      <path d="M126 226c-10-54 42-92 104-80 42 8 60 38 46 72-14 32-50 36-78 56-26 18-62 0-72-48z" fill="#8d3c20"/>
+      <path d="M152 204l64-44M160 234l92-64M186 250l72-50" stroke="#4a1a0c" stroke-width="8" stroke-linecap="round"/>
+      <path d="M140 196c6-24 28-40 54-42" stroke="#c26a43" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <g><path d="M282 216c22-24 64-18 74 12 10 32-20 56-48 46-26-8-44-36-26-58z" fill="#d9a03a"/><path d="M286 214c22-20 56-14 64 10 8 28-18 46-42 38-22-8-38-30-22-48z" fill="#ffd97a"/>
+      <path d="M246 292c14-28 58-30 74-4 16 28-8 58-40 54-28-2-46-26-34-50z" fill="#d9a03a"/><path d="M250 288c12-24 50-26 64-4 14 24-8 48-34 46-24-2-40-22-30-42z" fill="#ffe294"/></g>
+      <path d="M288 224l30-10 12 24-30 12z" fill="#fff3b0"/><path d="M288 224l12 26 30-12-12-24z" fill="none" stroke="#f2c84b" stroke-width="3"/>
+      <g fill="#ff8a1f"><path d="M150 318c22-10 62-4 82 10-20 12-60 14-82 4-8-4-8-10 0-14z"/><path d="M164 350c20-14 54-14 74-2-16 14-50 20-70 14-8-4-10-8-4-12z"/></g>
+      <path d="M162 322c18-4 36-2 52 4M178 354c14-6 30-6 44-2" stroke="#ffc27a" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M22 66V22h44M414 22h44v44M458 404v44h-44M66 448H22v-44"/></g>
+    </svg>
+    <div class="tag t1"><b><span data-lang="es">Ternera</span><span data-lang="en">Beef</span></b><span class="num">180 g · 315 kcal</span></div>
+    <div class="tag t2"><b><span data-lang="es">Mantequilla</span><span data-lang="en">Butter</span></b><span class="num">12 g · 86 kcal</span></div>
+    <div class="tag t3"><b><span data-lang="es">Patata</span><span data-lang="en">Potato</span></b><span class="num">220 g · 191 kcal</span></div>
+    <div class="tag t4"><b><span data-lang="es">Zanahoria</span><span data-lang="en">Carrot</span></b><span class="num">60 g · 25 kcal</span></div>
+    <div class="flash"></div>
+    <div class="cambar">
+      <div class="tot num"><b>617 kcal</b><span data-lang="es">55 g de proteína · plato de ejemplo</span><span data-lang="en">55 g protein · sample plate</span></div>
+      <button type="button" class="shut" id="shut" aria-label="Hacer la foto de ejemplo"></button>
+    </div>
+  </div>
+</div></section>
+
+<section class="screens" id="ventajas">
+  <div class="w"><h2><span data-lang="es">No solo cuenta. Te dice qué hacer.</span><span data-lang="en">It doesn’t just count. It tells you what to do.</span></h2></div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Pantallas de la app">
+    <div class="sc"><div><h3><span data-lang="es">Hoy, de un vistazo</span><span data-lang="en">Today at a glance</span></h3><p><span data-lang="es">Cuánta energía llevas y cuánto te falta de cada macro.</span><span data-lang="en">How much energy you’ve had and what’s left of each macro.</span></p></div><div class="ph"><img data-shot="today" width="600" height="1100" alt="" loading="lazy"></div></div>
+    <div class="sc"><div><h3><span data-lang="es">Qué te falta</span><span data-lang="en">What you’re missing</span></h3><p><span data-lang="es">Tus huecos de la semana y alimentos concretos para cubrirlos.</span><span data-lang="en">Your gaps this week and specific foods to cover them.</span></p></div><div class="ph"><img data-shot="falta" width="600" height="1100" alt="" loading="lazy"></div></div>
+    <div class="sc"><div><h3><span data-lang="es">Equilibrios de Ray Peat</span><span data-lang="en">Ray Peat balances</span></h3><p><span data-lang="es">Calcio y fósforo, PUFA, hidratos y proteína. Con el porqué.</span><span data-lang="en">Calcium and phosphorus, PUFA, carbs and protein. With the why.</span></p></div><div class="ph"><img data-shot="eq" width="600" height="1100" alt="" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section class="vows"><div class="w"><ul>
+  <li><strong><span data-lang="es">Gratis.</span><span data-lang="en">Free.</span></strong><span><span data-lang="es">Sin versión de pago, sin anuncios y con todos los nutrientes abiertos.</span><span data-lang="en">No paid tier, no ads, and every nutrient unlocked.</span></span></li>
+  <li><strong><span data-lang="es">Sin cuenta.</span><span data-lang="en">No account.</span></strong><span><span data-lang="es">Ni correo ni contraseña. Tus comidas se guardan en tu móvil.</span><span data-lang="en">No email, no password. Your meals are stored on your phone.</span></span></li>
+  <li><strong><span data-lang="es">Privada.</span><span data-lang="en">Private.</span></strong><span><span data-lang="es">Si activas la copia en la nube, se cifra en tu móvil antes de salir. Nosotros no podemos leerla.</span><span data-lang="en">If you turn on cloud backup, it’s encrypted on your phone before it leaves. We can’t read it.</span></span></li>
+  <li><strong><span data-lang="es">Con tu gimnasio.</span><span data-lang="en">Knows your gym.</span></strong><span><span data-lang="es">Trae tus entrenos de Hevy, Strong, Fitbod o FitNotes y míralos junto a lo que comes.</span><span data-lang="en">Bring your workouts from Hevy, Strong, Fitbod or FitNotes and see them next to what you eat.</span></span></li>
+</ul></div></section>
+
+<section class="inst" id="instalar"><div class="w">
+  <div>
+    <h2><span data-lang="es">En tu pantalla de inicio, sin pasar por la tienda.</span><span data-lang="en">On your home screen, no app store.</span></h2>
+  </div>
+  <div>
+    <div class="os" role="tablist" aria-label="Sistema">
+      <button type="button" role="tab" data-os="ios">iPhone</button><button type="button" role="tab" data-os="android">Android</button><button type="button" role="tab" data-os="desktop"><span data-lang="es">Ordenador</span><span data-lang="en">Computer</span></button>
+    </div>
+    <ol class="steps" id="os-steps"></ol>
+    <button type="button" class="cta" id="install-bottom" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
+    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a>
+  </div>
+</div></section>
+
+<section class="faq" id="preguntas"><div class="w">
+  <h2><span data-lang="es">Antes de instalar</span><span data-lang="en">Before you install</span></h2>
+  <div class="list">
+    <details><summary><span data-lang="es">¿Qué necesito para usar las fotos con IA?</span><span data-lang="en">What do I need for AI photos?</span></summary><p><span data-lang="es">Conectar tu propia IA una vez. Con Gemini puedes hacerlo con una clave gratuita de Google; también valen ChatGPT, Claude y otras. Si no quieres conectar nada, puedes escribir la comida o pegar la respuesta de tu chat de IA.</span><span data-lang="en">Connect your own AI once. With Gemini you can use a free Google key; ChatGPT, Claude and others work too. If you’d rather not connect anything, type your meal or paste the answer from your AI chat.</span></p></details>
+    <details><summary><span data-lang="es">¿Funciona sin conexión?</span><span data-lang="en">Does it work offline?</span></summary><p><span data-lang="es">Sí. Puedes apuntar comidas y ver tus datos sin internet. Solo la IA y la copia en la nube lo necesitan.</span><span data-lang="en">Yes. You can log meals and see your data without internet. Only AI and cloud backup need it.</span></p></details>
+    <details><summary><span data-lang="es">¿Tengo que seguir a Ray Peat?</span><span data-lang="en">Do I have to follow Ray Peat?</span></summary><p><span data-lang="es">No. Puedes poner tus propias metas y comparar tus nutrientes con las referencias oficiales de la UE o de EE. UU.</span><span data-lang="en">No. You can set your own goals and compare your nutrients with official EU or US references.</span></p></details>
+    <details><summary><span data-lang="es">¿Puedo llevarme mis datos?</span><span data-lang="en">Can I take my data with me?</span></summary><p><span data-lang="es">Sí. Puedes guardar una copia en un archivo o pasarlos a otro dispositivo con un enlace privado.</span><span data-lang="en">Yes. You can save a backup file or move everything to another device with a private link.</span></p></details>
+  </div>
+  <div class="legal">
+    <div id="privacidad"><h3><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></h3><p><span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Sin cookies de rastreo ni venta de datos.</span><span data-lang="en">BioPeat stores your meals, metrics and workouts on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. No tracking cookies and no data sales.</span></p></div>
+    <div id="aviso-legal"><h3><span data-lang="es">Aviso legal</span><span data-lang="en">Legal notice</span></h3><p><span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos y referencias son orientativos y no sustituyen el consejo de un profesional sanitario.</span><span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Its estimates and references are informational and do not replace professional medical advice.</span></p></div>
+  </div>
+</div></section>
 </main>
 
-<footer class="foot">
-  <div class="w foot-row">
-    <span>BioPeat · <span data-lang="es">Gratis, privada y rápida</span><span data-lang="en">Free, private, and fast</span></span>
-    <div class="foot-links">
-      <a href="./?empezar=1"><span data-lang="es">Abrir app</span><span data-lang="en">Open app</span></a>
-      <a href="privacy.html"><span data-lang="es">Política de privacidad</span><span data-lang="en">Privacy policy</span></a>
-      <a href="terms.html"><span data-lang="es">Términos de uso</span><span data-lang="en">Terms of use</span></a>
-    </div>
-  </div>
-</footer>
+<footer><div class="w"><span class="brand">BioPeat</span><nav>
+  <a href="./?empezar=1"><span data-lang="es">Abrir la app</span><span data-lang="en">Open the app</span></a>
+  <a href="privacy.html"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a>
+  <a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a>
+</nav></div></footer>
 
-<div class="mob-bar" id="mob-bar" aria-hidden="true">
-  <div class="mob-bar-txt">
-    <b>BioPeat</b>
-    <span><span data-lang="es">Gratis · sin cuenta · offline</span><span data-lang="en">Free · no account · offline</span></span>
-  </div>
-  <button type="button" class="mob-bar-btn" id="mob-install">
-    <span data-lang="es">Instalar app</span>
-    <span data-lang="en">Install app</span>
-  </button>
-</div>
+<div class="dock" id="mob-bar"><button type="button" class="cta" id="mob-install" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button></div>
 
-<dialog class="inst-dlg" id="inst-dlg" aria-labelledby="dlg-title">
-  <div class="dlg-head">
-    <h3 id="dlg-title">
-      <span data-lang="es">Instalar BioPeat</span>
-      <span data-lang="en">Install BioPeat</span>
-    </h3>
-    <button type="button" class="dlg-close" id="dlg-close" aria-label="Cerrar">×</button>
-  </div>
-  <div class="dlg-body" id="dlg-body"></div>
-  <div class="dlg-actions">
-    <a class="cta-primary" href="./?empezar=1" id="dlg-open" style="width:100%">
-      <span data-lang="es">Abrir BioPeat ahora</span>
-      <span data-lang="en">Open BioPeat now</span>
-    </a>
-  </div>
-</dialog>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden><div class="card">
+  <button type="button" class="x" id="sh-x" aria-label="Cerrar">×</button>
+  <h2 id="sh-t"></h2>
+  <ol class="steps" id="sh-steps"></ol>
+  <div id="sh-act"></div>
+</div></div>
 
 <script>
 (function(){
-  document.documentElement.classList.add('js');
-  var doc=document.documentElement,hdr=document.getElementById('top-hdr');
-  var inappBar=document.getElementById('inapp-bar'),mobBar=document.getElementById('mob-bar');
-  var ua=navigator.userAgent||'';
-  var isInApp=/Instagram|FBAN|FBAV|TikTok|BytedanceWebview|Musical_ly|Snapchat|Line\//i.test(ua);
-  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  var isAndroid=/Android/i.test(ua);
+  var D=document,H=D.documentElement,$=function(i){return D.getElementById(i);};
+  var all=function(s){return Array.prototype.slice.call(D.querySelectorAll(s));};
+  var es=function(){return H.lang==='es';},L=function(p){return p[es()?0:1];};
+  var APP='./?empezar=1';
 
-  if(isInApp&&inappBar){inappBar.hidden=false;hdr.classList.add('has-inapp');}
-
-  var copyBtn=document.getElementById('inapp-copy');
-  if(copyBtn){
-    copyBtn.addEventListener('click',function(){
-      var url=location.href.split('#')[0];
-      if(navigator.clipboard&&navigator.clipboard.writeText){
-        navigator.clipboard.writeText(url).then(function(){
-          copyBtn.textContent=doc.lang==='es'?'Enlace copiado':'Link copied';
-        }).catch(function(){});
-      }
-    });
-  }
-
-  // Theme & Language sync
-  var langBtn=document.getElementById('lang-btn'),themeBtn=document.getElementById('theme-btn');
-  function syncControls(){
-    var isEs=doc.lang==='es';
-    langBtn.textContent=isEs?'EN':'ES';
-    themeBtn.textContent=doc.dataset.theme==='light'?'☾':'☀';
-    var meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute('content',doc.dataset.theme==='light'?'#faf6ee':'#090807');
-    renderOS();
-    renderAI(curAIMeal,false);
-  }
-  langBtn.addEventListener('click',function(){
-    var next=doc.lang==='es'?'en':'es';
-    doc.lang=next;
-    try{localStorage.setItem('bp_lang',next);}catch(e){}
-    syncControls();
-    renderSim();
-  });
-  themeBtn.addEventListener('click',function(){
-    var next=doc.dataset.theme==='light'?'dark':'light';
-    doc.dataset.theme=next;
-    try{localStorage.setItem('bp_theme',next);}catch(e){}
-    syncControls();
-  });
-
-  // Scroll header + sticky mobile bar
-  var lastScrolled=false,lastMob=false;
-  function onScroll(){
-    var y=window.scrollY||0;
-    var sc=y>18;
-    if(sc!==lastScrolled){hdr.classList.toggle('scrolled',sc);lastScrolled=sc;}
-    var showMob=y>420;
-    if(showMob!==lastMob){mobBar.classList.toggle('show',showMob);mobBar.setAttribute('aria-hidden',String(!showMob));lastMob=showMob;}
-  }
-  window.addEventListener('scroll',onScroll,{passive:true});
-  onScroll();
-
-  // Reveal sections smoothly
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
-    },{threshold:0.08});
-    document.querySelectorAll('.rev').forEach(function(el){io.observe(el);});
-  }else{
-    document.querySelectorAll('.rev').forEach(function(el){el.classList.add('in');});
-  }
-
-  // Stage tabs (Live simulator vs AI photo demo)
-  var tabSim=document.getElementById('tab-sim'),tabAi=document.getElementById('tab-ai');
-  var panelSim=document.getElementById('panel-sim'),panelAi=document.getElementById('panel-ai');
-  function setStage(which){
-    var isSim=which==='sim';
-    tabSim.setAttribute('aria-selected',String(isSim));
-    tabAi.setAttribute('aria-selected',String(!isSim));
-    panelSim.hidden=!isSim;
-    panelAi.hidden=isSim;
-    if(!isSim)renderAI(curAIMeal,true);
-  }
-  tabSim.addEventListener('click',function(){setStage('sim');});
-  tabAi.addEventListener('click',function(){setStage('ai');});
-
-  // Live Simulator data
-  var FOODS={
-    oj:    {kcal:135,c:31,p:2.1,f:0.5,pufa:0.1,ca:33,phos:51,va:600,vc:150,b12:0},
-    milk:  {kcal:340,c:44,p:13.2,f:13.0,pufa:0.5,ca:480,phos:372,va:620,vc:0,b12:1.8},
-    eggs:  {kcal:255,c:1,p:13.0,f:21.5,pufa:1.5,ca:60,phos:200,va:940,vc:0,b12:1.1},
-    cheese:{kcal:240,c:1,p:16.5,f:19.0,pufa:0.6,ca:460,phos:310,va:600,vc:0,b12:0.9},
-    beef:  {kcal:490,c:38,p:49.0,f:14.0,pufa:0.8,ca:36,phos:460,va:45,vc:28,b12:4.6},
-    liver: {kcal:105,c:3,p:16.0,f:3.0,pufa:0.5,ca:4,phos:290,va:18500,vc:1,b12:42.0}
-  };
-  var activeFoods=new Set(['oj','milk','eggs','cheese']);
-  function fmtN(n,d){
-    var loc=doc.lang==='es'?'es-ES':'en-US';
-    return Number(n).toLocaleString(loc,{maximumFractionDigits:d||0,minimumFractionDigits:d||0});
-  }
-  function renderSim(){
-    var s={kcal:0,c:0,p:0,f:0,pufa:0,ca:0,phos:0,va:0,vc:0,b12:0};
-    activeFoods.forEach(function(k){
-      var f=FOODS[k];if(!f)return;
-      for(var m in s)s[m]+=f[m];
-    });
-    document.getElementById('sim-kcal').textContent=fmtN(s.kcal,0)+' kcal';
-    document.getElementById('sim-pct').textContent=Math.round(s.kcal/2400*100)+'%';
-    document.getElementById('sim-c').textContent=fmtN(s.c,0)+' / 320 g';
-    document.getElementById('sim-p').textContent=fmtN(s.p,0)+' / 120 g';
-    document.getElementById('sim-f').textContent=fmtN(s.f,0)+' / 70 g';
-    document.getElementById('bar-c').style.width=Math.min(100,s.c/320*100)+'%';
-    document.getElementById('bar-p').style.width=Math.min(100,s.p/120*100)+'%';
-    document.getElementById('bar-f').style.width=Math.min(100,s.f/70*100)+'%';
-
-    var cap=s.phos>0?(s.ca/s.phos):0;
-    var capEl=document.getElementById('sim-cap');
-    capEl.textContent=s.phos>0?(fmtN(cap,2)+' : 1'):'0';
-    capEl.className='srat-val num '+(cap>=1.2?'ok':'warn');
-
-    var pufaEl=document.getElementById('sim-pufa');
-    pufaEl.textContent=fmtN(s.pufa,1)+' g';
-    pufaEl.className='srat-val num '+(s.pufa<=4?'ok':'warn');
-
-    var cp=s.p>0?(s.c/s.p):0;
-    var cpEl=document.getElementById('sim-cp');
-    cpEl.textContent=s.p>0?(fmtN(cp,1)+' : 1'):'0';
-    cpEl.className='srat-val num '+(cp>=2.5?'ok':'warn');
-
-    document.getElementById('sim-va').textContent=fmtN(s.va,0)+' UI';
-    document.getElementById('sim-vc').textContent=fmtN(s.vc,0)+' mg';
-    document.getElementById('sim-ca').textContent=fmtN(s.ca,0)+' mg';
-    document.getElementById('sim-b12').textContent=fmtN(s.b12,1)+' µg';
-
-    document.querySelectorAll('#sim-food-list .food-btn').forEach(function(b){
-      b.classList.toggle('on',activeFoods.has(b.dataset.food));
-    });
-  }
-  document.getElementById('sim-food-list').addEventListener('click',function(e){
-    var b=e.target.closest('.food-btn');if(!b)return;
-    var k=b.dataset.food;
-    if(activeFoods.has(k))activeFoods.delete(k);else activeFoods.add(k);
-    renderSim();
-  });
-  document.getElementById('sim-reset').addEventListener('click',function(){
-    activeFoods=new Set(['oj','milk','eggs','cheese']);
-    renderSim();
-  });
-
-  // Interactive AI Photo Scan presets
-  var AI_MEALS=[
-    {
-      es:{title:'Desayuno solar',speed:'1,3 s',items:[
-        ['Zumo de naranja natural','300 ml · 135 kcal · 150 mg Vit C'],
-        ['2 huevos a la plancha','120 g · 178 kcal · 13 g P'],
-        ['Mantequilla de pasto','10 g · 72 kcal · 0,3 g PUFA'],
-        ['Café con leche entera','250 ml · 155 kcal · 300 mg Ca']
-      ],micros:[['Total','540 kcal'],['Ca:P','1,28:1'],['PUFA','1,4 g'],['Vit A','1.540 UI'],['Colina','295 mg']]},
-      en:{title:'Solar breakfast',speed:'1.3 s',items:[
-        ['Fresh orange juice','300 ml · 135 kcal · 150 mg Vit C'],
-        ['2 pan-cooked eggs','120 g · 178 kcal · 13 g P'],
-        ['Grass-fed butter','10 g · 72 kcal · 0.3 g PUFA'],
-        ['Whole milk coffee','250 ml · 155 kcal · 300 mg Ca']
-      ],micros:[['Total','540 kcal'],['Ca:P','1.28:1'],['PUFA','1.4 g'],['Vit A','1,540 IU'],['Choline','295 mg']]},
-      svg:'<circle cx="130" cy="126" r="82" fill="#221c16" stroke="#f0ae3c" stroke-opacity=".35" stroke-width="2"/><ellipse cx="105" cy="116" rx="34" ry="26" fill="#fffaf0"/><circle cx="108" cy="115" r="14" fill="#f59e0b"/><ellipse cx="156" cy="144" rx="30" ry="24" fill="#fffaf0"/><circle cx="154" cy="143" r="13" fill="#f0ae3c"/><rect x="224" y="64" width="54" height="96" rx="14" fill="#f59e0b" fill-opacity=".88"/><rect x="230" y="72" width="42" height="14" rx="7" fill="#ffd073" fill-opacity=".6"/><circle cx="251" cy="186" r="22" fill="#473322" stroke="#f0ae3c" stroke-opacity=".4"/>'
-    },
-    {
-      es:{title:'Ternera y patata cocida',speed:'1,5 s',items:[
-        ['Entrecot de ternera','180 g · 342 kcal · 45 g P'],
-        ['Patata cocida con sal','220 g · 172 kcal · 38 g C'],
-        ['Mantequilla fundida','12 g · 86 kcal · 0,3 g PUFA'],
-        ['Queso parmesano','30 g · 129 kcal · 355 mg Ca']
-      ],micros:[['Total','729 kcal'],['PUFA','1,1 g'],['Zinc','9,4 mg'],['B12','4,8 µg'],['Potasio','1.420 mg']]},
-      en:{title:'Steak & boiled potato',speed:'1.5 s',items:[
-        ['Beef sirloin','180 g · 342 kcal · 45 g P'],
-        ['Salted boiled potato','220 g · 172 kcal · 38 g C'],
-        ['Melted butter','12 g · 86 kcal · 0.3 g PUFA'],
-        ['Parmesan cheese','30 g · 129 kcal · 355 mg Ca']
-      ],micros:[['Total','729 kcal'],['PUFA','1.1 g'],['Zinc','9.4 mg'],['B12','4.8 µg'],['Potassium','1,420 mg']]},
-      svg:'<circle cx="160" cy="122" r="88" fill="#221c16" stroke="#f0ae3c" stroke-opacity=".35" stroke-width="2"/><path d="M98 118c0-26 24-44 58-42 32 2 52 18 48 44-4 24-28 38-60 36-30-2-46-14-46-38z" fill="#8b3a2b"/><path d="M114 114c16-8 46-8 66 2" stroke="#f0ae3c" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><circle cx="198" cy="152" r="24" fill="#f3d69b"/><circle cx="164" cy="166" r="20" fill="#e8c47e"/><rect x="188" y="142" width="16" height="10" rx="3" fill="#ffd073"/>'
-    },
-    {
-      es:{title:'Merienda láctea con miel',speed:'1,1 s',items:[
-        ['Yogur griego natural','200 g · 194 kcal · 18 g P'],
-        ['Miel cruda de azahar','25 g · 76 kcal · 20 g C'],
-        ['Mango maduro','120 g · 72 kcal · 44 mg Vit C'],
-        ['Sal marina una pizca','1 g · 390 mg Sodio']
-      ],micros:[['Total','342 kcal'],['Ca:P','1,38:1'],['PUFA','0,3 g'],['Calcio','235 mg'],['Vit C','44 mg']]},
-      en:{title:'Dairy & honey bowl',speed:'1.1 s',items:[
-        ['Greek yogurt','200 g · 194 kcal · 18 g P'],
-        ['Raw blossom honey','25 g · 76 kcal · 20 g C'],
-        ['Ripe mango','120 g · 72 kcal · 44 mg Vit C'],
-        ['Pinch of sea salt','1 g · 390 mg Sodium']
-      ],micros:[['Total','342 kcal'],['Ca:P','1.38:1'],['PUFA','0.3 g'],['Calcium','235 mg'],['Vit C','44 mg']]},
-      svg:'<circle cx="160" cy="122" r="82" fill="#221c16" stroke="#34d399" stroke-opacity=".35" stroke-width="2"/><circle cx="160" cy="122" r="64" fill="#fffaf0"/><path d="M122 104c18-16 58-16 74 4" fill="none" stroke="#f0ae3c" stroke-width="8" stroke-linecap="round"/><rect x="128" y="124" width="24" height="20" rx="6" fill="#f59e0b"/><rect x="158" y="128" width="26" height="20" rx="6" fill="#fbbf24"/><rect x="142" y="150" width="22" height="16" rx="5" fill="#f0ae3c"/>'
-    }
+  /* ---- Mesa: valores por ración de la base de alimentos de la app ---- */
+  var M=[['A','A','Vitamina A','Vitamin A',3000],['D','D','Vitamina D','Vitamin D',100],['E','E','Vitamina E','Vitamin E',15],['K','K','Vitamina K','Vitamin K',120],['C','C','Vitamina C','Vitamin C',90],
+    ['B1','B1','Vitamina B1','Vitamin B1',1.2],['B2','B2','Vitamina B2','Vitamin B2',1.3],['B3','B3','Vitamina B3','Vitamin B3',16],['B5','B5','Vitamina B5','Vitamin B5',5],['B6','B6','Vitamina B6','Vitamin B6',1.7],
+    ['B7','B7','Biotina','Biotin',30],['B9','B9','Folato','Folate',400],['B12','B12','Vitamina B12','Vitamin B12',2.4],['Colina','Choline','Colina','Choline',550],['Calcio','Calcium','Calcio','Calcium',2000],
+    ['Fósf.','Phos.','Fósforo','Phosphorus',1200],['Magn.','Magn.','Magnesio','Magnesium',400],['Potas.','Potas.','Potasio','Potassium',3500],['Sodio','Sodium','Sodio','Sodium',3000],['Hierro','Iron','Hierro','Iron',14],
+    ['Zinc','Zinc','Zinc','Zinc',11],['Cobre','Copper','Cobre','Copper',1.5],['Selen.','Selen.','Selenio','Selenium',150],['Yodo','Iodine','Yodo','Iodine',150],['Mang.','Mang.','Manganeso','Manganese',2.3]];
+  var F=[
+    {id:'milk',on:1,n:['Leche','Milk'],q:['un vaso','a glass'],v:[152.5,8.25,12,8.25],m:[115,3,.17,3,0,.13,.42,.25,.93,.1,5.25,12.5,1.13,35,300,232.5,27.5,375,107.5,.07,1,.03,9.25,62.5,.01],
+     a:'<path d="M37 24h42l-5 70a6 6 0 0 1-6 5H48a6 6 0 0 1-6-5z" fill="#cfe0ff"/><path d="M39 40h38l-4 53a5 5 0 0 1-5 4H48a5 5 0 0 1-5-4z" fill="#fff"/><path d="M63 40h14l-4 53a5 5 0 0 1-5 4h-8z" fill="#dfe6f5"/><path d="M37 24h42" stroke="#9db7ea" stroke-width="4" stroke-linecap="round"/><path d="M47 48l2 34" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'},
+    {id:'eggs',on:1,n:['2 huevos','2 eggs'],q:['fritos','fried'],v:[215.6,14.96,.88,16.28],m:[203.5,2.42,1.43,3.3,0,.04,.54,.09,1.72,.19,22,53.9,1.21,348.7,63.8,236.5,14.3,167.2,227.7,2.08,1.51,.08,35.2,53.9,.03],
+     a:'<path d="M22 52c-2-18 16-27 31-23 12-9 33-1 32 14 14 7 13 27-1 31-3 16-24 20-35 11-14 6-29-3-27-16-4-5-3-12 0-17z" fill="#e9dcc0"/><path d="M22 48c-2-18 16-27 31-23 12-9 33-1 32 14 14 7 13 27-1 31-3 16-24 20-35 11-14 6-29-3-27-16-4-5-3-12 0-17z" fill="#fff" stroke="#f0e3c6" stroke-width="2"/><circle cx="45" cy="47" r="13" fill="#f79a0c"/><circle cx="44" cy="45" r="12" fill="#ffb81f"/><circle cx="71" cy="61" r="13" fill="#f79a0c"/><circle cx="70" cy="59" r="12" fill="#ffb81f"/><path d="M37 43c1-4 4-6 7-6M63 57c1-4 4-6 7-6" stroke="#ffe9a6" stroke-width="3" stroke-linecap="round" fill="none"/>'},
+    {id:'oj',on:1,n:['Zumo','Orange juice'],q:['un vaso','a glass'],v:[112.5,1.75,26,.5],m:[25,0,.1,.25,125,.23,.07,1,.47,.1,2.5,75,0,15.5,27.5,42.5,27.5,500,2.5,.5,.13,.1,.25,2.5,.04],
+     a:'<path d="M31 30h38l-4 64a6 6 0 0 1-6 5H41a6 6 0 0 1-6-5z" fill="#ffe0b0"/><path d="M33 44h34l-3 50a5 5 0 0 1-5 4H41a5 5 0 0 1-5-4z" fill="#ff8f12"/><path d="M54 44h13l-3 50a5 5 0 0 1-5 4h-8z" fill="#f27300"/><path d="M41 52l2 32" stroke="#ffc36b" stroke-width="4" stroke-linecap="round"/><circle cx="74" cy="34" r="19" fill="#f27300"/><circle cx="74" cy="34" r="15" fill="#fff0cf"/><path d="M74 34V21a13 13 0 0 1 11 6zM74 34l12-5a13 13 0 0 1-1 13zM74 34l9 10a13 13 0 0 1-13 2zM74 34l-6 11a13 13 0 0 1-7-10zM74 34l-13-2a13 13 0 0 1 10-11z" fill="#ff9d1f"/>'},
+    {id:'pot',on:0,n:['Patata','Potato'],q:['200 g','200 g'],v:[174,3.8,40.2,.2],m:[0,0,.02,4,26,.22,.04,2.8,1.04,.6,1,20,0,28.8,10,88,44,758,8,.62,.6,.38,.6,4,.3],
+     a:'<path d="M20 66c-3-25 20-40 43-37 24 2 39 20 35 39-4 18-21 25-41 24-19 0-35-8-37-26z" fill="#a8652a"/><path d="M22 60c0-22 20-33 41-31 22 2 34 17 32 33-3 16-19 22-38 21-18 0-34-7-35-23z" fill="#d99a4e"/><path d="M33 58c4-13 17-20 31-18 14 1 22 9 21 19-2 10-14 14-27 13s-26-5-25-14z" fill="#ffe08f"/><path d="M50 50l15-4 6 12-15 5z" fill="#fff7cf"/><path d="M50 50l6 13 15-5-6-12z" fill="none" stroke="#f3c74a" stroke-width="2"/>'},
+    {id:'oys',on:0,n:['Ostras','Oysters'],q:['80 g','80 g'],v:[64.8,7.6,3.92,1.84],m:[40,6.4,.68,0,3.2,.08,.14,1.6,.4,.05,4,8,12.8,52,47.2,129.6,17.6,134.4,168.8,4.08,31.44,1.28,61.6,88,.3],
+     a:'<path d="M18 62c-1-22 20-40 44-37 21 2 38 16 38 32 0 20-22 34-46 33-20-1-35-10-36-28z" fill="#59607a"/><path d="M23 60c0-18 18-32 39-30 19 2 32 14 32 27 0 16-18 27-40 26-17-1-30-8-31-23z" fill="#8e97b0"/><path d="M30 59c1-13 15-23 32-21 14 2 25 10 25 20 0 11-15 19-31 18-14-1-26-6-26-17z" fill="#f2f0ea"/><path d="M39 60c1-9 11-14 22-13 10 1 17 6 16 13-1 7-11 10-21 10-9-1-17-3-17-10z" fill="#b9b3a4"/><path d="M42 57c3-6 11-8 19-7 7 1 13 4 13 9-7 5-23 5-32-2z" fill="#d9d3c2"/><circle cx="68" cy="64" r="6" fill="#fff"/><circle cx="66" cy="62" r="2" fill="#dfe6ff"/>'},
+    {id:'liv',on:0,n:['Hígado','Beef liver'],q:['80 g','80 g'],v:[108,16.32,3.12,2.88],m:[3974.4,.96,.3,2.48,1.04,.15,2.21,10.56,5.74,.86,33.6,232,47.44,266.4,4,309.6,14.4,250.4,55.2,3.92,3.2,7.81,31.76,0,.25],
+     a:'<path d="M17 58c2-20 24-31 45-25 20-6 38 5 38 24 0 20-19 30-38 27-24 7-47-4-45-26z" fill="#551810"/><path d="M19 53c2-18 23-28 43-22 19-6 36 4 36 21 0 18-18 27-36 24-23 6-45-4-43-23z" fill="#94321f"/><path d="M29 50c4-9 15-13 28-10" stroke="#cf6a4c" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M62 33c3 10 0 20-8 28" stroke="#5f1d11" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M66 70l12-15M76 72l10-12" stroke="#5f1d11" stroke-width="4" stroke-linecap="round"/><path d="M34 65c2-6 8-7 12-4" stroke="#4f9b3a" stroke-width="5" stroke-linecap="round" fill="none"/>'}
   ];
-  var curAIMeal=0;
-  var aiPlate=document.getElementById('ai-plate');
-  function renderAI(idx,animate){
-    curAIMeal=idx;
-    var m=AI_MEALS[idx],loc=doc.lang==='es'?m.es:m.en;
-    document.getElementById('ai-title').textContent=loc.title;
-    document.getElementById('ai-speed-tag').textContent=loc.speed;
-    document.getElementById('ai-svg').innerHTML=m.svg;
-    document.getElementById('ai-items').innerHTML=loc.items.map(function(it){
-      return '<div class="ai-item"><b>'+it[0]+'</b><span class="num">'+it[1]+'</span></div>';
+  function drawFoods(){
+    $('foods').innerHTML=F.map(function(f){
+      return '<button type="button" class="food" data-food="'+f.id+'"'+(f.id==='oj'?' id="sim-quick-add"':'')+' aria-pressed="'+!!f.on+'"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pl" cx="58" cy="58" r="55"/><g class="art">'+f.a+'</g></svg><i aria-hidden="true">'+(f.on?'–':'+')+'</i><b>'+L(f.n)+'</b>'+L(f.q)+'</button>';
     }).join('');
-    document.getElementById('ai-micros').innerHTML=loc.micros.map(function(it){
-      return '<span>'+it[0]+': <strong>'+it[1]+'</strong></span>';
-    }).join('');
-    document.querySelectorAll('.ai-preset').forEach(function(b){
-      b.setAttribute('aria-pressed',String(Number(b.dataset.aiMeal)===idx));
-    });
-    if(animate&&aiPlate){
-      aiPlate.classList.remove('scanning');
-      void aiPlate.offsetWidth;
-      aiPlate.classList.add('scanning');
-    }
   }
-  document.querySelector('.ai-presets').addEventListener('click',function(e){
-    var b=e.target.closest('.ai-preset');if(!b)return;
-    renderAI(Number(b.dataset.aiMeal),true);
+  function drawComb(){
+    var h='',r,c;
+    for(r=0;r<5;r++){h+='<div class="row">';for(c=0;c<5;c++)h+='<div class="hx"><span><s><u></u></s><em><u></u></em></span></div>';h+='</div>';}
+    $('comb').innerHTML=h;
+  }
+  function fmt(n){n=Math.round(n);return n<1000?String(n):String(n).replace(/(\d)(?=(\d{3})+$)/g,'$1'+(es()?'.':','));}
+  var shown=0,raf=0;
+  function count(to){
+    var a=shown,t0=0,el=$('sim-kcal');shown=to;
+    el.textContent=fmt(to)+' kcal';
+    if(!window.requestAnimationFrame||a===0)return;
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/320);el.textContent=fmt(a+(to-a)*(1-Math.pow(1-k,3)))+' kcal';if(k<1)raf=requestAnimationFrame(step);});
+  }
+  function calc(){
+    var v=[0,0,0,0],m=M.map(function(){return 0;}),full=[],i;
+    F.forEach(function(f){if(!f.on)return;for(i=0;i<4;i++)v[i]+=f.v[i];for(i=0;i<25;i++)m[i]+=f.m[i];});
+    count(v[0]);$('m-p').textContent=fmt(v[1])+' g';$('m-c').textContent=fmt(v[2])+' g';$('m-f').textContent=fmt(v[3])+' g';
+    all('.hx').forEach(function(h,n){
+      var p=m[n]/M[n][4]*100,r=Math.round(p);
+      var y=100-Math.min(100,p),e=h.querySelector('em'),u=h.querySelectorAll('u'),x=M[n][es()?0:1]+'<b class="num">'+(r>999?'+999':r)+'%</b>';
+      e.style.transform='translateY('+y+'%)';u[1].style.transform='translateY('+(-y)+'%)';u[0].innerHTML=u[1].innerHTML=x;
+      h.className='hx'+(p>=100?' full':'');
+      h.title=M[n][es()?2:3];
+      if(p>=100)full.push(M[n][es()?2:3]);
+    });
+    var on=F.filter(function(f){return f.on;}).length,t;
+    if(!on)t=L(['Toca un alimento y mira qué se llena.','Tap a food and watch what fills up.']);
+    else if(!full.length)t=L(['Todavía no llegas a ninguna meta del día. Prueba a añadir algo.','No daily goal reached yet. Try adding something.']);
+    else if(full.length===1)t=full[0]+L([': ya tienes la de todo el día.',': covered for the whole day.']);
+    else t=L(['Ya tienes cubiertos '+full.length+' de 25 para todo el día.','That covers '+full.length+' of 25 for the whole day.']);
+    $('msg').textContent=t;
+  }
+  $('foods').addEventListener('click',function(e){
+    var b=e.target;while(b&&b!==this&&!b.getAttribute('data-food'))b=b.parentNode;
+    if(!b||b===this)return;
+    F.forEach(function(f){if(f.id===b.getAttribute('data-food')){f.on=f.on?0:1;b.setAttribute('aria-pressed',String(!!f.on));b.querySelector('i').textContent=f.on?'–':'+';}});
+    calc();
   });
 
-  // OS Install guide switcher
-  var curOS=isIOS?'ios':(isAndroid?'android':'desktop');
-  var OS_COPY={
-    android:{
-      es:['Pulsa Instalar app gratis arriba o abajo.','Confirma en la ventana de Chrome o Brave.','Listo: aparecerá el icono de BioPeat en tu pantalla de inicio.'],
-      en:['Tap Install free app above or below.','Confirm in the Chrome or Brave prompt.','Done: the BioPeat icon appears right on your home screen.']
-    },
-    ios:{
-      es:['Abre esta página en Safari y toca el botón Compartir (cuadrado con flecha).','Desliza y toca Añadir a pantalla de inicio.','Pulsa Añadir: BioPeat se abrirá a pantalla completa como app nativa.'],
-      en:['Open this page in Safari and tap the Share button.','Scroll down and tap Add to Home Screen.','Tap Add: BioPeat launches full-screen like a native app.']
-    },
-    desktop:{
-      es:['Pulsa Instalar app gratis o el icono de instalación en la barra de Chrome o Edge.','BioPeat se abrirá en su propia ventana rápida sin pestañas.','También puedes usarla directamente en el navegador sin instalar nada.'],
-      en:['Click Install free app or the install icon in Chrome or Edge.','BioPeat opens in its own fast standalone window.','You can also launch it directly in your browser without installing.']
-    }
+  /* ---- Foto ---- */
+  var cam=$('cam'),camT=0;
+  function snap(){
+    clearTimeout(camT);cam.className='cam wait';void cam.offsetWidth;cam.className='cam wait snap';
+    camT=setTimeout(function(){cam.className='cam snap';},480);
+  }
+  $('shut').addEventListener('click',snap);
+
+  /* ---- Navegador ---- */
+  var ua=navigator.userAgent||'';
+  var iOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var droid=/Android/i.test(ua);
+  var inApp=/Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|Twitter|WhatsApp|Telegram|Line\/|MicroMessenger|GSA\//i.test(ua)||(droid&&/; wv\)/.test(ua))||(iOS&&!/Safari\//.test(ua));
+  var os=iOS?'ios':droid?'android':'desktop';
+  var I={
+    share:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#211304"/><path d="M19 23h-3v16h20V23h-3M26 31V12m0 0-6 6m6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    plus:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#211304"/><rect x="14" y="14" width="24" height="24" rx="6" fill="none" stroke="#fff" stroke-width="3"/><path d="M26 20v12m-6-6h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+    dots:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#211304"/><circle cx="26" cy="15" r="3.4" fill="#fff"/><circle cx="26" cy="26" r="3.4" fill="#fff"/><circle cx="26" cy="37" r="3.4" fill="#fff"/></svg>',
+    down:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#211304"/><path d="M26 13v18m0 0-7-7m7 7 7-7M15 39h22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    app:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#1b3fc4"/><path d="M16 27l7 7 14-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    link:'<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="15" fill="#211304"/><path d="M23 30l7-7M21 24l-4 4a6 6 0 0 0 8 8l4-4M31 28l4-4a6 6 0 0 0-8-8l-4 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
   };
-  function renderOS(){
-    var steps=OS_COPY[curOS][doc.lang==='es'?'es':'en'];
-    document.getElementById('os-steps').innerHTML=steps.map(function(s,i){
-      return '<li><b>'+(i+1)+'.</b><span>'+s+'</span></li>';
-    }).join('');
-    document.querySelectorAll('.os-tab').forEach(function(t){
-      t.setAttribute('aria-selected',String(t.dataset.os===curOS));
-    });
+  var S={
+    ios:[['share',['Toca Compartir. Si no lo ves, está dentro de los tres puntos (•••).','Tap Share. If you don’t see it, it’s inside the three dots (•••).']],['plus',['Elige «Añadir a pantalla de inicio».','Choose “Add to Home Screen”.']],['app',['Toca «Añadir». Ya la tienes.','Tap “Add”. Done.']]],
+    android:[['down',['Toca «Instalar gratis».','Tap “Install free”.']],['app',['Confirma. El icono aparece con tus otras apps.','Confirm. The icon shows up with your other apps.']]],
+    menu:[['dots',['Abre el menú del navegador.','Open your browser menu.']],['plus',['Elige «Instalar aplicación» o «Añadir a pantalla de inicio».','Choose “Install app” or “Add to Home screen”.']],['app',['Confirma. Ya la tienes.','Confirm. Done.']]],
+    desktop:[['down',['En Chrome o Edge, toca «Instalar gratis» y confirma.','In Chrome or Edge, click “Install free” and confirm.']],['app',['Se abre en su propia ventana. Para tenerla en el móvil, entra en esta web desde él.','It opens in its own window. For your phone, open this page there.']]],
+    droidApp:[['link',['Toca «Abrir en Chrome», aquí abajo.','Tap “Open in Chrome” below.']],['down',['Allí, toca «Instalar gratis».','There, tap “Install free”.']],['app',['Confirma. Ya la tienes.','Confirm. Done.']]],
+    iosApp:[['link',['Copia el enlace de esta página.','Copy the link to this page.']],['share',['Ábrelo en Safari y toca Compartir.','Open it in Safari and tap Share.']],['plus',['Elige «Añadir a pantalla de inicio».','Choose “Add to Home Screen”.']]]
+  };
+  function steps(k){return S[k].map(function(s){return '<li>'+I[s[0]]+'<span>'+L(s[1])+'</span></li>';}).join('');}
+  function drawOS(){
+    $('os-steps').innerHTML=steps(os);
+    all('.os button').forEach(function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-os')===os));});
   }
-  document.querySelector('.os-tabs').addEventListener('click',function(e){
-    var t=e.target.closest('.os-tab');if(!t)return;
-    curOS=t.dataset.os;renderOS();
-  });
+  all('.os button').forEach(function(b){b.addEventListener('click',function(){os=b.getAttribute('data-os');drawOS();});});
 
-  // PWA Install flow (1-tap native prompt or smart modal)
-  var deferredPrompt=null;
-  var dlg=document.getElementById('inst-dlg'),dlgBody=document.getElementById('dlg-body');
-  window.addEventListener('beforeinstallprompt',function(e){
-    e.preventDefault();
-    deferredPrompt=e;
-  });
-  function triggerInstall(){
-    if(deferredPrompt){
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(choice){
-        deferredPrompt=null;
-        if(choice&&choice.outcome==='accepted')location.href='./?empezar=1';
-      }).catch(function(){location.href='./?empezar=1';});
+  function url(){return location.href.split('#')[0];}
+  function intent(){return 'intent://'+url().replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url())+';end';}
+  function copy(done){
+    function old(){var t=D.createElement('textarea'),k=false;t.value=url();t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;opacity:0';D.body.appendChild(t);t.select();try{t.setSelectionRange(0,9999);k=D.execCommand('copy');}catch(e){}D.body.removeChild(t);done(k);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url()).then(function(){done(true);},old);else old();
+  }
+  var sheet=$('sheet'),back=null;
+  function open(title,key,acts){
+    back=D.activeElement;$('sh-t').textContent=title;$('sh-steps').innerHTML=steps(key);$('sh-act').innerHTML=acts;
+    sheet.hidden=false;D.body.style.overflow='hidden';$('sh-x').focus();
+    var c=$('sh-copy');
+    if(c)c.addEventListener('click',function(){copy(function(k){c.textContent=k?L(['Enlace copiado. Ahora abre Safari','Link copied. Now open Safari']):url();});});
+  }
+  function close(){sheet.hidden=true;D.body.style.overflow='';if(back&&back.focus)back.focus();}
+  $('sh-x').addEventListener('click',close);
+  sheet.addEventListener('click',function(e){if(e.target===sheet)close();});
+  D.addEventListener('keydown',function(e){if(sheet.hidden)return;if(e.key==='Escape')close();
+    if(e.key==='Tab'){var f=sheet.querySelectorAll('button,a[href]'),a=f[0],z=f[f.length-1];if(e.shiftKey&&D.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&D.activeElement===z){e.preventDefault();a.focus();}}});
+  var use=function(c){return '<a class="'+c+'" href="'+APP+'">'+L(['Usarla sin instalar','Use it without installing'])+'</a>';};
+
+  var prompt=null,done=false;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();prompt=e;});
+  window.addEventListener('appinstalled',function(){done=true;prompt=null;close();label();});
+  function label(){if(done)all('[data-install]').forEach(function(b){b.innerHTML=L(['Abrir BioPeat','Open BioPeat']);});}
+  function install(){
+    if(done){location.href=APP;return;}
+    if(prompt){
+      var p=prompt;prompt=null;p.prompt();
+      if(p.userChoice)p.userChoice.then(function(c){if(c&&c.outcome==='accepted'){done=true;label();}},function(){});
       return;
     }
-    var isEs=doc.lang==='es';
-    var steps=OS_COPY[curOS][isEs?'es':'en'];
-    var intro=isIOS
-      ?(isEs?'En iPhone la instalación se hace desde el menú Compartir de Safari:':'On iPhone, install from Safari Share menu:')
-      :(isEs?'Puedes instalarla desde el menú de tu navegador o abrirla ahora mismo:':'You can install from your browser menu or open it right now:');
-    dlgBody.innerHTML='<p style="margin:0">'+intro+'</p><ol>'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>';
-    if(dlg&&dlg.showModal)dlg.showModal();
-    else location.href='./?empezar=1';
+    if(inApp&&droid){
+      open(L(['Se instala desde Chrome','Install it from Chrome']),'droidApp','<a class="cta" href="'+intent().replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+L(['Abrir en Chrome','Open in Chrome'])+'</a>'+use('cta2'));
+      return;
+    }
+    if(inApp&&iOS){
+      open(L(['Se instala desde Safari','Install it from Safari']),'iosApp','<button type="button" class="cta" id="sh-copy">'+L(['Copiar enlace','Copy link'])+'</button>'+use('cta2'));
+      return;
+    }
+    open(iOS?L(['Tres toques y es tuya','Three taps and it’s yours']):L(['Instálala desde el menú','Install it from the menu']),iOS?'ios':'menu',use('cta2'));
   }
-  ['install','install-bottom','mob-install'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.addEventListener('click',triggerInstall);
-  });
-  document.getElementById('dlg-close').addEventListener('click',function(){dlg.close();});
-  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+  all('[data-install]').forEach(function(b){b.addEventListener('click',install);});
 
-  // Register Service Worker so opening the app is instant
-  if('serviceWorker' in navigator&&location.protocol!=='file:'){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
+  if(inApp){$('inapp-bar').hidden=false;$('inapp-go').addEventListener('click',install);}
+
+  /* ---- Barra fija: aparece cuando el botón principal sale de pantalla ---- */
+  var dock=$('mob-bar'),heroBtn=$('install'),lowBtn=$('install-bottom');
+  if('IntersectionObserver' in window){
+    var vis={a:true,b:false},upd=function(){dock.className='dock'+(!vis.a&&!vis.b?' on':'');};
+    new IntersectionObserver(function(e){vis.a=e[e.length-1].isIntersecting;upd();}).observe(heroBtn);
+    new IntersectionObserver(function(e){vis.b=e[e.length-1].isIntersecting;upd();}).observe(lowBtn);
+    var seen=new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){seen.disconnect();snap();}},{threshold:.55});
+    if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))seen.observe(cam);
   }
 
-  syncControls();
-  renderSim();
+  /* ---- Idioma ---- */
+  function paint(){
+    D.title=L(['BioPeat · Mira qué te da lo que comes','BioPeat · See what your food gives you']);
+    $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));
+    $('inapp-txt').textContent=iOS?L(['Para instalarla, ábrela en Safari.','To install it, open it in Safari.']):L(['Para instalarla, ábrela en Chrome.','To install it, open it in Chrome.']);
+    var alt={today:['Pantalla Hoy con calorías y macros','Today screen with calories and macros'],falta:['Lista de vitaminas y minerales que faltan','List of missing vitamins and minerals'],eq:['Equilibrio de calcio y fósforo y límite de PUFA','Calcium to phosphorus balance and PUFA limit']};
+    all('[data-shot]').forEach(function(i){var k=i.getAttribute('data-shot');i.src='assets/web/'+k+'-'+(es()?'es':'en')+'.webp?v=95';i.alt=L(alt[k]);});
+    [['#shut','Hacer la foto de ejemplo','Take the sample photo'],['#rail','Pantallas de la app','App screens'],['.os','Sistema','System'],['#sh-x','Cerrar','Close'],['#cam svg[role="img"]','Plato con ternera, patata, zanahoria y mantequilla','Plate with beef, potato, carrot and butter']].forEach(function(a){var n=D.querySelector(a[0]);if(n)n.setAttribute('aria-label',L([a[1],a[2]]));});
+    drawFoods();calc();drawOS();label();
+  }
+  $('lang-btn').addEventListener('click',function(){H.lang=es()?'en':'es';try{localStorage.setItem('bp_lang',H.lang);}catch(e){}paint();});
+  drawComb();paint();
+
+  if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});
 })();
 </script>
 </body>

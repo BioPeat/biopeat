@@ -33,7 +33,10 @@ ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png
            'cloudflare/schema.sql', 'cloudflare/config.json', 'cloudflare/worker.js',
            'inicio.html', 'privacy.html', 'terms.html', 'tiktok-studio.html',
            'tiktokyW0KYnBXq0JNMcgjYiC3ABTl98vuT74G.txt',
-           'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/i18n-en.js'}
+           'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/i18n-en.js',
+           'assets/web/BagelFatOne.woff2', 'assets/web/Figtree.woff2',
+           'assets/web/today-es.webp', 'assets/web/today-en.webp', 'assets/web/eq-es.webp', 'assets/web/eq-en.webp',
+           'assets/web/falta-es.webp', 'assets/web/falta-en.webp'}
 
 def static_checks():
     print('1. Comprobaciones del código')
