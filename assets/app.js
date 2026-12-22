@@ -376,7 +376,7 @@ function syncHead(){
   if(view==='today'&&date!==today)name=date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
   if(s.day){
     const act=view==='today'?activityName(dayGoal().activity??weekday(date)):'';
-    sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'long'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
+    sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
   }else if(view==='settings')sub='<span>'+esc(activeProfileName())+'</span>';
   $('screen-title').textContent=name;
   $('screen-sub').innerHTML=sub;
@@ -618,10 +618,7 @@ function renderToday(){
     b.setAttribute('aria-label',names[key]+': '+fmt(val)+' de '+fmt(g[key])+' g');
   }
   const cal=Object.keys(names).reduce((s,k)=>s+t.all[k]*fac[k],0),share=k=>cal?t.all[k]*fac[k]/cal*100:0;
-  let off=0;
-  $('macro-donut').innerHTML='<circle cx="21" cy="21" r="15.9"/>'+Object.keys(names).map(k=>{const n=share(k),o=off;off+=n;
-    return n?'<circle cx="21" cy="21" r="15.9" pathLength="100" stroke-dasharray="'+Math.max(.5,n-1)+' 100" stroke-dashoffset="'+-o+'" data-macro="'+k+'" style="stroke:var(--m-'+k+')"/>':'';}).join('');
-  $('mix-legend').innerHTML=Object.keys(names).map(k=>'<span><i style="background:var(--m-'+k+')"></i>'+names[k]+'<b>'+fmt(share(k))+' %</b></span>').join('');
+  $('energy-fill').innerHTML=Object.keys(names).map(k=>'<b style="flex:'+share(k)+';background:var(--m-'+k+')"></b>').join('');
   renderRatios();
   renderCoach();
   renderBio();
@@ -661,7 +658,10 @@ function coachIdeas(t,g,ref,meal){
   const first=scored.find(c=>c.dom===order[0])||scored[0];
   const second=scored.find(c=>c!==first&&c.dom!==first?.dom)||scored.find(c=>c!==first);
   const third=scored.find(c=>c!==first&&c!==second&&c.dom!==second?.dom)||scored.find(c=>c!==first&&c!==second);
-  return [first,second,third].filter(Boolean);
+  const top=[first,second,third].filter(Boolean);
+  if(capNow==null||capNow>=ref.cap)return top;
+  const fix=coachCandidates().filter(c=>(c.n.ca||0)>=100&&c.n.ca>(c.n.phos||0)*1.05).sort((a,b)=>b.n.ca-a.n.ca)[0];
+  return fix?[{...fix,fix:'Calcio +'+fmt(fix.n.ca)+' mg'},...top.filter(c=>c.key!==fix.key)].slice(0,3):top;
 }
 function renderCoach(){
   const box=$('day-coach'),t=totals(),d=day(),g=dayGoal(),cnt=k=>k==='f'?t.all.fc:t.all[k],pct=k=>g[k]>0?cnt(k)/g[k]*100:0;
@@ -675,7 +675,7 @@ function renderCoach(){
     +(ideas.length?'<button type="button" class="cb-b" id="coach-ideas-toggle" aria-expanded="'+coachOpen+'">Ideas</button>':'')
     +'<button type="button" class="cb-b" id="coach-ai-btn"'+(coachAI.busy?' disabled':'')+'>'+(coachAI.busy?'Pensando…':'✦ IA')+'</button></div>';
   if(coachOpen&&ideas.length)html+='<div class="ci">'+ideas.map(c=>'<button type="button" class="ci-row" data-coach-add="'+esc(c.key)+'" aria-label="Añadir '+esc(c.label)+'">'
-    +'<b>'+esc(c.label.replace(/^(\d+ \S+) (de .+) \(\1\)$/,'$1 $2'))+'</b><small>+'+fmt(c.n.c||0)+' C · +'+fmt(c.n.p||0)+' P · +'+fmt(c.n.f||0)+' G · '+fmt(c.n.kcal||0)+' kcal</small><span aria-hidden="true">+</span></button>').join('')+'</div>';
+    +'<b>'+esc(c.label.replace(/^(\d+ \S+) (de .+) \(\1\)$/,'$1 $2'))+'</b><small>'+(c.fix?'<em>'+c.fix+'</em>':'')+[['c','C'],['p','P'],['f','G']].map(([k,l])=>fmt(c.n[k]||0)==='0'?'':'<i style="color:var(--m-'+k+')">'+fmt(c.n[k])+' '+l+'</i>').join('')+'<i>'+fmt(c.n.kcal||0)+' kcal</i></small><span aria-hidden="true">+</span></button>').join('')+'</div>';
   if(coachAI.date===date&&coachAI.text)html+='<div class="coach-ai-out"><button type="button" class="coach-ai-close" id="coach-ai-close" aria-label="Cerrar sugerencia">×</button><span class="coach-ai-txt">'+esc(coachAI.text)+'</span></div>';
   box.innerHTML=html;
 }
