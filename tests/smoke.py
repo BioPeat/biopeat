@@ -361,18 +361,19 @@ async def browser_checks(part):
             check_errs('v43')
             print('6c. v49-v50: grasa saturada, zonas ideales, ¿Qué me falta?, depósitos')
             await ev("goDate('" + DAY + "')")
-            r = await ev("(()=>{const t=totals();return {f:t.all.f,sat:t.all.satFat,fc:t.all.fc,w:SAT_W,ring:$('macro-progress-grid').innerText}})()")
+            r = await ev("(()=>{const t=totals();return {f:t.all.f,sat:t.all.satFat,fc:t.all.fc,w:SAT_W,ring:(nutrientDetailStandard('f'),$('modal-body').textContent)}})()")
             ok('La grasa saturada cuenta menos: %.1f g en total → %.1f g para la meta' % (r['f'], r['fc'])) if r['sat'] > 0 and abs(r['fc'] - (r['f'] - (1 - r['w']) * r['sat'])) < 0.01 and r['fc'] < r['f'] else fail('Grasa que cuenta incorrecta: ' + str(r))
-            ok('El anillo de grasa avisa del total') if 'en total' in r['ring'] else fail('El anillo de grasa no explica el total: ' + r['ring'][:120])
+            await ev("$('modal').close()")
+            ok('El detalle de la grasa explica el total') if 'en total' in r['ring'] else fail('El detalle de la grasa no explica el total: ' + r['ring'][:120])
             z = await ev("(()=>({se:[optState('se',57,150),optState('se',150,150),optState('se',250,150)],phos:optState('phos',1500,1200),fe:[optState('fe',10,14),optState('fe',20,14)],ca:[optState('ca',1000,2000),optState('ca',2100,2000)],i:optInfo('i',150),a:optInfo('vitA',3000)}))()")
             ok('Zonas ideales: selenio, hierro, calcio y fósforo se valoran bien') if z['se'] == ['low', 'ok', 'high'] and z['phos'] == 'ref' and z['fe'] == ['ok', 'high'] and z['ca'] == ['low', 'ok'] and z['i']['lo'] == 150 and z['i']['hi'] == 225 and z['a']['hi'] == 3800 else fail('Zonas ideales incorrectas: ' + str(z))
             await ev("go('micros')")
-            c = await ev("(()=>{const q=k=>document.querySelector('#micros-grid [data-micro=\"'+k+'\"]');return {se:!!q('se')?.querySelector('.mc-zone'),seTxt:q('se')?.innerText||'',phosCls:q('phos')?.className||'',phosTxt:q('phos')?.innerText||'',n:document.querySelectorAll('#micros-grid .mc-opt').length}})()")
-            ok('Cada tarjeta enseña su zona ideal y su fuente') if c['se'] and 'Zona 100-200' in c['seTxt'] and c['n'] > 15 else fail('Tarjetas sin zona ideal: ' + str(c))
+            c = await ev("(()=>{const q=k=>document.querySelector('#micros-grid [data-micro=\"'+k+'\"]');return {se:!!q('se')?.querySelector('.mc-zone'),seTxt:q('se')?.getAttribute('aria-label')||'',phosCls:q('phos')?.className||'',phosTxt:q('phos')?.getAttribute('aria-label')||'',n:document.querySelectorAll('#micros-grid .mi[aria-label]').length}})()")
+            ok('Cada ficha dibuja su zona ideal y la dice al lector de pantalla') if c['se'] and 'Zona 100-200' in c['seTxt'] and c['n'] > 15 else fail('Tarjetas sin zona ideal: ' + str(c))
             ok('El fósforo es solo referencia (sin verde ni rojo)') if 'ok' not in c['phosCls'].split() and 'bad' not in c['phosCls'].split() and 'referencia' in c['phosTxt'] else fail('El fósforo se valora como meta: ' + str(c))
             await ev("renderWeekly()")
             g = await ev("(()=>{const b=$('week-gaps');return {chips:b.querySelectorAll('.gap-chip').length,rows:b.querySelectorAll('.gap-card').length,phos:!!b.querySelector('[data-gap-toggle=phos]'),na:!!b.querySelector('[data-gap-toggle=na]'),open:b.querySelectorAll('.gap-body').length,cls:[...new Set([...document.querySelectorAll('#week-micros .week-micro-card')].map(x=>x.className.replace('week-micro-card','').trim()))],ratios:$('week-ratios').innerText}})()")
-            ok('¿Qué me falta? se dibuja con 4 filtros y una fila abierta') if g['chips'] == 4 and (g['rows'] > 0 or 'Vas bien' in await ev("$('week-gaps').innerText")) and g['open'] <= 1 else fail('¿Qué me falta? mal dibujado: ' + str(g))
+            ok('¿Qué me falta? se dibuja con 4 filtros y como mucho una fila abierta') if g['chips'] == 4 and g['rows'] > 0 and g['open'] <= 1 else fail('¿Qué me falta? mal dibujado: ' + str(g))
             ok('Fósforo y sodio nunca salen como «te falta»') if not g['phos'] and not g['na'] else fail('Fósforo o sodio aparecen en «te faltan»')
             ok('Las tarjetas de la semana usan colores de la zona (sin clases inventadas)') if all(c in ('met', 'below', 'above', '') for c in g['cls']) else fail('Clases raras en las tarjetas de la semana: ' + str(g['cls']))
             ok('Calcio : fósforo de la semana usa tu referencia real (no «1,10»)') if '1,10' not in g['ratios'] else fail('Sigue saliendo la referencia 1,10')
@@ -432,13 +433,13 @@ async def browser_checks(part):
             print('6g. v58: referencias oficiales, chat del menú, catálogo de suplementos')
             await ev("go('micros')")
             await ev("$('micro-mode').value='eu';$('micro-mode').onchange()")
-            r = await ev("(()=>{go('micros');const c=document.querySelector('#micros-grid [data-micro=\"vitC\"]');return {t:c?c.innerText:'',note:$('micro-mode-note').textContent}})()")
-            ok('Nutrientes comparables con la referencia de la UE') if 'UE (EFSA)' in r['t'] and 'Meta 110' in r['t'] and 'UE' in r['note'] else fail('Modo UE: ' + str(r)[:300])
+            r = await ev("(()=>{go('micros');const c=document.querySelector('#micros-grid [data-micro=\"vitC\"]');return {t:c?c.getAttribute('aria-label'):''}})()")
+            ok('Nutrientes comparables con la referencia de la UE') if '110' in r['t'] and 'UE' in r['t'] else fail('Modo UE: ' + str(r)[:300])
             await ev("$('micro-mode').value='us';$('micro-mode').onchange()")
-            r = await ev("document.querySelector('#micros-grid [data-micro=\"vitC\"]').innerText")
-            ok('… y con la de EE. UU.') if 'EE. UU.' in r and 'Meta 90' in r else fail('Modo EE. UU.: ' + r[:200])
+            r = await ev("document.querySelector('#micros-grid [data-micro=\"vitC\"]').getAttribute('aria-label')")
+            ok('… y con la de EE. UU.') if 'EE. UU.' in r and '90' in r else fail('Modo EE. UU.: ' + r[:200])
             await ev("$('micro-mode').value='personal';$('micro-mode').onchange()")
-            ok('Al volver a «mis metas» se usan tus metas') if 'Tu meta' in await ev("document.querySelector('#micros-grid [data-micro=\"k\"]').innerText") else fail('No vuelve a las metas personales')
+            ok('Al volver a «mis metas» se usan tus metas') if 'Tu meta' in await ev("document.querySelector('#micros-grid [data-micro=\"k\"]').getAttribute('aria-label')") else fail('No vuelve a las metas personales')
             await ev("toggleLeftDrawer(true)")
             r = await ev("(()=>{const i=$('bp-chat-input'),rc=i.getBoundingClientRect();return {vis:rc.height>0&&rc.bottom<=innerHeight+1,inAcc:!!i.closest('details')}})()")
             ok('El chat de IA se ve nada más abrir el menú') if r['vis'] and not r['inAcc'] else fail('El chat del menú no se ve al abrirlo: ' + str(r))
@@ -464,7 +465,7 @@ async def browser_checks(part):
             await ev("$('smart-input').value='200 ml de leche';$('smart-add').click()"); await pg.wait_for_timeout(300)
             ok('En inglés se sigue guardando el momento en español (los datos no cambian)') if await ev("day().entries.length") == n0 + 1 and await ev("day().entries.at(-1).meal") in ('Comida','Desayuno','Merienda','Cena','Media mañana') else fail('En inglés el momento de la comida se guarda traducido')
             SP = r"""(()=>{let a=0,b=0;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,textarea,[hidden]')||p.offsetParent===null)continue;const t=n.nodeValue.trim();if(!/[a-z]{3}/i.test(t))continue;a++;if(/\b(los|las|tus|para|qué|días|semana|añadir|hoy|está|aquí)\b/i.test(t))b++;}return [a,b];})()"""
-            await ev("document.querySelectorAll('details').forEach(d=>d.open=true);renderWeekly();renderGym()"); await pg.wait_for_timeout(300)
+            await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false);renderWeekly();renderGym()"); await pg.wait_for_timeout(300)
             tot = sp = 0
             for v in ['today', 'add', 'log', 'micros', 'supplements', 'week', 'exercise', 'settings']:
                 await ev(f"go('{v}')"); await pg.wait_for_timeout(120)
@@ -483,8 +484,8 @@ async def browser_checks(part):
             print('6i. v68: zona aceptable, meta visible, gimnasio por semanas y días, primera vez')
             r = await ev("(()=>{const i={key:'ca',v:1.01,ok:false,zone:[1.2,2]},j={key:'ca',v:.6,ok:false,zone:[1.2,2]},k={key:'pufa',v:4.6,ok:false,zone:[0,4]};return [ratioTone(i),ratioTone(j),ratioTone(k),ratioZones(i).goal];})()")
             ok('Calcio : fósforo 1,01 con meta 1,2 sale como «aceptable»') if r[0] == 'near' and r[1] == 'warn' and r[2] == 'near' and '1,2' in r[3] else fail('Zona aceptable: ' + str(r))
-            r = await ev("(()=>{go('today');return [...document.querySelectorAll('#ratio-summary .rg-meta b')].map(b=>b.textContent)})()")
-            ok('Cada equilibrio enseña su meta en la tarjeta') if len(r) == 5 and all(x for x in r) else fail('Metas en las tarjetas: ' + str(r))
+            r = await ev("(()=>{go('today');return [...document.querySelectorAll('#ratio-summary .eq .rb-zone')].map(b=>b.outerHTML)})()")
+            ok('Cada equilibrio dibuja su zona buena') if len(r) == 5 and all(x for x in r) else fail('Metas en las tarjetas: ' + str(r))
             await ev("go('exercise')"); await pg.wait_for_timeout(300)
             r = await ev("({w:document.querySelectorAll('#gp-weekly .gp-vb').length,c:document.querySelectorAll('#gp-heat .gp-heat>div').length,on:document.querySelectorAll('#gp-heat .gp-heat button').length,ch:document.querySelectorAll('#gp-weekly [data-gp-wmus]').length})")
             ok(f"Gimnasio: {r['w']} semanas apiladas por músculo y mapa de {r['c']} semanas") if r['w'] == 12 and r['c'] == 26 and r['on'] > 0 and r['ch'] > 1 else fail('Gimnasio: ' + str(r))
@@ -526,9 +527,21 @@ async def browser_checks(part):
                 await ev("(()=>{const b=document.querySelector('#bp-tour [data-tour]:last-child');if(b)b.click();})()")
             ok('La guía se recorre hasta el final y se cierra') if not await ev("$('modal').open") else fail('La guía no se cierra al terminar')
             await ev("$('nav-more').click()")
-            nt = await ev("document.querySelectorAll('#modal [data-hub]').length")
-            ok(f'«Más» muestra {nt} accesos sin repetir el menú') if nt == 7 and await ev("!!document.querySelector('[data-hub=\"@menu\"]')&&!document.querySelector('[data-hub=\"@chat\"]')") else fail(f'El centro «Más» no tiene los accesos esperados ({nt})')
-            await ev("$('modal').close()"); await ev("openFeedback()")
+            hub = await ev("[...document.querySelectorAll('#nav-tray [data-hub]')].map(b=>b.dataset.hub)")
+            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view]')].map(b=>b.dataset.view)"))
+            ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods', '@cal'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
+            await ev("document.querySelector('#nav-tray [data-hub=micros]').click()"); await pg.wait_for_timeout(100)
+            ok('Un acceso de «Más» abre su sección y cierra la bandeja') if await ev("view==='micros'&&$('nav-tray').hidden") else fail('La bandeja «Más» no abre la sección o no se cierra')
+            sw = "([dx,dy])=>{const m=document.querySelector('main'),s=[...m.children].find(x=>x.offsetParent)||m,x0=200,y0=400,t=(k,x,y)=>{const o=new Touch({identifier:1,target:s,clientX:x,clientY:y});s.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[o],changedTouches:[o]}));};t('touchstart',x0,y0);for(let i=1;i<=6;i++)t('touchmove',x0+dx*i/6,y0+dy*i/6);t('touchend',x0+dx,y0+dy);return view;}"
+            await ev("go('today')")
+            r = [await pg.evaluate(sw, [-160, 5]), await pg.evaluate(sw, [160, 5]), await pg.evaluate(sw, [-30, 200])]
+            order = await ev('SWIPE')
+            await ev("go(SWIPE[0])"); seen = [await ev('view')]
+            for _ in order[1:]: seen.append(await pg.evaluate(sw, [-160, 0]))
+            ok('Deslizar a los lados cambia de sección; hacia abajo, no') if r[0] == order[1] and r[1] == 'today' and r[2] == 'today' and seen == order else fail('Deslizar entre secciones: ' + str([r, seen, order]))
+            tabs = await ev("[...document.querySelectorAll('[data-tab]')].map(b=>{const [v,p]=b.dataset.tab.split(':');b.click();return b.dataset.tab+'='+[...document.querySelectorAll('[data-panel]')].filter(x=>x.dataset.panel.startsWith(v+':')&&!x.hidden).every(x=>x.dataset.panel.split(':')[1].split(' ').includes(p));})")
+            ok(f'Pestañas de Semana y Gimnasio ({len(tabs)})') if len(tabs) == 6 and all(x.endswith('true') for x in tabs) else fail('Pestañas: ' + str(tabs))
+            await ev("openFeedback()")
             f = await ev("(()=>{$('fb-title').value='Recetas';$('fb-text').value='Poder guardar recetas con varios ingredientes';const x=feedbackText();return x.title+'|'+x.body.slice(0,40)})()")
             ok('El formulario de sugerencias prepara el texto') if f.startswith('[BioPeat]') and 'Recetas' in f else fail('Sugerencias: ' + f)
             await ev("$('modal').close()")
@@ -653,7 +666,7 @@ async def browser_checks(part):
             bad = 0
             for vname in part.split('-')[1].split('+'):
                 await ev(f"go('{vname}')"); await pg.wait_for_timeout(120)
-                await ev("document.querySelectorAll('details').forEach(d=>d.open=true)")
+                await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false)")
                 vn = await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||b.offsetParent===null)return;b.dataset.t=i++;});return i;}""")
                 for i in range(vn):
                     info = await ev(f"(()=>{{const b=document.querySelector('[data-t=\"{i}\"]');return b?(b.id||'')+' '+b.textContent.trim().slice(0,30):null}})()")
@@ -668,7 +681,7 @@ async def browser_checks(part):
                     except Exception as ex:
                         bad += 1; fail(f'Botón «{info}»: {str(ex)[:120]}')
                     if not await ev("typeof $==='function'"):
-                        bad += 1; fail(f'Botón «{info}» saca de la app (historial): {pg.url}'); await go_url(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await ev(f"go('{vname}')"); await ev("document.querySelectorAll('details').forEach(d=>d.open=true)"); await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||b.offsetParent===null)return;b.dataset.t=i++;});return i;}""")
+                        bad += 1; fail(f'Botón «{info}» saca de la app (historial): {pg.url}'); await go_url(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await ev(f"go('{vname}')"); await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false)"); await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||b.offsetParent===null)return;b.dataset.t=i++;});return i;}""")
                     if errs:
                         bad += 1; fail(f'Botón «{info}» provoca error: {errs[0][:200]}'); errs.clear()
                 n += vn
@@ -850,7 +863,7 @@ async def browser_checks(part):
                 await p2.route('**/assets/extra.js*', extra)
                 await p2.goto(url, wait_until='commit')
                 return c2, p2, e2, gate
-            for nm, pf in [('oscuro', {}), ('claro y resumen', {'bp_theme': 'light', 'biopeat_density19': 'compact'}), ('inglés', {'bp_lang': 'en'})]:
+            for nm, pf in [('oscuro', {}), ('claro y resumen antiguo', {'bp_theme': 'light', 'biopeat_density19': 'compact'}), ('inglés', {'bp_lang': 'en'})]:
                 c2, p2, e2, gate = await boot(now, pf, 'lento')
                 await p2.wait_for_function("()=>document.body?.dataset.painted==='true'", timeout=8000)
                 r = await p2.evaluate("({kcal:document.getElementById('energy-current').textContent,rat:document.querySelectorAll('#ratio-summary [data-ratio-key]').length,comidas:document.querySelectorAll('#bp-meals [data-meal-card]').length,listo:document.body.dataset.ready||''})")
