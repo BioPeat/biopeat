@@ -508,7 +508,7 @@ function renderSupps(){
   for(const p of skipped)(groups[suppSlot(p.slot)]||=[]).push({p,on:false});
   const chip=x=>x.on?'<button type="button" class="sc" data-supp-skip="'+esc(x.e.id)+'" aria-label="'+esc(x.e.name)+': cuenta hoy. Tocar si no la has tomado"><i>✓</i><b>'+short(x.e.name)+'</b><small>'
       +(x.e.dose!=null?fmt(x.e.dose,3)+' '+esc(x.e.doseUnit):'')+'</small></button>'
-    :'<button type="button" class="sc off" data-supp-back="'+esc(x.p.id)+'" aria-label="'+esc(x.p.name)+': no tomada hoy. Tocar para recuperarla"><i></i><b>'+short(x.p.name)+'</b></button>';
+    :'<button type="button" class="sc off" data-supp-back="'+esc(x.p.id)+'" aria-label="'+esc(x.p.name)+': no tomada hoy. Tocar para recuperarla"><i></i><b>'+short(x.p.name)+'</b><small>'+fmt(x.p.dose,3)+' '+esc(x.p.unit)+'</small></button>';
   $('day-supps').innerHTML=[...SUPP_SLOTS,'Otros'].filter(s=>groups[s]).map(s=>'<div class="supp-slot"><h3>'+s+'</h3>'+groups[s].map(chip).join('')+'</div>').join('')||'<p class="empty">No hay tomas para este día.</p>';
   $('supp-count').textContent=entries.length+'/'+(entries.length+skipped.length);
   const t=totals(),goal=m=>day().microTargets17?.[m.k]??state.targets[m.k],own1=m=>m.k==='b1'&&bu,amt=m=>own1(m)?benfotiamineTotals().total:t.supp[m.k];
@@ -1781,7 +1781,7 @@ function renderCloudStatus(){
   if(del)del.disabled=!hasKey;
   if(!sup){pill.className='bp-cloud-pill off';pill.textContent='No disponible aquí';txt.textContent='Abre la app desde su web oficial (https://) para activar la copia en la nube.';return;}
   if(!on){pill.className='bp-cloud-pill off';pill.textContent='Solo en este dispositivo';txt.textContent='La copia en la nube está apagada. Tus datos siguen guardados aquí.';return;}
-  if(cloudState.busy){pill.className='bp-cloud-pill';pill.textContent='Guardando en la nube…';txt.textContent='Guardando una copia privada de tus datos…';}
+  if(cloudState.busy){pill.className='bp-cloud-pill';pill.textContent='Guardando en la nube…';txt.textContent='';}
   else if(cloudState.err){
     const big=String(cloudState.err).startsWith('Copia demasiado');
     pill.className='bp-cloud-pill warn';
@@ -3113,7 +3113,7 @@ async function requestAI(prompt,img,signal,modelOverride='',onStep=null,opts={})
 $('cancel-ai').onclick=()=>aiController?.abort();
 const AI_PREF='biopeat_ai24';
 function aiConnected(){const m=$('ai-mode').value;return m==='proxy'?!!$('proxy-url').value.trim():!!$('gemini-key').value.trim()&&(m!=='compat'||!!$('ai-base').value.trim());}
-function syncAI(){const ok=aiConnected();$('ai-pill').textContent=ok?($('ai-pill').dataset.tested==='1'?'Conectada ✓':'Clave lista'):'Sin conectar';$('ai-pill').classList.toggle('on',ok);const hint=$('photo-ai-hint');if(hint)hint.hidden=$('photo-connect').hidden=ok;$('analyze-photo').hidden=!ok;}
+function syncAI(){const ok=aiConnected();$('ai-pill').textContent=ok?($('ai-pill').dataset.tested==='1'?'Conectada ✓':'Clave lista'):'Sin conectar';$('ai-pill').classList.toggle('on',ok);const hint=$('photo-ai-hint');if(hint)hint.hidden=$('photo-connect').hidden=ok;$('analyze-photo').hidden=!ok;$('photo-panel').classList.toggle('no-ai',!ok);}
 let aiPrefsReady=false;
 function saveAIPrefs(){if(!aiPrefsReady)return;try{if($('ai-remember').checked)localStorage.setItem(AI_PREF,JSON.stringify({key:$('gemini-key').value.trim(),model:$('gemini-model').value.trim(),mode:$('ai-mode').value,proxy:$('proxy-url').value.trim(),base:$('ai-base').value.trim(),speed:$('ai-speed')?.value||'balanced'}));else localStorage.removeItem(AI_PREF);}catch(e){}}
 function loadAIPrefs(){try{const p=JSON.parse(localStorage.getItem(AI_PREF)||'null');aiPrefsReady=true;if(!p)return;if(p.mode&&$('ai-mode').querySelector('option[value="'+p.mode+'"]'))$('ai-mode').value=p.mode;if(p.key)$('gemini-key').value=p.key;const isDir=$('ai-mode').value==='direct',upgraded=isDir&&typeof p.model==='string'&&OLD_GEMINI_RE.test(p.model.trim());if(p.model!=null)$('gemini-model').value=upgraded?AI_PROVIDERS.direct.model:p.model;if(p.proxy)$('proxy-url').value=p.proxy;if(p.base)$('ai-base').value=p.base;if(p.speed&&$('ai-speed')?.querySelector('option[value="'+p.speed+'"]'))$('ai-speed').value=p.speed;$('ai-remember').checked=true;if(upgraded)saveAIPrefs();}catch(e){aiPrefsReady=true;}}
@@ -4746,7 +4746,7 @@ function ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
 const TOUR=[
  ['today','','Así funciona BioPeat','','flow'],
  ['add','#meal-composer','Apunta lo que comes','Toca + y escríbelo como lo dirías. También vale una foto o un código de barras.',''],
- ['today','.energy-card','Mira cómo vas','La barra se llena con lo que comes. En toda la app:','tones'],
+ ['micros','#mg-dy .mis-dy','El color te dice cómo vas','Cada barra se llena con lo que comes.','tones'],
  ['micros','#micros-top','Vitaminas y minerales','','groups'],
  ['today','.nav-glass','Desliza para moverte','Pasa el dedo hacia los lados y cambias de pantalla. En «Más» está todo lo demás.','swipe']
 ];
@@ -4784,6 +4784,7 @@ function showTour(i=0){
   box.focus({preventScroll:true});
 }
 $('modal').addEventListener('close',()=>$('modal').classList.remove('tour'));
+onClick(e=>{if(e.target.closest('[data-gym-import]')){$('gym-import-acc').open=true;reveal($('gym-import-acc'));}});
 onClick(e=>{const t=e.target.closest('[data-tour]');if(!t||!$('bp-tour')||!$('modal').open)return;if(t.dataset.tour==='end'){prefs.set('bp_tour56','1');$('modal').close();go('today');return;}showTour(t.dataset.tour);});
 /* Las secciones que no están en la barra, arriba del menú lateral (que se abre con «Más», con el logo o deslizando). */
 const HUB=[['@foods','jar','Despensa'],['@tour','book','Guía'],['@backup','disk','Copia'],['settings','gear','Ajustes']];

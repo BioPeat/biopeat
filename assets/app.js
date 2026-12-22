@@ -900,10 +900,10 @@ function drawMeals(){
   $('bp-meals').innerHTML=groups.map(g=>{
     const rows=a.filter(e=>e.meal===g),yr=rows.length?[]:y.filter(e=>e.meal===g),q=esc(g);
     if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'"><b>'+q+'</b><small class="add">+ Añadir</small></button>'
-      +(yr.length?'<button class="yesterday" type="button" data-yesterday="'+q+'">Igual que ayer · '+fmt(totals(yr).all.kcal)+' kcal</button>':'')+'</div>';
-    const n=totals(rows).all;
-    return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><strong>'+fmt(n.kcal)+' <small>kcal</small></strong>'
-      +'<i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%"></i></i><small>'+fmt(n.c)+' C · '+fmt(n.p)+' P · '+fmt(n.f)+' G</small></button>';
+      +(yr.length?'<button class="yesterday" type="button" data-yesterday="'+q+'">Igual que ayer</button>':'')+'</div>';
+    const n=totals(rows).all,parts=[['c',4],['p',4],['f',9]].map(([k,x])=>'<b style="flex:'+(n[k]||0)*x+';background:var(--m-'+k+')"></b>').join('');
+    return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%">'+parts+'</i></i>'
+      +'<strong>'+fmt(n.kcal)+' <small>kcal</small></strong></button>';
   }).join('');
   $('bp-meals').querySelectorAll('[data-meal-card]').forEach(b=>b.onclick=()=>{go('log');const el=$('full-log').querySelector('[data-group="'+CSS.escape(b.dataset.mealCard)+'"]');if(el)reveal(el,{block:'center'});});
   $('bp-meals').querySelectorAll('[data-yesterday]').forEach(b=>b.onclick=()=>{

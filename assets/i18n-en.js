@@ -1,5 +1,9 @@
 "use strict";
 window.I18N_EN={
+"El color te dice cómo vas":"Color tells you how you are doing",
+"Cada barra se llena con lo que comes.":"Each bar fills up with what you eat.",
+"Tu pauta, ya marcada. Toca lo que hoy no tomes.":"Your routine, already ticked. Tap anything you are not taking today.",
+"La IA mira la foto y apunta lo que hay. Conecta una: las hay gratis.":"AI looks at the photo and logs what is there. Connect one: some are free.",
 "Lo de siempre":"Your usuals",
 "Tu día":"Your day",
 "día a día":"day by day",
