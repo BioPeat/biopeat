@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v100** (revisión de datos 27)
+**Versión actual: v101** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v100)
+## 6. Qué hace la app (v101)
 Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más** (no cambiar el orden) y botón redondo de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v101 · Claude:** La portada (inicio.html) cuenta sin cookies de qué red llegan las visitas y cuántas abren la app.
 - **v100 · Claude:** Si se llena el espacio rápido del navegador, los datos pasan solos al almacén grande y al abrir se lee siempre la última versión (antes se perdía lo último). Si no se pueden leer, avisa y no sobrescribe nada, ni aquí ni en la nube.
 - **v99 · Claude:** Mi despensa ya no olvida: lo que escribes sin IA también se guarda, y sale todo lo que hayas comido alguna vez aunque no tuviera ficha (cada perfil, lo suyo). Se encuentra con las palabras en otro orden, en plural o en inglés, y «Ver más» enseña la lista entera.
 - **v98 · Claude:** Web de inicio: miniatura del vídeo en la portada y en la barra fija; al tocarla se ve a pantalla completa.
@@ -129,7 +130,6 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **v96 · Claude:** Web de inicio (inicio.html) nueva: un día completo que avanza al bajar, demos que se tocan, vídeo de la app e instalación guiada en cualquier navegador. En inglés, la app entera sale traducida desde el primer arranque.
 - **v95 · Claude:** Arranque en dos partes: «Hoy» se pinta primero (app.js) y el resto llega justo después (extra.js); toques más rápidos. Las bebidas con alcohol conservan sus calorías. El aspecto no cambia.
 - **v94 · Antigravity:** IA del menú («Pregunta a tu IA»): espera generosa al modelo principal (45 s inicial, 28 s texto / 35 s foto en general) sin degradar mientras hace streaming, fallback solo por saturación/cuota/error real o timeout agotado, salida hasta 4096 tokens para evitar respuestas cortadas e indicador vivo de espera con cancelación.
-- **v93 · Antigravity:** Poda semántica de código (-70 % de líneas en CSS sin capas duplicadas ni selectores muertos, -227 claves i18n huérfanas y código muerto retirado en JS), renderizado lazy por viewport para vistas fuera de pantalla (>2x–10x en toques), scroll 100 % libre de render/layout, caché de respuestas IA y normas permanentes de velocidad en AGENTS.md.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).
