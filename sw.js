@@ -1,18 +1,19 @@
 // BioPeat · service worker v13 (Cache-First para assets versionados ?v=NN + SWR para HTML).
 // Responde al instante desde caché (<15 ms) sin lanzar revalidaciones innecesarias en assets inmutables.
-const CACHE = 'biopeat-v27';
+const CACHE = 'biopeat-v95';
 const PRECACHE = [
   './',
   'index.html',
   'inicio.html',
   'manifest.json',
-  'assets/styles.css?v=94',
-  'assets/data.js?v=94',
-  'assets/app.js?v=94',
-  'assets/i18n-en.js?v=94',
-  'icon-192.png?v=94',
-  'icon-512.png?v=94',
-  'icon-maskable-512.png?v=94'
+  'assets/styles.css?v=95',
+  'assets/data.js?v=95',
+  'assets/app.js?v=95',
+  'assets/extra.js?v=95',
+  'assets/i18n-en.js?v=95',
+  'icon-192.png?v=95',
+  'icon-512.png?v=95',
+  'icon-maskable-512.png?v=95'
 ];
 
 self.addEventListener('install', e => {
