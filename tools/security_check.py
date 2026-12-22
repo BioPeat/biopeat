@@ -46,6 +46,7 @@ def main():
         ROOT / "sw.js",
         ROOT / "assets" / "data.js",
         ROOT / "assets" / "app.js",
+        ROOT / "assets" / "extra.js",
         ROOT / "assets" / "i18n-en.js",
         ROOT / "cloudflare" / "worker.js",
     ]
@@ -62,7 +63,7 @@ def main():
     ok("Sin eval(), new Function() ni document.write()")
 
     # 3. Aislamiento de claves IA y clave de respaldo en storableState / portable
-    idx = (ROOT / "assets" / "app.js").read_text(encoding="utf-8")
+    idx = "\n".join((ROOT / "assets" / f).read_text(encoding="utf-8") for f in ("app.js", "extra.js"))
     m_st = re.search(r"function storableState\(\)\{[\s\S]*?\n\}", idx)
     m_pt = re.search(r"(?:async\s+)?function portable\(\)\{[\s\S]*?\n\}", idx)
     m_cb = re.search(r"function buildCloudBundle\(\)\{[\s\S]*?\n\}", idx)

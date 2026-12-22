@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v95** (revisión de datos 27)
+**Versión actual: v96** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v95)
+## 6. Qué hace la app (v96)
 Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más** (no cambiar el orden) y botón redondo de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -111,7 +111,7 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - Publicada con **GitHub Pages** (rama main) e instalada como app (manifest.json + sw.js). Al subir un index.html nuevo la app se actualiza sola en 1-2 minutos sin perder datos.
 
 ## 9. Cómo está hecho el código (resumen técnico)
-- Todo en `index.html`: CSS, HTML y un único `<script id="app">`. Sin librerías.
+- `index.html` (HTML), `assets/styles.css`, `assets/data.js` (tablas), `assets/app.js` (lo justo para pintar «Hoy») y `assets/extra.js` (el resto; se carga justo después). Inglés en `assets/i18n-en.js`. Sin librerías ni compilación.
 - `change(fn, mensaje)`: única forma de modificar datos (guarda, repinta y permite deshacer).
 - `render()`: único punto que repinta. Semana y Gimnasio se pintan al acercarse (`flushLazy`).
 - Un solo listener de clic: cada sección registra el suyo con `onClick(fn)`.
@@ -122,14 +122,14 @@ Una sola página. Barra inferior **Hoy · Registro · Añadir · Semana · Más*
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
-- **v95 · Claude:** Web de presentación (inicio.html) rediseñada: un día completo que avanza al bajar (texto, código de barras, foto, entreno, cena y 25 nutrientes como estrellas), demos que se tocan e instalación guiada en navegadores normales e integrados en apps.
+- **v96 · Claude:** Web de inicio (inicio.html) nueva: un día completo que avanza al bajar, demos que se tocan, vídeo de la app e instalación guiada en cualquier navegador. En inglés, la app entera sale traducida desde el primer arranque.
+- **v95 · Claude:** Arranque en dos partes: «Hoy» se pinta primero (app.js) y el resto llega justo después (extra.js); toques más rápidos. Las bebidas con alcohol conservan sus calorías. El aspecto no cambia.
 - **v94 · Antigravity:** IA del menú («Pregunta a tu IA»): espera generosa al modelo principal (45 s inicial, 28 s texto / 35 s foto en general) sin degradar mientras hace streaming, fallback solo por saturación/cuota/error real o timeout agotado, salida hasta 4096 tokens para evitar respuestas cortadas e indicador vivo de espera con cancelación.
 - **v93 · Antigravity:** Poda semántica de código (-70 % de líneas en CSS sin capas duplicadas ni selectores muertos, -227 claves i18n huérfanas y código muerto retirado en JS), renderizado lazy por viewport para vistas fuera de pantalla (>2x–10x en toques), scroll 100 % libre de render/layout, caché de respuestas IA y normas permanentes de velocidad en AGENTS.md.
 - **v92 · Antigravity:** Rendimiento medido >2x sobre v91: arranque rápido sin re-validar historial en la misma revisión, render incremental por firma de datos con traducción EN acotada a secciones modificadas, ventana rodante de 7 días en 1 sola pasada, scroll sin lecturas de layout (caché geométrica), detalles semanales bajo demanda, compresión de fotos acelerada por hardware y prompt de IA un 50 % más compacto.
 - **v91 · Antigravity:** Rendimiento 2x (SW Cache-First para assets versionados, memoización de dayRow/goalsFor, snapshot diferido en change(), scroll sin layout thrashing, SVG cacheado y animación sin disparos de MutationObserver), IA de fotos 2x más rápida y clasificación nutricional completa (25 vitaminas/minerales), blindaje de sincronización E2EE y ciberseguridad en Worker, y nueva landing móvil interactiva de alta conversión.
 - **v90 · Antigravity:** Corrección de codificación UTF-8 en index.html (eliminado mojibake y BOM de v89), reajuste automático del scroll al destino tras content-visibility en el menú Más (Ajustes, Gimnasio, Nutrientes, Tu pauta) y refresco de caché PWA (biopeat-v23).
 - **v89 · Copilot:** Rendimiento sin cambios visibles: traducción EN memoizada (caché de textos), scroll sin consultas repetidas al DOM ni repintado de menú si no cambia la sección, resize agrupado por fotograma.
-- **v88 · Antigravity:** Corrección de validación de grasas: normalización automática de satFat/monoFat/pufa frente a la grasa total y escalado proporcional desde fichas de referencia para evitar bloqueos en alimentos bajos en grasa (como yogur desnatado).
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

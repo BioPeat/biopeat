@@ -8,12 +8,14 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 3. `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` se actualizan automáticamente en GitHub Actions cuando pasan las pruebas.
 
 ## 1. Archivos del repositorio
-`index.html`, `inicio.html`, `tiktok-studio.html`, `privacy.html`, `terms.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `cloudflare/config.json`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
-- La app usa arquitectura modular (`assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`); `actualizar.html` fue retirado en v81. No crees archivos innecesarios.
+`index.html`, `inicio.html`, `tiktok-studio.html`, `privacy.html`, `terms.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/i18n-en.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `cloudflare/config.json`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
+- La app usa arquitectura modular (`assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/i18n-en.js`); `actualizar.html` fue retirado en v81. No crees archivos innecesarios.
+- **Dos partes (desde v95):** `app.js` es solo lo que hace falta para pintar «Hoy» al abrir; el resto (otras secciones, ventanas, IA, gimnasio, copias, migraciones) va en `extra.js`, que se carga justo después de pintar (`loadExtra()`). Código nuevo → `extra.js`, salvo que «Hoy» lo necesite para pintarse. Desde `app.js` no llames a algo de `extra.js` sin comprobar `extraReady`.
+- En `index.html`, las secciones que no se ven al abrir están dentro de `<template id="bp-rest">`: `mountRest()` las coloca en su sitio. Desde `app.js` no des por hecho que esos elementos existen.
 
 ## 2. Cómo editar
 - Cambios centrados en la tarea. No reescribas ni «limpies» partes que no te han pedido.
-- Cada función se define **una sola vez**. Si cambias una función, sustitúyela **en su sitio**; no la dupliques ni la «envuelvas» (`x=function…`, `window.x=…`, `const origX=x`). **Nunca añadas otro `<script>` ni otro `<style>` al final del archivo**: el código va en `assets/app.js` y los estilos en `assets/styles.css`. La v54 lo hizo así y el perfil de mujer volvía a hombre al recargar; `smoke.py` ahora lo rechaza.
+- Cada función se define **una sola vez**. Si cambias una función, sustitúyela **en su sitio**; no la dupliques ni la «envuelvas» (`x=function…`, `window.x=…`, `const origX=x`). **Nunca añadas otro `<script>` ni otro `<style>` al final del archivo**: el código va en `assets/app.js` o `assets/extra.js` y los estilos en `assets/styles.css`. La v54 lo hizo así y el perfil de mujer volvía a hombre al recargar; `smoke.py` ahora lo rechaza.
 - Prefiere añadir código en funciones nuevas y enganchar con el cambio más pequeño posible; líneas cortas (<150 caracteres); **sin plantillas con backticks anidadas** dentro de `${}` (construye cada trozo en una variable y únelos con `+`).
 
 ## 3. Reglas del código (su incumplimiento rompió v30-v32)
@@ -41,7 +43,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 - Móvil primero: probar con 400 px de ancho; botones de al menos 44 px de alto.
 
 ## 5. En cada cambio (obligatorio)
-1. **Versión:** sube `APP_VERSION` exactamente una unidad (`'v37'` → `'v38'`).
+1. **Versión:** sube `APP_VERSION` exactamente una unidad (`'v37'` → `'v38'`), y el mismo número en los `?v=` de `index.html` y `sw.js`, en `CACHE` de `sw.js` y en la última línea de `extra.js` (`extraLoaded('vNN')`). `smoke.py` falla si no coinciden.
 2. **Registro de cambios del script:** en el comentario inicial de `assets/app.js`, añade arriba una línea `vNN · <tu nombre> · resumen` con la misma sangría que las demás.
 3. **Datos:** nunca cambies `STORE`, `migrate()`, `render()`, `storableState()` ni las claves guardadas. Si cambias la forma de los datos: `upgradeToNN(s,o)` + llamada en `migrate()` + sube `APP_REVISION`.
 4. **Respuesta:** qué ha cambiado (2-5 viñetas) y cómo probarlo en el móvil (1-3 pasos).
@@ -81,6 +83,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
   - **Sin capas CSS apiladas**: al rediseñar un componente, **sustituye** su regla en `assets/styles.css`; nunca apiles otro bloque con `!important` encima. Mantén `styles.css` sin selectores muertos ni propiedades sobreescritas.
   - **Cero lecturas de layout en scroll**: `onScrollFrame()` y `syncDatePill()` solo leen `window.scrollY` contra la caché geométrica `_scGeo` (invalidada en `render()`/`resize`). Nunca llames a `getBoundingClientRect()`, `scrollHeight`, `renderWeekly()` ni `Intl.DateTimeFormat` dentro del manejador de scroll.
   - **Renderizado incremental y lazy por viewport**: `render()` solo repinta secciones cuya firma de datos cambió (`_rSig`), difiere vistas fuera de pantalla a `lazyDirty` + `flushLazy()` en reposo/navegación, y en inglés `trTree()` solo recorre los contenedores modificados (nunca `document.body` entero en cada toque).
+  - **Números y fechas**: siempre con `fmt()` y `dfmt()`; `toLocaleString` es lo que más frenaba cada toque.
   - **Toques instantáneos**: cualquier `change()` debe responder en **< 10 ms** en móvil (4× CPU). Nunca hagas `structuredClone(state)` síncrono antes de pintar ni `blur(>10px)` en barras fijas.
   - **GPU ligera y sin jank**: `contain: layout style` en tarjetas (nunca en `.header-bar` por el botón `fixed`), `content-visibility: auto` en vistas fuera de pantalla, transiciones explícitas (`transform`/`opacity`, nunca `transition: all`).
   - **IA rápida y completa**: fotos reducidas a ≤ 768 px (calidad 0,72) en equilibrado/rápido, prompt compacto (< 3.000 caracteres), caché local en memoria y 25 micronutrientes en las unidades exactas de `MICRO` (`µg RAE` en Vit A, `µg` en D/K/B7/B9/B12/Se/I, `mg` en el resto).

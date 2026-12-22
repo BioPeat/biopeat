@@ -1,6 +1,6 @@
 # BioPeat
 
-App de nutrición bioenergética gratuita con enfoque Ray Peat / Georgi Dinkov, modularizada (`index.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/i18n-en.js`), publicada con GitHub Pages e instalable como PWA en Android, iPhone y ordenador.
+App de nutrición bioenergética gratuita con enfoque Ray Peat / Georgi Dinkov, modularizada (`index.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/i18n-en.js`), publicada con GitHub Pages e instalable como PWA en Android, iPhone y ordenador.
 
 - **Web de presentación:** [inicio.html](inicio.html) (simulador interactivo + tour automático, instalación universal para Chrome, Brave, Instagram y Safari, privacidad RGPD/CCPA y aviso legal, en español e inglés).
 - **Idiomas:** español e inglés (`I18N_EN` y parser bilingüe `parseSmart` ES/EN + Open Food Facts + escáner de códigos de barras con cámara).
