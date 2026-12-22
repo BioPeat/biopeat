@@ -218,6 +218,9 @@ function parseBIO(raw,meal=$('meal-select').value){
     return cleanEntry({id:uid(),kind:'food',name:o.name||'Plato estimado por IA',meal:canonMeal(o.meal,meal),amount:grams,basis:grams,unit:o.unit==='ml'?'ml':'g',nutrients,source:'Estimación externa de foto/texto; cantidades y composición no medidas.',note:String(o.assumptions||'').slice(0,1500)});
   });
 }
+/* Nombres en inglés de la despensa de serie: «2 eggs» usa tus mismos huevos que «2 huevos». */
+const PANTRY_EN={leche_entera:['milk','whole milk'],platano:['banana'],zumo_naranja:['juice'],whey:['protein'],huevos:['egg'],ternera:['beef','meat'],parmigiano:['cheese'],patata:['potato','potatoes'],arroz:['rice','white rice'],zanahoria:['carrot'],azucar_blanco:['sugar'],miel:['honey'],merluza:['hake'],gambas:['shrimp','prawn'],mantequilla_real:['butter'],aceite_coco:['coconut oil'],gelatina:['gelatin','gelatine'],higado:['liver','beef liver']};
+const foodKeys=f=>[...(f.keywords||[]),...(PANTRY_EN[f.id]||[])];
 function parseSmart(raw){
   if(!raw.trim())throw Error('Escribe alimentos o pega el código.');
   const stripped=stripCode(raw);
@@ -231,12 +234,15 @@ function parseSmart(raw){
     let amount=number(m[1],.001,10000);
     const unit=(m[2]||'').replace(/^(gr|gramos?|grams?)$/,'g').replace(/^fl\.?\s*oz$/,'floz').replace(/^ounces?$/,'oz').replace(/^(lbs?|pounds?)$/,'lb').replace(/^tablespoons?$/,'tbsp').replace(/^teaspoons?$/,'tsp').replace(/^(?:pieces?|pcs?|units?)$/,'ud').replace(/^scoops?$/,'scoop');
     const expUd=/^ud|^unidad/.test(unit);
-    const name=m[3].trim(),all=Object.values(state.foods).filter(f=>!f.legacy);
-    let candidates=all.filter(f=>normalize(f.name)===name||(f.keywords||[]).some(k=>normalize(k)===name));
+    const name=m[3].trim(),known=findRef(name,true);
+    /* «1 naranja» es la fruta, no el zumo; «ensalada» no es la de zanahoria. */
+    const solid=known?.unit==='g'&&!/^(ml|floz|vaso|taza|glass|cup)/.test(unit),all=Object.values(state.foods).filter(f=>!f.legacy&&!(solid&&f.unit==='ml'));
+    const same=f=>!known||!own(FOODS,f.id)||findRef(f.name)?.id===known.id;
+    let candidates=all.filter(f=>normalize(f.name)===name||foodKeys(f).some(k=>normalize(k)===name));
     const starts=(t,q)=>(' '+normalize(t).replace(/[^a-z0-9%]+/g,' ')).includes(' '+q.replace(/[^a-z0-9%]+/g,' ').trim());
-    if(!candidates.length)candidates=all.filter(f=>starts(f.name,name)||(f.keywords||[]).some(k=>starts(k,name)));
-    if(!candidates.length){const sg=name.replace(/(?:es|s)$/,'');if(sg.length>2)candidates=all.filter(f=>(f.keywords||[]).some(k=>normalize(k)===sg)||starts(f.name,sg));}
-    if(candidates.length>1){const sg=name.replace(/(?:es|s)$/,''),exact=candidates.filter(f=>(f.keywords||[]).some(k=>[name,sg].includes(normalize(k))));if(exact.length===1)candidates=exact;}
+    if(!candidates.length)candidates=all.filter(f=>same(f)&&(starts(f.name,name)||(f.keywords||[]).some(k=>starts(k,name))));
+    if(!candidates.length){const sg=name.replace(/(?:es|s)$/,'');if(sg.length>2)candidates=all.filter(f=>foodKeys(f).some(k=>normalize(k)===sg)||(same(f)&&starts(f.name,sg)));}
+    if(candidates.length>1){const sg=name.replace(/(?:es|s)$/,''),exact=candidates.filter(f=>foodKeys(f).some(k=>[name,sg].includes(normalize(k))));if(exact.length===1)candidates=exact;}
     if(candidates.length===1){
       const f=candidates[0];
       if(unit==='kg')amount*=1000;
@@ -4727,4 +4733,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
    v47 · Gemini · Cálculo exacto de micronutrientes (incluyendo sal de cocinado y estimación en platos de IA), clasificación completa de tipos de grasa y mayor diferencia entre modo resumen y explicaciones en toda la app.
    v46 · Gemini · Arreglo estético de Equilibrio del día en modo resumen conservando toda su información y modo resumen mucho más compacto y diferenciado en toda la app.
 */
-extraLoaded('v96');
+extraLoaded('v97');

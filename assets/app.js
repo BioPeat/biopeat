@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v97 · Claude · El mismo plato da los mismos micronutrientes en español y en inglés: manda el plato y no el acompañamiento («pan con tomate» es pan; «sardinas en aceite», sardinas) y se reconocen decenas de nombres más en inglés. En inglés también se usa tu despensa y «1 naranja» ya es la fruta, no el zumo.
    v96 · Claude · Web de inicio (inicio.html) nueva: un día completo que avanza al bajar, demos que se tocan, vídeo de la app e instalación guiada en cualquier navegador. En inglés, la app entera sale traducida desde el primer arranque.
    v95 · Claude · Arranque en dos partes: «Hoy» se pinta primero (app.js) y el resto llega justo después (extra.js); toques más rápidos. Las bebidas con alcohol conservan sus calorías. El aspecto no cambia.
    v94 · Antigravity · IA del menú («Pregunta a tu IA»): espera generosa al modelo principal (45 s inicial, 28 s texto / 35 s foto en general) sin degradar mientras hace streaming, fallback solo por saturación/cuota/error real o timeout agotado, salida hasta 4096 tokens para evitar respuestas cortadas e indicador vivo de espera con cancelación.
@@ -46,7 +47,7 @@ function ensureRefIndex(){
   if(refIdxReady)return;refIdxReady=true;
   for(const r of REF_MAP.values()){
     r._names=[normalize(r.name),...(r.aliases||[]).map(normalize)];
-    r._res=r._names.filter(a=>a&&a.length>=3).map(a=>[a,new RegExp('(?:^|\\b)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\b|$)')]);
+    r._res=r._names.filter(a=>a&&a.length>=3).map(a=>[a,new RegExp('(?:^|\\b)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[a-rt-z](?= |$)/g,'$&(?:e?s)?')+'(?:\\b|$)')]);
   }
 }
 function refNutrients(id){
@@ -58,6 +59,18 @@ function refNutrients(id){
   return {...n};
 }
 const STRIP_PREP_RE=/\s+(?:a la plancha|plancha|cocid[oa]s?|hervid[oa]s?|asad[oa]s?|al horno|al vapor|fresc[oa]s?|crud[oa]s?|natural(?:es)?|madur[oa]s?|sin piel|sin hueso|escurrid[oa]s?|enter[oa]s?|cooked|raw|fresh|ripe|grilled|baked|roasted|steamed|plain|skinless|drained|sliced|shredded|melted)$/i;
+/* Platos que mandan sobre su ingrediente: «pan de plátano» y «banana bread» son pan. */
+const DISH_IDS=new Set(['pan_blanco','pan_integral','pan_molde','pizza_margarita','lechuga','leche_entera','yogur_natural','yogur_griego','helado_vainilla','pasta_cocida','arroz_blanco','arroz_integral','galletas','croissant']);
+/* hits: [inicio, fin, alimento]. Manda lo que va antes de «con / with / en / in…»; después, el plato; si no, el nombre más largo. */
+function pickRef(q,hits){
+  const long=[];
+  for(const h of hits.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0])))if(!long.some(o=>h[0]<o[1]&&o[0]<h[1]))long.push(h);
+  if(!long.length)return null;
+  const cut=q.search(/\s(?:con|with|y|and|en|in|sobre|on)\s|\s*[,+\/;(]/),head=cut<0?long:long.filter(h=>h[0]<cut),scope=head.length?head:long;
+  const byPos=scope.slice().sort((x,y)=>x[0]-y[0]),first=byPos[0],last=byPos[byPos.length-1];
+  const main=/\s(?:de|del)\s/.test(q.slice(first[0],last[1]))?first:last;
+  return (DISH_IDS.has(main[2].id)?main:scope[0])[2];
+}
 function findRef(text,strict=false){
   ensureRefIndex();
   const q=normalize(text||'').replace(/\s*\((g|ml)\)$/i,'').trim();
@@ -65,23 +78,24 @@ function findRef(text,strict=false){
   const ck=(strict?'1:':'0:')+q;
   if(FIND_REF_CACHE.has(ck))return FIND_REF_CACHE.get(ck);
   const keep=res=>{if(FIND_REF_CACHE.size>1000)FIND_REF_CACHE.clear();FIND_REF_CACHE.set(ck,res);return res;};
+  for(const r of REF_MAP.values())if(r._names.includes(q))return keep(r);
   if(REF_MAP.has(q))return keep(REF_MAP.get(q));
   let q2=q.replace(/^(?:un|una|uno|unos|unas|medio|media)\s+/,'').trim();
   if(strict){for(let i=0;i<3;i++){const nx=q2.replace(STRIP_PREP_RE,'').trim();if(nx===q2)break;q2=nx;}}
   if(REF_MAP.has(q2))return keep(REF_MAP.get(q2));
   const qSing=q2.split(/\s+/).map(w=>w.length>3?w.replace(/(?:es|s)$/,''):w).join(' ');
-  let best=null,bestScore=0;
+  const hits=[];
   for(const r of REF_MAP.values()){
     const names=r._names;
-    if(names.includes(q)||names.includes(q2)||(strict&&qSing!==q2&&names.includes(qSing)))return keep(r);
+    if(names.includes(q2)||(strict&&qSing!==q2&&names.includes(qSing)))return keep(r);
     if(strict)continue;
-    for(const [a,re] of r._res){
-      if(re.test(q2)){const sc=100+a.length;if(sc>bestScore){bestScore=sc;best=r;}}
+    for(const [,re] of r._res){
+      const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
     }
   }
-  return keep(best);
+  return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v96', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v97', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -213,7 +227,7 @@ const dayGoal=(dt=date)=>goalsFor(dt);
 function effectiveEntries(d=day()){return d.entries.filter(e=>d.autoEnabled!==false||!e.auto);}
 const SALTED_IDS=new Set(['huevos','ternera','patata','arroz','pescado','zanahoria','merluza','gambas','higado']);
 const SWEET_RE=/^(leche|yogur|kefir|zumo|naranja|platano|fruta|manzana|pera|fresa|kiwi|melon|sandia|uva|mandarina|melocoton|pina|mango|cereza|miel|azucar|cacao|chocolate|helado|batido|whey|gominola|gelatina|agua|cafe|te\b|infusion|mantequilla|aceite|nata|queso\s+fresco|requeson)/;
-function inferFatShares(e,txt=normalize((e?.name||'')+' '+(e?.note||''))){
+function inferFatShares(e,txt=foodText(e||{})){
 const id=e?.foodId||'';
 if(id==='aceite_coco'||/coco/.test(txt))return [.90,.08,.02,'Coco (USDA): 90 % sat · 8 % mono · 2 % PUFA'];
 if(id==='mantequilla_real'||id==='mantequilla'||/mantequilla|ghee/.test(txt))return [.68,.28,.04,'Mantequilla (USDA): 68 % sat · 28 % mono · 4 % PUFA'];
@@ -231,6 +245,18 @@ if(/nuez|nueces|almendra|cacahuete|pistacho|avellana|anacardo|pipas|girasol|mayo
 if(id==='zanahoria'||/zanahoria/.test(txt))return [.60,.20,.20,'Ensalada de zanahoria: 60 % sat · 20 % mono · 20 % PUFA'];
 return [.48,.42,.10,'Perfil mixto estimado (base lácteos/carne/cocción habitual): 48 % sat · 42 % mono · 10 % PUFA'];
 }
+/* Las reglas de sal de cocinado y reparto de grasas miran palabras en español: aquí se añade la traducción de las inglesas. */
+const EN_WORDS=new Map('beef ternera|veal ternera|steak ternera|meat carne|meatball albondiga|lamb cordero|chicken pollo|turkey pavo|pork cerdo|ham jamon|sausage salchicha|fish pescado|hake merluza|cod bacalao|tuna atun|sardine sardina|mackerel caballa|trout trucha|anchovy anchoa|anchovies anchoa|shrimp gamba|prawn gamba|seafood marisco|mussel mejillon|oyster ostra|octopus pulpo|squid calamar|egg huevo|omelette tortilla|omelet tortilla|yolk yema|potato patata|rice arroz|spaghetti espagueti|lentil lenteja|chickpea garbanzo|bean alubia|stew guiso|soup sopa|broth caldo|salad ensalada|vegetable verdura|veggie verdura|sandwich bocadillo|toast tostada|milk leche|yogurt yogur|yoghurt yogur|cheese queso|parmesan parmesano|butter mantequilla|coconut coco|cocoa cacao|liver higado|olive oliva|avocado aguacate|walnut nuez|almond almendra|peanut cacahuete|hazelnut avellana|pistachio pistacho|cashew anacardo|sunflower girasol|mayo mayonesa|mayonnaise mayonesa|fried frito|carrot zanahoria|juice zumo|dessert postre|sweet dulce|unsalted sin sal'.split('|').map(x=>[x.slice(0,x.indexOf(' ')),x.slice(x.indexOf(' ')+1)])),EN_WORDS_RE=new RegExp('\\b('+[...EN_WORDS.keys()].join('|')+')(?:e?s)?\\b','g'),FOOD_TXT=new Map();
+function foodText(e){
+  const raw=(e.name||'')+' '+(e.note||'');let t=FOOD_TXT.get(raw);
+  if(t===undefined){
+    t=normalize(raw);const add=new Set([...t.matchAll(EN_WORDS_RE)].map(m=>EN_WORDS.get(m[1])));
+    if(/\b(?:no|without) salt\b/.test(t))add.add('sin sal');
+    if(add.size)t+=' '+[...add].join(' ');
+    if(FOOD_TXT.size>2000)FOOD_TXT.clear();FOOD_TXT.set(raw,t);
+  }
+  return t;
+}
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
 const n={...e.nutrients},scale=(e.basis||100)/100,base=FOODS[e.foodId];
@@ -240,7 +266,7 @@ for(const [k,v] of Object.entries(base.nutrients)){
 if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
 }
 }
-const txt=normalize((e.name||'')+' '+(e.note||''));
+const txt=foodText(e);
 let ref=null;
 if(!base){
 const rm=findRef(e.name||'',false);
@@ -262,7 +288,7 @@ else if(/zanahoria|ensalada|verdura|calabacin|pimiento|tomate|gazpacho|crema/.te
 if(ref){
 for(const m of MICRO)if(!own(n,m.k)&&own(ref,m.k))n[m.k]=ref[m.k]*scale;
 }
-const savoury=!SWEET_RE.test(txt)&&!/sin\s+sal|dulce|postre/.test(txt)&&(/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/.test(txt)||SALTED_IDS.has(e.foodId));
+const savoury=!SWEET_RE.test(txt)&&!/sin\s+sal|dulce|postre|macedonia|fruit salad|ensalada de frutas?/.test(txt)&&(/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/.test(txt)||SALTED_IDS.has(e.foodId));
 if(savoury&&(!own(n,'na')||n.na<180*scale))n.na=Math.max(250*scale,(n.na||0)+220*scale);
 if(own(n,'f')&&n.f>0&&(!own(n,'satFat')||!own(n,'monoFat'))){
 const sh=inferFatShares(e,txt),pu=own(n,'pufa')?Math.min(n.f,n.pufa):n.f*sh[2],rem=Math.max(0,n.f-pu),sm=(sh[0]+sh[1])||1;
