@@ -108,12 +108,44 @@ function renderLog(){
   renderMealChart();
 }
 function fromFood(id,amount,meal){
+  adoptFood(id);
   const f=state.foods[id];
   if(!f)throw Error('Alimento no encontrado.');
   if(f.legacy)throw Error('Ficha ambigua: crea el alimento concreto con su etiqueta.');
   return cleanEntry({id:uid(),kind:'food',foodId:id,name:f.name,amount:number(amount,.1,10000),basis:f.basis,unit:f.unit,nutrients:f.nutrients,meal,source:f.source});
 }
 function pantryId(name){return 'ai_'+normalize(name).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60);}
+/* Ficha por 100 g/ml a partir de algo ya registrado. */
+const LABEL_SRC=/^(?:Etiqueta Open Food Facts|USDA\/BEDCA)/;
+function foodFromEntry(e,piece=null){
+  const id=pantryId(e.name),n={};if(id==='ai_'||!(e.basis>0))return null;
+  for(const [k,v] of Object.entries(e.nutrients||{}))n[k]=Number((v*100/e.basis).toFixed(4));
+  const source=LABEL_SRC.test(e.source||'')?e.source:'Estimación de la IA guardada automáticamente (por 100 g). Puedes corregirla.';
+  return cleanFood(id,{name:e.name,unit:e.unit,basis:100,piece,source,keywords:[normalize(e.name)],nutrients:n,legacy:false});
+}
+/* Lo comido que no tiene ficha también sale en la despensa: se lee del historial de este perfil, sin tocar sus datos.
+   Las fichas propias borradas a mano (custom_) no vuelven. */
+function historyFoods(){
+  if(usageCache.has('hist'))return usageCache.get('hist');
+  const key=s=>normalize(s).replace(/\s*\((g|ml)\)$/,''),live=id=>state.foods[id]&&!state.foods[id].legacy;
+  const out=new Map(),raw=new Set(),names=new Set(Object.values(state.foods).filter(f=>!f.legacy).map(f=>key(f.name)));
+  for(const d of Object.keys(state.days).sort().reverse())for(const e of state.days[d].entries||[]){
+    if(e.kind!=='food'||e.unit==='toma'||raw.has(e.name))continue;
+    if(e.foodId&&(live(e.foodId)||e.foodId.startsWith('custom_')))continue;
+    raw.add(e.name);
+    if(names.has(key(e.name))||state.foods[pantryId(e.name)])continue;
+    const f=foodFromEntry(e);if(f&&!out.has(f.id))out.set(f.id,f);
+  }
+  usageCache.set('hist',out);
+  return out;
+}
+function adoptFood(id){if(id&&!state.foods[id]&&historyFoods().has(id))state.foods[id]=clone(historyFoods().get(id));}
+function pantryList(){return [...Object.values(state.foods).filter(f=>!f.legacy),...[...historyFoods().values()].filter(f=>!state.foods[f.id])];}
+/* Encuentra aunque cambie el orden, falten palabras, sea plural o se busque en inglés. */
+function foodMatches(f,q){
+  const hay=normalize([f.name,LANG==='en'?trFood(f.name)||'':'',...foodKeys(f)].join(' '));
+  return q.split(/\s+/).filter(w=>w&&!/^(de|del|con|y|la|el|of|with|and)$/.test(w)).every(w=>hay.includes(w)||[/s$/,/es$/].some(r=>r.test(w)&&w.length>4&&hay.includes(w.replace(r,''))));
+}
 function rememberFood(e){
   if(e.kind!=='food'||e.foodId||!(e.amount>0))return;
   const id=pantryId(e.name);if(id==='ai_')return;
@@ -127,20 +159,20 @@ function rememberFood(e){
       if(evict)delete state.foods[evict];
       else if(keys.length>=950)return;
     }
-    const r=100/e.amount,n={};for(const [k,v] of Object.entries(e.nutrients))n[k]=Number((v*r*e.amount/e.basis).toFixed(4));state.foods[id]=cleanFood(id,{name:e.name,unit:'g',basis:100,piece:inferredPiece,source:'Estimación de la IA guardada automáticamente (por 100 g). Puedes corregirla.',keywords:[normalize(e.name)],nutrients:n,legacy:false});
+    state.foods[id]=foodFromEntry(e,inferredPiece);
   }else if(inferredPiece&&!state.foods[id].piece){
     state.foods[id].piece=number(inferredPiece,0.5,5000);
   }
   e.foodId=id;
 }
-function addEntries(entries,message='Añadido',d=date,opts={}){
+function addEntries(entries,message='Añadido',d=date){
   const signature=d+'|'+JSON.stringify(entries.map(e=>[e.kind,e.name,e.amount,e.meal,e.dose])),now=Date.now();
   if(signature===lastAddSignature&&now-lastAddTime<900){toast('Se ha evitado un doble toque.');return;}
   lastAddSignature=signature;
   lastAddTime=now;
   const clean=entries.map(cleanEntry);
   const hasFood=clean.some(e=>e.kind==='food'),firstFood=hasFood&&!(state.days[d]?.entries||[]).some(e=>e.kind==='food'),y=shift(d,-1),yd=state.days[y],markY=firstFood&&!!yd&&!yd.complete&&yd.entries.some(e=>e.kind==='food');
-  change(()=>{if(markY)state.days[y].complete=true;const fresh=clean.map(e=>({...e,id:uid()}));if(opts.remember)fresh.forEach(rememberFood);ensureDay(d).entries.push(...fresh);ensureDay(d).complete=false;},message+(markY?' · Ayer marcado como completo':''));
+  change(()=>{if(markY)state.days[y].complete=true;const fresh=clean.map(e=>({...e,id:uid()}));fresh.forEach(rememberFood);ensureDay(d).entries.push(...fresh);ensureDay(d).complete=false;},message+(markY?' · Ayer marcado como completo':''));
 }
 function recipe(kind){
   const cfg=kind==='breakfast'?profV().breakfast:profV().shake;
@@ -237,7 +269,7 @@ function parseSmart(raw){
     const name=m[3].trim(),known=findRef(name,true);
     /* «1 naranja» es la fruta, no el zumo; «ensalada» no es la de zanahoria. */
     const solid=known?.unit==='g'&&!/^(ml|floz|vaso|taza|glass|cup)/.test(unit),all=Object.values(state.foods).filter(f=>!f.legacy&&!(solid&&f.unit==='ml'));
-    const same=f=>!known||!own(FOODS,f.id)||findRef(f.name)?.id===known.id;
+    const isRef=f=>/^USDA\/BEDCA/.test(f.source||''),same=f=>!known||!(own(FOODS,f.id)||isRef(f))||findRef(f.name)?.id===known.id;
     let candidates=all.filter(f=>normalize(f.name)===name||foodKeys(f).some(k=>normalize(k)===name));
     const starts=(t,q)=>(' '+normalize(t).replace(/[^a-z0-9%]+/g,' ')).includes(' '+q.replace(/[^a-z0-9%]+/g,' ').trim());
     if(!candidates.length)candidates=all.filter(f=>same(f)&&(starts(f.name,name)||(f.keywords||[]).some(k=>starts(k,name))));
@@ -264,13 +296,13 @@ function parseSmart(raw){
         }
       }
       else if(unit.startsWith('cucharadita')||unit==='tsp'){amount*=5;}
-      else if(unit.startsWith('cucharada')||unit==='tbsp'){if(own(SPOON,f.id))amount*=SPOON[f.id];else throw Error('Indica los gramos de '+f.name+' (no hay peso por cucharada).');}
+      else if(unit.startsWith('cucharada')||unit==='tbsp'){if(own(SPOON,f.id))amount*=SPOON[f.id];else if(isRef(f))amount*=15;else throw Error('Indica los gramos de '+f.name+' (no hay peso por cucharada).');}
       else if(/^(vaso|taza|glass|cup)/.test(unit)){if(f.unit==='ml')amount*=/^(cup|taza)/.test(unit)?240:250;else throw Error('Indica los gramos de '+f.name+' (un vaso solo se convierte en líquidos).');}
       else if(/^(loncha|slice)/.test(unit))amount*=25;
       else if(/^(rebanada|tostada)/.test(unit))amount*=30;
       else if(/^(punado|handful)/.test(unit))amount*=30;
-      else if(/^(lata|can)/.test(unit))throw Error('Usa gramos para '+f.name);
-      if(unit==='ml'&&f.unit!=='ml')throw Error('No hay conversión ml/g para '+f.name);
+      else if(/^(lata|can)/.test(unit)){const w=f.piece||(isRef(f)?findRef(f.name,true)?.piece:0);if(!w)throw Error('Usa gramos para '+f.name);amount*=w;}
+      if(unit==='ml'&&f.unit!=='ml'&&!(isRef(f)&&/aceite|miel|salsa/.test(normalize(f.name))))throw Error('No hay conversión ml/g para '+f.name);
       if(!['kcal','p','c','f'].every(k=>own(f.nutrients,k))){const err=Error('La ficha «'+f.name+'» está incompleta.');err.code='INCOMPLETE';err.foodId=f.id;err.amount=amount;throw err;}
       return fromFood(f.id,amount,$('meal-select').value);
     }
@@ -380,7 +412,7 @@ function openProductSearch(){
         for(const [k,v] of Object.entries(it.nutrients))n[k]=Number((v*sc).toFixed(4));
         const entry=cleanEntry({id:uid(),kind:'food',name:it.name,meal,amount:g,basis:g,unit:'g',nutrients:n,source:'Etiqueta Open Food Facts'+(it.code?' (EAN '+it.code+')':'')+' + micros USDA/BEDCA'});
         if(it.piece)entry.piece=it.piece;
-        addEntries([entry],'Producto añadido: '+it.name,date,{remember:true});
+        addEntries([entry],'Producto añadido: '+it.name,date);
         $('modal').close();
       });
     }finally{offBusy=false;}
@@ -413,19 +445,23 @@ function editEntry(id){
   $('entry-amount').addEventListener('input',()=>{try{const v=number($('entry-amount').value,.001,1e6),ratio=v/original;const vals=entryValues(e);for(const k of KEYS){const input=$('entry-form').querySelector(`[name="n_${k}"]`);if(input&&own(vals,k)&&!input.dataset.touched)input.value=Number((vals[k]*ratio).toFixed(8));}}catch(err){}});
 }
 function editFood(id,pending=null){
+  adoptFood(id);
   const f=id?state.foods[id]:{name:'',unit:'g',source:'',nutrients:{}},adding=!id||!!pending,incomplete=id&&!['kcal','p','c','f'].every(k=>own(f.nutrients,k));
   modal(id?(incomplete?'Completar alimento':'Editar alimento'):'Crear alimento',`<form id="food-form" data-id="${esc(id||'')}" data-add="${adding?'1':''}" data-meal="${esc(pending?.meal||'')}">${incomplete?'<p class="notice">Esta ficha está incompleta. Rellena al menos kcal, proteína, hidratos y grasa por 100 '+esc(f.unit)+(pending?' y se añadirá a tu día al guardar.':'.')+'</p>':''}<div class="inline-form"><label class="wide">Nombre<input id="food-name" value="${esc(f.name)}" maxlength="180" required></label><label>Unidad<select id="food-unit"><option value="g" ${f.unit==='g'?'selected':''}>Por 100 g</option><option value="ml" ${f.unit==='ml'?'selected':''}>Por 100 ml</option></select></label><label>Peso de 1 unidad (${esc(f.unit)}, opcional)<input id="food-piece" type="number" min="0.5" max="5000" step="any" placeholder="Ej.: 20" value="${f.piece>0?esc(f.piece):''}"></label><label class="wide">Fuente / etiqueta<input id="food-source" value="${esc(id&&f.source&&!/^Pendiente/.test(f.source)?f.source:'Introducido manualmente por el usuario')}" maxlength="1200" required></label>${adding?'<label>Cantidad a añadir<input id="new-food-amount" type="number" min="0.1" max="10000" step="any" value="'+esc(pending?.amount??100)+'" required></label>':''}</div><p class="section-note">Valores por 100 g/ml. Si indicas cuánto pesa 1 unidad (p. ej. 1 galleta = 20 g), al escribir «una …» la app la calcula sola. Deja vacío lo desconocido.</p><div class="fields-micro">${nutrientFields(f.nutrients)}</div><button class="btn btn-amber full" type="submit">${adding?(id?'Guardar ficha y añadir al día':'Guardar y añadir al día'):'Guardar ficha'}</button>${id&&id.startsWith('custom_')&&!pending?`<button class="btn danger full" type="button" data-delete-food="${esc(id)}">Eliminar este alimento</button><p class="section-note">Los registros que ya lo usan conservan sus valores.</p>`:''}</form>`);
 }
+let foodsAll=false;
 function renderFoods(forceList=false){
-  const all=Object.values(state.foods).filter(f=>!f.legacy),complete=f=>['kcal','p','c','f'].every(k=>own(f.nutrients,k));
+  const all=pantryList(),complete=f=>['kcal','p','c','f'].every(k=>own(f.nutrients,k));
   const missing=all.filter(f=>!complete(f)).length;
   $('foods-count').textContent=all.length+(missing?' · '+missing+' incompletas':'');
   document.querySelectorAll('[data-foodsfilter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.foodsfilter===foodsFilter)));
   if(!forceList&&!$('foods-card')?.open){foodsDirty=true;return;}
   foodsDirty=false;
-  const use=usageStats(),q=normalize(foodsQuery);
-  const foods=all.filter(f=>(foodsFilter!=='incomplete'||!complete(f))&&(!q||normalize(f.name).includes(q)||(f.keywords||[]).some(k=>normalize(k).includes(q)))).sort((a,b)=>(complete(b)-complete(a))||((use.get(b.id)?.count||0)-(use.get(a.id)?.count||0))||a.name.localeCompare(b.name,'es'));
-  $('foods-list').innerHTML=foods.slice(0,q?80:40).map(f=>{const u=use.get(f.id),usual=u?.usual??(f.unit==='ml'?250:100);return complete(f)?`<div class="pantry-row"><div><b>${esc(f.name)}</b><small>${fmt(f.nutrients.kcal)} kcal · ${fmt(f.nutrients.p,1)} g prot. · ${fmt(f.nutrients.c,1)} g carb. · ${fmt(f.nutrients.f,1)} g grasa /100 ${esc(f.unit)}${u?' · '+u.count+'× · sueles '+fmt(u.usual,1)+' '+esc(f.unit):''}</small></div><input type="number" min="0.1" max="10000" step="any" value="${usual}" data-pantry-amount="${esc(f.id)}" aria-label="Cantidad de ${esc(f.name)} en ${esc(f.unit)}"><button class="btn btn-emerald" type="button" data-pantry-add="${esc(f.id)}" aria-label="Añadir ${esc(f.name)}">+</button><button class="btn ghost" type="button" data-edit-food="${esc(f.id)}" aria-label="Editar ${esc(f.name)}">✎</button></div>`:`<div class="pantry-row incomplete"><div><b>${esc(f.name)}</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div><button class="btn ghost small" type="button" data-edit-food="${esc(f.id)}">Completar</button></div>`;}).join('')||'<p class="empty">Ningún alimento coincide.</p>';
+  const stats=usageStats(),use={get:id=>stats.get(id)||stats.get('n:'+nameOf.get(id))},q=normalize(foodsQuery);
+  const nameOf=new Map(all.map(f=>[f.id,normalize(f.name)]));
+  const foods=all.filter(f=>(foodsFilter!=='incomplete'||!complete(f))&&(!q||foodMatches(f,q))).sort((a,b)=>(complete(b)-complete(a))||((use.get(b.id)?.count||0)-(use.get(a.id)?.count||0))||a.name.localeCompare(b.name,'es'));
+  const max=foodsAll?foods.length:q?80:40;
+  $('foods-list').innerHTML=foods.slice(0,max).map(f=>{const u=use.get(f.id),usual=u?.usual??(f.unit==='ml'?250:100);return complete(f)?`<div class="pantry-row"><div><b>${esc(f.name)}</b><small>${fmt(f.nutrients.kcal)} kcal · ${fmt(f.nutrients.p,1)} g prot. · ${fmt(f.nutrients.c,1)} g carb. · ${fmt(f.nutrients.f,1)} g grasa /100 ${esc(f.unit)}${u?' · '+u.count+'× · sueles '+fmt(u.usual,1)+' '+esc(f.unit):''}</small></div><input type="number" min="0.1" max="10000" step="any" value="${usual}" data-pantry-amount="${esc(f.id)}" aria-label="Cantidad de ${esc(f.name)} en ${esc(f.unit)}"><button class="btn btn-emerald" type="button" data-pantry-add="${esc(f.id)}" aria-label="Añadir ${esc(f.name)}">+</button><button class="btn ghost" type="button" data-edit-food="${esc(f.id)}" aria-label="Editar ${esc(f.name)}">✎</button></div>`:`<div class="pantry-row incomplete"><div><b>${esc(f.name)}</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div><button class="btn ghost small" type="button" data-edit-food="${esc(f.id)}">Completar</button></div>`;}).join('')+(foods.length>max?'<button class="btn ghost full" type="button" data-foods-more>Ver '+(foods.length-max)+' más</button>':'')||'<p class="empty">Ningún alimento coincide.</p>';
 }
 $('foods-card')?.addEventListener('toggle',()=>{if($('foods-card').open&&foodsDirty)renderFoods(true);});
 function nutrientSources(key){
@@ -935,7 +971,7 @@ function refreshDrawerSummary(){
   const allDays=Object.keys(state.days||{}).filter(dt=>validDate(dt)&&dayActive(state.days[dt]));
   const foodDays=allDays.filter(dt=>(state.days[dt]?.entries||[]).some(e=>e.kind==='food'));
   const supps=(state.plan||[]).filter(p=>p.enabled).length;
-  const foodsCount=Object.values(state.foods||{}).filter(f=>!f.legacy).length;
+  const foodsCount=pantryList().length;
   const gyms=(state.workouts18||[]).length;
   if($('bp-exp-pill'))$('bp-exp-pill').textContent=foodDays.length+' días';
   box.innerHTML='<div class="bp-drawer-stat"><b>'+foodDays.length+'</b>Días con comidas</div>'
@@ -1833,7 +1869,7 @@ function stepQuantity(id,dir){
 }
 document.addEventListener('change',e=>{if(!e.target.dataset.quantity)return;const id=e.target.dataset.quantity;attempt(()=>setQuantity(id,e.target.value));});
 document.addEventListener('submit',e=>{const form=e.target;if(!['entry-form','food-form','plan-form'].includes(form.id))return;e.preventDefault();attempt(()=>{if(form.id==='entry-form'){const id=form.dataset.id,name=$('entry-name').value.trim(),meal=$('entry-meal').value.trim(),amount=number($('entry-amount').value,.001,1e6),n=readNutrients(form),confirmed=$('entry-confirmed')?.checked;const entry=day().entries.find(e=>e.id===id);if(entry.kind!=='food'&&normalize(entry.name).includes('benfotiamina')&&entry.doseUnit==='mg'&&!form.querySelector('[name="n_benfotiamine"]')?.dataset.touched)n.benfotiamine=amount;if(entry.kind==='food')cleanNutrients(n,true);change(()=>{const x=day().entries.find(e=>e.id===id);x.name=name;x.meal=meal;x.nutrients=n;if(x.kind==='food'){x.amount=number(amount,.1,10000);x.basis=x.amount;}else{x.dose=amount;x.amount=1;x.basis=1;}if(confirmed!==undefined)x.confirmed=confirmed;},'Registro editado');}
-if(form.id==='food-form'){const id=form.dataset.id||'custom_'+uid(),name=$('food-name').value.trim(),source=$('food-source').value.trim(),pcRaw=$('food-piece')?.value?.trim();if(!name||!source)throw Error('Indica nombre y fuente.');const f=cleanFood(id,{name,source,unit:$('food-unit').value,basis:100,piece:pcRaw?number(pcRaw,.5,5000):null,nutrients:readNutrients(form),keywords:state.foods[id]?.keywords||[normalize(name)],legacy:false});const isNew=!form.dataset.id,adding=form.dataset.add==='1',amount=adding?number($('new-food-amount').value,.1,10000):null,meal=form.dataset.meal||$('meal-select').value;if(adding)cleanNutrients(f.nutrients,true);change(()=>{state.foods[id]=f;if(adding)day().entries.push(fromFood(id,amount,meal));},adding?(isNew?'Comida creada y añadida':'Ficha completada y añadida'):'Ficha guardada; historial intacto');if(adding)$('smart-input').value='';}
+if(form.id==='food-form'){const id=form.dataset.id||'custom_'+uid(),name=$('food-name').value.trim(),source=$('food-source').value.trim(),pcRaw=$('food-piece')?.value?.trim();if(!name||!source)throw Error('Indica nombre y fuente.');const f=cleanFood(id,{name,source,unit:$('food-unit').value,basis:100,piece:pcRaw?number(pcRaw,.5,5000):null,nutrients:readNutrients(form),keywords:state.foods[id]?.keywords||[normalize(name)],legacy:false});const isNew=!form.dataset.id,adding=form.dataset.add==='1',amount=adding?number($('new-food-amount').value,.1,10000):null,meal=form.dataset.meal||$('meal-select').value;if(adding)cleanNutrients(f.nutrients,true);change(()=>{state.foods={...state.foods,[id]:f};if(adding)day().entries.push(fromFood(id,amount,meal));},adding?(isNew?'Comida creada y añadida':'Ficha completada y añadida'):'Ficha guardada; historial intacto');if(adding)$('smart-input').value='';}
 if(form.id==='plan-form'){const p=cleanPlan({id:form.dataset.id,name:$('plan-name').value,dose:$('plan-dose').value===''?null:number($('plan-dose').value,.001,1e6),unit:$('plan-unit').value,slot:$('plan-slot').value,kind:$('plan-kind').value,days:[...form.querySelectorAll('[name=plan-day]:checked')].map(x=>Number(x.value)),key:$('plan-key').value,value:$('plan-value').value===''?null:number($('plan-value').value),enabled:$('plan-enabled').checked,note:$('plan-note').value});change(()=>{const i=state.plan.findIndex(x=>x.id===p.id);if(i<0)state.plan.push(p);else state.plan[i]=p;},'Pauta guardada para días nuevos');}
 $('modal').close();});});
 $('modal-close').onclick=()=>$('modal').close();
@@ -3204,7 +3240,7 @@ async function analyzeDay(usePhoto=false){if(aiBusy)return;const raw=usePhoto?''
    const sc=amt/100,n={};for(const [k,v] of Object.entries(hit.nutrients))n[k]=Number((v*sc).toFixed(4));
    const entry=cleanEntry({id:uid(),kind:'food',name:hit.name,meal:fallback,amount:amt,basis:amt,unit:u,nutrients:n,source:'Etiqueta Open Food Facts (EAN '+hit.code+') + micros USDA/BEDCA'});
    if(hit.piece)entry.piece=hit.piece;
-   addEntries([entry],'Producto añadido: '+hit.name,dt,{remember:true});$('smart-input').value='';$('meal-ai-status').textContent='Añadido sin IA (Open Food Facts): '+hit.name+' · '+fmt(amt)+' '+u+' ('+fmt(n.kcal)+' kcal).';return;
+   addEntries([entry],'Producto añadido: '+hit.name,dt);$('smart-input').value='';$('meal-ai-status').textContent='Añadido sin IA (Open Food Facts): '+hit.name+' · '+fmt(amt)+' '+u+' ('+fmt(n.kcal)+' kcal).';return;
   }
   try{const entries=localDay(raw,fallback);addEntries(entries,'Comidas añadidas a '+dt,dt);$('smart-input').value='';$('meal-ai-status').textContent='Añadido sin IA: '+[...new Set(entries.map(e=>e.meal))].join(', ')+' · '+dt+'.';return;}catch(e){
     if(e.code==='INCOMPLETE'){editFood(e.foodId,{amount:e.amount,meal:mealFromText(raw,fallback)});$('meal-ai-status').textContent='Completa la ficha y se añadirá. No se ha guardado nada todavía.';return;}
@@ -3240,7 +3276,7 @@ async function analyzeDay(usePhoto=false){if(aiBusy)return;const raw=usePhoto?''
   let entries;try{entries=await hydrateAIItems(rawItems,fallback,usePhoto,aiModel||$('gemini-model').value.trim(),controller.signal);}catch(err){if(err instanceof SyntaxError)throw Object.assign(Error('La IA respondió, pero no en el formato esperado: '+String(typeof response==='string'?response:JSON.stringify(response)).slice(0,150)),{fmt:true});throw err;}
   if(!usePhoto){let expected=null;try{expected=splitMeals(text);}catch(err){}if(expected){const missing=[...new Set(expected.map(g=>g.meal))].filter(m=>!entries.some(e=>e.meal===m));if(missing.length)throw Error('Faltan comidas en la respuesta: '+missing.join(', ')+'. No se ha guardado nada.');}}
   if(!entries.length)throw Error('No hay platos válidos.');
-  addEntries(entries,'Añadidas '+entries.length+' entradas · '+dt,dt,{remember:true});
+  addEntries(entries,'Añadidas '+entries.length+' entradas · '+dt,dt);
   const resumen=entries.map(e=>e.name+' '+fmt(e.amount)+' '+e.unit).join(', '),tot=totals(entries).all;
   if(!usePhoto)$('smart-input').value='';
   const secs=((Date.now()-t0)/1000).toFixed(1),mLbl=aiModel?' · '+aiModel:'';
@@ -3882,7 +3918,7 @@ function pasteMessage(text,ok){
   m.textContent=text;
   m.classList.toggle('bp-ok',!!ok);
 }
-$('bp-paste-add').onclick=()=>{try{const entries=parseBIO(extractBiopeat($('bp-paste').value),$('bp-paste-meal').value);if(!entries.length)throw Error('No hay platos.');addEntries(entries,'IA: '+entries.length+' plato(s) añadidos',date,{remember:true});$('bp-paste').value='';pasteMessage('Añadido a '+date+': '+entries.map(e=>e.name+' ('+e.meal+')').join(', ')+'. Puedes editar o deshacer.',true);}catch(e){pasteMessage('No se ha añadido nada: '+(e instanceof SyntaxError||/No encuentro el bloque/.test(e.message)?'la IA respondió, pero no en el formato esperado: '+String($('bp-paste').value).slice(0,150):e.message),false);}};
+$('bp-paste-add').onclick=()=>{try{const entries=parseBIO(extractBiopeat($('bp-paste').value),$('bp-paste-meal').value);if(!entries.length)throw Error('No hay platos.');addEntries(entries,'IA: '+entries.length+' plato(s) añadidos',date);$('bp-paste').value='';pasteMessage('Añadido a '+date+': '+entries.map(e=>e.name+' ('+e.meal+')').join(', ')+'. Puedes editar o deshacer.',true);}catch(e){pasteMessage('No se ha añadido nada: '+(e instanceof SyntaxError||/No encuentro el bloque/.test(e.message)?'la IA respondió, pero no en el formato esperado: '+String($('bp-paste').value).slice(0,150):e.message),false);}};
 $('bp-clip').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)throw Error();$('bp-paste').value=t;pasteMessage('Pegado. Revisa y pulsa Añadir.',true);}catch(e){$('bp-paste').focus();pasteMessage('El navegador no deja leer el portapapeles: mantén pulsado el recuadro y elige Pegar.',false);}};
 function upgradeTo23(s,o){
   if((Number(o.appRevision)||0)>=23)return;
@@ -3992,7 +4028,8 @@ $('lang-select').onchange=()=>setLang($('lang-select').value);
 $('micro-mode').onchange=()=>{syncMicroMode();$('micro-mode-note').textContent=refMode?'Comparando con la referencia oficial de '+REF_NAMES[refMode]+' para adultos ('+(isFemale()?'mujer':'hombre')+'). Son mínimos de salud pública, no óptimos de Peat: tus metas no cambian.':'Porcentajes de tus metas, sin tope. «Parcial» = a algún alimento le falta el dato. Puedes comparar también con las referencias oficiales de la UE o de EE. UU.';renderMicros();};
 {const m=prefs.get('bp_micro_mode');if(m&&$('micro-mode').querySelector('option[value="'+m+'"]')){$('micro-mode').value=m;syncMicroMode();}}
 $('food-new').onclick=()=>editFood();
-$('foods-q').oninput=e=>{foodsQuery=e.target.value;renderFoods();};
+$('foods-q').oninput=e=>{foodsQuery=e.target.value;foodsAll=false;renderFoods();};
+onClick(e=>{if(e.target.closest('[data-foods-more]')){foodsAll=true;renderFoods();}});
 onClick(e=>{const b=e.target.closest('[data-pantry-add]');if(!b)return;attempt(()=>{const id=b.dataset.pantryAdd,amount=$('foods-list').querySelector(`[data-pantry-amount="${CSS.escape(id)}"]`).value,meal=$('meal-select').value,entry=fromFood(id,amount,meal);addEntries([entry],'Añadido a '+meal+': '+entry.name+' · '+fmt(entry.amount,1)+' '+entry.unit);});});
 onClick(e=>{const b=e.target.closest('[data-foodsfilter]');if(b){foodsFilter=b.dataset.foodsfilter;renderFoods();}const del=e.target.closest('[data-delete-food]');if(del){const id=del.dataset.deleteFood,name=state.foods[id]?.name||'';change(()=>{delete state.foods[id];},'Alimento eliminado: '+name+'. Tus registros se conservan.');$('modal').close();}});
 $('photo-connect').onclick=openAISetup;
@@ -4733,4 +4770,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
    v47 · Gemini · Cálculo exacto de micronutrientes (incluyendo sal de cocinado y estimación en platos de IA), clasificación completa de tipos de grasa y mayor diferencia entre modo resumen y explicaciones en toda la app.
    v46 · Gemini · Arreglo estético de Equilibrio del día en modo resumen conservando toda su información y modo resumen mucho más compacto y diferenciado en toda la app.
 */
-extraLoaded('v98');
+extraLoaded('v99');

@@ -688,6 +688,32 @@ async def browser_checks(part):
             else:
                 fail('No abrió el modal de peso por unidad para «una galleta principe»')
 
+            # 8a2. La despensa recuerda lo comido: sin IA, del historial, por perfil y tras recargar
+            r = await ev("""(async()=>{
+              const out={},q=t=>{foodsQuery=t;renderFoods(true);return $('foods-list').innerText;};
+              $('foods-card').open=true;
+              $('smart-input').value='200 g salmon';await analyzeDay();
+              out.local=/salm/i.test(q('salmon'))&&!!state.foods[day().entries.at(-1).foodId];
+              $('smart-input').value='1 cucharada de miel; 100 g salmon';await analyzeDay();
+              out.otra=day().entries.filter(e=>/salm/i.test(e.name)).length===2;
+              const e=n=>cleanEntry({kind:'food',name:n,meal:'Cena',amount:200,basis:200,unit:'g',nutrients:{kcal:300,p:20,c:30,f:10}});
+              change(()=>{ensureDay('2026-02-03').entries.push(e('Arroz con pollo al curry'),{...e('Ficha borrada'),foodId:'custom_x'});});
+              out.viejo=/Arroz con pollo/.test(q('pollo arroz'))&&/Arroz con pollo/.test(q('pollos'));
+              out.borrada=!/Ficha borrada/.test(q('ficha borrada'));
+              q('curry');document.querySelector('#foods-list [data-pantry-add]').click();
+              const a=day().entries.at(-1);out.anadir=a.amount===100&&Math.round(entryValues(a).kcal)===150&&!!state.foods[a.foodId];
+              editFood(a.foodId);$('food-name').value='Arroz renombrado';$('food-form').requestSubmit();
+              out.editar=/Arroz renombrado/.test($('foods-list').innerText);
+              const st=ensureProfilesStore();st.items.otro={id:'otro',name:'Otro',updated:1,data:defaults()};st.order.push('otro');
+              const mio=st.activeId;switchProfile('otro');out.ajeno=!/Arroz|Salm/.test(q('renombrado')+q('salmon'));
+              switchProfile(mio);out.propio=/Arroz renombrado/.test(q('curry')+q('renombrado'));
+              q('');save();flushDeferredSave();return out;})()""")
+            await pg.reload(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await pg.wait_for_timeout(300)
+            r['recarga'] = await ev("Object.values(state.foods).some(f=>f.name==='Arroz renombrado')&&Object.values(state.foods).some(f=>/salm/i.test(f.name))")
+            mal = [k for k, v in r.items() if not v]
+            ok('La despensa recuerda todo lo comido y cada perfil ve lo suyo') if not mal else fail('La despensa olvida cosas: ' + ', '.join(mal))
+            await ev("go('add')")
+
             # 8b. Controles flotantes al hacer scroll (logo, tema arriba-derecha, gym flotante)
             await ev("window.scrollTo(0, 700)")
             await pg.wait_for_timeout(150)
