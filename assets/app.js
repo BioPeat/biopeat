@@ -14,6 +14,7 @@
  Metas del día: SIEMPRE con targetFor(fecha) / dayGoal(). Nunca guardar metas calculadas dentro de cada día.
  Migraciones: upgradeToNN(s,o) se ejecuta UNA vez: comprobar (Number(o.appRevision)||0)<NN y subir APP_REVISION.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v103 · Claude · Lectura más clara: barra Hoy · Gimnasio · + · Progreso · Más, pestañas del día dentro de Hoy, micros separados en diarios, depósitos y con tope, evolución del mes arriba con todas las macros y micros, batido recuperado, guía nueva de cinco pasos, menos tamaños de letra y menú lateral más rápido.
    v102 · Claude · Rediseño completo: cada sección en su pantalla (se cambia deslizando o con la barra de cristal), bandeja «Más» con todo, colores sobrios y menos texto. Registro, Semana, Gimnasio, Nutrientes y menú lateral nuevos; añadir comida va más rápido.
    v101 · Claude · La portada (inicio.html) cuenta sin cookies de qué red llegan las visitas y cuántas abren la app.
    v100 · Claude · Si se llena el espacio rápido del navegador, los datos pasan solos al almacén grande y al abrir se lee siempre la última versión (antes se perdía lo último). Si no se pueden leer, avisa y no sobrescribe nada, ni aquí ni en la nube.
@@ -100,7 +101,7 @@ function findRef(text,strict=false){
   }
   return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v102', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v103', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));

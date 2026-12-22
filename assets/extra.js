@@ -5019,4 +5019,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
    v47 · Gemini · Cálculo exacto de micronutrientes (incluyendo sal de cocinado y estimación en platos de IA), clasificación completa de tipos de grasa y mayor diferencia entre modo resumen y explicaciones en toda la app.
    v46 · Gemini · Arreglo estético de Equilibrio del día en modo resumen conservando toda su información y modo resumen mucho más compacto y diferenciado en toda la app.
 */
-extraLoaded('v102');
+extraLoaded('v103');
