@@ -922,7 +922,6 @@ function renderProfilesList(){
   const st=ensureProfilesStore(),totalProfs=st.order.filter(id=>st.items[id]).length;
   const curName=activeProfileName();
   if($('bp-prof-pill'))$('bp-prof-pill').textContent=curName;
-  if($('bp-drawer-sub'))$('bp-drawer-sub').textContent='Perfil activo: '+curName;
   const html=st.order.filter(id=>st.items[id]).map(id=>{
     const item=st.items[id],isAct=id===st.activeId,dObj=isAct?state:(item.data||{});
     const pr=dObj.profile||{weight:70,height:172,age:30};
@@ -949,8 +948,8 @@ function renderProfilesList(){
       +(isAct?'<span class="bp-prof-tag">Activo</span>':'')
       +'</button>'
       +'<div class="bp-prof-acts">'
-      +'<button type="button" class="btn ghost small" data-prof-wiz="'+esc(id)+'" aria-label="Configurar '+esc(item.name)+'" title="Objetivo, semana, comidas y suplementos">⚙</button>'
-      +'<button type="button" class="btn ghost small" data-prof-edit="'+esc(id)+'" aria-label="Renombrar '+esc(item.name)+'">✎</button>'
+      +'<button type="button" class="btn ghost small" data-prof-wiz="'+esc(id)+'" aria-label="Configurar '+esc(item.name)+'" title="Objetivo, semana, comidas y suplementos">'+ico('gear')+'</button>'
+      +'<button type="button" class="btn ghost small" data-prof-edit="'+esc(id)+'" aria-label="Renombrar '+esc(item.name)+'">'+ico('pen')+'</button>'
       +(totalProfs>1?'<button type="button" class="btn danger small" data-prof-askdel="'+esc(id)+'" aria-label="Eliminar '+esc(item.name)+'">×</button>':'')
       +'</div></div>'+extra+'</div>';
   }).join('');
@@ -2046,7 +2045,7 @@ function showScreen(v){
   const dir=SWIPE.indexOf(v)>SWIPE.indexOf(view)?1:-1;
   screenY[view]=window.scrollY||0;
   view=v;
-  document.body.style.setProperty('--from',dir*36+'px');
+  viewEl(v).style.setProperty('--from',dir*36+'px');
   document.body.classList.add('moved');
   document.body.classList.remove('nav-mini');
   document.body.dataset.view=v;
@@ -2257,7 +2256,7 @@ function bindDrawerGestures(){
       const dy=Math.abs(e.touches[0].clientY-y0);
       if(Math.abs(dx)<12&&dy<12)return;
       if(Math.abs(dx)<dy*1.3){lock=-1;return;}
-      lock=1;sec=[...main.children].find(s=>s.offsetParent);nav.classList.add('dragging');
+      lock=1;sec=viewEl(view);nav.classList.add('dragging');
     }
     if(!sec)return;
     const to=next(),k=to?1:.25,part=Math.min(1,Math.abs(dx)/innerWidth*1.7);
@@ -3699,7 +3698,7 @@ function gpChart(e){
   H.forEach((h,i)=>{if(vals[i]==null)return;g+=`<g class="gp-pt${i===GP.sel?' sel':''}${h.pr?' pr':''}" data-gp-pt="${i}" tabindex="0" role="button" aria-label="${esc(gpDate(h.date))}: ${esc(gpF(vals[i],1)+' '+(mt==='combo'?'kg':M.u))}"><circle cx="${x(i)}" cy="${y(vals[i])}" r="${hr}" class="gp-hit"/><circle cx="${x(i)}" cy="${y(vals[i])}" r="${h.pr?5.5:4}" class="gp-dot"/></g>`;});
   const step=Math.ceil(H.length/(mob?4:7));
   H.forEach((h,i)=>{if((i%step&&i!==H.length-1)||(i!==H.length-1&&H.length-1-i<step*.7))return;g+=`<text x="${x(i)}" y="${HT-8}" class="gp-ax" text-anchor="middle">${esc(gpDate(h.date))}</text>`;});
-  const leg=mt==='combo'?`<div class="gp-legend"><span><i class="l"></i>${e.type==='assisted'?'Asistencia (kg)':'Peso máx. (kg)'}</span><span><i class="b"></i>Reps con ese peso</span><span><i class="t"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`:`<div class="gp-legend"><span><i class="l"></i>${M.t}</span><span><i class="t"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`;
+  const leg=mt==='combo'?`<div class="gp-legend"><span><i class="l"></i>${e.type==='assisted'?'Asistencia (kg)':'Peso máx. (kg)'}</span><span><i class="b"></i>Reps</span><span><i class="t"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`:`<div class="gp-legend"><span><i class="l"></i>${M.t}</span><span><i class="t"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`;
   return `<svg viewBox="0 0 ${W} ${HT}" class="gp-svg" role="img" aria-label="Evolución de ${esc(e.name)}">${g}</svg>${leg}`;
 }
 function gpPointDetail(e){
@@ -3771,10 +3770,15 @@ function gpHeat(model){
 }
 function gpExList(model){
   const cur=model.ex.get(GP.ex);
-  if(!GP.q&&!GP.listOpen&&cur)return `<button type="button" class="gp-pick" data-gp-list="1"><b>${esc(cur.name)}</b><span>Cambiar ejercicio ▾</span></button>`;
+  if(!GP.q&&!GP.listOpen&&cur)return '<button type="button" class="gp-pick" data-gp-list="1"><i style="background:'+GP_COLORS[cur.group]+'"></i><span><b>'+esc(cur.name)+'</b><small>'+esc(cur.group)+' · '+cur.count+' sesiones</small></span><em>Cambiar</em></button>';
   const q=gpNorm(GP.q),arr=[...model.ex.values()].filter(e=>!q||[...e.names].some(n=>gpNorm(n).includes(q))||gpNorm(e.group).includes(q)).sort((a,b)=>q?b.count-a.count:String(b.last.s.start).localeCompare(String(a.last.s.start))||b.count-a.count);
   if(!arr.length)return '<p class="gp-empty">Ningún ejercicio coincide.</p>';
   return arr.slice(0,q?40:10).map(e=>{const st=gpStatus(e);return `<button type="button" class="gp-exrow${e.key===GP.ex?' sel':''}" data-gp-ex="${esc(e.key)}"><i style="background:${GP_COLORS[e.group]}"></i><span><b>${esc(e.name)}</b><small>${esc(e.group)} · ${e.count} sesiones · última ${esc(gpDate(e.last.date))}</small></span><em class="gp-st ${st.c}">${esc(st.t.split(' ·')[0])}</em></button>`;}).join('');
+}
+/* El buscador solo aparece al cambiar de ejercicio. */
+function gpDrawList(model){
+  $('gp-exlist').innerHTML=gpExList(model);
+  $('gp-q').parentElement.hidden=!GP.q&&!GP.listOpen;
 }
 function gpExDetail(model){
   const e=model.ex.get(GP.ex);if(!e)return '';
@@ -3783,9 +3787,12 @@ function gpExDetail(model){
   const k=e.type==='weighted'?'e1rm':e.type==='assisted'?'assist':e.type==='bodyweight'?'bestReps':e.type==='time'?'maxDur':'top',tot=l[k]!=null&&first[k]?(l[k]-first[k])/first[k]*100:null;
   const last=e.type==='assisted'&&l.assist!=null?gpF(l.assist,1)+' kg × '+l.repsAtAssist:l.top?gpF(l.top,1)+' kg × '+l.repsAtTop:l.bestReps?l.bestReps+' reps':l.maxDur?l.maxDur+' s':'—';
   const kpi=(v,n,c)=>'<div class="k3 '+(c||'')+'"><b>'+v+'</b><span>'+n+'</span></div>',seg=(at,list,on)=>'<div class="gp-seg" role="group">'+list.map(([v,t])=>'<button type="button" data-gp-'+at+'="'+v+'" aria-pressed="'+(on===v)+'">'+t+'</button>').join('')+'</div>';
-  return '<div class="ks">'+kpi(last,'última')+(best?kpi(gpF(best,1)+' kg','1RM est.'):bestTop?kpi(gpF(bestTop,1)+' kg','máximo'):kpi(e.count,'sesiones'))+(tot==null?'':kpi((tot>=0?'+':'')+gpF(tot,0)+'%','desde el inicio',(k==='assist'?-tot:tot)>=0?'up':'down'))+'</div>'
-    +'<div class="gp-chartwrap">'+gpChart(e)+'</div><div id="gp-point">'+gpPointDetail(e)+'</div>'+seg('metric',opts.map(m=>[m,GP_METRICS[m].t]),GP.metric)+seg('range',[['3m','3 m'],['6m','6 m'],['1y','1 año'],['all','Todo']],GP.range)
-    +(gpNext(e)?'<p class="gp-next">'+esc(gpNext(e))+'</p>':'')+gpRepTable(e)
+  const nx=gpNext(e);
+  return (nx?'<p class="gp-next">'+esc(nx)+'</p>':'')
+    +'<div class="ks">'+kpi(last,'última')+(best?kpi(gpF(best,1)+' kg','1RM est.'):bestTop?kpi(gpF(bestTop,1)+' kg','máximo'):kpi(e.count,'sesiones'))
+    +(tot==null?'':kpi((tot>=0?'+':'')+gpF(tot,0)+'%','desde el inicio',(k==='assist'?-tot:tot)>=0?'up':'down'))+'</div>'
+    +seg('metric',opts.map(m=>[m,GP_METRICS[m].t]),GP.metric)+'<div class="gp-chartwrap">'+gpChart(e)+'</div>'
+    +seg('range',[['3m','3 m'],['6m','6 m'],['1y','1 año'],['all','Todo']],GP.range)+'<div id="gp-point">'+gpPointDetail(e)+'</div>'+gpRepTable(e)
     +'<details class="gp-hist"><summary>Historial ('+e.count+')</summary>'+e.hist.slice().reverse().map(h=>'<button type="button" class="gp-hrow" data-gp-session="'+esc(h.s.id)+'"><span>'+esc(gpDate(h.date,{day:'numeric',month:'short',year:'2-digit'}))+'</span><b>'+esc(h.label)+'</b>'+(h.pr?'<em>'+ico('cup')+'</em>':'')+'</button>').join('')+'</details>';
 }
 function gpDayFood(dt){const d=state.days?.[dt],food=(d?.entries||[]).filter(e=>e.kind==='food');if(!food.length)return null;const t=totals(food).all;return {kcal:t.kcal,p:t.p,c:t.c,complete:d.complete===true};}
@@ -3837,7 +3844,7 @@ function gpClick(e){
   if(t.dataset.gpHr){GP.hRange=t.dataset.gpHr;GP.hSel='';$('gp-heat').innerHTML=gpHeat(gpModel());return;}
   if(t.dataset.gpHday){GP.hSel=GP.hSel===t.dataset.gpHday?'':t.dataset.gpHday;$('gp-heat').innerHTML=gpHeat(gpModel());return;}
   if(t.dataset.gpEx){gpSelect(t.dataset.gpEx);GP.q='';$('gp-q').value='';afterModal(()=>{renderGym();reveal($('gp-exdetail'));});return;}
-  if(t.dataset.gpList){GP.listOpen=true;$('gp-exlist').innerHTML=gpExList(gpModel());return;}
+  if(t.dataset.gpList){GP.listOpen=true;gpDrawList(gpModel());return;}
   if(t.dataset.gpMetric){GP.metric=t.dataset.gpMetric;renderGym();return;}
   if(t.dataset.gpRange){GP.range=t.dataset.gpRange;const ex=gpModel().ex.get(GP.ex);GP.sel=ex?gpRangeHist(ex).length-1:-1;renderGym();return;}
   if(t.dataset.gpPt!=null){GP.sel=+t.dataset.gpPt;const ex=gpModel().ex.get(GP.ex);document.querySelectorAll('#gp-exdetail .gp-pt').forEach(n=>n.classList.toggle('sel',+n.dataset.gpPt===GP.sel));if(ex)$('gp-point').innerHTML=gpPointDetail(ex);return;}
@@ -3848,7 +3855,7 @@ function gpClick(e){
 }
 let gymRenderSig='';
 function renderGym(){
-  if(!GP.bound){GP.bound=true;$('gp-root').addEventListener('click',gpClick);$('modal').addEventListener('click',gpClick);$('gp-q').addEventListener('input',e=>{GP.q=e.target.value;$('gp-exlist').innerHTML=gpExList(gpModel());});$('gp-root').addEventListener('keydown',e=>{const p=e.target.closest('[data-gp-pt]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});}
+  if(!GP.bound){GP.bound=true;$('gp-root').addEventListener('click',gpClick);$('modal').addEventListener('click',gpClick);$('gp-q').addEventListener('input',e=>{GP.q=e.target.value;GP.listOpen=true;gpDrawList(gpModel());});$('gp-root').addEventListener('keydown',e=>{const p=e.target.closest('[data-gp-pt]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});}
   const model=gpModel(),has=model.sessions.length>0;
   $('gp-main').hidden=!has;
   $('gym-import-acc').hidden=has&&document.querySelector('[data-tab="gym:sesiones"]').getAttribute('aria-pressed')!=='true';
@@ -3861,7 +3868,7 @@ function renderGym(){
   gymRenderSig=rSig;
   if(!GP.ex||!model.ex.has(GP.ex)){const from=shift(localDate(),-70),rank=e=>e.hist.filter(h=>h.date>=from).length*10+e.count,top=[...model.ex.values()].filter(e=>e.type==='weighted').sort((a,b)=>rank(b)-rank(a))[0]||[...model.ex.values()][0];gpSelect(top.key);}
   $('gp-kpis').innerHTML=gpKpis(model);
-  $('gp-exlist').innerHTML=gpExList(model);
+  gpDrawList(model);
   $('gp-exdetail').innerHTML=gpExDetail(model);
   $('gp-weekly').innerHTML=gpWeekly(model);
   $('gp-muscles').innerHTML=gpMuscles(model);
@@ -4091,10 +4098,15 @@ function flushLazy(force=''){
   if(lazyDirty.gym&&on('exercise')){lazyDirty.gym=false;renderGym();invalidateScrollGeo();}
 }
 let lazyRaf=0,lazyIdleTimer=0,preTimer=0;
+/* Calcula en un rato libre una pantalla oculta, para que al abrirla ya esté lista. */
+function viewEl(v){return $({week:'weekly',exercise:'exercise'}[v]||'view-'+v);}
+function warmView(v){if(v!==view)void viewEl(v).firstElementChild?.offsetHeight;}
 function prepareLazy(){
   clearTimeout(preTimer);
   const idle=window.requestIdleCallback||(f=>setTimeout(f,60));
-  preTimer=setTimeout(()=>idle(()=>{flushLazy('week');idle(()=>flushLazy('exercise'));}),700);
+  const vs=['week','exercise','log','add','micros','supplements','settings','today'];
+  const next=()=>{const v=vs.shift();flushLazy(v);idle(()=>{warmView(v);if(vs.length)idle(next);});};
+  preTimer=setTimeout(()=>idle(next),700);
 }
 function flushSteps(done){
   const steps=['add','log','micros','supplements','settings',''].filter(v=>!v||({add:lazyDirty.presets||lazyDirty.foods,log:lazyDirty.log,micros:lazyDirty.micros,supplements:lazyDirty.supps,settings:lazyDirty.settings})[v]);

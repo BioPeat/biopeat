@@ -464,7 +464,7 @@ async def browser_checks(part):
             n0 = await ev("day().entries.length")
             await ev("$('smart-input').value='200 ml de leche';$('smart-add').click()"); await pg.wait_for_timeout(300)
             ok('En inglés se sigue guardando el momento en español (los datos no cambian)') if await ev("day().entries.length") == n0 + 1 and await ev("day().entries.at(-1).meal") in ('Comida','Desayuno','Merienda','Cena','Media mañana') else fail('En inglés el momento de la comida se guarda traducido')
-            SP = r"""(()=>{let a=0,b=0;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,textarea,[hidden]')||p.offsetParent===null)continue;const t=n.nodeValue.trim();if(!/[a-z]{3}/i.test(t))continue;a++;if(/\b(los|las|tus|para|qué|días|semana|añadir|hoy|está|aquí)\b/i.test(t))b++;}return [a,b];})()"""
+            SP = r"""(()=>{let a=0,b=0;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,textarea,[hidden]')||!p.checkVisibility())continue;const t=n.nodeValue.trim();if(!/[a-z]{3}/i.test(t))continue;a++;if(/\b(los|las|tus|para|qué|días|semana|añadir|hoy|está|aquí)\b/i.test(t))b++;}return [a,b];})()"""
             await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false);renderWeekly();renderGym()"); await pg.wait_for_timeout(300)
             tot = sp = 0
             for v in ['today', 'add', 'log', 'micros', 'supplements', 'week', 'exercise', 'settings']:
@@ -532,7 +532,7 @@ async def browser_checks(part):
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods', '@cal'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
             await ev("document.querySelector('#nav-tray [data-hub=micros]').click()"); await pg.wait_for_timeout(100)
             ok('Un acceso de «Más» abre su sección y cierra la bandeja') if await ev("view==='micros'&&$('nav-tray').hidden") else fail('La bandeja «Más» no abre la sección o no se cierra')
-            sw = "([dx,dy])=>{const m=document.querySelector('main'),s=[...m.children].find(x=>x.offsetParent)||m,x0=200,y0=400,t=(k,x,y)=>{const o=new Touch({identifier:1,target:s,clientX:x,clientY:y});s.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[o],changedTouches:[o]}));};t('touchstart',x0,y0);for(let i=1;i<=6;i++)t('touchmove',x0+dx*i/6,y0+dy*i/6);t('touchend',x0+dx,y0+dy);return view;}"
+            sw = "([dx,dy])=>{const m=document.querySelector('main'),s=[...m.children].find(x=>x.offsetHeight)||m,x0=200,y0=400,t=(k,x,y)=>{const o=new Touch({identifier:1,target:s,clientX:x,clientY:y});s.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[o],changedTouches:[o]}));};t('touchstart',x0,y0);for(let i=1;i<=6;i++)t('touchmove',x0+dx*i/6,y0+dy*i/6);t('touchend',x0+dx,y0+dy);return view;}"
             await ev("go('today')")
             r = [await pg.evaluate(sw, [-160, 5]), await pg.evaluate(sw, [160, 5]), await pg.evaluate(sw, [-30, 200])]
             order = await ev('SWIPE')
@@ -667,7 +667,7 @@ async def browser_checks(part):
             for vname in part.split('-')[1].split('+'):
                 await ev(f"go('{vname}')"); await pg.wait_for_timeout(120)
                 await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false)")
-                vn = await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||b.offsetParent===null)return;b.dataset.t=i++;});return i;}""")
+                vn = await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||!b.checkVisibility())return;b.dataset.t=i++;});return i;}""")
                 for i in range(vn):
                     info = await ev(f"(()=>{{const b=document.querySelector('[data-t=\"{i}\"]');return b?(b.id||'')+' '+b.textContent.trim().slice(0,30):null}})()")
                     if not info or skip.search(info): continue
@@ -681,7 +681,7 @@ async def browser_checks(part):
                     except Exception as ex:
                         bad += 1; fail(f'Botón «{info}»: {str(ex)[:120]}')
                     if not await ev("typeof $==='function'"):
-                        bad += 1; fail(f'Botón «{info}» saca de la app (historial): {pg.url}'); await go_url(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await ev(f"go('{vname}')"); await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false)"); await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||b.offsetParent===null)return;b.dataset.t=i++;});return i;}""")
+                        bad += 1; fail(f'Botón «{info}» saca de la app (historial): {pg.url}'); await go_url(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await ev(f"go('{vname}')"); await ev("document.querySelectorAll('details').forEach(d=>d.open=true);document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=false)"); await ev("""()=>{let i=0;document.querySelectorAll('button').forEach(b=>{if(b.closest('dialog')||!b.checkVisibility())return;b.dataset.t=i++;});return i;}""")
                     if errs:
                         bad += 1; fail(f'Botón «{info}» provoca error: {errs[0][:200]}'); errs.clear()
                 n += vn
@@ -770,7 +770,7 @@ async def browser_checks(part):
 
             # 8b2. Cada sección es una pantalla: solo se ve una, recuerda la altura y la barra se puede deslizar
             r = await ev("""(async()=>{
-              const w=ms=>new Promise(r=>setTimeout(r,ms)),out={},vis=()=>[...document.querySelectorAll('main>section')].filter(s=>s.offsetParent).map(s=>s.id).join();
+              const w=ms=>new Promise(r=>setTimeout(r,ms)),out={},vis=()=>[...document.querySelectorAll('main>section')].filter(s=>s.offsetHeight).map(s=>s.id).join();
               const ids={today:'view-today',add:'view-add',log:'view-log',micros:'view-micros',supplements:'view-supplements',week:'weekly',exercise:'exercise',settings:'view-settings'};
               for(const v in ids){go(v);if(vis()!==ids[v])out[v]=vis();}
               const tap=v=>document.querySelector('.bottom-nav [data-view='+v+']').click();

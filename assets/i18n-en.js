@@ -1,5 +1,8 @@
 "use strict";
 window.I18N_EN={
+"Escribe tu pregunta…":"Type your question…",
+"Cambiar":"Change",
+"Reps":"Reps",
 "Carbohidratos: # de # g":"Carbs: # of # g",
 "B# / benfotiamina: # mg benfotiamina. Meta # mg benfotiamina · Tu meta. Comida #, pauta #":"B# / benfotiamine: # mg benfotiamine. Goal # mg benfotiamine · Your goal. Food #, plan #",
 "# alimento · # kcal":"# food · # kcal",

@@ -555,7 +555,7 @@ function syncThemeUI(){
   const icoSvg=light?MOON_SVG:SUN_SVG;
   if($('bp-theme-btn')){$('bp-theme-btn').innerHTML=icoSvg+'<span class="sr-only">'+nextTxt+'</span>';$('bp-theme-btn').setAttribute('aria-label',switchTxt);}
   if($('bp-top-theme')){$('bp-top-theme').innerHTML=icoSvg;$('bp-top-theme').setAttribute('aria-label',switchTxt);}
-  if($('bp-drawer-theme'))$('bp-drawer-theme').innerHTML='<span>'+icoSvg+'<b>'+curTxt+'</b></span><em>'+switchTxt+'</em>';
+  if($('bp-drawer-theme'))$('bp-drawer-theme').innerHTML='<span class="bp-acc-ico">'+icoSvg+'</span><span class="bp-acc-txt"><b>'+curTxt+'</b></span><em>'+switchTxt+'</em>';
 }
 syncThemeUI();
 function syncLogoTheme(){
