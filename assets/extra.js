@@ -2109,7 +2109,7 @@ function toggleTheme(){
   syncLogoTheme();
 }
 onClick(e=>{if(e.target.closest('[data-theme-toggle]'))toggleTheme();});
-let lastScrollY=0,scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
+let lastScrollY=0,scrollAt=-1e4,scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
 try{localStorage.removeItem('bp_pos_menu');localStorage.removeItem('bp_pos_gym');}catch(e){}
 function scRefs(){if(!_scRefs)_scRefs={mb:$('bp-menu-btn'),tt:$('bp-top-theme'),hbar:document.querySelector('.header-bar'),pill:$('date-pill'),dateCard:$('day-strip')};return _scRefs;}
 function getScrollGeo(){
@@ -2307,7 +2307,7 @@ function onScrollFrame(){
   if(Math.abs(dy)>8)lastScrollY=sy;
   syncDatePill(getScrollGeo());
 }
-const queueScrollFrame=()=>{if(scrollPending)return;scrollPending=true;requestAnimationFrame(onScrollFrame);};
+const queueScrollFrame=()=>{scrollAt=performance.now();if(scrollPending)return;scrollPending=true;requestAnimationFrame(onScrollFrame);};
 window.addEventListener('scroll',queueScrollFrame,{passive:true});
 for(const id of ['bio-temp','bio-pulse','bio-energy'])$(id)?.addEventListener('change',()=>attempt(()=>{
   let rawT=$('bio-temp').value,convF=false;
@@ -4105,7 +4105,9 @@ function prepareLazy(){
   clearTimeout(preTimer);
   const idle=window.requestIdleCallback||(f=>setTimeout(f,60));
   const vs=['week','exercise','log','add','micros','supplements','settings','today'];
-  const next=()=>{const v=vs.shift();flushLazy(v);idle(()=>{warmView(v);if(vs.length)idle(next);});};
+  /* Si estás desplazando la página, espera a que pares. */
+  const calm=f=>()=>{if(performance.now()-scrollAt<500)preTimer=setTimeout(()=>idle(calm(f)),500);else f();};
+  const next=calm(()=>{const v=vs.shift();flushLazy(v);idle(calm(()=>{warmView(v);if(vs.length)idle(next);}));});
   preTimer=setTimeout(()=>idle(next),700);
 }
 function flushSteps(done){
