@@ -528,8 +528,8 @@ async def browser_checks(part):
             ok('La guía se recorre hasta el final y se cierra') if not await ev("$('modal').open") else fail('La guía no se cierra al terminar')
             await ev("$('nav-more').click()"); await pg.wait_for_timeout(350)
             hub = await ev("[...document.querySelectorAll('#bp-hub [data-hub]')].map(b=>b.dataset.hub)")
-            hub += [n for n, i in (('@chat', 'bp-chat-form'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@backup', 'bp-drawer-backup'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
-            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view]')].map(b=>b.dataset.view)"))
+            hub += [n for n, i in (('@chat', 'bp-chat-form'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
+            reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view],.header-actions [data-view]')].map(b=>b.dataset.view)"))
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
             await ev("document.querySelector('#bp-hub [data-hub=supplements]').click()"); await pg.wait_for_timeout(350)
             ok('Un acceso de «Más» abre su sección y cierra el menú') if await ev("view==='supplements'&&$('bp-drawer').hidden") else fail('El menú «Más» no abre la sección o no se cierra')

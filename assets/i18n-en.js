@@ -1,7 +1,14 @@
 "use strict";
 window.I18N_EN={
+"Casi en tu rango":"Almost in your range",
+"Otra medida…":"Another metric…",
+"Otra medida":"Another metric",
+"Toca + y escríbelo como lo dirías. También vale una foto o un código de barras.":"Tap + and write it the way you’d say it. A photo or a barcode works too.",
+"La barra se llena con lo que comes. En toda la app:":"The bar fills up as you eat. Across the whole app:",
+"Miras":"You check",
+"Mejoras":"You improve",
 "Se marcan solas. Toca una para quitarla.":"Ticked for you. Tap one to remove it.",
-"Ej.: 200 ml de leche y 2 plátanos":"E.g. 200 ml of milk and 2 bananas",
+"Ej.: # ml de leche y # plátanos":"E.g. # ml of milk and # bananas",
 "últimas # semanas":"last # weeks",
 "Ahora":"Now",
 "Ya cubiertos":"Already covered",
