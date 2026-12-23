@@ -1,5 +1,9 @@
 "use strict";
 window.I18N_EN={
+"Toca un músculo para ver su parte de cada semana.":"Tap a muscle to see its share of each week.",
+"Toca un día para abrirlo.":"Tap a day to open it.",
+"# a mejorar":"# to improve",
+"Faltan datos":"Missing data",
 "# días con comidas":"# days with meals",
 "# día con comidas":"# day with meals",
 "Aún sin comidas":"No meals yet",

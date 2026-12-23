@@ -377,8 +377,7 @@ function syncHead(){
   let name=s.name,sub='';
   if(s.day&&view!=='add')name=date===today?'Hoy':date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
   if(s.day){
-    const act=view==='today'?dayActivity(date):'';
-    sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
+    sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>';
   }else if(view==='settings')sub='<span>'+esc(activeProfileName())+'</span>';
   $('screen-title').textContent=name;
   $('screen-sub').innerHTML=sub;
@@ -597,7 +596,7 @@ function renderToday(){
   const t=totals(),g=dayGoal(),pct=g.kcal>0?t.all.kcal/g.kcal*100:0,names={c:'Hidratos',p:'Proteína',f:'Grasa'},fac={c:4,p:4,f:9};
   if(!$('energy-card')){
     const dt=(k,ic,n)=>'<button type="button" data-daytype="'+k+'">'+ic+n+'</button>';
-    $('kpis').innerHTML='<div class="energy-card" id="energy-card"><div class="ec-h"><span>Energía</span><div class="ec-day" role="group" aria-label="¿Entrenas este día?">'
+    $('kpis').innerHTML='<div class="energy-card" id="energy-card"><div class="ec-h"><span>Energía<small id="energy-day"></small></span><div class="ec-day" role="group" aria-label="¿Entrenas este día?">'
       +dt('gym',GYM_ICO,'Entreno')+dt('rest','','Descanso')+'</div></div><button class="ec-b" type="button" data-macro="kcal">'
       +'<span class="ec-n"><strong id="energy-current">0</strong> kcal</span><b id="energy-pct">0%</b><span id="energy-target"></span><span id="energy-remaining"></span>'
       +'<i class="energy-track"><i id="energy-fill"></i></i></button></div>';
@@ -606,6 +605,7 @@ function renderToday(){
   const ec=$('energy-card'),left=g.kcal-t.all.kcal;
   animateValue($('energy-current'),t.all.kcal,'',0);
   animateValue($('energy-pct'),pct);
+  $('energy-day').textContent=dayTrain(date)&&dayActivity(date)!=='Entreno'?dayActivity(date):'';
   $('energy-target').textContent='de '+fmt(g.kcal)+' kcal';
   $('energy-remaining').textContent=left<0?'+'+fmt(-left)+' kcal':'Faltan '+fmt(left)+' kcal';
   $('energy-fill').style.width=Math.min(100,pct)+'%';
@@ -858,7 +858,7 @@ function renderRatios(){
       +'<span class="rg-f"><span class="rg-need">'+(tone==='none'?'':tone==='ok'?'En tu zona':esc(amt||n.head))+'</span><span class="rg-meta">Meta <b>'+esc(ratioZones(i).goal)+'</b></span></span></button>'
       +(k==='zncu'&&(zn||cfg.cu>0||!(i.v>12))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
   }).join('');
-  $('ratio-count').innerHTML=[['ok','✓','bien'],['near','≈','casi'],['warn','!','por ajustar']].map(([k,s,n])=>count[k]?'<span class="'+k+'" aria-label="'+count[k]+' '+n+'">'+s+' '+count[k]+'</span>':'').join('');
+  $('ratio-count').innerHTML=[['ok','bien'],['near','casi'],['warn','a mejorar']].map(([k,n])=>count[k]?'<span class="'+k+'">'+count[k]+' '+n+'</span>':'').join('');
 }
 function cleanGoals(o,fallback){
   const r={};
@@ -1122,6 +1122,7 @@ const TR_TPL=[
  [/^(.+), ([\d-]{10}): (.+)$/,m=>trPart(m[1])+', '+m[2]+': '+trPart(m[3])],
  [/^(.+): ([\d.,]+ kcal), ([\d.,]+) por ciento de la energía registrada$/,m=>trPart(m[1])+': '+m[2]+', '+m[3]+' percent of logged energy'],
  [/^(.+?): ([\d.,]+(?: \S+)?), ([\d.,]+) por ciento(, parcial)?$/,m=>trPart(m[1])+': '+m[2]+', '+m[3]+' percent'+(m[4]?', partial':'')],
+ [/^Semana (\d{4}-\d\d-\d\d), (?:([\d.,]+) por ciento|sin datos)$/,m=>'Week '+m[1]+', '+(m[2]?m[2]+' percent':'no data')],
  [/^(.+): ([\d.,]+) por ciento$/,m=>trPart(m[1])+': '+m[2]+' percent'],
  [/^(.+?)( \([\d.,]+ mg Zn(?: \+ [\d.,]+ mg Cu)?\)): cuenta hoy\. Tocar si no la has tomado$/,m=>trPart(m[1])+m[2]+': counts today. Tap if you didn\'t take it'],
  [/^(Editar|Eliminar|Añadir|Quitar|Configurar|Renombrar|Más|Menos) (.+)$/,(m,attr)=>{const x=trFood(m[2]);return x!=null||attr?TR_VERB[m[1]]+' '+(x??m[2]):null;}],
