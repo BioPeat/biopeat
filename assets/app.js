@@ -599,16 +599,15 @@ function renderToday(){
     const dt=(k,ic,n)=>'<button type="button" data-daytype="'+k+'">'+ic+n+'</button>';
     $('kpis').innerHTML='<div class="energy-card" id="energy-card"><div class="ec-h"><span>Energía<small id="energy-day"></small></span><div class="ec-day" role="group" aria-label="¿Entrenas este día?">'
       +dt('gym',GYM_ICO,'Entreno')+dt('rest','','Descanso')+'</div></div><button class="ec-b" type="button" data-macro="kcal">'
-      +'<span class="ec-n"><strong id="energy-current">0</strong> kcal</span><b id="energy-pct">0%</b><span id="energy-target"></span><span id="energy-remaining"></span>'
+      +'<span class="ec-n"><strong id="energy-current">0</strong> <span id="energy-target"></span></span><b id="energy-pct">0%</b>'
       +'<i class="energy-track"><i id="energy-fill"></i></i></button></div>';
     $('macro-progress-grid').innerHTML=Object.keys(names).map(k=>macroCard(k,names[k])).join('');
   }
-  const ec=$('energy-card'),left=g.kcal-t.all.kcal;
+  const ec=$('energy-card');
   animateValue($('energy-current'),t.all.kcal,'',0);
   animateValue($('energy-pct'),pct);
   $('energy-day').textContent=dayTrain(date)&&dayActivity(date)!=='Entreno'?dayActivity(date):'';
-  $('energy-target').textContent='de '+fmt(g.kcal)+' kcal';
-  $('energy-remaining').textContent=left<0?'+'+fmt(-left)+' kcal':'Faltan '+fmt(left)+' kcal';
+  $('energy-target').textContent='/ '+fmt(g.kcal)+' kcal';
   $('energy-fill').style.width=Math.min(100,pct)+'%';
   ec.classList.toggle('over',pct>(state.compare17||cleanCompare()).macroHigh);
   const tr=dayTrain(date);
@@ -620,7 +619,7 @@ function renderToday(){
     b.querySelector('[data-macro-current]').textContent=fmt(val);
     b.querySelector('[data-macro-goal]').textContent=fmt(g[key]);
     b.querySelector('[data-ring]').setAttribute('stroke-dasharray',Math.min(100,p||0).toFixed(1)+' 100');
-    b.querySelector('[data-macro-remaining]').textContent=p==null?'Sin objetivo':p>100?'+'+fmt(val-g[key])+' g':'Faltan '+fmt(g[key]-val)+' g';
+    b.querySelector('[data-macro-remaining]').textContent=p==null?'Sin objetivo':p>100?'+'+fmt(val-g[key])+' g':'';
     b.classList.toggle('over',p>(state.compare17||cleanCompare()).macroHigh);
     b.setAttribute('aria-label',names[key]+': '+fmt(val)+' de '+fmt(g[key])+' g');
   }
@@ -677,7 +676,7 @@ function renderCoach(){
   if(!d.entries.some(e=>e.kind==='food')&&!coachCandidates().length){box.innerHTML='';return;}
   const ideas=full?[]:coachIdeas(t,g,ref,meal);
   const tip=t.all.pufa>ref.pufa?'PUFA alto: hoy evita aceites vegetales y frutos secos.'
-    :t.all.phos>0&&t.all.ca/t.all.phos<ref.cap?'Calcio bajo: leche o queso.':'';
+    :t.all.phos>0&&t.all.ca/t.all.phos<ref.cap?'Leche o queso, por el calcio.':'';
   let html='<div class="cb"><div><b>'+(over?'Energía cubierta':full?'Metas cubiertas':'Qué comer ahora')+'</b>'+(tip?'<small class="cb-tip">'+tip+'</small>':'')+'</div>'
     +(ideas.length?'<button type="button" class="cb-b" id="coach-ideas-toggle" aria-expanded="'+coachOpen+'">Ideas</button>':'')
     +'<button type="button" class="cb-b" id="coach-ai-btn"'+(coachAI.busy?' disabled':'')+'>'+(coachAI.busy?'Pensando…':'✦ IA')+'</button></div>';
@@ -695,9 +694,10 @@ const MEAL_ICO={
   Merienda:'<path d="M12 8c-2-2-7-1.5-7 4 0 4 3 8 5 8 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-5.5-5-6-7-4zM12 8c0-2 1-4 3-4"/>',
   Cena:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'
 };
+const MEAL_C={Desayuno:3,'Media mañana':6,Comida:1,Merienda:8,Cena:11};
 function mealMark(g){
   const p=MEAL_ICO[g]||'<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 0-3 2.5-3 5.5s1 4 3 4zM17 12v9"/>';
-  return '<i class="mm"><svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg></i>';
+  return '<i class="mm" style="color:var(--c'+(MEAL_C[g]||9)+')"><svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg></i>';
 }
 let rollCache=new Map();
 const RATIO_NAMES={ca:'Calcio : fósforo',pufa:'PUFA (grasas inestables)',c:'Hidratos : proteína',ad:'Vitamina A : D',zncu:'Zinc : cobre'};
@@ -843,23 +843,30 @@ function hasZncuSupp(d=day()){
   return eff.find(e=>e.kind==='supp'&&!e.auto&&(e.foodId==='supp_zncu_quick'||e.foodId==='supp_zncu_hsn'||(e.nutrients?.zn||0)>0))
     ||eff.find(e=>e.kind==='supp'&&(e.nutrients?.zn||0)>0);
 }
-/* Una línea por equilibrio: nombre, dónde estás respecto a la zona verde y el valor. El porqué sale al tocar. */
+/* Qué le pasa a cada equilibrio, en dos palabras: «Falta calcio». */
+function ratioHead(i){
+  if(i.key==='ca')return 'Falta calcio';
+  if(i.key==='pufa')return 'Sobra PUFA';
+  if(i.key==='c')return 'Faltan hidratos';
+  if(i.key==='ad')return i.v>4?'Falta vitamina D':'Falta vitamina A';
+  return i.v>12?'Falta cobre':'Falta zinc';
+}
+/* Los que fallan: qué falta y cuánto, y debajo la proporción con su meta. Los que están bien, en una fila corta. */
 function renderRatios(){
   const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
   const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
-  const count={ok:0,near:0,warn:0};
+  const count={ok:0};
   const order=['warn','near','none','ok'],all=['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t);return {k,i,tone:ratioTone(i)};});
   $('ratio-summary').innerHTML=all.sort((a,b)=>order.indexOf(a.tone)-order.indexOf(b.tone)).map(({k,i,tone})=>{
     const n=ratioNeed(i,t),dot={ok:'✓',near:'≈',warn:'!',none:'·'}[tone];
     if(tone in count)count[tone]++;
-    /* Solo la frase útil: cuánto falta o cuánto sobra. El porqué, al tocar. */
-    const amt=tone==='ok'?'':(n.amt.match(/Faltan un[oa]s [^;(]*?(?= para llegar|;| \(|\.(?:\s|$))|[\d.,]+ g por encima de tu máximo/)||[''])[0];
+    const bad=tone==='near'||tone==='warn',amt=!bad?'':k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':(n.amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
     return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
-      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(i.name)+'</b><strong>'+esc(i.label)+'</strong></span>'+ratioBar(i)
-      +'<span class="rg-f"><span class="rg-need">'+(tone==='none'?'':tone==='ok'?'En tu zona':esc(amt||n.head))+'</span><span class="rg-meta">Meta <b>'+esc(ratioZones(i).goal)+'</b></span></span></button>'
+      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(bad?ratioHead(i):i.name.replace(/ \(.*\)/,''))+'</b><strong>'+esc(bad?amt:i.label)+'</strong></span>'
+      +(bad?'<span class="rg-f">'+esc(i.name.replace(/ \(.*\)/,''))+' <b>'+esc(i.label.replace(' : 1',''))+'</b> · meta '+esc(ratioZones(i).goal.replace(' : 1',''))+'</span>':'')+ratioBar(i)+'</button>'
       +(k==='zncu'&&(zn||cfg.cu>0||!(i.v>12))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
   }).join('');
-  $('ratio-count').innerHTML=[['ok','bien'],['near','casi'],['warn','a mejorar']].map(([k,n])=>count[k]?'<span class="'+k+'">'+count[k]+' '+n+'</span>':'').join('');
+  $('ratio-count').textContent=count.ok+' de 5 bien';
 }
 function cleanGoals(o,fallback){
   const r={};
@@ -906,10 +913,10 @@ function drawMeals(){
   const a=foodEntries(date),y=foodEntries(shift(date,-1)),main=['Desayuno','Media mañana','Comida','Merienda','Cena'],groups=[...new Set([...main,...a.map(e=>e.meal)])],total=totals(a).all.kcal||0;
   $('bp-meals').innerHTML=groups.map(g=>{
     const rows=a.filter(e=>e.meal===g),yr=rows.length?[]:y.filter(e=>e.meal===g),q=esc(g);
-    if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'"><b>'+q+'</b><small class="add">+ Añadir</small></button>'
+    if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-meal-add="'+q+'" aria-label="Añadir a '+q+'">'+mealMark(g)+'<b>'+q+'</b><small class="add">+ Añadir</small></button>'
       +(yr.length?'<button class="yesterday" type="button" data-yesterday="'+q+'">Igual que ayer</button>':'')+'</div>';
     const n=totals(rows).all,parts=[['c',4],['p',4],['f',9]].map(([k,x])=>'<b style="flex:'+(n[k]||0)*x+';background:var(--m-'+k+')"></b>').join('');
-    return '<button class="bp-meal" type="button" data-meal-card="'+q+'"><b>'+q+'</b><i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%">'+parts+'</i></i>'
+    return '<button class="bp-meal" type="button" data-meal-card="'+q+'">'+mealMark(g)+'<b>'+q+'</b><i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%">'+parts+'</i></i>'
       +'<strong>'+fmt(n.kcal)+' <small>kcal</small></strong></button>';
   }).join('');
   $('bp-meals').querySelectorAll('[data-meal-card]').forEach(b=>b.onclick=()=>{go('log');const el=$('full-log').querySelector('[data-group="'+CSS.escape(b.dataset.mealCard)+'"]');if(el)reveal(el,{block:'center'});});
