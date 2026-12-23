@@ -3867,7 +3867,7 @@ function gpChart(e){
   if(pts.length>1)g+=`<path d="${path}L${x(pts[pts.length-1][0])} ${pt+ih}L${x(pts[0][0])} ${pt+ih}Z" class="gp-area"/>`;
   g+=`<path d="${path}" class="gp-line"/>`;
   const hr=Math.max(5,Math.min(16,H.length>1?iw/(H.length-1)/2:16));
-  H.forEach((h,i)=>{if(vals[i]==null)return;g+=`<g class="gp-pt${i===GP.sel?' sel':''}${h.pr?' pr':''}" data-gp-pt="${i}" tabindex="0" role="button" aria-label="${esc(gpDate(h.date))}: ${esc(gpF(vals[i],1)+' '+(mt==='combo'?'kg':M.u))}"><circle cx="${x(i)}" cy="${y(vals[i])}" r="${hr}" class="gp-hit"/><circle cx="${x(i)}" cy="${y(vals[i])}" r="${h.pr?5.5:4}" class="gp-dot"/></g>`;});
+  H.forEach((h,i)=>{if(vals[i]==null)return;g+=`<g class="gp-pt${i===GP.sel?' sel':''}${h.pr?' pr':''}" data-gp-pt="${i}" tabindex="0" role="button" aria-label="${esc(gpDate(h.date))}: ${esc(gpF(vals[i],1)+' '+(mt==='combo'?'kg':M.u))}"><circle cx="${x(i)}" cy="${y(vals[i])}" r="${hr}" class="gp-hit"/><circle cx="${x(i)}" cy="${y(vals[i])}" r="${h.pr?4.5:3}" class="gp-dot"/></g>`;});
   const step=Math.ceil(H.length/(mob?4:7));
   H.forEach((h,i)=>{if((i%step&&i!==H.length-1)||(i!==H.length-1&&H.length-1-i<step*.7))return;g+=`<text x="${x(i)}" y="${HT-8}" class="gp-ax" text-anchor="middle">${esc(gpDate(h.date))}</text>`;});
   const leg=mt==='combo'?`<div class="gp-legend"><span><i class="l"></i>${e.type==='assisted'?'Asistencia (kg)':'Peso máx. (kg)'}</span><span><i class="b"></i>Reps</span><span><i class="td"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`:`<div class="gp-legend"><span><i class="l"></i>${M.t}</span><span><i class="td"></i>Tendencia</span><span><i class="p"></i>Récord</span></div>`;
