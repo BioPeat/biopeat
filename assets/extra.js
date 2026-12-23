@@ -67,12 +67,12 @@ return'<div class="lr'+(on?' open':'')+'">'+_b('lr-b','data-log-open="'+id+'" ar
 function mealTimeBtn(g){const x=mealTime(date,g);return _b('mea-t only-gluco','data-meal-time="'+esc(g)+'" data-no-tr="1" aria-label="'+(LANG==='en'?'Change time':'Cambiar la hora')+'"',x.t?(x.est?'≈ ':'')+x.t:'--:--');}
 function renderLog(){
 const all=effectiveEntries(),food=all.filter(_fe),supp=all.filter(e=>!_fe(e)),gs=[...new Set([...MEALS,...food.map(e=>e.meal)])].filter(g=>food.some(e=>e.meal===g));
-const h=gs.map(g=>{const rs=food.filter(e=>e.meal===g),q=esc(g);return'<section class="card mea" data-group="'+q+'"><header>'+mealMark(g)+'<h3>'+q+'</h3>'+mealTimeBtn(g)+'<em>'+fmt(fastMacros(rs).kcal)+' kcal</em>'+_b('','data-meal-add="'+q+'" aria-label="Añadir a '+q+'"','+')+'</header>'+rs.map(logRow).join('')+'</section>';}).join('');
+const h=gs.map(g=>{const rs=food.filter(e=>e.meal===g),q=esc(g);return'<section class="card mea" data-group="'+q+'"><header>'+mealMark(g)+'<h3>'+q+'</h3>'+mealTimeBtn(g)+'<em>'+fmt(fastMacros(rs).kcal)+' kcal</em>'+_b('','data-meal-add="'+q+'" aria-label="Añadir a '+q+'"','+')+'</header><div class="only-gluco" data-gu-log="'+q+'"></div>'+rs.map(logRow).join('')+'</section>';}).join('');
 const sup=supp.length?'<details class="card mea" data-group="supp"'+(supp.some(e=>e.id===logOpen)?' open':'')+'><summary><i class="mm" style="color:var(--c7)">'+ico('pill')+'</i><h3>Suplementos</h3><em>'+supp.length+'</em></summary>'+supp.map(logRow).join('')+'</details>':'';
 $('full-log').innerHTML=(h?_P('sub','Toca un alimento para cambiar la cantidad, editarlo o eliminarlo.')+h:_b('card mea-none','data-view="add"',ico('plus')+'<b>Añade tu primera comida del día</b>'))+sup;
 const t=totals().all,lg=dayGoal();$('log-kcal').textContent=fmt(t.kcal);$('log-goal').textContent='de '+fmt(lg.kcal)+' kcal';
 $('log-macros').innerHTML=[['c',t.c,'hidratos'],['p',t.p,'proteína'],['f',t.fc,'grasa']].map(x=>'<span><i style="background:var(--m-'+x[0]+')"></i>'+_mTag(x)+'</span>').join('');
-$('clear-foods').hidden=!food.length;renderMealChart();
+$('clear-foods').hidden=!food.length;renderMealChart();if(window.guPaintLog)guPaintLog();
 }
 function fromFood(id,a,m){adoptFood(id);const f=state.foods[id];if(!f)throw Error('Alimento no encontrado.');if(f.legacy)throw Error('Ficha ambigua: crea el alimento concreto con su etiqueta.');return cleanEntry({id:uid(),kind:'food',foodId:id,name:f.name,amount:number(a,.1,10000),basis:f.basis,unit:f.unit,nutrients:f.nutrients,meal:m,source:f.source});}
 function pantryId(n){return'ai_'+normalize(n).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60);}
@@ -435,7 +435,7 @@ _qa('main>.view').forEach(el=>el.hidden=false);
 const doc=document.documentElement.cloneNode(true),d=s=>doc.querySelector(s),da=s=>doc.querySelectorAll(s);
 da('#biopeat-seed,link[rel=preload]').forEach(x=>x.remove());d('#modal')?.removeAttribute('open');
 for(const id of['#bp-drawer','#bp-drawer-backdrop','#download-icons','#bp-dev-tools','#bp-chat-clear'])d(id)?.setAttribute('hidden','');
-const mb=d('#bp-menu-btn');if(mb){mb.setAttribute('aria-expanded','false');mb.classList.remove('scrolled','bp-custom-pos','bp-dragging');mb.removeAttribute('style');}
+const mb=d('#bp-menu-btn');if(mb){mb.setAttribute('aria-expanded','false');mb.classList.remove('scrolled');mb.removeAttribute('style');}
 d('body')?.style.removeProperty('overflow');d('body')?.classList.remove('bp-light');da('.bp-acc').forEach(x=>x.removeAttribute('open'));
 const cl=d('#bp-chat-log');if(cl){cl.innerHTML='';cl.setAttribute('hidden','');}
 for(const id of['bp-ai-preview','bp-chat-input','gemini-key','ai-base','proxy-url','bp-paste','move-url','photo-note','smart-input']){const e=d('#'+id);if(e){e.value='';e.removeAttribute('value');e.textContent='';}}
@@ -1103,8 +1103,8 @@ syncThemeUI();
 syncLogoTheme();
 }
 onClick(e=>{if(_CL(e,'[data-theme-toggle]'))toggleTheme();});
-let lastScrollY=0,scrollAt=-1e4,scrollPending=false,bpDragMovedUntil=0,bpMenuCustomPos=null,bpCustomAtTop=false;
-try{localStorage.removeItem('bp_pos_menu');localStorage.removeItem('bp_pos_gym');}catch(e){}
+let lastScrollY=0,scrollAt=-1e4,scrollPending=false;
+try{localStorage.removeItem('bp_pos_menu');localStorage.removeItem('bp_pos_gym');localStorage.removeItem('bp_drag_menu_v66');}catch(e){}
 function scRefs(){if(!_scRefs)_scRefs={mb:$('bp-menu-btn'),tt:$('bp-top-theme'),hbar:_q('.header-bar'),pill:$('date-pill'),dateCard:$('day-strip')};return _scRefs;}
 function getScrollGeo(){
 const ih=innerHeight;
@@ -1113,28 +1113,13 @@ const sy=window.scrollY||0,{hbar,dateCard}=scRefs(),bottom=el=>el?el.getBounding
 _scGeo={ih,hbarB:bottom(hbar),dateB:SCREENS[view].strip?bottom(dateCard):SCREENS[view].day?bottom(hbar):0};
 return _scGeo;
 }
+// El logo está siempre en su sitio (arriba a la izquierda): no se arrastra.
 function applyMenuBtnState(geo){
-const{mb,tt,hbar}=scRefs(),sy=window.scrollY||0;
-const g=geo||getScrollGeo();
-const atTop=(g.hbarB-sy)>24;
-if(_scState.atTop!==atTop){tt.hidden=atTop;_scState.atTop=atTop;}
-if(!mb||mb.classList.contains('bp-dragging'))return;
-if(!atTop)bpCustomAtTop=false;
-const isFloating=!(atTop&&!bpCustomAtTop)&&!bpMenuCustomPos;
-if(hbar&&_scState.floating!==isFloating){_cl(hbar,'bp-menu-floating',isFloating);_scState.floating=isFloating;}
-const scrolled=!(atTop&&!bpCustomAtTop);
-if(_scState.scrolled!==scrolled){
-_cl(mb,'scrolled',scrolled);
-_cl(document.body,'bp-scrolled',scrolled);
-_scState.scrolled=scrolled;
-}
-const cKey=scrolled&&bpMenuCustomPos?bpMenuCustomPos.x+','+bpMenuCustomPos.y:'';
-if(_scState.customKey!==cKey){
-_scState.customKey=cKey;
-_cl(mb,'bp-custom-pos',!!cKey);
-if(cKey){mb.style.left=bpMenuCustomPos.x+'px';mb.style.top=bpMenuCustomPos.y+'px';}
-else{mb.style.removeProperty('left');mb.style.removeProperty('top');}
-}
+const{mb,tt,hbar}=scRefs(),atTop=((geo||getScrollGeo()).hbarB-(window.scrollY||0))>24;
+if(_scState.atTop===atTop)return;_scState.atTop=atTop;
+tt.hidden=atTop;_cl(document.body,'bp-scrolled',!atTop);
+if(hbar)_cl(hbar,'bp-menu-floating',!atTop);
+if(mb)_cl(mb,'scrolled',!atTop);
 }
 let _pillDateKey='',_pillDateTxt='',_pillDateToday=true;
 function syncDatePill(geo){
@@ -1153,78 +1138,6 @@ if(_scState.pillText!==_pillDateTxt){pill.textContent=_pillDateTxt;_scState.pill
 if(_scState.pillPast!==!_pillDateToday){_cl(pill,'past',!_pillDateToday);_scState.pillPast=!_pillDateToday;}
 applyMenuBtnState(g);
 }
-function clampBtnPos(el,x,y){
-const w=el.offsetWidth||46,h=el.offsetHeight||46;
-const cx=Math.max(8,Math.min(innerWidth-w-8,x));
-const cy=Math.max(8,Math.min(innerHeight-h-8,y));
-el.classList.add('bp-custom-pos');
-if(el.id==='bp-menu-btn')el.classList.add('scrolled');
-el.style.left=Math.round(cx)+'px';
-el.style.top=Math.round(cy)+'px';
-return{x:Math.round(cx),y:Math.round(cy)};
-}
-function bindDraggableBtn(el,storeKey){
-if(!el)return;
-const isMenu=el.id==='bp-menu-btn';
-try{
-const raw=localStorage.getItem(storeKey);
-if(raw){
-const p=_jp(raw);
-if(Number.isFinite(p?.x)&&Number.isFinite(p?.y)){
-if(isMenu)bpMenuCustomPos={x:Math.round(p.x),y:Math.round(p.y)};
-else clampBtnPos(el,p.x,p.y);
-}
-}
-}catch(e){}
-let timer=null,pressing=false,dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0,t0=0;
-const start=(cx,cy)=>{
-sx=cx;sy=cy;t0=Date.now();
-const rect=el.getBoundingClientRect();
-ox=cx-rect.left;oy=cy-rect.top;
-pressing=true;dragging=false;moved=false;
-clearTimeout(timer);
-timer=setTimeout(()=>{if(!pressing)return;dragging=true;el.classList.add('bp-dragging');},180);
-};
-const move=(cx,cy,ev)=>{
-if(!pressing)return;
-const dx=cx-sx,dy=cy-sy;
-if(!moved&&Math.hypot(dx,dy)>8){moved=true;dragging=true;clearTimeout(timer);timer=null;el.classList.add('bp-dragging');}
-if(!dragging||!moved)return;
-if(ev&&ev.cancelable)ev.preventDefault();
-clampBtnPos(el,cx-ox,cy-oy);
-};
-const end=(cx,cy)=>{
-clearTimeout(timer);timer=null;
-if(!pressing)return;
-pressing=false;
-const wasMoved=moved,held=Date.now()-t0>320;
-dragging=false;moved=false;
-el.classList.remove('bp-dragging');
-el.blur?.();
-if(wasMoved){
-const pos=clampBtnPos(el,cx-ox,cy-oy);
-if(isMenu){
-const hbar=_q('.header-bar'),hr=hbar?hbar.getBoundingClientRect():null;
-const atTop=hr?hr.bottom>24:window.scrollY<=24;
-if(atTop&&pos.x<85&&pos.y<105){bpMenuCustomPos=null;bpCustomAtTop=false;try{localStorage.removeItem(storeKey);}catch(err){}}
-else{bpMenuCustomPos=pos;bpCustomAtTop=atTop;try{localStorage.setItem(storeKey,_js(pos));}catch(err){}}
-applyMenuBtnState();
-}else{try{localStorage.setItem(storeKey,_js(pos));}catch(err){}}
-bpDragMovedUntil=Date.now()+400;
-}else{if(isMenu)applyMenuBtnState();if(held)bpDragMovedUntil=Date.now()+320;}
-};
-const cancel=()=>{clearTimeout(timer);timer=null;pressing=false;dragging=false;moved=false;el.classList.remove('bp-dragging');el.blur?.();if(isMenu)applyMenuBtnState();};
-_ae(el,'touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
-_ae(el,'touchmove',e=>{if(e.touches.length===1)move(e.touches[0].clientX,e.touches[0].clientY,e);},{passive:false});
-_ae(el,'touchend',e=>{const t=e.changedTouches[0];end(t?t.clientX:sx,t?t.clientY:sy);});
-_ae(el,'touchcancel',cancel);
-_ae(el,'mousedown',e=>{if(e.button===0)start(e.clientX,e.clientY);});
-_ae(window,'mousemove',e=>{if(pressing)move(e.clientX,e.clientY,e);});
-_ae(window,'mouseup',e=>{if(pressing)end(e.clientX,e.clientY);});
-_ae(el,'contextmenu',e=>e.preventDefault());
-_ae(el,'click',e=>{el.blur?.();if(Date.now()<bpDragMovedUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
-}
-
 function bindDrawerGestures(){
 const main=_q('main'),nav=$('bottom-nav'),strip=$('day-strip'),dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),slot=v=>NAV_SLOT[v]??4;
 let x0=0,y0=0,dx=0,lock=-1,W=0,drW=296,cur=null,to='',peek=null,offY=0,stripH=0,baseY=0,menu=false,done=null,timer=0,raf=0,suppressClick=0,pts=[],startEl=null,onEnd=null;
@@ -1400,7 +1313,6 @@ _ae(el,'touchend',e=>stop(e,true));
 _ae(el,'touchcancel',e=>stop(e,false));
 }
 }
-bindDraggableBtn($('bp-menu-btn'),'bp_drag_menu_v66');
 bindDrawerGestures();
 onClick(e=>{if(_CL(e,'[data-theme-toggle]'))setTimeout(syncLogoTheme,0);});
 let resizePending=false;
@@ -1408,10 +1320,6 @@ _ae(window,'resize',()=>{if(resizePending)return;resizePending=true;requestAnima
 function onResizeFrame(){
 resizePending=false;
 invalidateScrollGeo();
-if(bpMenuCustomPos){
-const mb=$('bp-menu-btn');
-if(mb){const w=mb.offsetWidth||40,h=mb.offsetHeight||40;bpMenuCustomPos={x:Math.max(8,Math.min(innerWidth-w-8,bpMenuCustomPos.x)),y:Math.max(8,Math.min(innerHeight-h-8,bpMenuCustomPos.y))};}
-}
 applyMenuBtnState();
 }
 $('date-pill').onclick=()=>window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
@@ -3192,4 +3100,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v114');
+extraLoaded('v115');

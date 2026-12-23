@@ -796,6 +796,8 @@ async def browser_checks(part):
             # 8b. Controles flotantes al hacer scroll (logo y tema arriba)
             await ev("window.scrollTo(0, 700)")
             await pg.wait_for_timeout(150)
+            await pg.mouse.move(30, 30); await pg.mouse.down(); await pg.mouse.move(200, 300, steps=5); await pg.mouse.up(); await pg.wait_for_timeout(100)
+            mv = await ev("(()=>{const r=$('bp-menu-btn').getBoundingClientRect();return r.left<30&&r.top<30})()"); ok('El logo no se mueve de su sitio') if mv else fail('El logo se ha movido al arrastrarlo')
             top_ok = await ev("(()=>{syncDatePill();return $('bp-menu-btn').classList.contains('scrolled') && !$('bp-top-theme').hidden && $('bp-top-theme').getBoundingClientRect().right>320;})()")
             ok('Controles flotantes visibles al hacer scroll') if top_ok else fail('Controles flotantes no aparecen al hacer scroll')
 
@@ -1078,6 +1080,10 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             ok('Bajadas, subidas largas y comparaciones cuentan lo que deben') if r == [[['2026-10-10', 1410, 60, 50]], [['2026-10-11', 600, 135, 200]], 4, 90, True, [40, 80, 6, 6], None, 2, [1, 0], None, [20, 14, 5], ['b', 'a', 1], [36, 14]] else fail('Cruces de glucosa: ' + str(r))
             r = await ev(VISTAS114)
             ok('Comidas, Tendencias e informe para el médico se pintan sin huecos raros') if r == [True, True, True, True, True, None, False] else fail('Vistas de glucosa: ' + str(r))
+            r = await ev(CRUCE115)
+            ok('Comidas sin hora: van con su dosis, una por comida, y se ven aunque no haya glucosa') if r == [[['Desayuno', 560, True, 5, None], ['Comida', 870, None, 0, None], ['Cena', 1240, True, 6, None]], True, True, True, False, 'Comida870,Merienda900', '980,true,false,', '60,80'] else fail('Comidas y pluma: ' + str(r))
+            r = await ev(VISTAS115)
+            ok('Cruzar datos, calendario, aviso de días sin lecturas y efecto en Hoy') if r == ['ok', 'c', '50,100,7,6', 4, True, True, True, True, True, False] else fail('Vistas nuevas de glucosa: ' + str(r))
             await ev("queueSave()"); await pg.wait_for_timeout(500); await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'&&typeof guRender==='function'")
             r = await ev(f"[guDay('{DAY}')[48],state.gluco.ins.length,migrate(clone(storableState())).gluco.ins.length,foodEntries('{DAY}')[0].time]")
             ok('Todo sigue tras cerrar y abrir') if r == [110, 3, 3, '12:00'] else fail('Glucosa tras recargar: ' + str(r))
@@ -1116,6 +1122,21 @@ const td=localDate();state.gluco.ins=[1,2,3,4,5].flatMap(i=>[{id:'r'+i,at:shift(
 const mk=(n,up,min)=>({d:D[0],t:600,names:['x'],n,c:9,p:1,f:1,fb:0,es:[],r:{up,min,before:120,peak:120+up,at:60,end:100,endAt:180}}),fs=guFoods([mk('a',-12,48),mk('b',40,95),mk('c',60,90)])[0],s=fs.l.slice().sort((p,q)=>p.r.up-q.r.up);out.push([s.find(q=>!guLow(q)).n,s[0].n,fs.lw]);
 const dl=guDelta({now:{at:'2026-10-14T13:16',v:158},hist:[['2026-10-14T12:50',100],['2026-10-14T13:02',122],['2026-10-14T13:14',150]]});out.push([dl.v,dl.m]);GU.wk=null;
 state=keep;GU.cache=rs;GU.ev.clear();GU.ml.clear();return out})()"""
+CRUCE115 = """(()=>{const keep=state,D='2026-10-11',q=s=>document.querySelector(s);state=clone(state);for(const d in state.days)for(const e of state.days[d].entries)delete e.time;
+state.days[D]={entries:['Desayuno','Comida','Cena'].map(m=>cleanEntry({...fromRef('platano',200,m),id:uid()}))};
+state.gluco={on:true,lo:70,hi:180,d:{},ins:[['09:20',5],['20:40',6],['03:00',2]].map(([t,u],i)=>({id:'q'+i,at:D+'T'+t,u,k:'r'}))};guFresh();
+const out=[guMeals(D).map(x=>[x.meal,x.t,x.pen,x.u||0,x.lead??null])];go('gluco');guSetTab('meal');const t=$('gu-root').innerText;out.push(!!q('#gu-root [data-gu-md]'),!!q('.gu-few'),t.includes('5 U'),/undefined|NaN|null/.test(t));
+state.days[D].entries=['Comida','Merienda'].map((m,i)=>cleanEntry({...fromRef('platano',200,m),id:uid(),...(i?{time:'15:00'}:{})}));state.gluco.ins=[{id:'z',at:D+'T16:20',u:3,k:'r'}];guFresh();out.push(guMeals(D).map(x=>x.meal+x.t).join());
+state.days[D].entries.pop();guFresh();out.push(guMeals(D).map(x=>[x.t,x.dz,x.pen,x.lead??null]).join());
+const sv=GU.dv;GU.dv=new Map(Array.from({length:14},(_,i)=>[['ok'+i,i<8?80:60],['lows'+i,i<8?0:1]]).flat());const sp=guSplit('ok','lows',Array.from({length:14},(_,i)=>i));out.push([sp?.hi,sp?.lo].join());GU.dv=sv;
+state=keep;guFresh();guSetTab('day');render();return out})()"""
+VISTAS115 = """(async()=>{const keep=state,q=s=>document.querySelector(s),a=[],w=t=>new Promise(r=>setTimeout(r,t));state=clone(state);const td=localDate(),d={},ins=[];
+for(let i=0;i<14;i++){const k=shift(td,-i),v=i%2?[90,200]:[110,120];d[k]=Array.from({length:96},(_,s)=>v[s%2].toString(36).padStart(2,'0')).join('');state.days[k]={complete:true,entries:[cleanEntry({...fromRef('platano',i%2?1000:300,'Comida'),id:uid(),time:'14:00'})]};ins.push({id:'a'+i,at:k+'T13:50',u:4,k:'r'});}
+state.gluco={on:true,lo:70,hi:180,d,ins};GU.cache.clear();GU.days=14;GU.xy=['',''];go('gluco');guSetTab('trend');a.push(GU.xs.a,GU.xs.b);
+const s=guSplit('ok','c',GU.xs.ds);a.push([s.hi,s.lo,s.n1,s.n2].join(),guDayVal('r',td),!q('.gu-cov'));q('[data-gu-cal=c]').click();a.push(q('.gu-cal b')?.textContent===fmt(guDayVal('c',guSpan(14)[0])));
+state.gluco={...state.gluco,d:{[td]:d[td]}};GU.cache.clear();prefs.del('bp_gu_hist_'+activeProfileId());guRender();a.push(!!q('.gu-cov [data-gu=hist]')&&q('.gu-cov').innerText.includes('1 de 14'));q('.gu-cov [data-gu=hist]').click();await w(200);a.push(!!q('#gu-hist')&&!!q('#modal [data-gu-file]'));$('modal').close();
+date=td;go('log');render();await w(100);guPaintLog();const lr=q('#full-log [data-gu-md]');a.push(!!lr&&lr.innerText.includes('4 U'));a.push(/undefined|NaN|null/.test($('gu-root').innerText+$('full-log').innerText));
+state=keep;GU.cache.clear();GU.xy=['','c'];GU.cal='ok';date=td;go('gluco');guSetTab('day');render();return a})()"""
 VISTAS114 = """(async()=>{const keep=state,q=s=>document.querySelector(s),a=[];state=clone(state);const td=localDate(),d={},ins=[];
 for(let i=0;i<20;i++){const k=shift(td,-i),v=[];for(let s=0;s<96;s++){const m=s*15;let g=115;for(const t of [540,870,1260]){const x=m-t;if(x>0)g+=(60+i*3%40)*Math.exp(-((x-70)**2)/2500);}if(i%4===0&&m>120&&m<190)g=60;v.push(Math.round(g).toString(36).padStart(2,'0'));}
 d[k]=v.join('');state.days[k]={entries:[['Desayuno','09:00','leche_entera'],['Comida','14:30','platano'],['Cena','21:00','leche_entera']].map(([m,t,f])=>cleanEntry({...fromRef(f,300,m),id:uid(),time:t}))};ins.push({id:'a'+i,at:k+'T08:50',u:4,k:'r'},{id:'b'+i,at:k+'T23:00',u:14,k:'l'});}
