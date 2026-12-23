@@ -1096,6 +1096,8 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             ok('Comidas sin hora: van con su dosis, una por comida, y se ven aunque no haya glucosa') if r == [[['Desayuno', 560, True, 5, None], ['Comida', 870, None, 0, None], ['Cena', 1240, True, 6, None]], True, True, True, False, 'Comida870,Merienda900', '980,true,false,', '60,80'] else fail('Comidas y pluma: ' + str(r))
             r = await ev(RECENA118)
             ok('Recena: en Hoy, los menús, el texto, la IA, la hora automática, editar y Glucosa') if r == [True, True, 'Cena', 'Recena', 'Recena', 'Cena', 'Recena,Recena,Recena,Recena,Cena,Merienda', 'Cena+Recena', 'pan', True, 'Recena|', 'Cena 22:30 5U,Recena 00:40 2U', 'Recena 00:50 pen', 'Media mañana 10:40 pen'] else fail('Recena: ' + str(r))
+            r = await ev(RECENA119)
+            ok('Cenas de noche a Recena: solo las que tocan, con lista, a medias, deshacer y «No»') if r == ['03 1470 1,02 1470 1,01 1470 1', True, 3, 'Cena', 'CCR-,CCR-,CCR-,CCC,CCC', False, 'CCC,CCC,CCC,CCC,CCC', True, 'CCR-,CCR-,CCC,CCC,CCC', False, False, 'CCC,CCC,CCC,CCC,CCC'] else fail('Cenas de noche a Recena: ' + str(r))
             r = await ev(HORA118)
             ok('La hora de cada comida sale de cuándo se apuntó y de su dosis; la puesta a mano manda') if r == ['Desayuno 08:12 si,Media mañana 11:19 no,Comida 14:28 si,Merienda 19:00 si,Cena 23:05 si', 'Desayuno 08:12 ,Comida 14:28 ', 'Desayuno 11:20 -', '14:33 si', 'Pizza,Pizza', 'Lentejas,Lentejas,Garbanzos,Galletas,Gominolas,Bollería,Pan,Refresco,Zumo,Fruta,Yogur,Pollo asado', 'C13:50 dz pen 5U | M16:25 dz pen 5U,M19:15 dz pen 5U | C00:20+ dz pen 6U | C00:30+ own 6U L10 | C00:20 dz pen 5U | C00:20 dz pen 5U,C21:25 dz pen 5U | C00:30,C21:30', 'D12:00 dz 5U ?,C14:30 ? | C13:45 dz 5U ? | D11:30 ?,M11:31 ? | D08:30 dz pen 5U,C14:30 dz pen 5U', 'Batido,Batido,Yogur,Leche,Leche,Pan,Frutos secos,Pan,Leche,Cola de merluza,Green beans,Tortitas de arroz,Tarta,Cacao puro en polvo', 'Lentejas×2,Pan×1'] else fail('Hora y platos: ' + str(r))
             r = await ev(LENTA117)
@@ -1168,6 +1170,15 @@ const S=(...ds)=>{state.gluco={on:true,lo:70,hi:180,d:{},ins:ds.map(([at,u],i)=>
 put(D,F(D,'Recena',new Date('2026-10-12T00:50').getTime()));S([D+'T22:30',5]);state.days[D].entries.unshift(F(D,'Cena',new Date(D+'T22:31').getTime()));guFresh();a.push(V(1).split(',')[1]);
 put(D,F(D,'Media mañana',new Date(D+'T10:40').getTime()),F(D,'Desayuno',new Date(D+'T08:05').getTime()));S([D+'T08:00',5]);a.push(V(1).split(',')[1]);
 state=keep;date=kd;guFresh();render();return a})()"""
+RECENA119 = """(()=>{const keep=state,D=['2026-10-01','2026-10-02','2026-10-03','2026-10-04','2026-10-05'],a=[],q=s=>document.querySelector(s);let n=0;prefs.del('bp_ask_recena');
+const F=(at,g,o={})=>({...cleanEntry({...fromRef('platano',g,'Cena'),id:'x'}),id:new Date(at).getTime().toString(36)+'prueba'+(n++),...o}),nx=d=>shift(d,1);
+state={...clone(state),days:{}};D.forEach((d,i)=>{state.days[d]={entries:[F(d+'T22:00',400,{time:'22:00'}),F(d+'T22:40',50,{time:'22:00'}),F(nx(d)+'T00:30',i===3?900:80,{time:'22:00'})]};});state.days[D[4]].entries[2]=F(D[4]+'T23:30',80,{time:'22:10'});
+go('today');render();a.push(lateNights().map(x=>x.d.slice(8)+' '+x.m+' '+x.es.length).join());a.push(q('#rc-ask').innerText.includes('3 noches'));
+q('[data-rc=ver]').click();a.push(document.querySelectorAll('.rc-l input').length,state.days[D[0]].entries[2].meal);q('[data-rc=ok]').click();
+const v=()=>D.map(d=>state.days[d].entries.map(e=>e.meal[0]+(e.time?'':'-')).join('')).join();a.push(v(),!!$('rc-ask'));undo();a.push(v(),!!$('rc-ask'));
+q('[data-rc=ver]').click();q('.rc-l input').click();q('[data-rc=ok]').click();a.push(v());undo();a.push(!!$('rc-ask'));
+prefs.del('bp_ask_recena');rcSeen=null;askRecena();q('[data-rc=no]').click();rcSeen=null;askRecena();a.push(!!$('rc-ask'),v());
+prefs.del('bp_ask_recena');state=keep;undoStack=[];render();return a})()"""
 HORA118 = """(()=>{const keep=state,D='2026-10-11',a=[];state=clone(state);let n=0;
 const E=(meal,h,g,o={},f='platano')=>{const e=cleanEntry({...fromRef(f,g,meal),id:uid(),...o});e.id=new Date(D+'T'+h).getTime().toString(36)+'prueba'+(n++);return e;},S=(es,ds)=>{state.days[D]={entries:es};state.gluco={on:true,lo:70,hi:180,d:{},ins:ds.map((t,i)=>({id:'q'+i,at:D+'T'+t,u:5,k:'r'}))};guFresh();return guMeals(D);},H=['08:12','14:28','19:00','23:05'];
 for(const d in state.days)for(const e of state.days[d].entries)delete e.time;

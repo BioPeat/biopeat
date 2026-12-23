@@ -2565,6 +2565,57 @@ function askGluco(){
 if($('gu-ask')||state.gluco?.m||prefs.get('bp_ask_gluco')||!hasMeaningfulData())return;
 $('backup-reminder').insertAdjacentHTML('beforebegin','<div class="card gu-ask" id="gu-ask"><p><b>¿Tienes diabetes?</b><span>Junta tu glucosa y tu insulina con lo que comes.</span></p>'+_b('btn btn-slate','data-gu-ask="0"','No')+_b('btn btn-amber','data-gu-ask="1"','Sí')+'</div>');
 }
+// Minuto en que se apuntó un alimento (su id empieza por la fecha en base 36); null si fue otro día. La madrugada aún es de ese día.
+function guLog(e,d){
+const n=/^[a-z0-9]{10,}$/.test(e.id)?parseInt(e.id.slice(0,8),36):0;if(n<15e11||n>4e12)return null;
+const t=new Date(n),x=localDate(t),m=t.getHours()*60+t.getMinutes();return x===d?m:m<300&&x===shift(d,1)?m+1440:null;
+}
+// v119: lo apuntado como cena una hora o más después de ella, desde las 23:00 y sin ser otra cena entera, era la recena.
+// Solo mira lo anterior a 2027: desde la v118, Recena ya se elige sola.
+function lateNights(){
+const r=[],end=new Date(2027,0,1).getTime();
+for(const d in state.days){
+const c=foodEntries(d).filter(e=>e.meal==='Cena');if(c.length<2)continue;
+const at=e=>{
+const m=guLog(e,d);if(m==null||m<300||parseInt(e.id.slice(0,8),36)>=end)return-1;
+if(!e.time||c.some(x=>x!==e&&x.time===e.time))return m;
+const t=Number(e.time.slice(0,2))*60+Number(e.time.slice(3));return t<300?t+1440:t;
+};
+const l=c.map(e=>[at(e),e]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]);
+const i=l.findIndex((x,j)=>j&&x[0]>=1380&&x[0]-l[j-1][0]>=60);if(i<1)continue;
+const es=l.slice(i).map(x=>x[1]);if((fastMacros(es).kcal||0)<500)r.push({d,m:l[i][0],es});
+}
+return r.sort((a,b)=>a.d<b.d?1:-1);
+}
+// Se ofrece en Hoy, una vez por carga de datos; nada cambia hasta que la persona ve la lista y lo acepta.
+let rcSeen=null;
+function askRecena(){
+if(rcSeen===state.days)return;
+rcSeen=state.days;$('rc-ask')?.remove();if(prefs.get('bp_ask_recena'))return;
+const n=lateNights().length;if(n<3)return;
+const t='<p><b>¿Comes algo antes de dormir?</b><span>'+n+' noches tienen algo apuntado después de la cena. Puede ir en Recena.</span></p>';
+$('backup-reminder').insertAdjacentHTML('beforebegin','<div class="card gu-ask" id="rc-ask">'+t+_b('btn btn-slate','data-rc="no"','No')+_b('btn btn-amber','data-rc="ver"','Ver')+'</div>');
+}
+function recenaSheet(){
+const rows=lateNights().map(x=>{
+const w=dfmt(new Date(x.d+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'}),m=x.m%1440,h=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+return '<label><input type="checkbox" checked value="'+x.d+'"><span data-no-tr="1"><b>'+w+' · '+h+'</b><small>'+esc(x.es.map(e=>bareName(e.name)).join(', '))+'</small></span></label>';
+}).join('');
+modal('Pasar a Recena',_P('sub','Desmarca lo que quieras dejar en Cena.')+_D('rc-l',rows)+_b('btn btn-amber full wide','data-rc="ok"','Pasar a Recena'));
+}
+function moveRecena(){
+const on=new Set([..._qa('#modal .rc-l input:checked')].map(i=>i.value)),all=lateNights(),l=all.filter(x=>on.has(x.d));
+if(!l.length)return toast('Marca al menos una noche.');
+$('modal').close();
+change(()=>{for(const x of l){
+const ids=new Set(x.es.map(e=>e.id)),es=state.days[x.d].entries,ts=new Set(es.filter(e=>e.meal==='Cena'&&!ids.has(e.id)).map(e=>e.time));
+// La hora copiada de la cena ya no vale: sin ella cuenta la de cuando se apuntó.
+for(const e of es)if(ids.has(e.id)){e.meal='Recena';if(ts.has(e.time))delete e.time;}
+}},l.length+' noches pasadas a Recena');
+if(l.length<all.length)prefs.set('bp_ask_recena','1');
+$('rc-ask')?.remove();
+}
+onClick(e=>{const k=_CL(e,'[data-rc]')?.dataset.rc;if(k==='no'){prefs.set('bp_ask_recena','1');$('rc-ask').remove();}else if(k==='ver')recenaSheet();else if(k==='ok')moveRecena();});
 let guLoading=null,guWarned=false;
 function loadGluco(){
 return guLoading||(guLoading=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='assets/gluco.js?v='+APP_VERSION.slice(1);s.onload=()=>ok();s.onerror=()=>{s.remove();guLoading=null;ko(Error('No se ha podido cargar la glucosa. Revisa la conexión.'));};document.head.append(s);}));
@@ -2573,7 +2624,7 @@ return guLoading||(guLoading=new Promise((ok,ko)=>{const s=document.createElemen
 function syncGluco(){
 const on=gluOn(),i=SWIPE.indexOf('gluco');
 if(on&&i<0)SWIPE.splice(SWIPE.indexOf('settings'),0,'gluco');else if(!on&&i>=0)SWIPE.splice(i,1);
-_cl(document.body,'has-gluco',on);if(!on)askGluco();else $('gu-ask')?.remove();
+_cl(document.body,'has-gluco',on);if(!on)askGluco();else $('gu-ask')?.remove();askRecena();
 $('gluco-toggle').textContent=on?'Desactivar':'Activar';$('gluco-open').hidden=!on;$('gluco-today').hidden=!on;
 if(!on){stopLibreKeep(activeProfileId());if(view==='gluco')go('today');return;}
 if(window.guRender)guRender();else loadGluco().then(()=>{guRender();guSync();}).catch(e=>{if(!guWarned)toast(e.message);guWarned=true;});
@@ -3150,4 +3201,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v118');
+extraLoaded('v119');

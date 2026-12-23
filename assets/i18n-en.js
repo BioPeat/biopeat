@@ -149,6 +149,8 @@ window.I18N_EN={
 "en # min":"in # min",
 "últimos # días":"last # days",
 "¿Tienes diabetes?":"Do you have diabetes?",
+"¿Comes algo antes de dormir?":"Do you eat before bed?","# noches tienen algo apuntado después de la cena. Puede ir en Recena.":"# nights have something logged after dinner. It can go in Bedtime.",
+"Pasar a Recena":"Move to Bedtime","Desmarca lo que quieras dejar en Cena.":"Untick anything you want to keep in Dinner.","Marca al menos una noche.":"Tick at least one night.","# noches pasadas a Recena":"# nights moved to Bedtime",
 "Junta tu glucosa y tu insulina con lo que comes.":"Brings your glucose and insulin together with what you eat.",
 "Diabetes":"Diabetes",
 "Tu plan":"Your plan",

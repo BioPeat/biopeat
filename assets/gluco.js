@@ -315,11 +315,6 @@ modal('Insulina del día',(l.length?'<div class="gu-list">'+l.map(x=>_b('gu-m'+(
 const guDoseWhen=x=>'<span data-no-tr="1">'+x.at.slice(11)+'</span>'+(x.a?' · <span>según tu pauta</span>':'');
 
 /* ---- Qué pasó tras cada comida ---- */
-// Minuto en que se apuntó un alimento (su id empieza por la fecha en base 36); null si fue otro día. La madrugada aún es de ese día.
-function guLog(e,d){
-const n=/^[a-z0-9]{10,}$/.test(e.id)?parseInt(e.id.slice(0,8),36):0;if(n<15e11||n>4e12)return null;
-const t=new Date(n),x=localDate(t),m=t.getHours()*60+t.getMinutes();return x===d?m:m<300&&x===shift(d,1)?m+1440:null;
-}
 const guIn=(meal,m,a=0,z=0)=>{const w=MEAL_HOURS[meal];return!w||(m>=w[0]*60-a&&m<=w[1]*60+z);};
 // Una cena apuntada de madrugada en su propia fecha (la del reloj): es lo primero de ese día, no lo último.
 const guDawn=(meal,m)=>(meal==='Cena'||meal==='Recena')&&m!=null&&m<300,guInX=(x,m,a,z)=>guIn(x.meal,x.dw?m+1440:m,a,z);

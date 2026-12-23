@@ -1475,6 +1475,12 @@ body.gu-pr>:not(#gu-print){display:none!important}
 .gu-ask b{font-size:var(--f3)}
 .gu-ask span{color:var(--text-muted);font-size:var(--f2)}
 .gu-ask .btn{flex:1;min-width:72px;margin:0}
+.rc-l{max-height:52dvh;margin:4px 0 14px;overflow-y:auto}
+.rc-l label{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.rc-l span{flex:1;min-width:0}
+.rc-l b,.rc-l small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-l b{font-size:var(--f3)}
+.rc-l small{color:var(--text-muted);font-size:var(--f2)}
 /* Asistente: una pregunta por pantalla, siempre con el mismo alto para que no salte */
 dialog.wz[open]{display:flex;flex-direction:column;height:min(780px,92dvh);max-height:92dvh;padding-block:12px 0!important}
 .wz .modal-head{flex:none}
