@@ -35,7 +35,7 @@ button,.pill-toggle,.btn.small,.lnk,.bp-chip,.gp-prrow,.bp-switch,.hd-today,.dat
 .pu i,.gp-vb-avg,.gp-vb-avg em,.coach-ai-close,.sr-only,main>.peek,.hd-cal,.hd-cal input,.ds-ring svg,.nav-lens,.macro-ring svg,.tk-l,.st-m input,.r4 svg,.tw-line{position:absolute}
 .full,.gp-svg,.gp-pd,.gp-hrow,.gp-ses,.gp-pick,.si-row,.spark,.bp-acc,.ec-b,.rg,.bp-meal,.segs,.lr-b,.mg>i,.sc,.pl,.r4>span,.r4 svg,.tw span,.tm,.gr-b,.gpd{width:100%}
 .gp-legend i.p,.md,.rd-fix i,.bp-drawer-x,.bp-prof-ava,.bp-switch i,.ds-ring b,.nav-add,.ci-row span,.rg-h em,.sc i,.pl span i,.stepper button,.ms i,.cx,.gf>i,main .ps-add{border-radius:50%}
-.row,.day-picks,.lens-ratios,.bp-chips,.gp-legend,.gp-mu-ex,.gp-ses-g,.gp-sm-sets,.gap-okgrid,.bp-fb-cats,.gp-mchips,.lg-top,#log-macros,.lks,.rcs,.mss,.gl-again{flex-wrap:wrap}
+.row,.day-picks,.lens-ratios,.bp-chips,.gp-legend,.gp-mu-ex,.gp-ses-g,.gp-sm-sets,.gap-okgrid,.gp-mchips,.lg-top,#log-macros,.lks,.rcs,.mss,.gl-again{flex-wrap:wrap}
 .gp-legend i,.gp-rt-bar,.gp-rt-bar i,.si-bar,.gp-mrow>div,.gp-mrow>div b,.keys i,#log-macros i,.lk i,.mg>i,.src>i,.src>i i,.tw span i,.dc-l>div,.dc-l>div i,.gr-b>span,.gr-b>span i{border-radius:3px}
 dialog,.detail-progress,.backup-reminder,.gp-ses,.bp-sex-btn,.bp-wiz-box,.bp-lang-btn,.gp-wdet,.bp-ios-hint,.acts .btn,.gc,.gf,.week-micro-card,.gl-ex,.tool,.nt{border-radius:12px}
 .gp-exrow b,.gp-prrow b,.gp-pick b,.bp-prof-info b,.bp-ing-row b,.bp-brand-txt h1,#screen-sub>span,.date-pill,.lr-b b,.mi b,.gp-msel,.mt-m span,.week-micro-card b{text-overflow:ellipsis}
@@ -524,8 +524,10 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-cat{display:flex;gap:3px;padding:11px 12px}
 .bp-cat b span{font-weight:500;margin-left:4px}
 .bp-cat small{color:var(--txt2);line-height:1.4}
-.bp-fb-cats{display:flex;gap:6px;margin:8px 0 12px}
-.bp-chip.on{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.bp-fb-cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.bp-fb-cats button{padding:6px 8px;border:1px solid var(--line2);border-radius:9px;background:none;color:inherit;font:inherit;font-size:var(--f3)}
+.bp-fb-cats .on{background:var(--sel);font-weight:700;box-shadow:inset 0 0 0 1px var(--text-main)}
+#bp-fb>.btn{width:100%;margin-top:8px}
 #bp-fb label.subtext{display:block;margin:10px 0}
 #bp-fb .pill-toggle{margin:6px 0 10px;line-height:1.4}
 #preset-empty{border-style:dashed;gap:6px}

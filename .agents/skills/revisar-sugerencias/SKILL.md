@@ -19,6 +19,8 @@ Cuando Diego pregunte por las sugerencias o mejoras enviadas por los usuarios de
    SELECT status, COUNT(*) AS n FROM feedback GROUP BY status;
    ```
 
+   Desde la v118, `body` termina en «--- Datos técnicos:» con versión, móvil, sistema, navegador, pantalla y los últimos fallos (`Tipo archivo:línea:columna pantalla hora`): úsalos para localizar el error en el código de esa versión.
+
 2. **Analizar cada sugerencia pendiente (`new` / `triaged`)**:
    - Evaluar utilidad real para usuarios internacionales de BioPeat.
    - Evaluar esfuerzo y riesgo técnico en `index.html` (reglas de `AGENTS.md`: single-script, claves protegidas, coste 0 €).

@@ -4,7 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
-   v118 · Claude · Glucosa: «Comidas» y «Tendencias» rehechas. Comidas es una lista de tus platos por momento (antes → máximo), que se abren en su sitio con su curva, cada vez que lo comiste y según cuándo te pones la rápida. Tendencias son tres tarjetas: el % con tus días en barras, tu día típico por tramos (o el día que toques encima) y, al tocar, mejores días, insulina, preguntas e informe. La hora de cada comida sale sola de cuándo la apuntaste y de tu dosis, y los nombres distintos de lo mismo cuentan como un solo plato.
+   v118 · Claude · Glucosa: «Comidas» y «Tendencias» rehechas. Comidas es una lista de tus platos por momento (antes → máximo), que se abren en su sitio con su curva, cada vez que lo comiste y según cuándo te pones la rápida. Tendencias son tres tarjetas: el % con tus días en barras, tu día típico por tramos (o el día que toques encima) y, al tocar, mejores días, insulina, preguntas e informe. La hora de cada comida sale sola de cuándo la apuntaste y de tu dosis, y los nombres distintos de lo mismo cuentan como un solo plato. Sugerencias: llegan con móvil, pantalla y últimos fallos, esperan sin conexión y guardan el borrador.
    v117 · Claude · Glucosa que se entiende: glucosas reales (antes → máximo) en vez de subidas sueltas, frases en vez de cifras, «Tus mejores días» en lugar de «Cruza tus datos» y pauta de insulina lenta (cuál, cuánta, qué días y a qué hora) que entra en el diario, las tendencias y los informes.
    v116 · Claude · Traer el historial de LibreView vale para archivos de años enteros (antes, tope de 12 MB y 50.000 filas), dice qué está haciendo y qué falla, y los avisos ya no quedan tapados cuando hay una ventana abierta
    v115 · Claude · Glucosa unida a la app: «Comidas» usa todas las apuntadas (sin hora, la pone la dosis de la pluma), cada comida de Hoy enseña su efecto, la curva dice qué había en cada momento, tarjeta para cruzar dos datos cualesquiera, calendario con hidratos e insulina y aviso claro de los días sin lecturas con la forma de traer el historial. El logo ya no se arrastra: está siempre en su sitio
@@ -345,7 +345,7 @@ extraReady=true;
 function holdTap(e){if(extraReady)return;e.preventDefault();e.stopImmediatePropagation();heldTap=e.target.closest('button,a,summary,label,input,select')||null;}
 document.addEventListener('click',holdTap,true);
 const CLICK_HANDLERS=[];
-document.addEventListener('click',e=>{for(const h of CLICK_HANDLERS){try{h(e);}catch(err){console.error(err);}}});
+document.addEventListener('click',e=>{for(const h of CLICK_HANDLERS){try{h(e);}catch(err){console.error(err);window.noteErr?.(err);}}});
 function fastMacros(list){
 let kcal=0,p=0,c=0,f=0;
 for(const e of list){

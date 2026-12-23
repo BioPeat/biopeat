@@ -419,6 +419,10 @@ async def browser_checks(part):
             ok_form = bool(fb_posts) and fb_posts[-1].get('title') == 'Recetas' and fb_posts[-1].get('category') == 'idea' and fb_posts[-1].get('app_version') == await ev("APP_VERSION")
             ok('Sugerencia enviada al buzón API (Cloudflare D1)') if ok_form and await ev("!!$('fb-again')") else fail('La sugerencia no llega a /api/feedback: ' + str(fb_posts[-1:])[:200])
             await ev("$('modal').close()")
+            n0 = len(fb_posts)
+            r = await ev(BUZON118); await pg.wait_for_timeout(300)
+            nw = fb_posts[n0:]; tx = nw[0]['body'] if nw else ''
+            ok('Buzón: lleva móvil, pantalla y fallos (sin su texto), espera sin conexión, guarda el borrador y respeta la casilla') if r == [True, 'error|Falla la foto|Toqué el botón y no pasó nada', 'Ej.: La foto no se añade', 1, True, 0, True, '[BioPeat] Algo falla: Otra más'] and len(nw) == 2 and nw[0]['category'] == 'error' and '\n\n---\nDatos técnicos: v' in tx and '×' in tx and 'fallos: TypeError ' in tx and 'secreto' not in tx and nw[1]['body'] == 'Esta va sin datos técnicos' and nw[1]['device'] == '' else fail('Buzón de sugerencias: ' + str(r) + str(nw)[:600])
             await ev("go('add')")
             await ev("$('ai-mode').value='openai';$('ai-mode').dispatchEvent(new Event('change'));$('gemini-key').value='sk-prueba';$('gemini-model').value='';syncAI()")
             await ev("$('ai-test').click()"); await pg.wait_for_timeout(800)
@@ -1144,6 +1148,13 @@ state.days[D].entries=['Comida','Merienda'].map((m,i)=>cleanEntry({...fromRef('p
 state.days[D].entries.pop();guFresh();out.push(guMeals(D).map(x=>[x.t,x.dz,x.pen,x.lead??null]).join());
 const sv=GU.dv;GU.dv=new Map(Array.from({length:14},(_,i)=>[['ok'+i,i<8?80:60],['lows'+i,i<8?0:1]]).flat());const sp=guSplit('ok','lows',Array.from({length:14},(_,i)=>i));out.push([sp?.hi,sp?.lo].join());GU.dv=sv;
 state=keep;guFresh();guSetTab('day');render();return out})()"""
+BUZON118 = """(async()=>{const a=[],w=t=>new Promise(r=>setTimeout(r,t)),f=window.fetch,put=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));};
+prefs.del('bp_fb_last');FB_ERR.length=0;try{null.secreto;}catch(e){e.message='secreto';noteErr({name:e.name,message:e.message,stack:'TypeError: secreto\\n at x (https://a/assets/extra.js?v=1:12:34)'});}
+openFeedback();a.push(!$('fb-title').value);document.querySelector('[data-fb-cat=error]').click();put('fb-title','Falla la foto');put('fb-text','Toqué el botón y no pasó nada');$('modal').close();await w(150);
+fbCat='idea';openFeedback();a.push([fbCat,$('fb-title').value,$('fb-text').value].join('|'),$('fb-title').placeholder);
+window.fetch=(u,o)=>String(u).includes('/api/feedback')?Promise.reject(Error('red')):f(u,o);$('fb-send').click();await w(200);a.push(fbQueue().length,$('bp-fb').innerText.includes('se enviará sola')&&!prefs.get('bp_fb_draft'));
+window.fetch=f;window.dispatchEvent(new Event('online'));await w(300);a.push(fbQueue().length);$('modal').close();await w(150);
+prefs.del('bp_fb_last');openFeedback();a.push(!$('fb-title').value);put('fb-title','Otra más');put('fb-text','Esta va sin datos técnicos');$('fb-tech').checked=false;a.push(feedbackText().title);$('fb-send').click();await w(200);$('modal').close();FB_ERR.length=0;fbCat='idea';return a})()"""
 HORA118 = """(()=>{const keep=state,D='2026-10-11',a=[];state=clone(state);let n=0;
 const E=(meal,h,g,o={},f='platano')=>{const e=cleanEntry({...fromRef(f,g,meal),id:uid(),...o});e.id=new Date(D+'T'+h).getTime().toString(36)+'prueba'+(n++);return e;},S=(es,ds)=>{state.days[D]={entries:es};state.gluco={on:true,lo:70,hi:180,d:{},ins:ds.map((t,i)=>({id:'q'+i,at:D+'T'+t,u:5,k:'r'}))};guFresh();return guMeals(D);},H=['08:12','14:28','19:00','23:05'];
 for(const d in state.days)for(const e of state.days[d].entries)delete e.time;

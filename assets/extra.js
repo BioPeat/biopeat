@@ -45,7 +45,7 @@ function queueSave(idle=false){if(saveQueued)return;saveQueued=true;if(idle&&win
 function flushQueuedSave(h=false){if(!ready){saveQueued=false;return;}if(saveQueued){saveQueued=false;save();}if(h)flushDeferredSave();}
 function undo(){if(!undoStack.length)return;dayTotalsCache=null;state=undoStack.pop();save();render();toast('Cambio deshecho',false);}
 function onClick(fn){CLICK_HANDLERS.push(fn);}
-function attempt(fn){try{const p=fn();if(p&&typeof p.catch==='function')p.catch(e=>toast(e.message));}catch(e){toast(e.message);}}
+function attempt(fn){const ko=e=>{noteErr(e);toast(e.message);};try{const p=fn();if(p&&typeof p.catch==='function')p.catch(ko);}catch(e){ko(e);}}
 let modalStack=[],modalHist=0,skipPops=0,modalPopClosing=false;
 function modal(t,body){
 const d=$('modal'),b=$('modal-body'),st=b.childNodes.length;
@@ -2944,29 +2944,61 @@ const h=_CL(e,'[data-hub]');if(h)hubAction(h.dataset.hub);
 const HUB=[['@foods','jar','Despensa',8],['@tour','book','Guía',5],['@backup','disk','Copia',2],['settings','gear','Ajustes',3]];
 $('bp-hub').innerHTML=HUB.map(([v,ic,n,c])=>'<button type="button" class="nt" data-hub="'+v+'"><i style="color:var(--c'+c+')">'+ico(ic)+'</i><span>'+n+'</span></button>').join('');
 function hubAction(v){toggleLeftDrawer(false);if(SCREENS[v])return go(v);if(v==='@foods'){go('add');return revealSection('foods-card');}if(v==='@backup')exportJSON();if(v==='@tour')showTour(0);}
-const FB_CATS=[['idea','Nueva función'],['mejora','Cambio o mejora'],['peat','🥛 Idea Peat o de nutrición'],['error','🐞 Algo falla']];
-let fbCat='idea',fbSending=false;
-function openFeedback(){modal('Sugerir una mejora','<div id="bp-fb"><p class="section-note">Tu idea llega directamente al creador de BioPeat. Las mejoras se publican para todos.</p><div class="bp-fb-cats">'+FB_CATS.map(([k,n])=>'<button type="button" class="bp-chip'+(k===fbCat?' on':'')+'" data-fb-cat="'+k+'" aria-pressed="'+(k===fbCat)+'">'+n+'</button>').join('')+'</div><label class="subtext">Título corto<input type="text" id="fb-title" maxlength="90" placeholder="Ej.: Poder guardar recetas"></label><label class="subtext">Cuéntalo con detalle<textarea id="fb-text" rows="5" maxlength="3000" placeholder="Qué quieres, para qué y cómo te imaginas que funcione. Si algo falla: qué tocaste, qué esperabas y qué pasó."></textarea></label><label class="subtext">¿Cómo conociste BioPeat? (opcional)<select id="fb-origin"><option value="">Prefiero no decirlo</option>'+['Reddit','Instagram','TikTok','Foro o grupo sobre Peat','Un amigo o familiar','Google','Otro'].map(o=>'<option>'+o+'</option>').join('')+'</select></label><label class="pill-toggle"><input type="checkbox" id="fb-tech" checked> Incluir la versión de la app y el tipo de móvil (sin datos personales)</label><button type="button" class="btn btn-amber full" id="fb-send">Enviar sugerencia</button><button type="button" class="btn ghost full" id="fb-share">Compartir o copiar el texto</button><p class="section-note">Sin cuentas: solo se envía lo que escribes aquí. Nunca tus comidas ni tus datos.</p></div>');}
-function feedbackData(){const t=$('fb-title').value.trim(),d=$('fb-text').value.trim(),cat=(FB_CATS.find(c=>c[0]===fbCat)||FB_CATS[0])[1].replace(/^\S+\s/,'');if(t.length<3||d.length<10)throw Error('Escribe un título y una descripción un poco más larga.');return{cat,title:t,text:d,origin:$('fb-origin')?.value||'',version:$('fb-tech').checked?APP_VERSION+' · '+(matchMedia('(pointer:coarse)').matches?'móvil':'ordenador')+' · '+navigator.userAgent.slice(0,140):APP_VERSION};}
-function feedbackText(){const f=feedbackData();return{title:'[BioPeat] '+f.cat+': '+f.title,body:'Tipo: '+f.cat+'\n\n'+f.text+(f.origin?'\n\nOrigen: '+f.origin:'')+'\n\n---\nVersión: '+f.version};}
+// Cada tipo: clave, nombre y qué ayuda a contarlo bien (título y texto).
+const FB_CATS=[['idea','Nueva función','Ej.: Poder guardar recetas','Qué te gustaría hacer, para qué y cómo te lo imaginas.'],['mejora','Cambio o mejora','Ej.: Cambiar la hora con menos toques','En qué pantalla, qué cambiarías y por qué.'],['peat','Idea Peat o de nutrición','Ej.: Añadir hígado a lo básico','Cuál es la idea y, si lo sabes, de dónde sale.'],['error','Algo falla','Ej.: La foto no se añade','Qué tocaste, qué esperabas y qué pasó.']];
+// fbInfo: móvil, sistema y navegador. FB_ERR: los últimos fallos, solo con su tipo y su sitio en el código (nunca el texto: podría llevar datos).
+let fbCat='idea',fbSending=false,fbInfo='';const FB_ERR=[];
+function noteErr(e){
+if(!e||e.name==='AbortError')return;const m=String(e.stack||'').split('\n').filter(l=>!/\b_E\b/.test(l)).join('\n').match(/([\w-]+\.(?:js|html))[^\s:)]*:(\d+)(?::(\d+))?/);if(!m)return;
+const w=String(e.name||'Error').replace(/\W/g,'').slice(0,20)+' '+m[1]+':'+m[2]+(m[3]?':'+m[3]:''),i=FB_ERR.findIndex(x=>x.startsWith(w+' '));if(i>=0)FB_ERR.splice(i,1);FB_ERR.push(w+' '+view+' '+hhmm());if(FB_ERR.length>4)FB_ERR.shift();
+}
+async function fbDevice(){
+const u=navigator.userAgentData;let h={};try{h=await u?.getHighEntropyValues?.(['model','platformVersion','fullVersionList'])||{};}catch(e){}
+const b=h.fullVersionList?.find(x=>!/not.?a.?brand|chromium/i.test(x.brand));
+fbInfo=[h.platform?[h.model,h.platform+' '+String(h.platformVersion||'').split('.')[0],b?b.brand+' '+b.version.split('.')[0]:''].filter(Boolean).join(' · '):navigator.userAgent.slice(0,140),innerWidth+'×'+innerHeight+' ×'+Number(devicePixelRatio.toFixed(2)),bpTheme==='light'?'claro':'oscuro',matchMedia('(display-mode: standalone)').matches||navigator.standalone===true?'instalada':'navegador'].join(' · ');
+}
+const fbDraft=()=>{try{return _jp(prefs.get('bp_fb_draft')||'{}')||{};}catch(e){return{};}},fbKeep=()=>{if($('fb-text'))prefs.set('bp_fb_draft',_js({c:fbCat,t:$('fb-title').value,x:$('fb-text').value}));},fbHint=i=>{const s=FB_CATS.find(c=>c[0]===fbCat)[i];return LANG==='en'&&trText(s)||s;};
+function openFeedback(){
+const d=fbDraft(),o=prefs.get('bp_fb_origin')||'';if(FB_CATS.some(c=>c[0]===d.c))fbCat=d.c;fbDevice();
+modal('Sugerir una mejora','<div id="bp-fb"><p class="section-note">Llega directamente al creador de BioPeat.</p><div class="bp-fb-cats">'+FB_CATS.map(([k,n])=>'<button type="button"'+(k===fbCat?' class="on"':'')+' data-fb-cat="'+k+'" aria-pressed="'+(k===fbCat)+'">'+n+'</button>').join('')+'</div><label class="subtext">Título corto<input type="text" id="fb-title" maxlength="90" value="'+esc(d.t||'')+'" placeholder="'+esc(fbHint(2))+'"></label><label class="subtext">Cuéntalo con detalle<textarea id="fb-text" rows="4" maxlength="3000" placeholder="'+esc(fbHint(3))+'">'+esc(d.x||'')+'</textarea></label><label class="subtext">¿Cómo conociste BioPeat? (opcional)<select id="fb-origin"><option value="">Prefiero no decirlo</option>'+['Reddit','Instagram','TikTok','Foro o grupo sobre Peat','Un amigo o familiar','Google','Otro'].map(x=>'<option'+(x===o?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="pill-toggle"><input type="checkbox" id="fb-tech" checked> Añadir versión, móvil, pantalla y últimos fallos</label><button type="button" class="btn btn-amber full" id="fb-send">Enviar sugerencia</button><button type="button" class="btn ghost full" id="fb-share">Compartir o copiar el texto</button><p class="section-note">Sin cuentas. Nunca se envían tus comidas ni tus datos.</p></div>');
+}
+function feedbackData(){
+const t=$('fb-title').value.trim(),d=$('fb-text').value.trim(),cat=FB_CATS.find(c=>c[0]===fbCat)[1];if(t.length<3||d.length<10)throw Error('Escribe un título y una descripción un poco más larga.');
+return{cat,title:t,text:d,origin:$('fb-origin')?.value||'',tech:($('fb-tech').checked?[APP_VERSION,fbInfo,...(FB_ERR.length?['fallos: '+FB_ERR.join(', ')]:[])].filter(Boolean).join(' · '):APP_VERSION).slice(0,460)};
+}
+function feedbackText(){const f=feedbackData();return{title:'[BioPeat] '+f.cat+': '+f.title,body:'Tipo: '+f.cat+'\n\n'+f.text+(f.origin?'\n\nOrigen: '+f.origin:'')+'\n\n---\nDatos técnicos: '+f.tech};}
+// Envía una sugerencia. Falso si conviene repetirlo luego (sin conexión, servidor caído o demasiadas seguidas); error si no la admite.
+async function postFeedback(p){
+if(navigator.onLine===false)return false;let r;
+try{r=await fetch(CLOUD_API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:_js(p),credentials:'omit',mode:'cors',signal:AbortSignal.timeout?.(15000)});}catch(e){return false;}
+if(r.status===429||r.status>=500)return false;if(!r.ok)throw Error('HTTP '+r.status);return r.json().catch(()=>({ok:true}));
+}
+const fbQueue=()=>{try{const q=_jp(prefs.get('bp_fb_queue')||'[]');return Array.isArray(q)?q:[];}catch(e){return[];}};
+// Las que quedaron pendientes salen solas al abrir la app o al volver la conexión. Se saca antes de enviarla: dos pestañas no la repiten.
+async function flushFeedback(){
+if(fbSending)return;fbSending=true;let n=0;
+try{for(let q=fbQueue();q.length;q=fbQueue()){const p=q.shift();prefs.set('bp_fb_queue',_js(q));let r=null;try{r=await postFeedback(p);}catch(e){continue;}if(!r){prefs.set('bp_fb_queue',_js([p,...fbQueue()]));break;}n++;}}finally{fbSending=false;}
+if(n)toast(n>1?'Sugerencias enviadas. ¡Gracias!':'Sugerencia enviada. ¡Gracias!');
+}
 async function sendFeedback(){
-if(fbSending)return;const f=feedbackData(),last=Number(prefs.get('bp_fb_last'))||0;
+if(fbSending)return;const f=feedbackData(),last=Number(prefs.get('bp_fb_last'))||0,tc=$('fb-tech').checked;
 if(Date.now()-last<30000)throw Error('Espera unos segundos antes de enviar otra sugerencia.');
-if(navigator.onLine===false)throw Error('Sin conexión: envíala cuando tengas internet.');
-const payload={category:fbCat,title:f.title,body:f.text,app_version:APP_VERSION,lang:LANG,view_name:view||'today',device:$('fb-tech')?.checked?(matchMedia('(pointer:coarse)').matches?'mobile':'desktop'):'',origin:f.origin||'',website:''};
-fbSending=true;const btn=$('fb-send');if(btn){btn.disabled=true;btn.textContent='Enviando…';}
-let rj=null;
-try{const res=await fetch(CLOUD_API+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:_js(payload),credentials:'omit',mode:'cors'});if(!res.ok)throw Error('HTTP '+res.status);rj=await res.json().catch(()=>({ok:true}));}
-catch(e){throw Error('No se pudo enviar. Revisa tu conexión o usa «Compartir o copiar el texto».');}
-finally{fbSending=false;if(btn&&document.contains(btn)){btn.disabled=false;btn.textContent='Enviar sugerencia';}}
-prefs.set('bp_fb_last',Date.now());
-$('bp-fb').innerHTML='<div class="bp-tour"><div class="bp-tour-ico">'+ico('bulb')+'</div><h3>¡Gracias!</h3><p class="section-note"><b>«'+esc(f.title)+'»</b></p><p class="section-note">Tu sugerencia ha llegado'+esc(rj?.id?' (ref. '+rj.id+')':'')+'. Si se aplica, la verás en una próxima versión de la app.</p><button type="button" class="btn btn-amber full" id="fb-again">Enviar otra</button></div>';
+const p={category:fbCat,title:f.title,body:f.text+(tc?'\n\n---\nDatos técnicos: '+f.tech:''),app_version:APP_VERSION,lang:LANG,view_name:view||'today',device:tc?(matchMedia('(pointer:coarse)').matches?'mobile':'desktop'):'',origin:f.origin,website:''};
+fbSending=true;const b=$('fb-send');b.disabled=true;b.textContent='Enviando…';let r;
+try{r=await postFeedback(p);}catch(e){throw Error('No se pudo enviar. Usa «Compartir o copiar el texto».');}
+finally{fbSending=false;b.disabled=false;b.textContent='Enviar sugerencia';}
+if(!r)prefs.set('bp_fb_queue',_js([...fbQueue(),p].slice(-10)));
+prefs.set('bp_fb_last',Date.now());prefs.set('bp_fb_origin',f.origin);prefs.del('bp_fb_draft');if(!$('bp-fb'))return toast(r?'Sugerencia enviada. ¡Gracias!':'Guardada: se enviará sola al volver la conexión.');
+$('bp-fb').innerHTML='<div class="bp-tour"><div class="bp-tour-ico">'+ico('bulb')+'</div><h3>¡Gracias!</h3><p class="section-note"><b data-no-tr="1">«'+esc(f.title)+'»</b></p><p class="section-note">'+(r?'Ha llegado'+(r.id?' (ref. '+Number(r.id)+')':'')+'. Si se aplica, la verás en una próxima versión.':'Guardada: se enviará sola al volver la conexión.')+'</p><button type="button" class="btn btn-amber full" id="fb-again">Enviar otra</button></div>';
 }
 async function shareFeedback(){const f=feedbackText(),txt=f.title+'\n\n'+f.body;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:f.title,text:txt});return;}catch(err){if(err.name==='AbortError')return;}}await navigator.clipboard.writeText(txt);toast('Texto copiado: pégalo donde quieras enviarlo.');}
 onClick(e=>{
-const c=_CL(e,'[data-fb-cat]');if(c){fbCat=c.dataset.fbCat;_qa('[data-fb-cat]').forEach(b=>{const on=b.dataset.fbCat===fbCat;_cl(b,'on',on);b.setAttribute('aria-pressed',String(on));});return;}
+const c=_CL(e,'[data-fb-cat]');if(c){fbCat=c.dataset.fbCat;_qa('[data-fb-cat]').forEach(b=>{const on=b.dataset.fbCat===fbCat;_cl(b,'on',on);b.setAttribute('aria-pressed',String(on));});$('fb-title').placeholder=fbHint(2);$('fb-text').placeholder=fbHint(3);fbKeep();return;}
 if(_CL(e,'#fb-send'))attempt(sendFeedback);if(_CL(e,'#fb-again'))openFeedback();if(_CL(e,'#fb-share'))attempt(shareFeedback);if(_CL(e,'#bp-fb-open')){toggleLeftDrawer(false);openFeedback();}if(_CL(e,'#preset-setup'))attempt(()=>wizOpen({mode:'edit',step:'comidas'}));
 });
+_ae(document,'input',e=>{if(e.target.id==='fb-title'||e.target.id==='fb-text')fbKeep();});
+_ae(window,'online',()=>flushFeedback());
+if(fbQueue().length)setTimeout(flushFeedback,4000);
 function bindSheetSwipe(){
 const dlg=$('modal');let y0=0,x0=0,dy=0,lock=-1,raf=0,pts=[];
 const paint=()=>{raf=0;if(lock===1)dlg.style.transform='translate3d(0,'+dy.toFixed(1)+'px,0)';};
@@ -3052,7 +3084,8 @@ onClick(e=>{const b=_CL(e,'[data-set-lang]');if(b)setLang(b.dataset.setLang);});
 const GC_CODE='biopeat';
 function pingAnalytics(extra={}){if(!/github\.io$|^biopeat\./.test(location.hostname)||navigator.onLine===false)return;try{const pwa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;fetch(CLOUD_API+'/api/ping',{method:'POST',headers:{'Content-Type':'application/json'},body:_js({surface:'app',ver:APP_VERSION,lang:LANG,theme:bpTheme,pwa,...extra}),credentials:'omit',mode:'cors',keepalive:true}).catch(()=>{});}catch(e){}}
 let errPingCnt=0;
-_ae(window,'error',ev=>{if(errPingCnt>=3)return;errPingCnt++;const nm=String(ev?.error?.name||ev?.message||'error').replace(/[^a-zA-Z0-9_]/g,'').slice(0,20)||'error';pingAnalytics({event:'error',err:(nm+(ev?.lineno?':'+ev.lineno:'')).slice(0,40)});});
+_ae(window,'unhandledrejection',ev=>noteErr(ev.reason));
+_ae(window,'error',ev=>{noteErr(ev.error);if(errPingCnt>=3)return;errPingCnt++;const nm=String(ev?.error?.name||ev?.message||'error').replace(/[^a-zA-Z0-9_]/g,'').slice(0,20)||'error';pingAnalytics({event:'error',err:(nm+(ev?.lineno?':'+ev.lineno:'')).slice(0,40)});});
 function startStats(){if(!/github\.io$|^biopeat\./.test(location.hostname)||_q('script[data-goatcounter]'))return;const s=document.createElement('script');s.async=true;s.referrerPolicy='no-referrer';s.crossOrigin='anonymous';s.src='//gc.zgo.at/count.js';s.dataset.goatcounter='https://'+GC_CODE+'.goatcounter.com/count';document.head.append(s);try{if(!sessionStorage.getItem('bp_pv_sent')){sessionStorage.setItem('bp_pv_sent','1');pingAnalytics({event:'pageview'});}}catch(e){pingAnalytics({event:'pageview'});}}
 startStats();
 async function packMove(){
