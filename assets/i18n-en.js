@@ -50,7 +50,7 @@ window.I18N_EN={
 "Tiempo en rango de cada semana":"Time in range for each week",
 "resto # %":"others # %",
 "Galletas":"Cookies",
-"Gominolas":"Gummies",
+"Frutos secos":"Nuts","Gominolas":"Gummies",
 "Hamburguesa":"Burger",
 "Lentejas":"Lentils",
 "Garbanzos":"Chickpeas",

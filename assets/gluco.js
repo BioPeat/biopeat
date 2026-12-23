@@ -321,38 +321,46 @@ const n=/^[a-z0-9]{10,}$/.test(e.id)?parseInt(e.id.slice(0,8),36):0;if(n<15e11||
 const t=new Date(n),x=localDate(t),m=t.getHours()*60+t.getMinutes();return x===d?m:m<300&&x===shift(d,1)?m+1440:null;
 }
 const guIn=(meal,m,a=0,z=0)=>{const w=MEAL_HOURS[meal];return!w||(m>=w[0]*60-a&&m<=w[1]*60+z);};
+// Una cena apuntada de madrugada en su propia fecha (la del reloj): es lo primero de ese día, no lo último.
+const guDawn=(meal,m)=>meal==='Cena'&&m!=null&&m<300,guInX=(x,m,a,z)=>guIn(x.meal,x.dw?m+1440:m,a,z);
 // Tomas de un día en minutos desde sus 0:00 (se vacía en cada guRender). Sin hora puesta, vale la de cuando se apuntó si es normal para esa comida.
 // lg: cuándo se apuntó. auto: la hora la puso la app al apuntar, no la persona.
 function guEvents(d){
 if(GU.ev.has(d))return GU.ev.get(d);
 const g=new Map(),ev=[];for(const e of foodEntries(d)){const k=e.meal;if(!g.has(k))g.set(k,[]);g.get(k).push(e);}
 for(const[meal,es]of g){
-const tm=es.map(e=>e.time).filter(Boolean).sort()[0],lg=es.map(e=>guLog(e,d)),ok=m=>m!=null&&guIn(meal,m),one=['Desayuno','Comida','Cena'].includes(meal);
+const tm=es.map(e=>e.time).filter(Boolean).sort()[0],lg=es.map(e=>guLog(e,d)),ok=m=>m!=null&&(guIn(meal,m)||guDawn(meal,m)),one=['Desayuno','Comida','Cena'].includes(meal);
 // La hora habitual obliga a repasar 30 días: solo si no se sabe de otra forma.
-let l0=tm?guMin(tm):lg.filter(ok).sort((a,b)=>a-b)[0];if(l0==null){const x=mealTime(d,meal).t;l0=x?guMin(x):null;}
-const xs=es.map((e,i)=>({e,l:lg[i],t:e.time?guMin(e.time):tm||one||!ok(lg[i])?l0:lg[i],own:!!e.time&&(lg[i]==null||Math.abs(lg[i]-guMin(e.time))>1)})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);let cur=null;
-for(const x of xs){if(!cur||x.t-cur.last>75){cur={meal,d,t:x.t,last:x.t,est:!tm,own:false,lg:[],es:[]};ev.push(cur);}cur.last=x.t;cur.es.push(x.e);if(x.own)cur.own=true;if(x.l!=null)cur.lg.push(x.l);}
+// Una cena a las 00:30 que no se apuntó esa misma madrugada es la de la noche: sigue al día.
+const mn=(h,l)=>{const m=guMin(h);return guDawn(meal,m)&&!guDawn(meal,l)?m+1440:m;};
+let l0=tm?mn(tm,lg[es.findIndex(e=>e.time===tm)]):lg.filter(ok).sort((a,b)=>a-b)[0];if(l0==null){const x=mealTime(d,meal).t;l0=x?mn(x):null;}
+// La puso la app si coincide con cuando se apuntó este alimento u otro de la misma comida (entryTime la copia).
+const by=es.map((e,i)=>{if(!e.time)return null;const m=mn(e.time,lg[i]),au=lg.some(l=>l!=null&&Math.abs(l-guMin(e.time))<=1);return au&&guDawn(meal,m)&&ok(lg[i])&&!guDawn(meal,lg[i])?{t:lg[i]}:{t:m,own:!au};});
+const xs=es.map((e,i)=>({e,l:lg[i],t:by[i]?by[i].t:one||!ok(lg[i])?l0:lg[i],own:!!by[i]?.own})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);let cur=null;
+for(const x of xs){if(!cur||x.t-cur.last>75){cur={meal,d,t:x.t,last:x.t,est:true,own:false,dw:guDawn(meal,x.t),lg:[],es:[]};ev.push(cur);}cur.last=x.t;cur.es.push(x.e);if(x.e.time)cur.est=false;if(x.own)cur.own=true;if(x.l!=null)cur.lg.push(x.l);}
 }
 for(const x of ev)x.lg.sort((a,b)=>a-b);
 guByPen(d,ev);ev.sort((a,b)=>a.t-b.t);GU.ev.set(d,ev);return ev;
 }
 // Lo que cuesta poner la comida x en la rápida del minuto m: casi nada si se apuntó a la vez y más cuanto más tarde se apuntó.
+// Apuntada muchas horas después (todo el día por la noche), manda su hora habitual.
 function guCost(x,m){
-if(!x.lg.length)return Math.abs(m-x.t)<=120?Math.abs(m-x.t):1e9;if(!guIn(x.meal,m,60,120))return 1e9;
+if(!x.lg.length)return Math.abs(m-x.t)<=120?Math.abs(m-x.t):1e9;if(!guInX(x,m,60,120))return 1e9;
 const f=x.lg[0],q=Math.min(...x.lg.map(l=>Math.abs(m-l)<=45?Math.abs(m-l)+(l-f)/10:1e9));
-return q<1e9?q:m<f&&f-m<=420?40+(f-m)/6:m>f&&m-f<=240?60+(m-f)/3:1e9;
+return q<1e9?q:m<f&&f-m<=420?40+(f-m)/6:m>f&&m-f<=240?60+(m-f)/3:m<f&&Math.abs(m-x.t)<=120?70+Math.abs(m-x.t)/2:1e9;
 }
 // Toda comida con hidratos cuya hora no ha puesto la persona se coloca en su rápida (dz), en el orden del día y con el menor coste total.
 // Entra en medias y comparaciones (pen) si se apuntó a la vez que la dosis, si es la única dosis posible o, sin dosis, si es pequeña.
 function guByPen(d,ev){
-const key=x=>MEAL_HOURS[x.meal]?guMin(MEAL_HOURS[x.meal][2])+x.t/1e4:x.t,c=new Map(ev.map(x=>[x,fastMacros(x.es).c])),no=ev.filter(x=>!x.own&&(x.est||x.lg.length)&&c.get(x)>=10).sort((a,b)=>key(a)-key(b)),own1=ev.filter(x=>x.own||(!x.est&&!x.lg.length));
+const key=x=>MEAL_HOURS[x.meal]&&!x.dw?guMin(MEAL_HOURS[x.meal][2])+x.t/1e4:x.t,c=new Map(ev.map(x=>[x,fastMacros(x.es).c])),no=ev.filter(x=>!x.own&&(x.est||x.lg.length)&&c.get(x)>=10).sort((a,b)=>key(a)-key(b)),own1=ev.filter(x=>x.own||(!x.est&&!x.lg.length));
 const all=[...guDoses(d,'r').map(y=>guMin(y.at.slice(11))),...guDoses(shift(d,1),'r').map(y=>guMin(y.at.slice(11))+1440).filter(m=>m<1740)],ds=all.filter((m,i,a)=>(!i||m-a[i-1]>30)&&!own1.some(x=>Math.abs(x.t-m)<=60));
 const N=no.length,M=ds.length,F=Array.from({length:N+1},()=>Array(M+1).fill(0)),w=(i,j)=>own1.some(y=>(key(y)-key(no[i]))*(y.t-ds[j])<0)?1e9:guCost(no[i],ds[j]),skip=i=>no[i].lg.length?40+Math.min(80,c.get(no[i])):130;
 for(let i=N-1;i>=0;i--)for(let j=M;j>=0;j--)F[i][j]=Math.min(skip(i)+F[i+1][j],j<M?F[i][j+1]:1e9,j<M?w(i,j)+F[i+1][j+1]:1e9);
 const put=new Map();for(let i=0,j=0;i<N&&j<M;){if(F[i][j]===w(i,j)+F[i+1][j+1])put.set(no[i++],ds[j++]);else if(F[i][j]===F[i][j+1])j++;else i++;}
-const used=new Set(put.values());
-for(const[x,m]of put){x.pen=x.lg.length?x.lg.some(l=>Math.abs(l-m)<=45)||(c.get(x)>=20&&guIn(x.meal,m)&&!ds.some(k=>!used.has(k)&&guIn(x.meal,k))):Math.abs(m-x.t)<=60;x.last+=m-x.t;x.t=m;x.dz=x.est=true;}
-for(const x of ev)if(x.est&&!x.dz&&x.lg.some(l=>guIn(x.meal,l))&&(c.get(x)<20||!all.length)&&!ev.some(y=>y!==x&&y.lg.some(l=>Math.abs(l-x.lg[0])<=5)))x.pen=true;
+// rv: otra comida sin dosis a la que esa le iría igual de bien. mt: apuntada de una vez con otra.
+const used=new Set(put.values()),rv=(x,m)=>no.some(y=>y!==x&&!put.has(y)&&guInX(y,m)&&guCost(y,m)<=guCost(x,m)),mt=x=>ev.some(y=>y!==x&&y.lg.some(l=>Math.abs(l-x.lg[0])<=5));
+for(const[x,m]of put){x.pen=x.lg.length?x.lg.some(l=>Math.abs(l-m)<=45)||(c.get(x)>=20&&guInX(x,m)&&!ds.some(k=>!used.has(k)&&guInX(x,k))&&!rv(x,m)):Math.abs(m-x.t)<=60&&!ds.some(k=>!used.has(k)&&Math.abs(k-x.t)<=60)&&!rv(x,m);x.last+=m-x.t;x.t=m;x.dz=x.est=true;}
+for(const x of ev)if(!x.own&&!x.dz&&x.lg.length){if(mt(x))x.est=true;else if(x.est&&x.lg.some(l=>guInX(x,l))&&(c.get(x)<20||!all.length))x.pen=true;}
 }
 function guMeals(d){
 if(GU.ml.has(d))return GU.ml.get(d);
@@ -556,7 +564,7 @@ const guHead=(t,s)=>'<h2 class="t gu-h">'+t+(s?'<small>'+s+'</small>':'')+'</h2>
 function guMealModal(d,i){
 const e=guMeals(d)[i];if(!e)return;const r=e.r,li=(v,t)=>'<li><b data-no-tr="1">'+v+'</b> <span>'+t+'</span></li>';
 let any=false;for(let m=-60;m<240&&!any;m+=15)any=!!guAt(d,e.t+m);
-modal(e.meal+' · '+(d!==date?niceDate(d)+' · ':'')+guHour(e),(r?guK3(r):_P('sub',e.t+60>guMin(hhmm())&&d===localDate()?'Aún es pronto para ver la subida.':'Faltan lecturas de esas horas.'))+(any?guChart(d,e.t-60,e.t+240,{at:e.t,H:140}):'')+'<ul class="gu-facts">'+li(fmt(e.c)+' g','hidratos')+li(fmt(e.p)+' g','proteína')+li(fmt(e.f)+' g','grasa')+(e.u?li(fmt(e.u,1)+' U',guLead(e.lead)||'rápida'):'')+'</ul>'+_P('sub gu-names',e.names.slice(0,8).map(esc).join(', '))+(d!==date?_b('btn btn-slate full wide','data-gu-day="'+d+'"','Ver ese día'):_b('btn btn-slate full wide','data-meal-time="'+esc(e.meal)+'" data-meal-at="'+guClock(e.t)+'" data-meal-ids="'+esc(_js(e.es.map(x=>x.id)))+'"',e.est?'Poner la hora real':'Cambiar la hora')));
+modal((LANG==='en'&&trText(e.meal)||e.meal)+' · '+(d!==date?niceDate(d)+' · ':'')+guHour(e),(r?guK3(r):_P('sub',e.t+60>guMin(hhmm())&&d===localDate()?'Aún es pronto para ver la subida.':'Faltan lecturas de esas horas.'))+(any?guChart(d,e.t-60,e.t+240,{at:e.t,H:140}):'')+'<ul class="gu-facts">'+li(fmt(e.c)+' g','hidratos')+li(fmt(e.p)+' g','proteína')+li(fmt(e.f)+' g','grasa')+(e.u?li(fmt(e.u,1)+' U',guLead(e.lead)||'rápida'):'')+'</ul>'+_P('sub gu-names',e.names.slice(0,8).map(esc).join(', '))+(d!==date?_b('btn btn-slate full wide','data-gu-day="'+d+'"','Ver ese día'):_b('btn btn-slate full wide','data-meal-time="'+esc(e.meal)+'" data-meal-at="'+guClock(e.t)+'" data-meal-ids="'+esc(_js(e.es.map(x=>x.id)))+'"',e.est?'Poner la hora real':'Cambiar la hora')));
 }
 
 /* ---- Pantalla ---- */
@@ -635,10 +643,12 @@ return l[q.lastIndexOf(Math.min(...q))];
 const guWhy=e=>e.est&&!e.pen?'sin hora':guAt(e.d,e.t)&&guAt(e.d,e.t+30)?'otra comida cerca':'sin glucosa';
 const guTop1=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m].sort((x,y)=>y[1]-x[1])[0]?.[0];};
 // Familias de alimentos: juntan los mil nombres de una misma cosa. 1: da nombre al plato; 2: dulces; 3: lo que acompaña a casi todo. Gana la primera que casa.
-const GU_FAM=[['Galletas',2,/gallet|cookie|principe|ahoy|oreo|biscuit/],['Gominolas',2,/gominol|haribo|\bgoma\b|golosin|chuche|gumm/],['Pizza',1,/pizza/],['Burrito',1,/burrito|\btacos?\b|fajita|quesadilla|kebab|durum|\bwrap|tortillas? de (trigo|maiz)/],['Hamburguesa',1,/hamburg|burger/],['Lentejas',1,/lentej|lentil/],['Garbanzos',1,/garbanz|chickpea|hummus/],['Alubias',1,/alubia|fabada|frijol|judias? (blanca|pinta|roja)|\bbeans?\b/],['Tortilla de patatas',1,/tortilla (de patata|espanola)/],['Arroz',1,/arroz|paella|risotto|sushi|\brice\b/],['Pasta',1,/\bpasta\b|espagu|spagh|macarr|lasa[ng]|canelon|raviol|tallarin|fideu|noqui|gnocchi|noodle|tortellin/],['Croquetas',1,/croquet/],['Patatas',1,/patata|papas|potato|fries/],['Bocadillo',1,/bocadill|bocata|sandwich/],['Cereales',1,/cereal|avena|muesli|granola|flakes|porridge|\boats?\b/],['Cuscús',1,/cuscus|couscous|quinoa|bulgur/],['Sopa',1,/\bsopa|\bsoup/],['Bollería',2,/croissant|cruasan|palmera|sobao|magdalen|napolitana|donut|hojaldre|ensaimad|bizcoch|muffin|churr|\bporra|\bbollo|pastry/],['Tarta',2,/tarta|brownie|pastel|cake|tortitas|gofre|waffle|crepe/],['Helado',2,/helado|ice cream/],['Chocolate',2,/chocolate/],['Batido',3,/batido|whey|smoothie|shake/],['Pan',3,/\bpan\b|tostad|baguet|bread|toast/],['Refresco',3,/coca|\bcola\b|aquarius|refresco|fanta|sprite|pepsi|tonica|limonada|\bsoda/],['Yogur',3,/yogu|kefir/],['Azúcar',3,/^azucar|^sugar|\bmiel\b|honey/],['Plátano',3,/platano|banana/],['Zumo',3,/zumo|jugo|juice/],['Fruta',3,/fruta|manzana|\bperas?\b|melon|sandia|naranja|mandarina|\buvas?\b|fresa|kiwi|mango|\bpina\b|caqui|melocoton|cereza|datil|apple|\bpears?\b|orange|grape|berr|fruit/],['Leche',3,/leche|nesquik|cacao|colacao|milk/]];
+const GU_FAM=[['Galletas',2,/gallet|cookie|principe|ahoy|oreo|biscuit/],['Gominolas',2,/gominol|haribo|\bgoma\b|golosin|chuche|gumm/],['Pizza',1,/pizza/],['Burrito',1,/burrito|\btacos?\b|fajita|quesadilla|kebab|durum|\bwrap|tortillas? de (trigo|maiz)/],['Hamburguesa',1,/hamburg|burger/],['Lentejas',1,/lentej|lentil/],['Garbanzos',1,/garbanz|chickpea|hummus/],['Alubias',1,/alubia|fabada|frijol|judias? (blanca|pinta|roja)|\bbeans?\b/],['Tortilla de patatas',1,/tortilla (de patata|espanola)/],['Arroz',1,/arroz|paella|risotto|sushi|\brice\b/],['Pasta',1,/\bpasta\b|espagu|spagh|macarr|lasa[ng]|canelon|raviol|tallarin|fideu|noqui|gnocchi|noodle|tortellin/],['Croquetas',1,/croquet/],['Patatas',1,/patata|papas|potato|fries/],['Bocadillo',1,/bocadill|bocata|sandwich/],['Cereales',1,/cereal|avena|muesli|granola|flakes|porridge|\boats?\b/],['Cuscús',1,/cuscus|couscous|quinoa|bulgur/],['Sopa',1,/\bsopa|\bsoup/],['Bollería',2,/croissant|cruasan|palmera|sobao|magdalen|napolitana|donut|hojaldre|ensaimad|bizcoch|muffin|churr|\bporra|\bbollo|pastry/],['Tarta',2,/tarta|brownie|pastel|cake|tortitas|gofre|waffle|crepe/],['Helado',2,/helado|ice cream/],['Chocolate',2,/chocolate/],['Batido',3,/batido|whey|smoothie|shake/],['Frutos secos',3,/almendra|avellana|cacahuet|\bnuez\b|nueces|pistach|anacardo|\bnuts?\b|peanut|almond/],['Pan',3,/\bpan\b|\btostadas?\b|baguet|bread|toast/],['Refresco',3,/coca|\bcola\b|aquarius|refresco|fanta|sprite|pepsi|tonica|limonada|\bsoda/],['Yogur',3,/yogu|kefir/],['Azúcar',3,/^azucar|^sugar|\bmiel\b|honey/],['Plátano',3,/platano|banana/],['Zumo',3,/zumo|jugo|juice/],['Fruta',3,/fruta|manzana|\bperas?\b|melon|sandia|naranja|mandarina|\buvas?\b|fresa|kiwi|mango|\bpina\b|caqui|melocoton|cereza|datil|apple|\bpears?\b|orange|grape|berr|fruit/],['Leche',3,/leche|nesquik|colacao|milk/]];
 // Un nombre a la vista: sin paréntesis, marcas entre ellos ni signos.
 const guNm=n=>n.replace(/\s*\([^)]*\)/g,'').replace(/[^\p{L}\p{N} ,.'’%/-]/gu,'').trim().replace(/^./,c=>c.toUpperCase())||n;
-const guFams=new Map();function guFam(n){let f=guFams.get(n);if(!f){const k=normalize(n),x=GU_FAM.find(x=>x[2].test(k));f=x?{n:x[0],t:x[1],tr:true}:{n:guNm(n),t:0};guFams.set(n,f);}return f;}
+// Nombres que engañan a la tabla: van antes. Vacío: se queda con su propio nombre.
+const GU_FIX=[['Leche',/^(leche|bebida) (de |vegetal)|\b(oat|rice|almond|soy|coconut) milk|cola ?cao/],['Batido',/^(batido|proteina|whey|smoothie)|\bshake\b/],['Yogur',/^yogu/],['Pan',/^pan (?!pizza)/],['',/^cola de |^green beans|^cacao\b|tortitas? de (arroz|maiz)|rice cake/]];
+const guFams=new Map();function guFam(n){let f=guFams.get(n);if(!f){const k=normalize(n),z=GU_FIX.find(x=>x[1].test(k)),x=GU_FAM.find(x=>z?x[0]===z[0]:x[2].test(k));f=x?{n:x[0],t:x[1],tr:true}:{n:guNm(n),t:0};guFams.set(n,f);}return f;}
 // De qué es una comida: el plato con una quinta parte de los hidratos o más; si no lo hay, el dulce y, si tampoco, el batido, el pan…
 function guDish(e){
 const m=new Map();e.es.forEach((x,i)=>{const f=guFam(e.names[i]),q=fastMacros([x]),o=m.get(f.n)||{...f,c:0,q:0};o.c+=q.c;o.q+=q.kcal;m.set(f.n,o);});
@@ -679,7 +689,7 @@ const chip=(v,t,on,no)=>_b('','data-gu-one="'+v+'" aria-pressed="'+on+'"'+(no?' 
 let h=(x.w.length?_P('gu-w','<span>Con</span> '+x.w.map(y=>'<span'+(y.tr?' class="lw"':' data-no-tr="1"')+'>'+esc(y.n)+'</span>').join(', ')):'')+guK3(e.r)+guDishChart(l,e);
 if(l.length>1)h+='<div class="gu-ch">'+(all?chip('','Lo habitual',!pk):'')+l.slice(-15).reverse().map(q=>chip(id(q),niceDate(q.d),q===(all?pk:e),1)).join('')+'</div>';
 if(pk||!all)h+=_b('gu-m gu-ei','data-gu-md="'+e.d+'|'+e.i+'"','<span data-no-tr="1"><b class="gu-el">'+esc(e.names.join(', '))+'</b><small>'+guHour(e)+' · '+fmt(e.c)+' g'+(e.u?' · '+fmt(e.u,1)+' U':'')+'</small>'+(e.u&&e.lead!=null?'<small>'+(LANG==='en'?'Rapid ':'Rápida ')+guLeadTxt(e.lead)+'</small>':'')+'</span><em>›</em>');
-else if(two)h+='<h3 class="t">Según cuándo te pones la rápida</h3><div class="gu-le">'+tl('a','10 min antes o más',A)+tl('z','Más tarde',Z)+'</div>';
+if(two&&(!pk||GU.lead))h+='<h3 class="t">Según cuándo te pones la rápida</h3><div class="gu-le">'+tl('a','10 min antes o más',A)+tl('z','Más tarde',Z)+'</div>';
 return h;
 }
 const guLeadTxt=m=>LANG!=='en'?guLead(m):m>0?m+' min before':m<0?-m+' min after':'at the start';
@@ -800,7 +810,7 @@ function guInsulin(days){
 const td=localDate(),ds=guSpan(days),by=new Map(),sm=(a,k)=>_SUM(a.filter(x=>x.k===k),x=>x.u);for(const d of ds){const a=guDoses(d);if(a.length)by.set(d,{r:sm(a,'r'),l:sm(a,'l')});}
 const R=ds.filter(d=>d!==td&&by.get(d)?.r),L=ds.filter(d=>d!==td&&(by.get(d)?.l||guPlan(d)?.s.length)),nr=R.length,nl=L.length;if(nr<3&&nl<3)return null;
 const r=nr>=3?_SUM(R,d=>by.get(d).r)/nr:0,l=nl>=3?_SUM(L,d=>by.get(d)?.l||0)/nl:0;
-const miss=ds.filter(d=>by.get(d)?.r).flatMap(guMeals).filter(e=>!e.est&&e.c>=20&&!e.u).length;
+const miss=()=>ds.filter(d=>by.get(d)?.r).flatMap(guMeals).filter(e=>!e.est&&e.c>=20&&!e.u).length;
 return{ds,by,r,l,n:Math.max(nr,nl),nr,nl,miss};
 }
 // Un total solo si hay de las dos y de días parecidos; si no, se dice cuál es.
@@ -830,14 +840,15 @@ document.body.append(o);_cl(document.body,'gu-pr',true);
 // El respiro deja que el traductor pase por el informe antes de imprimir.
 setTimeout(()=>window.print(),150);
 }
-function guSetTab(t){if(t!==GU.tab)Object.assign(GU,{meal:'',dish:'?',one:'',lead:'',more:false,sg:null,td:'',figs:false});GU.tab=t;SCREENS.gluco.day=SCREENS.gluco.strip=t==='day';_cl(document.body,'gu-trend',t!=='day');syncHead();guRender();window.scrollTo({top:0,behavior:'instant'});}
+function guSetTab(t){if(t!==GU.tab)Object.assign(GU,{meal:'',dish:'?',one:'',lead:'',more:false,sg:null,td:'',figs:false});GU.tab=t;SCREENS.gluco.day=SCREENS.gluco.strip=t==='day';_cl(document.body,'gu-trend',t!=='day');syncHead();guRender('tap');window.scrollTo({top:0,behavior:'instant'});}
+// Con 'tap' solo ha cambiado lo que se mira: se aprovecha lo ya calculado.
 function guRender(v){
-guFresh();
+if(v==='tap')GU.at=GU.ds=GU.tr=null;else guFresh();
 if(!gluOn()||!$('gu-root'))return;
 if(!state.gluco.ins)state.gluco=cleanGluco(state.gluco);
-guPaintToday();guPaintLog();
+if(v!=='tap'){guPaintToday();guPaintLog();}
 if($('gu-set')&&!$('gu-set').querySelector('input[type=number]:focus'))_H('gu-set',guSetHTML());
-if(view!=='gluco'&&v!=='gluco')return;
+if(view!=='gluco'&&!v)return;
 const any=_ok(state.gluco.d).length>0||state.gluco.ins.length>0||state.gluco.ev?.length>0||guPlans().length>0,tab=(k,t)=>_b('','data-gu-tab="'+k+'" aria-pressed="'+(GU.tab===k)+'"',t);
 const cx=$('gu-root').querySelector('.gu-ch')?.scrollLeft;
 $('gu-root').innerHTML=!any&&!guLink()?_D('card gu-hi','<i class="gu-ic">'+ico('drop')+'</i><h2 class="t">Conecta tu sensor</h2>'+_P('sub','FreeStyle Libre 2 o 3. Tarda dos minutos.')+_b('btn btn-amber full','data-gu="connect"','Conectar')+_b('btn ghost full','data-gu="set"','Otras formas')):'<div class="gu-hd"><div class="segmented tabs">'+tab('day','Día')+tab('meal','Comidas')+tab('trend','Tendencias')+'</div>'+_b('gu-gear','data-gu="set" aria-label="Ajustes de glucosa"',ico('gear'))+'</div>'+(GU.tab==='day'?guDayView():GU.tab==='meal'?guMealView():guTrendView());
@@ -867,7 +878,7 @@ const pd=guRange(n,n);if(pd.length>=n/2){const p=guStats(pd);L.push('- Periodo a
 const pt=guPatterns(ds,st);if(pt.length)L.push('- Patrones calculados por la app (asociaciones, no causas probadas; subidas en '+guU()+'):',...pt.map(p=>'  * '+p.t+': '+p.s));
 const dd=guDayDiffs(n).slice(0,3);if(dd.length)L.push('- Días con más tiempo en rango (coincidencias, no causas): '+dd.map(x=>x.t+' '+fmt(x.a)+' % frente a '+fmt(x.z)+' %').join('; '));
 const al=guOk(ds),fc=guFactors(al);if(fc.length)L.push('- Comparaciones dentro del mismo momento del día (subida media; número de comidas):',...fc.map(x=>'  * '+x.a+': '+guDf(x.f.a)+' ('+x.f.n1+'); '+x.z+': '+guDf(x.f.z)+' ('+x.f.n2+')'+(x.when?' [cambio a las 3 h, no pico]':'')));
-const iu=guInsulin(n);if(iu)L.push('- Insulina, U de media al día: '+[iu.r?'rápida '+fmt(iu.r,1)+' (solo los '+iu.nr+' días con rápida apuntada)':'',iu.l?'lenta '+fmt(iu.l,1)+' ('+iu.nl+' días)':''].filter(Boolean).join(', ')+'. Comidas de 20 g de hidratos o más sin rápida apuntada: '+iu.miss+'.');
+const iu=guInsulin(n);if(iu)L.push('- Insulina, U de media al día: '+[iu.r?'rápida '+fmt(iu.r,1)+' (solo los '+iu.nr+' días con rápida apuntada)':'',iu.l?'lenta '+fmt(iu.l,1)+' ('+iu.nl+' días)':''].filter(Boolean).join(', ')+'. Comidas de 20 g de hidratos o más sin rápida apuntada: '+iu.miss()+'.');
 const bl=guPlans().filter(p=>p.s.length).slice(-4),ng=guPlanNights(n),bd=guBasalDiff();
 if(bl.length)L.push('- Lenta (pauta que dice llevar; los días sin dosis leída o apuntada se cuentan como puesta según la pauta): '+bl.map(p=>'desde '+p.from+' '+guPlanName(p)+' ('+[...GU_BASAL[p.t]||[]].slice(1).filter(Boolean).join(', ')+') '+p.s.map(([h,u])=>fmt(u,1)+' U a las '+h).join(' y ')+(p.w?', solo '+p.w.map(i=>['lun','mar','mié','jue','vie','sáb','dom'][i]).join(', '):', a diario')).join('; ')+(guPlan()?.s.length?'.':'. Ahora no usa lenta.')+(ng?' Con la pauta de ahora, de 03 h a 07 h, en '+ng.n+' noches sin bajadas, sin comer ni rápida desde las 23 h, la glucosa cambia '+guDf(ng.v)+' de media.':'')+(bd?' Último cambio, dos semanas antes y después: en rango '+fmt(bd.a.ok)+' % y '+fmt(bd.b.ok)+' %; bajadas al día '+fmt(bd.a.lows/bd.a.days,1)+' y '+fmt(bd.b.lows/bd.b.days,1)+'.':''));
 const fo=guFoods(al);if(fo.length)L.push('- Subida media de las comidas que llevan cada alimento (veces · hidratos medios de esa comida): '+[...new Set([...fo.slice(0,8),...fo.slice(-8)])].map(x=>x.n+' '+guDf(x.up)+' ('+x.k+' · '+fmt(x.c)+' g)').join('; '));
@@ -921,15 +932,15 @@ if(m)return guMealModal(date,Number(m.dataset.guMeal));
 if(md){const[d,i]=md.dataset.guMd.split('|');return guMealModal(d,Number(i));}
 if(x)return afterModal(()=>guDoseForm(x.dataset.guDose));
 if(!t)return;const c=t.dataset;
-if(c.guDays){GU.days=Number(c.guDays);GU.td='';GU.sg=null;guRender();}
+if(c.guDays){GU.days=Number(c.guDays);GU.td='';GU.sg=null;guRender('tap');}
 else if(c.guPlot){if(GU.drag)GU.drag=false;else guPickDay(t,e.clientX,true);}
 else if(c.guSg){GU.sg=Number(c.guSg);GU.td='';guTrendPaint();}
 else if(c.guDish){const k=guDishData().ds[c.guDish].k;Object.assign(GU,{dish:t.getAttribute('aria-expanded')==='true'?null:k,one:'',lead:''});guDishPaint('[data-gu-dish="'+c.guDish+'"]');}
 else if(c.guOne!=null){GU.one=c.guOne;guDishPaint('.gu-ch');}
 else if(c.guLead){GU.lead=GU.lead===c.guLead?'':c.guLead;guDishPaint('.gu-le');}
 else if(c.guX)guXModal(c.guX);
-else if(c.guZoom!=null){GU.zoom=!!c.guZoom;guRender();}
-else if(c.guMm){const s=()=>$('gu-root').querySelector('.gu-ms'),x=s().scrollLeft;Object.assign(GU,{meal:c.guMm,dish:'?',one:'',lead:'',more:false});guRender();s().scrollLeft=x;}
+else if(c.guZoom!=null){GU.zoom=!!c.guZoom;guRender('tap');}
+else if(c.guMm){const s=()=>$('gu-root').querySelector('.gu-ms'),x=s().scrollLeft;Object.assign(GU,{meal:c.guMm,dish:'?',one:'',lead:'',more:false});guRender('tap');s().scrollLeft=x;}
 else if(c.guDay){if($('modal').open)$('modal').close();date=c.guDay;GU.tab='day';goDate(c.guDay);guSetTab('day');}
 else if(c.guEv)afterModal(()=>guEvForm(c.guEv));
 else if(c.guEvdel){change(()=>{state.gluco={...state.gluco,ev:state.gluco.ev.map(y=>y.id===c.guEvdel?{...y,off:true,m:Date.now()}:y)};},'Eliminado');$('modal').close();}
