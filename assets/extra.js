@@ -1476,7 +1476,7 @@ modal('Configurar suplemento de zinc','<form id="zncu-cfg-form">'+_P('section-no
 function ratioDetail(k){
 const t=totals(),i=ratioInfo(k,t),fx=ratioFixes(i,t),ml=_M();
 const top=i.parts.map(p=>{const m=_MC(p),rows=sourceRows(p).slice(0,3);return rows.length?_MK(p,esc(m?m.name:p==='pufa'?'PUFA':p==='c'?'Hidratos':'Proteína')+' de hoy')+sourceBars(rows,m?m.unit:'g',p):'';}).join('');
-let zb='';if(k==='zncu'){const cur=hasZncuSupp(),c=zncuSuppCfg(),nm=cur?(cur.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||c.name):c.name;zb='<div class="row" style="margin-bottom:8px;gap:6px">'+_b('btn '+(cur?'btn-emerald':'btn-amber'),'style="flex:1" data-zncu-supp="1"',cur?'✓ '+esc(nm)+' añadido hoy (tocar para quitar)':'+ Añadir 1 '+esc(c.unit)+' de '+esc(c.name)+' ('+zncuDoseLabel(c.zn,c.cu)+')')+_b('btn ghost small','data-zncu-cfg="1" aria-label="Configurar suplemento de zinc" title="Configurar suplemento de zinc"',ico('gear'))+'</div>';}
+let zb='';if(k==='zncu'){const cur=hasZncuSupp(),c=zncuSuppCfg(),nm=cur?(cur.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||c.name):c.name,good=zncuHelps(t,c),af=zncuAfter(t,c);zb='<div class="row" style="margin-bottom:8px;gap:6px">'+_b('btn '+(cur?'btn-emerald':good?'btn-amber':'btn-slate'),'style="flex:1" data-zncu-supp="1"',cur?'✓ '+esc(nm)+' añadido hoy (tocar para quitar)':'+ Añadir 1 '+esc(c.unit)+' de '+esc(c.name)+' ('+zncuDoseLabel(c.zn,c.cu)+')')+_b('btn ghost small','data-zncu-cfg="1" aria-label="Configurar suplemento de zinc" title="Configurar suplemento de zinc"',ico('gear'))+'</div>'+(cur||af.v==null?'':_P('section-note','Con una toma quedaría en '+esc(af.label)+(good?'.':af.v>12?'. Demasiado zinc para el cobre que llevas ahora.':'.')));}
 modal(i.name,_D('rd-head '+ratioTone(i),'<strong>'+esc(i.label)+'</strong><span class="rd-meta"><span>Meta</span> <b>'+esc(ratioZones(i).goal)+'</b></span>'+ratioBar(i,true)+needHTML(i,t))+_MK(k,(i.ok?'Para mantenerlo':'Cómo llegar hoy')+(fx.length?'<small>'+esc(ml)+'</small>':''))+zb+(fx.length?_D('rd-fixes',fx.map(x=>_b('rd-fix','data-ratio-add="'+esc(x.f.id)+'|'+x.x+'"','<b>'+fmt(x.x)+' '+esc(x.f.unit)+' de '+esc(x.f.name.replace(/\s*\((g|ml)\)$/,''))+'</b><small>queda en '+fmt((k==='ad'||k==='zncu')&&i.solver.target<1?1/x.after:x.after,k==='pufa'?1:2)+' : 1 · '+fmt(x.kcal)+' kcal</small><i aria-hidden="true">+</i>')).join('')):'')+top+_DT('¿Por qué importa?',_P('rd-p',esc(i.why))+femaleWhy(i.key)+'<ul class="rd-tips">'+i.tips.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'));
 }
 const nearly=(st,p)=>st!=='low'?st:p>=85?'near':p>=60?'low mid':st;
@@ -2986,4 +2986,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v107');
+extraLoaded('v108');

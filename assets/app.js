@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v108 · Claude · «Hoy» solo propone tu suplemento de zinc si una toma mejora de verdad el equilibrio zinc : cobre (antes lo ofrecía aunque te pasaras de largo); al tocar el equilibrio se ve cómo quedaría. El aviso de versión nueva ya es opaco.
    v107 · Claude · Las fotos y textos analizados con IA ya no se atascan en «Falta kcal»: si un plato llega sin macros se calculan aparte, y repetir vuelve a preguntar de verdad. Gráfico de cada ejercicio más claro: línea azul, récords en verde, sin puntos de relleno y escala con números redondos.
    v106 · Antigravity · Arranque ~2× más rápido (-71 % bloqueo, -62 % memoria y -44 % nodos), gestos de deslizar nativos a 60 fps con velocidad real y goma elástica, y poda/compactación general (-21 % bytes y -37 % líneas) sin cambiar diseño ni funciones.
    v105 · Claude · Colores suaves para distinguir de un vistazo músculos, comidas y menú, amarillo para «falta poco», Hoy con menos texto y lo importante en grande, equilibrios en palabras («Falta calcio»), apuntar y editar entrenos a mano, Añadir sin pestañas, mejora de cada ejercicio en 3 meses sin contar cambios de máquina y vídeo nuevo en la web.
@@ -68,7 +69,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v107', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v108', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -786,6 +787,8 @@ const eff=effectiveEntries(d);
 return eff.find(e=>e.kind==='supp'&&!e.auto&&(e.foodId==='supp_zncu_quick'||e.foodId==='supp_zncu_hsn'||(e.nutrients?.zn||0)>0))
 ||eff.find(e=>e.kind==='supp'&&(e.nutrients?.zn||0)>0);
 }
+function zncuAfter(t,c){return ratioInfo('zncu',{...t,all:{...t.all,zn:(t.all.zn||0)+c.zn,cu:(t.all.cu||0)+c.cu}});}
+function zncuHelps(t,c){const now=ratioTone(ratioInfo('zncu',t)),next=ratioTone(zncuAfter(t,c));return next==='ok'||(next==='near'&&now==='warn');}
 function ratioHead(i){
 if(i.key==='ca')return 'Falta calcio';
 if(i.key==='pufa')return 'Sobra PUFA';
@@ -805,7 +808,7 @@ const bad=tone==='near'||tone==='warn',amt=!bad?'':k==='pufa'?'+'+fmt(i.v-i.zone
 return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
 +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(bad?ratioHead(i):i.name)+'</b><strong>'+esc(bad?amt:i.label)+'</strong></span>'
 +(bad?'<span class="rg-f">'+esc(i.name.replace(/ \(.*\)/,''))+' <b>'+esc(i.label.replace(' : 1',''))+'</b> · meta '+esc(ratioZones(i).goal.replace(' : 1',''))+'</span>':'')+ratioBar(i)+'</button>'
-+(k==='zncu'&&(zn||cfg.cu>0||!(i.v>12))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
++(k==='zncu'&&(zn||zncuHelps(t,cfg))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
 }).join('');
 $('ratio-count').textContent=count.ok+' de 5 bien';
 }
