@@ -140,6 +140,7 @@ window.I18N_TPL=[
 ["Error del servidor ({}).","Server error ({})."],
 ["Inicio sin guardado: {}","Started without saved data: {}"],
 ["Falta el peso por unidad de «{}».","The weight per unit of \"{}\" is missing."],
+["La IA no ha sabido calcular las calorías de «{}». Vuelve a pulsar o escribe en los detalles qué lleva.","The AI couldn't work out the calories of \"{}\". Tap again or describe what's in it."],
 ["Falta {}; completa los macros antes de añadir.","{} is missing; complete the macros before adding."],
 ["Faltan comidas en la respuesta: {}. No se ha guardado nada.","The answer is missing meals: {}. Nothing was saved."],
 ["Fecha no reconocida: {}","Date not recognized: {}"],

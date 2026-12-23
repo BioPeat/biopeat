@@ -858,6 +858,22 @@ async def browser_checks(part):
             })()""")
             ok('Normalización de grasas: yogur desnatado 125g (f=0.4) y casos límite sin bloqueos') if fat_res['yOk'] and fat_res['zOk'] and fat_res['rOk'] and fat_res['hOk'] and fat_res['added'] else fail(f'Normalización de grasas falló: {fat_res}')
 
+            # 8f. Un plato sin macros y desconocido no bloquea la foto, y repetir vuelve a preguntar
+            pide = {'n': 0, 'mal': True}
+            async def crema_mock(route):
+                gen = json.loads(route.request.post_data or '{}').get('generationConfig', {})
+                props = gen.get('responseJsonSchema', {}).get('properties', {}).get('items', {}).get('items', {}).get('properties', {})
+                pide['n'] += 1
+                if 'grams' in props: its = [{'meal': 'Comida', 'name': 'Zzcremita misteriosa', 'grams': 300, 'src': 'ref', 'ref': 'zz_inventado', 'assumptions': ''},
+                                            {'meal': 'Comida', 'name': 'Zumo de naranja', 'grams': 250, 'src': 'ref', 'ref': 'zumo_naranja', 'assumptions': ''}]
+                else: its = [{'i': 0}] if pide['mal'] else [{'i': 0, 'kcal': 178, 'p': 5, 'c': 20, 'f': 8.7}]
+                await route.fulfill(status=200, content_type='application/json', body=json.dumps({'candidates': [{'content': {'parts': [{'text': json.dumps({'items': its})}]}}]}))
+            await pg.unroute('https://generativelanguage.googleapis.com/**')
+            await pg.route('https://generativelanguage.googleapis.com/**', crema_mock)
+            foto = "(async()=>{$('ai-mode').value='direct';$('gemini-key').value='x';photo={mimeType:'image/jpeg',data:'AAAA'};const n=day().entries.length;let e='';try{await analyzeDay(true);}catch(x){e=x.message;}return{e,add:day().entries.slice(n).map(x=>[x.name,Math.round(entryValues(x).kcal)])};})()"
+            r1 = await ev(foto); n1 = pide['n']; pide['mal'] = False; r2 = await ev(foto)
+            ok('Foto con un plato sin macros: se calculan aparte y repetir vuelve a preguntar') if 'Zzcremita' in r1['e'] and not r1['add'] and n1 == 2 and pide['n'] == 4 and not r2['e'] and len(r2['add']) == 2 and r2['add'][0][1] == 178 and r2['add'][1][1] > 50 else fail(f'Foto sin macros: {r1} {r2} {pide}')
+
         if part == 'arranque':
             print('9. Arranque en dos fases (app.js pinta «Hoy» y extra.js llega después)')
             old = FIXTURE.read_text(encoding='utf-8')

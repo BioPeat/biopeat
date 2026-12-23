@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v106** (revisión de datos 27)
+**Versión actual: v107** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v106)
+## 6. Qué hace la app (v107)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v107 · Claude:** Las fotos y textos analizados con IA ya no se atascan en «Falta kcal»: si un plato llega sin macros se calculan aparte, y repetir vuelve a preguntar de verdad. Gráfico de cada ejercicio más claro: línea azul, récords en verde, sin puntos de relleno y escala con números redondos.
 - **v106 · Antigravity:** Arranque ~2× más rápido (-71 % bloqueo, -62 % memoria y -44 % nodos), gestos de deslizar nativos a 60 fps con velocidad real y goma elástica, y poda/compactación general (-21 % bytes y -37 % líneas) sin cambiar diseño ni funciones.
 - **v105 · Claude:** Colores suaves para distinguir de un vistazo músculos, comidas y menú, amarillo para «falta poco», Hoy con menos texto y lo importante en grande, equilibrios en palabras («Falta calcio»), apuntar y editar entrenos a mano, Añadir sin pestañas, mejora de cada ejercicio en 3 meses sin contar cambios de máquina y vídeo nuevo en la web.
 - **v104 · Claude:** Más sobria y clara: tarjetas lisas y colores con un solo significado, botón de entreno o descanso en Hoy, equilibrio tras los macros, Progreso rehecho en Semana, Mes y 2 meses, gimnasio en un color, buscador en Comidas, frascos con la raya del 100 %, ajustes más limpios, guía nueva de seis láminas y vídeo nuevo en la web.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v102 · Claude:** Rediseño completo: cada sección en su pantalla (se cambia deslizando o con la barra de cristal), bandeja «Más» con todo, colores sobrios y menos texto. Registro, Semana, Gimnasio, Nutrientes y menú lateral nuevos; añadir comida va más rápido.
 - **v101 · Claude:** La portada (inicio.html) cuenta sin cookies de qué red llegan las visitas y cuántas abren la app.
 - **v100 · Claude:** Si se llena el espacio rápido del navegador, los datos pasan solos al almacén grande y al abrir se lee siempre la última versión (antes se perdía lo último). Si no se pueden leer, avisa y no sobrescribe nada, ni aquí ni en la nube.
-- **v99 · Claude:** Mi despensa ya no olvida: lo que escribes sin IA también se guarda, y sale todo lo que hayas comido alguna vez aunque no tuviera ficha (cada perfil, lo suyo). Se encuentra con las palabras en otro orden, en plural o en inglés, y «Ver más» enseña la lista entera.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).
