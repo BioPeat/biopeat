@@ -103,12 +103,20 @@ if(!Number.isFinite(n)||n<min||n>max)throw Error('Cantidad fuera de rango o no v
 return n;
 }
 function localDate(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const _shC=new Map(),_wdC=new Map();
 function shift(s,n){
-const d=new Date(s+'T12:00:00');
-d.setDate(d.getDate()+n);
-return localDate(d);
+if(!n)return s;
+const k=s+'|'+n,hit=_shC.get(k);if(hit)return hit;
+const r=new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)+n)).toISOString().slice(0,10);
+if(_shC.size>4000)_shC.clear();
+_shC.set(k,r);return r;
 }
-const weekday=s=>(new Date(s+'T12:00:00').getDay()+6)%7;
+function weekday(s){
+let r=_wdC.get(s);if(r!==undefined)return r;
+r=(new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))).getUTCDay()+6)%7;
+if(_wdC.size>2000)_wdC.clear();
+_wdC.set(s,r);return r;
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function stripProto(o){
@@ -252,8 +260,10 @@ const INF_REF=[
 [/zanahoria|ensalada|verdura|calabacin|pimiento|tomate|gazpacho|crema/,'zanahoria']
 ];
 const SAVOURY_RE=/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/;
+let INF_CACHE=new WeakMap();
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
+const hit=INF_CACHE.get(e);if(hit)return hit;
 const n={...e.nutrients},scale=(e.basis||100)/100,base=FOODS[e.foodId];
 if(base?.nutrients){
 const bs=(e.basis||100)/(base.basis||100);
@@ -277,10 +287,11 @@ if(!own(n,'pufa'))n.pufa=Number(pu.toFixed(4));
 if(!own(n,'satFat'))n.satFat=Number((rem*sh[0]/sm).toFixed(4));
 if(!own(n,'monoFat'))n.monoFat=Number((rem*sh[1]/sm).toFixed(4));
 }
+INF_CACHE.set(e,n);
 return n;
 }
 let dayTotalsCache=null,dayRowCache=new Map(),goalsCache=new Map(),monthStatsCache=new Map(),rollWinCache=new Map(),lastStateSnap=null,snapPending=false;
-function invalidateCalcCaches(){dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
+function invalidateCalcCaches(){dayTotalsCache=null;INF_CACHE=new WeakMap();dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
 function totals(entries){
 if(!entries&&dayTotalsCache)return dayTotalsCache;
 const list=entries||effectiveEntries();
@@ -573,7 +584,6 @@ document.body.classList.toggle('bp-light',light);
 document.querySelector('meta[name="theme-color"]')?.setAttribute('content',light?'#f1f5f9':'#0f172a');
 document.querySelector('meta[name="color-scheme"]')?.setAttribute('content',light?'light':'dark');
 const nextTxt=light?(en?'Dark':'Oscuro'):(en?'Light':'Claro');
-const curTxt=light?(en?'Light mode':'Modo claro'):(en?'Dark mode':'Modo oscuro');
 const switchTxt=light?(en?'Switch to dark':'Cambiar a oscuro'):(en?'Switch to light':'Cambiar a claro');
 const icoSvg=light?MOON_SVG:SUN_SVG;
 if($('bp-theme-btn')){$('bp-theme-btn').innerHTML=icoSvg+'<span class="sr-only">'+nextTxt+'</span>';$('bp-theme-btn').setAttribute('aria-label',switchTxt);}
@@ -923,7 +933,7 @@ const sig=list=>list.map(e=>e.planId+':'+e.dose+':'+JSON.stringify(e.nutrients))
 for(const [dt,d] of Object.entries(state.days)){const untouched=d.autoEnabled!==false&&!d.complete&&d.entries.every(e=>e.auto&&!e.confirmed);if(untouched&&!d.macroGoals&&!d.bio&&!d.dayType){const wd=weekday(dt);if(!(wd in seedSigs))seedSigs[wd]=sig(seedPlan(d,dt));if(sig(d.entries)===seedSigs[wd])continue;}out.days[dt]=d;}
 return out;
 }
-const lazyDirty={weekly:true,gym:true,micros:false,log:false,supps:false,settings:false,foods:false,presets:false};
+const lazyDirty={weekly:true,gym:true,gluco:true,micros:false,log:false,supps:false,settings:false,foods:false,presets:false};
 let _rSig={},_foodsRef=null,_daysRef=null;
 function resetRenderSigs(){_rSig={};}
 function render(){
@@ -940,7 +950,7 @@ if(_rSig.header!==hSig){_rSig.header=hSig;renderHeader();dirtyRoots.push(documen
 else if(_rSig.today!==tSig)paintDayRing();
 if(_rSig.today!==tSig){_rSig.today=tSig;renderToday();drawMeals();dirtyRoots.push($('view-today'));}
 syncDayComplete();
-if(!extraReady)Object.assign(lazyDirty,{presets:true,log:true,micros:true,supps:true,settings:true,foods:true,weekly:true,gym:true});
+if(!extraReady)Object.assign(lazyDirty,{presets:true,log:true,micros:true,supps:true,settings:true,foods:true,weekly:true,gym:true,gluco:true});
 else{
 const syncV=(k,v,sig,fn,rts)=>{if(_rSig[k]===sig)return;_rSig[k]=sig;if(view===v){lazyDirty[k]=false;fn();dirtyRoots.push(...rts);}else lazyDirty[k]=true;};
 syncV('presets','add',profSig+'|'+daySig+'|'+$('whey')?.value,renderPresets,[$('preset-area')]);

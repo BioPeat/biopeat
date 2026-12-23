@@ -1,7 +1,7 @@
 "use strict";
 const _ok4=n=>['kcal','p','c','f'].every(k=>own(n,k)),_fe=e=>e.kind==='food',_isDt=d=>validDate(d)&&dayActive(state.days[d]);
 const _q=s=>document.querySelector(s),_qa=s=>document.querySelectorAll(s),_Q=(s,f)=>_qa(s).forEach(f),_st=(e,t)=>{if(e)e.textContent=t;},_ae=(e,ev,f,o)=>e?.addEventListener(ev,f,o);
-const _b=(c,a,t,ty='button')=>'<button type="'+ty+'"'+(c?' class="'+c+'"':'')+(a?' '+a:'')+'>'+t+'</button>',_P=(c,t)=>'<p'+(c?' class="'+c+'"':'')+'>'+t+'</p>',_D=(c,t)=>'<div'+(c?' class="'+c+'"':'')+'>'+t+'</div>',_SP=(c,t)=>'<span'+(c?' class="'+c+'"':'')+'>'+t+'</span>';
+const _b=(c,a,t,ty='button')=>'<button type="'+ty+'"'+(c?' class="'+c+'"':'')+(a?' '+a:'')+'>'+t+'</button>',_P=(c,t)=>'<p'+(c?' class="'+c+'"':'')+'>'+t+'</p>',_D=(c,t)=>'<div'+(c?' class="'+c+'"':'')+'>'+t+'</div>';
 const _O=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+t+'</option>',_L=(t,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>',_DT=(s,h)=>'<details class="more"><summary>'+s+'</summary>'+h+'</details>',_MK=(k,t)=>'<h3 class="rd-h">'+t+'</h3>';
 const _fSc=(src,g)=>{const s=g/100,n={};for(const [k,v] of Object.entries(src))n[k]=Number((v*s).toFixed(4));return n;},_g1=v=>fmt(v,1)+' g',_r2=(a,b,d=2,fb='s/d')=>b>0?fmt(a/b,d):fb,_pct=(a,b)=>fmt(b?a/b*100:0)+'%',_mTag=k=>'<b>'+fmt(k[1])+' g</b> '+k[2];
 const _E=m=>{throw Error(m)},_T=(i,v)=>($(i).textContent=v),_H=(i,v)=>($(i).innerHTML=v),_M=()=>$('meal-select').value,_S=v=>_T('meal-ai-status',v),_CL=(e,s)=>e.target.closest(s),_MC=k=>MICRO.find(m=>m.k===k),_CM=()=>$('modal').open&&$('modal').close(),_RD=r=>typeof r==='string'?r:JSON.stringify(r);
@@ -34,7 +34,7 @@ if(!p||!Array.isArray(p.days))throw Error('Pauta inválida.');
 const v=p.value??p.nutrient;
 return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:String(p.name||'Suplemento').slice(0,160),dose:p.dose==null?null:number(p.dose,.001,1e6),unit:['g','mg','µg','UI','cápsulas','gotas'].includes(p.unit)?p.unit:'mg',slot:String(p.slot||'Otro').slice(0,80),key:MICRO.some(m=>m.k===p.key)?p.key:'',value:v==null?null:number(v),days:[...new Set(p.days.map(d=>{const n=number(d,0,6);if(!Number.isInteger(n))throw Error('Día de pauta inválido.');return n;}))],kind:['supp','medicine','glycine','creatine'].includes(p.kind)?p.kind:'supp',enabled:p.enabled!==false,note:String(p.note||'').slice(0,1500)};
 }
-function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;afterPaint(()=>{snapPending=false;try{lastStateSnap=fastClone(state);}catch(e){lastStateSnap=null;}});}
+function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;const run=()=>{snapPending=false;try{lastStateSnap=fastClone(state);}catch(e){lastStateSnap=null;}};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1500});else setTimeout(run,250);}
 const fastClone=x=>typeof structuredClone==='function'?structuredClone(x):clone(x);
 function change(fn,msg='Guardado'){
 const bf=lastStateSnap||fastClone(state);lastStateSnap=null;
@@ -1601,8 +1601,8 @@ rows.push({e,fat,parts:pts,sources:src,unknown:rem,conflict:false,profile:prof})
 }
 return{values,total,unknown,estimated,classified,coverage:total?classified/total*100:0,rows,issues};
 }
-function energyData(es=effectiveEntries()){
-const t=totals(es),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'var(--m-c)'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'var(--m-p)'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'var(--m-f)'}];
+function energyData(es){
+const t=es?totals(es):totals(),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'var(--m-c)'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'var(--m-p)'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'var(--m-f)'}];
 return{t,items,total:_SUM(items,x=>x.kcal)};
 }
 const segmentedBar=(its,tot,at)=>!tot?_P('chart-caption','Añade una comida para ver el reparto.'):its.filter(x=>x.value>0).map(x=>'<button '+at+'="'+x.key+'" style="flex:'+x.value+';background:'+x.color+'" aria-label="'+esc(x.name)+': '+fmt(x.value,2)+', '+fmt(x.value/tot*100)+' por ciento" title="'+esc(x.name)+' · '+fmt(x.value/tot*100)+' %"></button>').join('');
@@ -1730,7 +1730,7 @@ function localMeal(raw,ml){
 const st=raw.trim().replace(/^(?:hoy\s+|today\s+)?(?:(?:para|for)\s+)?(?:desayunar|almorzar|comer|merendar|cenar|recenar|breakfast|lunch|bedtime snack|snack|dinner|supper)\s*[:,]?\s*/i,'').replace(/^(?:hoy\s+|today\s+)?(?:(?:en|para|for|at)\s+(?:la|el|the)?\s*)?(?:recena|antes de (?:dormir|acostar(?:me|se)?)|bedtime snack|before bed|cena|comida|merienda|desayuno|almuerzo|media ma[ñn]ana|tentempi[eé]|breakfast|lunch|snack|dinner|supper|mid[- ]?morning)\s*[:,]?\s*/i,'').replace(/^(?:me\s+)?(?:he\s+)?(?:comido|cenado|recenado|desayunado|merendado|almorzado|tomado|desayun[eé]|com[ií]|merend[eé]|cen[eé]|almorc[eé]|tom[eé]|i\s+ate|i\s+had|ate|had|drank)\s*[:,]?\s*/i,'').replace(/\s+(?:antes de (?:dormir|acostar(?:me|se)?)|before bed)\s*$/i,'').replace(/\s+(?:en|para|for)\s+(?:la|el)?\s*(?:recena|cena|comida|merienda|desayuno|almuerzo|breakfast|lunch|snack|dinner)\s*$/i,'').replace(/\s+(?:y|and)\s+(?:me\s+)?(?:tom[eé]|com[ií]|beb[ií]|had|ate|drank)\s+/gi,'; ').replace(/\s+(?:y|and)\s+(?=\d|(?:un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|a|an|one|half|two|three|four|five|six|seven|eight|nine|ten)\b)/gi,'; '),old=_M();
 $('meal-select').value=ml;try{return parseSmart(st.replace(/\b(kg|ml|g|oz|lb)\s+(?:de|of)\s+/gi,'$1 ')).map(e=>({...e,meal:ml}));}finally{$('meal-select').value=old;}
 }
-const AI_FALLBACK='gemini-3.5-flash-lite',AI_BUSY=/\b(429|500|503)\b|overload|saturad|UNAVAILABLE|high demand|RESOURCE_EXHAUSTED|try again later/i;
+const AI_BUSY=/\b(429|500|503)\b|overload|saturad|UNAVAILABLE|high demand|RESOURCE_EXHAUSTED|try again later/i;
 const GEMINI_DEFAULTS=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemma-4-31b-it'];
 const GROQ_DEFAULTS=['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','llama-3.3-70b-versatile'];
 function aiTaskProfile(task,img=false){
@@ -2654,8 +2654,9 @@ function flushLazy(force=''){
 const v=force||view,on=x=>x===v,dirtyTr=[];
 if(lazyDirty.presets&&on('add')){lazyDirty.presets=false;renderPresets();dirtyTr.push($('preset-area'));}
 if(lazyDirty.log&&on('log')){lazyDirty.log=false;renderLog();dirtyTr.push($('view-log'));}
+else if(on('log')&&typeof GU!=='undefined'&&GU.lgd&&window.guPaintLog){guPaintLog();dirtyTr.push($('full-log'));}
 if(lazyDirty.micros&&on('micros')){lazyDirty.micros=false;renderMicros();dirtyTr.push($('view-micros'));}
-if(on('gluco')&&window.guRender){guRender('gluco');dirtyTr.push($('view-gluco'));}
+if(on('gluco')&&window.guRender){if(lazyDirty.gluco||GU.ref!==state.gluco||GU.dref!==state.days||GU.dt!==date){lazyDirty.gluco=false;guRender('tap');dirtyTr.push($('view-gluco'));}}
 if(lazyDirty.supps&&on('supplements')){lazyDirty.supps=false;renderSupps();dirtyTr.push($('view-supplements'));}
 if(lazyDirty.settings&&on('settings')){const focus=document.activeElement;if(!focus||!$('view-settings').contains(focus)){lazyDirty.settings=false;renderSettings();dirtyTr.push($('view-settings'));}}
 if(lazyDirty.foods&&on('add')){lazyDirty.foods=false;drawQuickFoods();renderFoods();dirtyTr.push($('bp-fast'),$('foods-card'));}
