@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v110 · Claude · Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
    v109 · Claude · En Comidas, cada alimento lleva un lápiz a la vista: al tocarlo salen la cantidad, editar y eliminar (antes no se veía que se podía). Las franjas fijas del asistente ya son opacas en modo oscuro.
    v108 · Claude · «Hoy» solo propone tu suplemento de zinc si una toma mejora de verdad el equilibrio zinc : cobre (antes lo ofrecía aunque te pasaras de largo); al tocar el equilibrio se ve cómo quedaría. El aviso de versión nueva ya es opaco.
    v107 · Claude · Las fotos y textos analizados con IA ya no se atascan en «Falta kcal»: si un plato llega sin macros se calculan aparte, y repetir vuelve a preguntar de verdad. Gráfico de cada ejercicio más claro: línea azul, récords en verde, sin puntos de relleno y escala con números redondos.
@@ -70,7 +71,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v109', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v110', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -797,21 +798,36 @@ if(i.key==='c')return 'Faltan hidratos';
 if(i.key==='ad')return i.v>4?'Falta vitamina D':'Falta vitamina A';
 return i.v>12?'Falta cobre':'Falta zinc';
 }
+function ratioGauge(i){
+const at=v=>Math.max(0,Math.min(1,(v-i.min)/(i.max-i.min))),a=at(i.zone[0])*100,b=at(i.zone[1])*100,w=Math.PI*(1-(i.v==null?0:at(i.v)));
+const arc=(c,d)=>'<path class="'+c+'" d="M7 31A23 23 0 0 1 53 31" pathLength="100"'+d+'/>';
+return '<svg viewBox="0 0 60 38" aria-hidden="true">'+arc('eq-t','')+arc('eq-z',' stroke-dasharray="0 '+a.toFixed(1)+' '+(b-a).toFixed(1)+' 200"')
++(i.v==null?'':'<circle cx="'+(30+23*Math.cos(w)).toFixed(1)+'" cy="'+(31-23*Math.sin(w)).toFixed(1)+'" r="5.5"/>')+'</svg>';
+}
+function ratioShort(i,tone){
+const bad=tone==='near'||tone==='warn',hi=i.v>i.zone[1];
+const n={ca:'Calcio',pufa:'PUFA',c:'Hidratos',ad:!bad?'A y D':hi?'Vit. D':'Vit. A',zncu:bad&&hi?'Cobre':'Zinc'}[i.key];
+const low=i.key==='pufa'?'De más':i.key==='c'?'Faltan':'Falta';
+return [n,{ok:'Bien',near:i.key==='pufa'?'Al límite':'Casi',warn:low,soon:'Pronto',none:'Sin datos'}[tone]];
+}
 function renderRatios(){
-const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
+const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg,goal=dayGoal().kcal;
 const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
-const count={ok:0};
-const order=['warn','near','none','ok'],all=['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t);return {k,i,tone:ratioTone(i)};});
-$('ratio-summary').innerHTML=all.sort((a,b)=>order.indexOf(a.tone)-order.indexOf(b.tone)).map(({k,i,tone})=>{
-const n=ratioNeed(i,t),dot={ok:'✓',near:'≈',warn:'!',none:'·'}[tone];
-if(tone in count)count[tone]++;
-const bad=tone==='near'||tone==='warn',amt=!bad?'':k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':(n.amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
-return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
-+'<span class="rg-h"><em>'+dot+'</em><b>'+esc(bad?ratioHead(i):i.name)+'</b><strong>'+esc(bad?amt:i.label)+'</strong></span>'
-+(bad?'<span class="rg-f">'+esc(i.name.replace(/ \(.*\)/,''))+' <b>'+esc(i.label.replace(' : 1',''))+'</b> · meta '+esc(ratioZones(i).goal.replace(' : 1',''))+'</span>':'')+ratioBar(i)+'</button>'
-+(k==='zncu'&&(zn||zncuHelps(t,cfg))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
+// Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo.
+const early=date===localDate()&&t.all.kcal<goal*.3,waits=['ca','c','zncu'];
+const all=['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t),r=ratioTone(i);return {k,i,tone:early&&waits.includes(k)&&(r==='warn'||r==='near')?'soon':r};});
+const top=all.find(x=>x.tone==='warn')||all.find(x=>x.tone==='near');
+let h=all.map(({k,i,tone})=>{
+const [n,st]=ratioShort(i,tone);
+return '<button class="eq '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'+ratioGauge(i)+'<b>'+n+'</b><small>'+st+'</small></button>';
 }).join('');
-$('ratio-count').textContent=count.ok+' de 5 bien';
+if(top){
+const {k,i}=top,amt=k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':(ratioNeed(i,t).amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
+h+='<button class="eq-tip '+top.tone+'" type="button" data-ratio-key="'+k+'"><b>'+ratioHead(i)+'</b><strong>'+esc(amt)+'</strong><span>Cómo corregirlo</span></button>';
+}
+if(zn||!early&&zncuHelps(t,cfg))h+='<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>';
+$('ratio-summary').innerHTML=h;
+$('ratio-count').textContent=early&&all.some(x=>x.tone==='soon'||x.tone==='none')?'Aún es pronto':all.filter(x=>x.tone==='ok').length+' de 5 bien';
 }
 function cleanGoals(o,fallback){
 const r={};

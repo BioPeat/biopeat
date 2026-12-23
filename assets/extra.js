@@ -2806,7 +2806,7 @@ const TOUR_ART={
 add:()=>'<div class="gd-in">2 plátanos y un vaso de leche<i></i></div><p class="gd-ok">✓ Plátano</p><p class="gd-ok">✓ Leche entera</p>',
 day:()=>'<div class="ec-h"><span>Energía</span><div class="ec-day"><button type="button" tabindex="-1" aria-pressed="true">'+GYM_ICO+'Entreno</button><button type="button" tabindex="-1" aria-pressed="false">Descanso</button></div></div><p class="ec-n"><strong>2800</strong> kcal de meta</p><p class="sub gd-s">Si tocas Descanso, baja a 2500.</p>',
 tones:()=>'<ul class="tr-l">'+[['ok',92,'Verde','vas bien'],['low mid',70,'Amarillo','falta poco'],['low',30,'Naranja','te falta'],['high',100,'Rosa','te has pasado']].map(([k,w,n,t])=>'<li class="'+k+'"><span class="mi-bar"><i class="mi-f" style="width:'+w+'%"></i></span><b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
-ratio:()=>[['warn','!','Calcio : fósforo','0,8 : 1',35],['ok','✓','Hidratos : proteína','3,4 : 1',78]].map(([k,s,n,v,x])=>'<div class="rg '+k+'"><span class="rg-h"><em>'+s+'</em><b>'+n+'</b><strong>'+v+'</strong></span><span class="rb"><i class="rb-zone" style="left:52%;right:0"></i><b class="rb-you" style="left:'+x+'%"></b></span></div>').join(''),
+ratio:()=>'<div class="eq-demo">'+[['Calcio','Falta','warn',.7],['Hidratos','Bien','ok',1.6]].map(([n,s,k,v])=>'<div class="eq '+k+'">'+ratioGauge({min:0,max:2,zone:[1.2,2],v})+'<b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div>',
 groups:()=>'<ul class="tr-l ic">'+[['sun','Diarios','cúbrelos cada día'],['tank','Depósitos','el cuerpo los guarda'],['stop','Con tope','mejor no pasarse']].map(([i,n,t])=>'<li>'+ico(i)+'<b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
 nav:()=>'<div class="gd-nav">'+[['ring','Hoy'],['gym','Gimnasio'],['plus',''],['chart','Progreso'],['mas','Más']].map(([i,n])=>'<span class="'+i+'">'+(i==='mas'?$('nav-more').querySelector('svg').outerHTML:ico(i))+(n?'<b>'+n+'</b>':'')+'</span>').join('')+'</div>'
 };
@@ -2986,4 +2986,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v109');
+extraLoaded('v110');
