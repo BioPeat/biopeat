@@ -1287,9 +1287,9 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-pc{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
 .gu-pc strong{font-size:var(--f6);line-height:1.1}
 .gu-pc small{margin-left:auto;color:var(--text-muted);font-size:var(--f2)}
-.gu-bars{display:flex;height:72px;margin-top:12px;cursor:pointer;touch-action:pan-y}
+.gu-bars{display:flex;height:72px;margin-top:12px;touch-action:pan-y}
+.gu-bars[data-gu-plot]{cursor:pointer}
 .gu-bars div{display:flex;flex:1;flex-direction:column;padding:0 min(1.5px,.25vw);opacity:.72}
-.gu-bars.many div{padding:0 .3px}
 .gu-bars .z-ok{flex:1}
 .gu-bars i:first-child{border-radius:3px 3px 0 0}
 .gu-bars i:last-child{border-radius:0 0 3px 3px}
@@ -1325,6 +1325,9 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-xd i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}
 .gu-xd em{margin-left:auto;color:var(--text-muted);font-style:normal}
 .gu-m+.btn{margin-top:8px}
+.gu-acts+.btn{margin-bottom:12px}
+#gu-root .gu-zm{width:max-content;margin:4px auto 0}
+.gu-zm button{min-width:72px}
 .gu-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .gu-acts.two{grid-template-columns:1fr 1fr}
 .gu-acts .btn{padding-inline:6px}
@@ -1393,6 +1396,7 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-tk .l{background:var(--no)}
 .gu-tk .d{top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%}
 .gu-w{margin:-6px 0 8px;color:var(--text-muted);font-size:var(--f2)}
+.gu-w .lw{text-transform:lowercase}
 .gu-ch{display:flex;gap:6px;margin:10px -8px 0;padding:0 8px;overflow-x:auto;scrollbar-width:none}
 .gu-ch::-webkit-scrollbar{display:none}
 .gu-ch button{flex:none;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--text-muted);font-size:var(--f2)}
