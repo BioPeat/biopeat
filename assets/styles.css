@@ -2,69 +2,69 @@
 :root{--accent:#e9bf5c;--gold:#e9bf5c;--f1:12px;--f2:14px;--f3:16px;--f4:20px;--f5:28px;--f6:40px;--border:#ffffff1f;--text-main:#fbfaf7;--text-muted:#bcc3cd;--txt2:#bcc3cd;--r:14px;--bg-main:#0a0f18;--bg-card:#151c29;--bg-input:#0e1420;--surf:#ffffff0b;--line:#ffffff14;--line2:#ffffff29;--card:#151c29;--card-shadow:none;--sel:#ffffff1c;--sel-line:#ffffff1f;--glass:linear-gradient(180deg,#26334dad,#111a2bc7);--glass-line:#ffffff2b;--glass-shadow:inset 0 1px 0 #ffffff3d,inset 0 -1px 0 #ffffff12,0 14px 34px #00000073;--glass-thin:#16213557;--glass-solid:#141d2fe0;--lens:#ffffff1f;--nav-ink:#c3cede;--gold-ink:#efd08a;--m-c:#6fa9e0;--m-p:#a79bee;--m-f:#5cc0c4;--m-kcal:#dcc9a0;--md:#e6bf5f;--mdi:#e6bf5f;--ok:#6cc68f;--ok-soft:#41735b;--lo:#f0935f;--lob:#f0935f;--hi:#e58aa9;--bad:#ee7480;--no:#7c8696;--trk:#ffffff21;--well:#00000038;--on:#101b2d;--ok-bg:#6cc0a01a;--ok-line:#6cc0a04d;--gold-bg:#e9bf5c17;--gold-line:#e9bf5c4d;--hi-bg:#e58aa91c;--hi-line:#e58aa94d;--c-bg:#6fa9e01a;--c-line:#6fa9e047;--bad-bg:#dc8c8c1a;--bad-line:#dc8c8c4d;--c1:#dd8c80;--c2:#699fd7;--c3:#deb76f;--c4:#55b8a4;--c5:#a68ee0;--c6:#cf7f45;--c7:#d98cc6;--c8:#93bd68;--c9:#5ab3cf;--c10:#c49b66;--c11:#828fe4;--c12:#7ccc9c;--c13:#c196e1;--c14:#7d8694}
 body.bp-light{--bg-main:#e9edf3;--bg-card:#fff;--bg-input:#f4f6fa;--surf:#0f172a08;--line:#0f172a26;--line2:#0f172a3d;--border:#0f172a26;--text-main:#101a2c;--text-muted:#3f4a5a;--txt2:#3f4a5a;--card:#fff;--card-shadow:0 1px 2px #0f172a14;--sel:#fff;--sel-line:#0f172a29;color-scheme:light;--glass:linear-gradient(180deg,#ffffffe0,#ffffffbf);--glass-line:#ffffffe6;--glass-shadow:inset 0 1px 0 #fff,0 0 0 1px #0f172a26,0 14px 34px #0f172a2e;--glass-thin:#ffffff6b;--glass-solid:#ffffffe0;--lens:#0f172a12;--nav-ink:#475569;--gold-ink:#835408;--m-c:#2f78bd;--m-p:#6f5cc9;--m-f:#17868b;--m-kcal:#8f7440;--md:#d9a02b;--mdi:#835408;--ok:#1d7a4b;--ok-soft:#a3cfb6;--lo:#a8420f;--lob:#e8743b;--hi:#b53a69;--bad:#b23a3a;--no:#94a3b8;--trk:#0f172a20;--well:#0f172a08;--ok-bg:#2a8a6812;--ok-line:#2a8a6847;--gold-bg:#e0ae551f;--gold-line:#c0922f5c;--hi-bg:#b53a6912;--hi-line:#b53a6947;--c-bg:#2f78bd12;--c-line:#2f78bd40;--bad-bg:#b84a4a12;--bad-line:#b84a4a47;--c1:#c96153;--c2:#4b81bb;--c3:#b9872c;--c4:#2b8c74;--c5:#7a66c5;--c6:#b9652a;--c7:#bb5ea3;--c8:#648c40;--c9:#3889b4;--c10:#9c7045;--c11:#5365c4;--c12:#509a6a;--c13:#9c65bc;--c14:#8a94a3}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-h3,.subtext,summary,.empty,.form-error,.research-note b,.pill-toggle,.plan-item b,.segmented button,.portion-open,.extra-chip,.extra-chip b,.lens summary,.lens-ratios b,.gym-ai-output,.exercise select,.lnk,.bp-chip,.bp-empty,#ai-setup>summary,.ai-steps,.gp-h,.gp-empty,.gp-exrow b,.gp-seg button,.gp-pd b,.gp-sets,.gp-next,.gp-rt-row,.gp-hrow,.gp-prrow b,.gp-nut>div>span,.gp-nb b,.gp-ses b,.gp-sm-name,.gp-sm-sets span,.pantry-row b,.gp-pick small,.gp-pick em,.rd-h small,.rd-p,.rd-fix b,.rd-fix small,.rd-tips,.si-row span,.si-row b,.gap-none,.gap-src,.gap-ok,.imp-table,.bp-acc-txt b,.bp-acc-pill,.bp-acc-body p,.bp-prof-ava,.bp-prof-info b,.bp-chat-head b,.bp-chat-chip,.bp-msg,.bp-wiz-box h3,.bp-goal-card b,.bp-day-col b,.bp-switch,.bp-ing-row b,.bp-ing-q input,.bp-wiz-sum,.bp-supp-card b,.bp-sum-list,.bp-welcome p,.bp-welcome-row,.bp-wiz-help,.bp-cat b,.bp-cat b span,h2,.gp-say,.gp-mrow,.gp-wdet-h span,.gp-wdet-h b,.bp-cloud-pill,.bp-wiz-live b,.bp-ios-hint,.coach-ai-out,.bp-set-group h3,.bp-set-sub,.gym-ai-h,.bp-cloud-step b,.bp-cloud-step ol,.bp-link-note,#screen-sub,.hd-today,.ds-ring b,.date-pill,.t small,.keys,.more>summary,.fine>summary,.dl,.sub,.ec-h small,.ec-h,.ec-day button,.ec-n,.macro-name,.macro-grams b,.cb small,.cb-b,.ci-row small,.rg-sum,.rg-supp-btn,.bp-meal b,.bp-meal small,.bio>summary,#log-macros,.lk,.lk b,.lr-b small,.lr-b em,.lr-t small,.mi b,.mi>small,.mis-h,.sc i,.sc small,.pl small,.src,.stepper .st-now,.r4 em,.tw-ends,.tm-h,.tm b,.tm em,.dc-h .dc-t,.dc-h .btn,.dc-l,.rc,.cx,.cs span,.cs small,.gc span,.gr-b small,.gr-b em,.gf small,.gf em,.k3 span,.tool,.pick .tool,.ps p,.nt,.steps{font-size:var(--f2)}
-.filter-pill,.subtext,.pill,.muted,.inline-form label,.safe-info,.section-note,.empty,.fields-micro label,.plan-item p,.segmented button,.chart-caption,.portion-metric small,.lens-ratios>span,.bp-chip button small,.bp-empty,.ai-pill,.gp-empty,.gp-hint,.gp-exrow small,.gp-st.new,.gp-seg button,.gp-legend,.gp-pd-grid span,.gp-next small,.gp-rt-row small,.gp-hrow span,.gp-prrow small,.gp-nb small,.gp-ses small,.gp-ses-g,.gp-sm-ex small,.app-info span,.coach-ai-out small,.pantry-row small,.pu i,.portion-list small,.gp-pick small,.rd-h small,.rd-fix small,.gap-none,.gap-ok.none,.imp-table th,.bp-acc-ico,.bp-acc-pill,.bp-acc-body p,.bp-drawer-stat,.bp-chat-head small,.bp-sex-btn small,.bp-wiz-step,.bp-goal-card small,.bp-switch,.bp-wiz-chips,.bp-ing-q small,.bp-sum-day b,.bp-prof-info small,h2,.gp-vb small,.gp-vb em,.gp-wdet-h span,.gp-cal2-m,.gp-cal2-d,.bp-bio-grid label,.bp-cloud-pill,.bp-wiz-live b,.bp-wiz-live span,.coach-ai-close,.bp-set-sub,.bp-ver-tag,.bp-set-links .lnk,.gym-ai-h,.bp-cloud-step ol,.bp-link-note,#screen-sub,.ds-arrow,.ds-day small,.bp-top-theme svg,.t small,.keys,.more>summary,.fine>summary,.dl small,.sub,.ec-h small,.ec-h,.ec-day button,.ec-n,#energy-pct,.macro-name,.macro-grams,.macro-card small,.cb small,.ci-row small,.rg-f,.rg-sum,.bp-meal small,.bp-meal.empty b,.mm,.bio>summary small,.lg-top span,#log-macros,.lk,.lr-b small,.lr-t small,.mg strong small,.mi>small,.mi.li em small,.mi.tk small,#bp-tour>p,.gd-nav span,.sc small,.pl small,.pl span i,.wk-top span,.r4 small,.tw small,.tw-ends,.tm b small,.tm em,.lnk.clr,.gp-msel,.cx.none,.cs small,.gc span,.gr-b small,.gf small,.k3 span,.gl-s button,.ps p,.sk .row span,.sk-p{color:var(--text-muted)}
-dialog,.ghost,.pill-toggle,.extra-chip,.lens-action,.bp-chip,.bp-chip button,#ai-setup>summary,.ai-steps,.gp-h,.gp-exrow,.gp-pd,.gp-sets,.gp-pd-grid b,.gp-chip,.gp-next,.gp-hrow,.gp-prrow,.gp-ses,.gp-sm-sets span,.portion-list button,.gp-pick,.rd-fix,.si-row,.gap-src,.gap-ok,.bp-drawer-head b,.bp-drawer-x,.bp-acc,.bp-acc-txt b,.bp-prof-info b,.bp-drawer-preview,.bp-chat-head b,.bp-chat-chip,.bp-msg.user,.bp-msg.ai,.bp-sex-btn,.bp-sex-btn b,.bp-goal-card,.bp-day-col,.bp-sum-day span,.bp-welcome p,.bp-wiz-help,.bp-cat,.modal-head h2,.bp-lang-btn,.btn-slate,.gp-say,.gp-vb,.gp-vb-avg em,.gp-mchip,.coach-ai-out,.bp-set-group h3,.bp-sub-acc>summary,.bp-cloud-step b,.bp-brand-txt h1,.ds-day,.date-pill,main .t,.acts .btn,.dl,.energy-card,.ec-n strong,.macro-card,.macro-grams b,.cb-b,.ci-row,.rg,.rg-f b,.bp-meal,#log-macros b,.lk b,.lr-b,.lr-s,.mea-none,.mg,.mi,.sc,.pl,.r4,.tw,.tw-ends span+span,.tm,.tm em strong,.dc-l em,.ms,.cx,.gc,.gr-b,.gf,.week-micro-card,.k3 b,.gpd,.tool,.sk #shake-grams,.nt,.nt i,details.card>summary,.bp-set-group h2{color:var(--text-main)}
-.row,label.file-btn,.modal-head,.day-picks label,.pill-toggle,.portion-range,details>summary,.backup-reminder,.gp-exrow,.gp-exrow small,.gp-legend span,.gp-chip,.gp-rt-row,.keys.hk,.gp-nb,.gp-ses-g>span,.gp-sm-name,.gp-sm-sets span,.foods-tools,.pantry-row,.gp-pick,.rd-fix,.si-row,.brand-icon,.gap-ok,.bp-drawer-head,.bp-acc-btn,.bp-prof-row,.bp-prof-main,.bp-prof-ava,.bp-prof-editbox,.bp-chat-head,.bp-chat-form,.bp-sex-badge,.bp-wiz-step,.bp-wiz-row,.bp-day-col,.bp-switch,.bp-wiz-chips,.bp-ing-row,.bp-ing-q,.bp-ing-add,.bp-wiz-foot,.bp-welcome-row,.gp-mrow,.gp-mrow span,.gp-mchip,.gp-cal2-d,.gp-cal2-d span,.bp-cloud-pill,.bp-ios-hint,.header-bar,.brand,.header-actions,.day-strip,.ds-day,.nav-item,.keys span,.more>summary,.fine>summary,.ec-h,.ec-day button,.cb,.ci-row,.rg-h,.bp-meal,.bio>summary,.lk,.lr-b,.lr-t,.gd-nav,.tr-foot,.tr-l li,.sc,.pl,.stepper,.tm-h,.tm,.dc-h,.dc-l,.mt .mt-m,.ms,.cs,.gf,.gl-top,.gl-s,.ps{align-items:center}
-.filter-pill,.small,.pill,.tiny,.safe-info,.section-note,.connection-state,.chart-caption,.lens-ratios>span,.hevy-preview p,.ai-pill,.gp-hint,.gp-exrow small,.gp-st,.gp-ax,.gp-bl,.gp-legend,.gp-pd-grid span,.gp-chip,.gp-rt-row small,.gp-hrow span,.gp-prrow em,.gp-prrow small,.keys.hk,.gp-nb small,.gp-ses small,.gp-ses-g,.gp-ses-g b,.gp-sm-ex small,.app-info span,.pantry-row small,.pu i,.spark text,.imp-table th,.bp-prof-tag,.bp-drawer-stat,.bp-sex-btn small,.bp-sex-badge,.bp-wiz-step,.bp-wiz-step b,.bp-day-col span,.bp-wiz-chips,.bp-ing-q small,.bp-sum-day b,.bp-sum-day span,.bp-cat small,.gp-vb>b,.gp-vb small,.gp-vb em,.gp-vb-avg em,.gp-mchip,.gp-cal2-m,.gp-cal2-d,.gp-cal2-d span,.bp-wiz-live span,.bp-ver-tag,.ds-day small,.nav-item,.dl small,.macro-grams,.macro-card small,.rg-h em,.rg-f,.gd-nav span,.pl span i,.tw b,.tm b small,.gp-msel,.tools .tool{font-size:var(--f1)}
-.filter-pill,h1,summary,.lnk,.bp-chip,.ai-pill,.gp-st,.gp-bl,.gp-sets,.gp-chip,.gp-sm-name,.remain-big,.gp-pick b,.brand-icon,.toast button,.bp-prof-ava,.bp-prof-tag,.bp-sex-badge,.bp-wiz-step,.bp-switch,.bp-lang-btn,h2,.btn-amber,.btn-emerald,.btn-sky,.gp-vb>b,.gp-vb-avg em,.gp-mchip,.gym-ai-h,.hd-today,.ds-ring b,.date-pill,.nav-item,main .t,.acts .btn,.dl,.ec-n strong,#energy-pct,.macro-ring b,.cb b,.ci-row em,.rg-h em,.rg-h b,.rg-h strong,.bio>summary,.mea h3,.lr-b small i,.lr-b em,.lr-t input,.mg strong,.mi em,.mis-h,.gd-ok,.sc i,.pl span i,.src em,.wk-top em,.r4 span b,.r4 em,.tw b,.tm-h,.dc-l em,.gp-msel,.cx,.cs strong,.cs span,.gc b,.gr-b em,.gf em,.k3 b,.gl-n input,.gl-s input,.ps h3,.sk-p{font-weight:700}
-.filter-pill,.segmented,.detail-progress,.portion-metric,.portion-track,.extra-chip,.lens,.lens-ratios>span,.hevy-preview,.gym-ai-output,.bp-chip,.backup-reminder,.ai-pill,.gp-search input,.gp-seg,.gp-pd,.gp-chip,.gp-sm-sets span,.app-info>div,.pantry-row,.portion-list button,.rd-fix,.gap-ok.none,.bp-drawer-x,.bp-acc-ico,.bp-prof-card,.bp-drawer-stat,.bp-drawer-preview,.bp-chat-chip,.bp-msg.user,.bp-msg.ai,.bp-chat-form input,.bp-sex-btn,.bp-wiz-steps,.bp-wiz-step,.bp-wiz-step b,.bp-wiz-box,.bp-goal-card,.bp-day-col,.bp-switch,.bp-switch i,.bp-ing-row,.bp-supp-card,.bp-sum-day,.bp-wiz-foot,.bp-welcome,.bp-cat,.bp-lang-btn,.btn-sky,.btn-slate,.gp-mchip,.gp-wdet,.bp-cloud-pill,.coach-ai-out,.cb-b,.rg-supp-btn,.mm,.rc,.gl-ex,.nt i{background:var(--surf)}
-.segmented,.portion-metric,.extra-chip,.bp-chip,.ai-pill,.gp-search input,.gp-seg,.gp-chip,.app-info>div,.pantry-row,.portion-list button,.gp-pick em,.rd-fix,.rd-fix i,.bp-prof-card,.bp-drawer-stat,.bp-drawer-preview,.bp-wiz-step,.bp-wiz-box,.bp-day-col,.bp-switch,.bp-ing-row,.bp-sum-day,.bp-cat,.btn.btn-sky,.gp-mchip,.gp-wdet,.bp-cloud-pill,.acts .btn,.cb-b,.ci-row span,.rg-supp-btn,.mm,.gd-nav,.ms,.gl-ex,.nt i{border:1px solid var(--line2)}
-.bp-chip .star,.bp-paste h3,.gp-search input,.gp-pd-grid b,.gp-prrow span,.app-info b,.pantry-row input,.gp-pick b,.rd-h,.bp-drawer-stat b,.bp-sex-btn b,.bp-welcome b,#preset-empty h3,.modal-head h2,.bp-lang-btn,main .t,.cb b,.ci-row b,.rg-h b,.rg-h strong,.bp-meal strong,.mea h3,.lr-b b,.mea-none,.mg strong small,.mi.tk em,#bp-tour>p,.gd-in,.gd-ok,.tr-foot .btn,.tr-l,.sc b,.pl b,main .stepper b,.wk-top span,.r4 span b,.ms,.gr-b b,.gf b,.gl-s input,.ps h3,.bp-set-group h2{font-size:var(--f3)}
-.connection-state,.extra-chip b,.lnk,.bp-chip .star,.gp-st.flat,.gp-prrow span,.k3 b svg,.gp-prrow em,.gp-sm-name,.gp-pick em,.rd-fix i,.toast button,.bp-prof-ava,.bp-drawer-stat b,.bp-sex-badge,.bp-wiz-box h3,.bp-wiz-box>summary,.bp-wiz-sum,.bp-sum-day strong,.bp-welcome b,.bp-cat b span,.btn-sky,.gp-say b,.gp-vb.now small,.date-pill.past,.ci-row span,.rg-supp-btn,.mea header button,.mea-none svg,.stepper button,.cx.today{color:var(--gold-ink)}
+h3,.subtext,summary,.empty,.form-error,.research-note b,.pill-toggle,.plan-item b,.segmented button,.portion-open,.extra-chip,.extra-chip b,.lens summary,.lens-ratios b,.gym-ai-output,.exercise select,.lnk,.bp-chip,.bp-empty,#ai-setup>summary,.ai-steps,.gp-h,.gp-empty,.gp-exrow b,.gp-seg button,.gp-pd b,.gp-sets,.gp-next,.gp-rt-row,.gp-hrow,.gp-prrow b,.gp-nut>div>span,.gp-nb b,.gp-ses b,.gp-sm-name,.gp-sm-sets span,.pantry-row b,.gp-pick small,.gp-pick em,.rd-h small,.rd-p,.rd-fix b,.rd-fix small,.rd-tips,.si-row span,.si-row b,.gap-none,.gap-src,.gap-ok,.imp-table,.bp-acc-txt b,.bp-acc-pill,.bp-acc-body p,.bp-prof-ava,.bp-prof-info b,.bp-chat-head b,.bp-chat-chip,.bp-msg,.bp-wiz-box h3,.bp-switch,.bp-ing-row b,.bp-ing-q input,.bp-wiz-sum,.bp-supp-card b,.bp-cat b,.bp-cat b span,h2,.gp-say,.gp-mrow,.gp-wdet-h span,.gp-wdet-h b,.bp-cloud-pill,.bp-ios-hint,.coach-ai-out,.bp-set-group h3,.bp-set-sub,.gym-ai-h,.bp-cloud-step b,.bp-cloud-step ol,.bp-link-note,#screen-sub,.hd-today,.ds-ring b,.date-pill,.t small,.keys,.more>summary,.fine>summary,.dl,.sub,.ec-h small,.ec-h,.ec-day button,.ec-n,.macro-name,.macro-grams b,.cb small,.cb-b,.ci-row small,.rg-sum,.rg-supp-btn,.bp-meal b,.bp-meal small,.bio>summary,#log-macros,.lk,.lk b,.lr-b small,.lr-b em,.lr-t small,.mi b,.mi>small,.mis-h,.sc i,.sc small,.pl small,.src,.stepper .st-now,.r4 em,.tw-ends,.tm-h,.tm b,.tm em,.dc-h .dc-t,.dc-h .btn,.dc-l,.rc,.cx,.cs span,.cs small,.gc span,.gr-b small,.gr-b em,.gf small,.gf em,.k3 span,.tool,.pick .tool,.ps p,.nt,.steps{font-size:var(--f2)}
+.filter-pill,.subtext,.pill,.muted,.inline-form label,.safe-info,.section-note,.empty,.fields-micro label,.plan-item p,.segmented button,.chart-caption,.portion-metric small,.lens-ratios>span,.bp-chip button small,.bp-empty,.ai-pill,.gp-empty,.gp-hint,.gp-exrow small,.gp-st.new,.gp-seg button,.gp-legend,.gp-pd-grid span,.gp-next small,.gp-rt-row small,.gp-hrow span,.gp-prrow small,.gp-nb small,.gp-ses small,.gp-ses-g,.gp-sm-ex small,.app-info span,.coach-ai-out small,.pantry-row small,.pu i,.portion-list small,.gp-pick small,.rd-h small,.rd-fix small,.gap-none,.gap-ok.none,.imp-table th,.bp-acc-ico,.bp-acc-pill,.bp-acc-body p,.bp-drawer-stat,.bp-chat-head small,.bp-sex-btn small,.bp-switch,.bp-wiz-chips,.bp-ing-q small,.bp-prof-info small,h2,.gp-vb small,.gp-vb em,.gp-wdet-h span,.gp-cal2-m,.gp-cal2-d,.bp-bio-grid label,.bp-cloud-pill,.coach-ai-close,.bp-set-sub,.bp-ver-tag,.bp-set-links .lnk,.gym-ai-h,.bp-cloud-step ol,.bp-link-note,#screen-sub,.ds-arrow,.ds-day small,.bp-top-theme svg,.t small,.keys,.more>summary,.fine>summary,.dl small,.sub,.ec-h small,.ec-h,.ec-day button,.ec-n,#energy-pct,.macro-name,.macro-grams,.macro-card small,.cb small,.ci-row small,.rg-f,.rg-sum,.bp-meal small,.bp-meal.empty b,.mm,.bio>summary small,.lg-top span,#log-macros,.lk,.lr-b small,.lr-t small,.mg strong small,.mi>small,.mi.li em small,.mi.tk small,#bp-tour>p,.gd-nav span,.sc small,.pl small,.pl span i,.wk-top span,.r4 small,.tw small,.tw-ends,.tm b small,.tm em,.lnk.clr,.gp-msel,.cx.none,.cs small,.gc span,.gr-b small,.gf small,.k3 span,.gl-s button,.ps p,.sk .row span,.sk-p{color:var(--text-muted)}
+dialog,.ghost,.pill-toggle,.extra-chip,.lens-action,.bp-chip,.bp-chip button,#ai-setup>summary,.ai-steps,.gp-h,.gp-exrow,.gp-pd,.gp-sets,.gp-pd-grid b,.gp-chip,.gp-next,.gp-hrow,.gp-prrow,.gp-ses,.gp-sm-sets span,.portion-list button,.gp-pick,.rd-fix,.si-row,.gap-src,.gap-ok,.bp-drawer-head b,.bp-drawer-x,.bp-acc,.bp-acc-txt b,.bp-prof-info b,.bp-drawer-preview,.bp-chat-head b,.bp-chat-chip,.bp-msg.user,.bp-msg.ai,.bp-sex-btn,.bp-sex-btn b,.bp-cat,.modal-head h2,.bp-lang-btn,.btn-slate,.gp-say,.gp-vb,.gp-vb-avg em,.gp-mchip,.coach-ai-out,.bp-set-group h3,.bp-sub-acc>summary,.bp-cloud-step b,.bp-brand-txt h1,.ds-day,.date-pill,main .t,.acts .btn,.dl,.energy-card,.ec-n strong,.macro-card,.macro-grams b,.cb-b,.ci-row,.rg,.rg-f b,.bp-meal,#log-macros b,.lk b,.lr-b,.lr-s,.mea-none,.mg,.mi,.sc,.pl,.r4,.tw,.tw-ends span+span,.tm,.tm em strong,.dc-l em,.ms,.cx,.gc,.gr-b,.gf,.week-micro-card,.k3 b,.gpd,.tool,.sk #shake-grams,.nt,.nt i,details.card>summary,.bp-set-group h2{color:var(--text-main)}
+.row,label.file-btn,.modal-head,.day-picks label,.pill-toggle,.portion-range,details>summary,.backup-reminder,.gp-exrow,.gp-exrow small,.gp-legend span,.gp-chip,.gp-rt-row,.keys.hk,.gp-nb,.gp-ses-g>span,.gp-sm-name,.gp-sm-sets span,.foods-tools,.pantry-row,.gp-pick,.rd-fix,.si-row,.brand-icon,.gap-ok,.bp-drawer-head,.bp-acc-btn,.bp-prof-row,.bp-prof-main,.bp-prof-ava,.bp-prof-editbox,.bp-chat-head,.bp-chat-form,.bp-sex-badge,.bp-wiz-row,.bp-switch,.bp-wiz-chips,.bp-ing-row,.bp-ing-q,.bp-ing-add,.gp-mrow,.gp-mrow span,.gp-mchip,.gp-cal2-d,.gp-cal2-d span,.bp-cloud-pill,.bp-ios-hint,.header-bar,.brand,.header-actions,.day-strip,.ds-day,.nav-item,.keys span,.more>summary,.fine>summary,.ec-h,.ec-day button,.cb,.ci-row,.rg-h,.bp-meal,.bio>summary,.lk,.lr-b,.lr-t,.gd-nav,.tr-foot,.tr-l li,.sc,.pl,.stepper,.tm-h,.tm,.dc-h,.dc-l,.mt .mt-m,.ms,.cs,.gf,.gl-top,.gl-s,.ps{align-items:center}
+.filter-pill,.small,.pill,.tiny,.safe-info,.section-note,.connection-state,.chart-caption,.lens-ratios>span,.hevy-preview p,.ai-pill,.gp-hint,.gp-exrow small,.gp-st,.gp-ax,.gp-bl,.gp-legend,.gp-pd-grid span,.gp-chip,.gp-rt-row small,.gp-hrow span,.gp-prrow em,.gp-prrow small,.keys.hk,.gp-nb small,.gp-ses small,.gp-ses-g,.gp-ses-g b,.gp-sm-ex small,.app-info span,.pantry-row small,.pu i,.spark text,.imp-table th,.bp-prof-tag,.bp-drawer-stat,.bp-sex-btn small,.bp-sex-badge,.bp-wiz-chips,.bp-ing-q small,.bp-cat small,.gp-vb>b,.gp-vb small,.gp-vb em,.gp-vb-avg em,.gp-mchip,.gp-cal2-m,.gp-cal2-d,.gp-cal2-d span,.bp-ver-tag,.ds-day small,.nav-item,.dl small,.macro-grams,.macro-card small,.rg-h em,.rg-f,.gd-nav span,.pl span i,.tw b,.tm b small,.gp-msel,.tools .tool{font-size:var(--f1)}
+.filter-pill,h1,summary,.lnk,.bp-chip,.ai-pill,.gp-st,.gp-bl,.gp-sets,.gp-chip,.gp-sm-name,.remain-big,.gp-pick b,.brand-icon,.toast button,.bp-prof-ava,.bp-prof-tag,.bp-sex-badge,.bp-switch,.bp-lang-btn,h2,.btn-amber,.btn-emerald,.btn-sky,.gp-vb>b,.gp-vb-avg em,.gp-mchip,.gym-ai-h,.hd-today,.ds-ring b,.date-pill,.nav-item,main .t,.acts .btn,.dl,.ec-n strong,#energy-pct,.macro-ring b,.cb b,.ci-row em,.rg-h em,.rg-h b,.rg-h strong,.bio>summary,.mea h3,.lr-b small i,.lr-b em,.lr-t input,.mg strong,.mi em,.mis-h,.gd-ok,.sc i,.pl span i,.src em,.wk-top em,.r4 span b,.r4 em,.tw b,.tm-h,.dc-l em,.gp-msel,.cx,.cs strong,.cs span,.gc b,.gr-b em,.gf em,.k3 b,.gl-n input,.gl-s input,.ps h3,.sk-p{font-weight:700}
+.filter-pill,.segmented,.detail-progress,.portion-metric,.portion-track,.extra-chip,.lens,.lens-ratios>span,.hevy-preview,.gym-ai-output,.bp-chip,.backup-reminder,.ai-pill,.gp-search input,.gp-seg,.gp-pd,.gp-chip,.gp-sm-sets span,.app-info>div,.pantry-row,.portion-list button,.rd-fix,.gap-ok.none,.bp-drawer-x,.bp-acc-ico,.bp-prof-card,.bp-drawer-stat,.bp-drawer-preview,.bp-chat-chip,.bp-msg.user,.bp-msg.ai,.bp-chat-form input,.bp-sex-btn,.bp-wiz-box,.bp-switch,.bp-switch i,.bp-ing-row,.bp-supp-card,.bp-cat,.bp-lang-btn,.btn-sky,.btn-slate,.gp-mchip,.gp-wdet,.bp-cloud-pill,.coach-ai-out,.cb-b,.rg-supp-btn,.mm,.rc,.gl-ex,.nt i{background:var(--surf)}
+.segmented,.portion-metric,.extra-chip,.bp-chip,.ai-pill,.gp-search input,.gp-seg,.gp-chip,.app-info>div,.pantry-row,.portion-list button,.gp-pick em,.rd-fix,.rd-fix i,.bp-prof-card,.bp-drawer-stat,.bp-drawer-preview,.bp-wiz-box,.bp-switch,.bp-ing-row,.bp-cat,.btn.btn-sky,.gp-mchip,.gp-wdet,.bp-cloud-pill,.acts .btn,.cb-b,.ci-row span,.rg-supp-btn,.mm,.gd-nav,.ms,.gl-ex,.nt i{border:1px solid var(--line2)}
+.bp-chip .star,.bp-paste h3,.gp-search input,.gp-pd-grid b,.gp-prrow span,.app-info b,.pantry-row input,.gp-pick b,.rd-h,.bp-drawer-stat b,.bp-sex-btn b,#preset-empty h3,.modal-head h2,.bp-lang-btn,main .t,.cb b,.ci-row b,.rg-h b,.rg-h strong,.bp-meal strong,.mea h3,.lr-b b,.mea-none,.mg strong small,.mi.tk em,#bp-tour>p,.gd-in,.gd-ok,.tr-foot .btn,.tr-l,.sc b,.pl b,main .stepper b,.wk-top span,.r4 span b,.ms,.gr-b b,.gf b,.gl-s input,.ps h3,.bp-set-group h2{font-size:var(--f3)}
+.connection-state,.extra-chip b,.lnk,.bp-chip .star,.gp-st.flat,.gp-prrow span,.k3 b svg,.gp-prrow em,.gp-sm-name,.gp-pick em,.rd-fix i,.toast button,.bp-prof-ava,.bp-drawer-stat b,.bp-sex-badge,.bp-wiz-box h3,.bp-wiz-box>summary,.bp-wiz-sum,.bp-cat b span,.btn-sky,.gp-say b,.gp-vb.now small,.date-pill.past,.ci-row span,.rg-supp-btn,.mea header button,.mea-none svg,.stepper button,.cx.today{color:var(--gold-ink)}
 .gp-pick em,.rd-h small,.bp-acc-txt b,.bp-chat-chip,.bp-ver-tag,.ds-day small,.t small,.more>summary,.dl small,.ec-h small,.ec-h,.macro-name,.cb-b,.ci-row b,.rg-supp-btn,.bp-meal b,.lr-b b,.mi b,.sc b,.pl b,.src b,.tm b,.tm b small,.clr,.cx.none,.cs small,.gr-b b,.gf b,.tool,.nt{font-weight:500}
-.photo-preview,.segmented,.portion-metric,.extra-chip,.lens,.hevy-preview,.gym-ai-output,.bp-chip,.gp-exrow,.gp-seg,.gp-seg button,.gp-pd,.app-info>div,.peat26,.pantry-row,.gp-pick em,.rd-fix,.brand-icon,.bp-prof-card,.bp-msg,.bp-goal-card,.bp-day-col,.bp-supp-card,.bp-sum-day,.bp-wiz-help,.bp-cat,.bp-scan-video,.coach-ai-out,.bp-cloud-step,.hd-cal,.cb-b,.rg-supp-btn,.mm,.lr-s,.dc-h .btn,.gp-msel{border-radius:9px}
+.photo-preview,.segmented,.portion-metric,.extra-chip,.lens,.hevy-preview,.gym-ai-output,.bp-chip,.gp-exrow,.gp-seg,.gp-seg button,.gp-pd,.app-info>div,.peat26,.pantry-row,.gp-pick em,.rd-fix,.brand-icon,.bp-prof-card,.bp-msg,.bp-supp-card,.bp-cat,.bp-scan-video,.coach-ai-out,.bp-cloud-step,.hd-cal,.cb-b,.rg-supp-btn,.mm,.lr-s,.dc-h .btn,.gp-msel{border-radius:9px}
 .lnk,.gp-hrow,.gp-prrow,.gp-sm-name,.gp-pick,.si-row,.brand-icon,.bp-acc,.bp-prof-main,.gp-vb,.ds-arrow,.ds-day,.nav-item,.acts .btn,.more,.ec-b,.ci-row,.rg,.bp-meal,.yesterday,.lk,.lr-b,.mi,.sc,.pl,.r4,.tw,.tm,.ms,.cx,.cx.none,.gr-b,.gl-s button,.nt{background:none}
-.between,.modal-head,.history-row,.pill-toggle,.portion-list button,.rd-h,.gap-src li,.bp-drawer-head,.bp-chat-head,.bp-wiz-row,.bp-wiz-foot,.bp-welcome-row,.gp-wdet-h,.bp-ios-hint,.bp-sub-acc>summary,.header-bar,.ec-h,.bio>summary,.tr-foot,.gl-top{justify-content:space-between}
+.between,.modal-head,.history-row,.pill-toggle,.portion-list button,.rd-h,.gap-src li,.bp-drawer-head,.bp-chat-head,.bp-wiz-row,.gp-wdet-h,.bp-ios-hint,.bp-sub-acc>summary,.header-bar,.ec-h,.bio>summary,.tr-foot,.gl-top{justify-content:space-between}
 .ds-ring b,.ec-n strong,#energy-pct,.macro-ring b,.macro-grams b,.cb small,.rg-h strong,.bp-meal strong,.lg-top strong,.lr-b small,.lr-b em,.mi em,.wk-top strong,.tw b,.tm em,.dc-l em,.cx{font-variant-numeric:tabular-nums}
 .fields-micro,.hevy-map,.hevy-units,.gp-pd-grid,.app-info,.bp-bio-grid,.bp-portion-ratios,.three,.inline-form.three,.macro-progress-grid,.mg3,.r4s,.ks{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dp-b,.bp-chip,.gp-exrow b,.gp-rt-bar,.gp-prrow b,.gp-ses-bar,.pantry-row b,.gp-pick b,.si-bar,.brand-icon,.bp-ing-row b,.gp-mrow>div,.gp-vb-stack,.sr-only,#screen-sub,.date-pill,.lr-b b,.mg>i,.mi b,.mi-bar,.tk-b,.tw span,.mt-m span,.gr-b>span,.shake-track{overflow:hidden}
 .filter-pill,.gp-exrow b,.gp-exrow small,.gp-st,.gp-seg button,.gp-prrow b,.gp-pick b,.bp-acc-pill,.bp-prof-info b,.bp-sex-badge,.bp-ing-row b,.gp-vb small,.gp-cal2-m,.sr-only,.bp-brand-txt h1,#screen-sub,.date-pill,.acts .btn,.dl,.macro-grams,.lr-b b,.mi b,.tw small,.mt-m span,.k3 b{white-space:nowrap}
-.extra-chip,.lens-ratios>span,.gp-pd-grid span,.gp-ses,.app-info>div,.bp-acc-body,.bp-prof-list,.bp-prof-card,.bp-chat-log,.bp-sex-btn,#bp-wiz,.bp-wiz-step,.bp-goal-card,.bp-day-col,.bp-ing-list,.bp-supp-card,.bp-sum-day,.bp-sum-list,.bp-cat,.bp-drawer-chat,.bp-bio-grid label,.ds-day,.nav-item,.bp-drawer-list{flex-direction:column}
+.extra-chip,.lens-ratios>span,.gp-pd-grid span,.gp-ses,.app-info>div,.bp-acc-body,.bp-prof-list,.bp-prof-card,.bp-chat-log,.bp-sex-btn,#bp-wiz,.bp-ing-list,.bp-supp-card,.bp-cat,.bp-drawer-chat,.bp-bio-grid label,.ds-day,.nav-item,.bp-drawer-list{flex-direction:column}
 .lr,.mis-h,.tkd,.dc,.gr,.ps-w,.sk{border-top:1px solid var(--line)}
 h1,.remain-big,.pantry-row .btn,.rd-fix i,.brand-icon,.bp-drawer-head b,.bp-drawer-x,.coach-ai-close,.ds-arrow,#energy-pct,.macro-ring b,.ci-row span,.lr-s,#bp-tour h3,.gc b,.gf>i,.k3 b,.gl-s button,main .ps-add,.ps-w b,.sk-p i{font-size:var(--f4)}
-.extra-chip,.gp-exrow,.gp-pd,.gp-hrow,.gp-prrow,.gp-ses,.gp-sm-name,.gp-pick,.rd-fix,.si-row,.bp-acc,.bp-acc-txt,.bp-prof-main,.bp-sex-btn,.bp-goal-card,.bp-cat,.ec-b,.ci-row,.rg,.bp-meal,.bp-meal.empty,.lr-b,.mi,.sc,.pl,.tm,.gr-b,.gf,.gpd{text-align:left}
-.filter-pill,button,summary,.bp-chip,.gp-pt,.bp-acc-btn,.bp-sex-btn,.bp-wiz-step,.bp-day-col,.bp-switch,.bp-cat,.bp-lang-btn,#bp-menu-btn,.gp-vb,.nav-item,.bio>summary,.mea>summary,.st-m input{cursor:pointer}
+.extra-chip,.gp-exrow,.gp-pd,.gp-hrow,.gp-prrow,.gp-ses,.gp-sm-name,.gp-pick,.rd-fix,.si-row,.bp-acc,.bp-acc-txt,.bp-prof-main,.bp-sex-btn,.bp-cat,.ec-b,.ci-row,.rg,.bp-meal,.bp-meal.empty,.lr-b,.mi,.sc,.pl,.tm,.gr-b,.gf,.gpd{text-align:left}
+.filter-pill,button,summary,.bp-chip,.gp-pt,.bp-acc-btn,.bp-sex-btn,.bp-switch,.bp-cat,.bp-lang-btn,#bp-menu-btn,.gp-vb,.nav-item,.bio>summary,.mea>summary,.st-m input{cursor:pointer}
 .gp-st,.gp-hrow em,.gp-prrow em,.pu i,.gp-pick em,.rd-fix i,.gp-vb em,.gp-vb-avg em,.ci-row small>*,.rg-h em,.lr-b small i,.lr-b em,.mi em,.sc i,.pl span i,.src em,.wk-top em,.r4 em,.tm em,.tm em i,.dc-l em,.gr-b em,.gf>i,.gf em,.sk-p i{font-style:normal}
 button,.pill-toggle,.btn.small,.lnk,.bp-chip,.gp-prrow,.bp-switch,.hd-today,.date-pill,.cb-b,.rg-supp-btn,.lk,.lr-t input,.st-m,.ms,.gl-s input,.gl-s button{min-height:44px}
 .gp-exrow,.pantry-row.incomplete,.pl,.src,.week-micro-card,.gl-n,.cmp,.ps{grid-template-columns:minmax(0,1fr) auto}
 .dp-b,.gp-rt-bar,.lv0,.gp-mrow>div,.gp-vb-stack .rest,.lr-s,.mg>i,.mi-bar,.tr-dots i,.src>i,.tw span,.dc-l>div,.gc,.gr-b>span,.gf,.week-micro-card>i,.tool,.shake-track{background:var(--trk)}
-.rd-fix i,.bp-drawer-x,.bp-acc-ico,.bp-wiz-step b,.coach-ai-close,.ds-ring,.ds-ring b,.macro-ring,.ci-row span,.rg-h em,.mm,.lr-s,.tk-b,.sc i,.pl span i,.st-m,.r4>span,.cx,.gf>i,.nt i{place-items:center}
-.two,.inline-form,.bp-pasterow,.bp-drawer-stats,.bp-sex-switch,.bp-wiz-grid,.bp-supp-cfg,.bp-sum-grid,.bp-lang,.bp-wiz-live,.tw-ends,.pick,#profile-sex-switch{grid-template-columns:1fr 1fr}
+.rd-fix i,.bp-drawer-x,.bp-acc-ico,.coach-ai-close,.ds-ring,.ds-ring b,.macro-ring,.ci-row span,.rg-h em,.mm,.lr-s,.tk-b,.sc i,.pl span i,.st-m,.r4>span,.cx,.gf>i,.nt i{place-items:center}
+.two,.inline-form,.bp-pasterow,.bp-drawer-stats,.bp-sex-switch,.bp-supp-cfg,.bp-lang,.tw-ends,.pick,#profile-sex-switch{grid-template-columns:1fr 1fr}
 .portion-track,.pu,.gp-vbars,.coach-ai-out,.bp-brand-txt,.ds-ring,.ds-ring b,.nav-glass,.nav-item,main,.ec-day button,.macro-ring,.mi-bar,.tk-b,.st-m,.r4>span,.tws,.dc-l>div,.shake-track{position:relative}
 .pu i,.gp-vb-avg,.gp-vb-avg em,.coach-ai-close,.sr-only,main>.peek,.hd-cal,.hd-cal input,.ds-ring svg,.nav-lens,.macro-ring svg,.tk-l,.st-m input,.r4 svg,.tw-line{position:absolute}
 .full,.gp-svg,.gp-pd,.gp-hrow,.gp-ses,.gp-pick,.si-row,.spark,.bp-acc,.ec-b,.rg,.bp-meal,.segs,.lr-b,.mg>i,.sc,.pl,.r4>span,.r4 svg,.tw span,.tm,.gr-b,.gpd{width:100%}
-.gp-legend i.p,.md,.rd-fix i,.bp-drawer-x,.bp-prof-ava,.bp-wiz-step b,.bp-switch i,.ds-ring b,.nav-add,.ci-row span,.rg-h em,.sc i,.pl span i,.stepper button,.ms i,.cx,.gf>i,main .ps-add{border-radius:50%}
+.gp-legend i.p,.md,.rd-fix i,.bp-drawer-x,.bp-prof-ava,.bp-switch i,.ds-ring b,.nav-add,.ci-row span,.rg-h em,.sc i,.pl span i,.stepper button,.ms i,.cx,.gf>i,main .ps-add{border-radius:50%}
 .row,.day-picks,.lens-ratios,.bp-chips,.gp-legend,.gp-mu-ex,.gp-ses-g,.gp-sm-sets,.gap-okgrid,.bp-fb-cats,.gp-mchips,.lg-top,#log-macros,.lks,.rcs,.mss,.gl-again{flex-wrap:wrap}
 .gp-legend i,.gp-rt-bar,.gp-rt-bar i,.si-bar,.gp-mrow>div,.gp-mrow>div b,.keys i,#log-macros i,.lk i,.mg>i,.src>i,.src>i i,.tw span i,.dc-l>div,.dc-l>div i,.gr-b>span,.gr-b>span i{border-radius:3px}
-dialog,.detail-progress,.backup-reminder,.gp-ses,.bp-sex-btn,.bp-wiz-box,.bp-welcome,.bp-lang-btn,.gp-wdet,.bp-ios-hint,.acts .btn,.gc,.gf,.week-micro-card,.gl-ex,.tool,.nt{border-radius:12px}
-.gp-exrow b,.gp-prrow b,.gp-pick b,.bp-prof-info b,.bp-day-col span,.bp-ing-row b,.bp-brand-txt h1,#screen-sub>span,.date-pill,.lr-b b,.mi b,.gp-msel,.mt-m span,.week-micro-card b{text-overflow:ellipsis}
+dialog,.detail-progress,.backup-reminder,.gp-ses,.bp-sex-btn,.bp-wiz-box,.bp-lang-btn,.gp-wdet,.bp-ios-hint,.acts .btn,.gc,.gf,.week-micro-card,.gl-ex,.tool,.nt{border-radius:12px}
+.gp-exrow b,.gp-prrow b,.gp-pick b,.bp-prof-info b,.bp-ing-row b,.bp-brand-txt h1,#screen-sub>span,.date-pill,.lr-b b,.mi b,.gp-msel,.mt-m span,.week-micro-card b{text-overflow:ellipsis}
 .empty,.gp-empty,.bp-ing-q input,.gp-vb>b,.gp-vb em,.lr-t input,.mi.tk,main .stepper b,.tw-ends,.ph-n,.k3,.gl-s,.gl-s input{text-align:center}
 .gp-ses,.bp-drawer-x,.bp-acc-ico,.bp-chat-chip,.bp-drawer-chat,.energy-card,.macro-card,.mg,.week-micro-card{border:1px solid var(--line)}
 .keys.hk,.foods-tools,.gap-detail,.bp-cat-list,.ec-b,.ci,.mg>i,.rcs,#ls-r,.cmp{margin-top:8px}
-.bp-acc-ico,.bp-drawer-stat,.bp-wiz-step,.bp-ing-row,.gp-vb,.ec-day,.gd-in,.ms{border-radius:10px}
-details,.bp-chips,.gp-pd,.app-info,.gp-wdet,.bp-bio-grid,.bp-wiz-live,.three,.energy-track{margin-top:10px}
+.bp-acc-ico,.bp-drawer-stat,.bp-ing-row,.gp-vb,.ec-day,.gd-in,.ms{border-radius:10px}
+details,.bp-chips,.gp-pd,.app-info,.gp-wdet,.bp-bio-grid,.three,.energy-track{margin-top:10px}
 .plan-item,.settings-section .card,.research-note,.gp-st.new,.gap-ok.none{border-color:var(--line2)}
 .macro-card,.mea-none,.mg,.mi.tk,.gd-nav span,.r4,.tw,.gc,.k3,.tool,.nt{justify-items:center}
-.filter-pill,.pill,.bp-wiz-live>div,.bp-portion-ratios>div,.bp-cloud-step{border:1px solid var(--border)}
+.filter-pill,.pill,.bp-portion-ratios>div,.bp-cloud-step{border:1px solid var(--border)}
 .gp-rt-row b,.gp-nb b,.si-row b,.dl,#energy-pct,.lr-b em,.mi>small,.tm em,.dc-l em,.gr-b em{text-align:right}
 .filter-pill,.portion-track,.ai-pill,.gp-st,.gp-chip,.gap-ok,.bp-prof-tag,.bp-chat-chip,.bp-sex-badge,.gp-mchip,.bp-cloud-pill,.rc{border-radius:7px}
 label.file-btn,.brand-icon,.bp-prof-ava,.gp-vb-col,.bottom-nav,.nav-item,.stepper,.mt .mt-m{justify-content:center}
 .portion-track b,.btn-amber,.hd-today,.nav-add,.gd-in i,.gd-nav .plus svg,.gf>i,main .ps-add{background:var(--gold)}
-.weekly,.bp-paste,.bp-prof-editbox,.bp-wiz-foot,.bp-welcome-row,.tw-ends span{border-top:1px solid var(--line2)}
+.weekly,.bp-paste,.bp-prof-editbox,.tw-ends span{border-top:1px solid var(--line2)}
 .research-note,.gp-sm-ex,.gap-src li{border-bottom:1px solid var(--line2)}
-.calendar-weekdays,.bp-day-sched,.ds-days,.cxs{grid-template-columns:repeat(7,minmax(0,1fr))}
+.calendar-weekdays,.ds-days,.cxs{grid-template-columns:repeat(7,minmax(0,1fr))}
 .rg-h em,.rg-h strong,.mi.tk em,.wk-top em,.tm em i,.rc b,.cs strong,.gc b,.gr-b em{color:var(--st)}
 .ghost,.segmented button,.gp-seg button,.toast button,.gp-heat i.fut,.bp-settings-wrap,.bp-sub-acc{background:transparent}
-.backup-reminder,.bp-sex-badge,.bp-welcome,.bp-wiz-help,.bp-ios-hint{border:1px solid var(--gold-line)}
+.backup-reminder,.bp-sex-badge,.bp-ios-hint{border:1px solid var(--gold-line)}
 .gp-wdet-h,.bp-brand-txt,main .t,.ec-b,.lg-top,.wk-top,.gr-b,.sk-p{align-items:baseline}
-.bp-sex-btn,.bp-goal-card,.bp-supp-card,.bp-lang-btn,.tk-b{border:1.5px solid var(--line2)}
-.gp-pick,.bp-sex-btn,.bp-wiz-step,.more>summary,.bp-meal,.yesterday,.tr-foot .btn,.sc,main .ps-add{min-height:48px}
+.bp-sex-btn,.bp-supp-card,.bp-lang-btn,.tk-b{border:1.5px solid var(--line2)}
+.gp-pick,.bp-sex-btn,.more>summary,.bp-meal,.yesterday,.tr-foot .btn,.sc,main .ps-add{min-height:48px}
 .dp-b,.dp-b i,.gp-nb i,.gp-ses-bar,.gp-vb-avg em,.energy-track,.tr-dots i,.tw span{border-radius:4px}
 dialog,.gp-exlist,.bp-drawer-preview,.bp-chat-log,.bp-drawer-list{overscroll-behavior:contain}
 .fat-legend,.extra-quick,.mis-ok{grid-template-columns:repeat(2,minmax(0,1fr))}
 .bp-ok,.remain-big,.gap-ok b,.bp-prof-tag,.ci-row em,.mis-h,.mis-ok em,.gd-ok,.gf em{color:var(--ok)}
-.bp-wiz-steps,.nav-glass,.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav-glass,.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bp-chatlinks,.gs,.hub{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bp-brand-txt h1,.mg strong,.stepper button,.wk-top em,.cs strong,.sk-p{font-size:var(--f5)}
 .hevy-preview,.peat26,.gap-ok,.bp-prof-tag{border:1px solid var(--ok-line)}
@@ -77,7 +77,7 @@ dialog,.gp-exlist,.bp-drawer-preview,.bp-chat-log,.bp-drawer-list{overscroll-beh
 .portion-list,h2,.energy-card,.wk-top,.cs{margin-bottom:10px}
 .gp-pd,.gp-ses,.peat26,.gp-wdet,.gl-ex{padding:12px}
 .gp-ses,.peat26,.rd-fixes,.lks,.gs,.gl-n{margin-bottom:8px}
-.gp-st.flat,.bp-sex-badge,.bp-wiz-help,.bp-ios-hint{background:var(--gold-bg)}
+.gp-st.flat,.bp-sex-badge,.bp-ios-hint{background:var(--gold-bg)}
 .lv4,.btn-emerald,.k-ok,.mg>i i,.sc i{background:var(--ok)}
 .bp-drawer-preview,.bp-chat-log,.bp-drawer-list{-webkit-overflow-scrolling:touch}
 .pu i,.gp-vb-avg,main>.peek,.gd-art,.tw-line{pointer-events:none}
@@ -85,7 +85,7 @@ summary,.gp-hrow,.gap-ok,.fine>summary,.dc-h .btn{min-height:40px}
 #meal-ai-status,.gym-ai-output,.gp-sets,.bp-msg{overflow-wrap:anywhere}
 .energy-card,.macro-card,.mg{box-shadow:var(--card-shadow)}
 .md,.gp-ses-bar i,.gp-mrow>div b,.gp-vb-stack i{background:var(--mu)}
-.gp-mu-ex,.bp-day-col,.gc,.tool{padding:8px 2px}
+.gp-mu-ex,.gc,.tool{padding:8px 2px}
 .row.end,.keys.hk,.bp-msg-foot{justify-content:flex-end}
 .gp-trend,.sp-100,.sp-line{stroke:var(--text-muted)}
 .ds-ring svg,.macro-ring svg,.r4 svg{transform:rotate(-90deg)}
@@ -493,30 +493,10 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-sex-badge.female{border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad)}
 .rd-fem{border-left:3px solid var(--bad-line);padding-left:9px}
 #bp-wiz{display:flex;gap:10px}
-.bp-wiz-steps{display:grid;gap:4px;position:sticky;top:38px;z-index:1;padding:4px 0 8px}
-.bp-wiz-step{display:flex;gap:3px;padding:6px 2px}
-.bp-wiz-step b{width:22px;height:22px;display:grid}
-.bp-wiz-step.active{border-color:var(--gold);color:var(--gold-ink)}
-.bp-wiz-step.active b{background:var(--gold);color:var(--on)}
-.bp-wiz-step.done{color:var(--ok);border-color:var(--ok-line)}
-.bp-wiz-step.done b{background:var(--ok-bg);color:var(--text-main)}
 .bp-wiz-box{padding:13px;margin:0}
 .bp-wiz-box h3{margin:6px 0}
 .bp-wiz-box>summary{cursor:pointer;font-weight:700;min-height:28px}
 .bp-wiz-row{display:flex;gap:8px}
-.bp-wiz-grid{display:grid;gap:8px}
-.bp-goal-card{display:flex;gap:4px;padding:11px 12px;cursor:pointer;min-height:64px}
-.bp-goal-card small{font-size:var(--f1);line-height:1.35}
-.bp-goal-card.active{border-color:var(--gold);background:var(--surf)}
-.bp-goal-card.active b{color:var(--gold-ink)}
-.bp-day-sched{display:grid;gap:4px;margin-top:8px}
-.bp-day-col{display:flex;gap:4px;min-height:56px}
-.bp-day-col span{padding:2px 3px;border-radius:6px;font-weight:700;width:100%;text-align:center;overflow:hidden}
-.bp-day-col[data-mode=gym]{border-color:var(--gold-line);background:var(--surf)}
-.bp-day-col[data-mode=gym] span{background:var(--gold-bg);color:var(--gold-ink)}
-.bp-day-col[data-mode=sport]{border-color:var(--c-line);background:var(--surf)}
-.bp-day-col[data-mode=sport] span{background:var(--c-bg);color:var(--m-c)}
-.bp-day-col[data-mode=rest] span{background:var(--surf);color:var(--text-muted)}
 .bp-switch{display:inline-flex;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;flex-shrink:0}
 .bp-switch i{width:26px;height:26px;transition:background .15s}
 .bp-switch.on{border-color:var(--ok-line);color:var(--ok);background:var(--c-bg)}
@@ -535,21 +515,10 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-supp-card.on{border-color:var(--ok-line);background:var(--c-bg)}
 .bp-supp-cfg{display:grid;gap:6px}
 .bp-supp-cfg input{padding:6px 8px;font-size:var(--f2);min-height:38px}
-.bp-sum-grid{display:grid;gap:8px;margin:8px 0}
-.bp-sum-day{display:flex;gap:2px;padding:10px}
-.bp-sum-day strong{font-size:var(--f4)}
-.bp-sum-list{margin:6px 0;padding-left:0;list-style:none;display:flex;gap:5px}
-.bp-wiz-foot{display:flex;gap:8px;position:sticky;bottom:-18px;padding:10px 0 14px;z-index:1}
-.bp-wiz-foot .btn{margin:0;min-height:46px;flex:0 1 auto}
 .bp-prof-info small{font-size:var(--f1);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .view:not(:first-child){border-top:0}
 @keyframes bpSheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
-@media (max-width:640px){.brand-icon{width:36px;height:36px;font-size:var(--f3)}.two{grid-template-columns:1fr}.fields-micro{grid-template-columns:repeat(2,minmax(0,1fr))}.inline-form input,.inline-form select,.inline-form textarea,#smart-input,#photo-note,#gemini-key,#gemini-model,#proxy-url{font-size:var(--f3)}.toast{font-size:var(--f1)}.badge-amber{letter-spacing:.02em}.plan-item{grid-template-columns:minmax(0,1fr) auto}.plan-item b{font-size:var(--f2)}.plan-item p,.notice{font-size:var(--f1)}.filter-pill{font-size:var(--f1);padding:7px 9px}.container{padding:12px}.view{margin-bottom:26px;scroll-margin-top:12px}.segmented button{font-size:var(--f1);min-height:40px}.plan-item .btn{font-size:var(--f1);padding:6px 8px;min-height:44px}.chart-caption{font-size:var(--f1)}.calendar-weekdays{gap:4px}.hevy-map{grid-template-columns:1fr 1fr}.hevy-units{grid-template-columns:1fr}.gym-ai-output{font-size:var(--f1)}.gp-heat,.gp-heat>div{gap:2px}.gp-rt-row{grid-template-columns:64px 1fr 26px 46px;font-size:var(--f1)}.app-info{grid-template-columns:1fr 1fr}.foods-tools{grid-template-columns:1fr}.pantry-row{grid-template-columns:minmax(0,1fr) 66px 44px 44px}dialog{width:100%!important;max-width:100%!important;margin:auto 0 0!important;border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding:12px 16px calc(18px + env(safe-area-inset-bottom))!important;border-bottom:0!important}dialog[open]{animation:bpSheet .24s cubic-bezier(.2,.8,.2,1)}.modal-head{top:-12px!important;padding-top:18px!important}.modal-head::before{content:'';position:absolute;top:4px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--surf)}.bp-wiz-foot{bottom:calc(-18px - env(safe-area-inset-bottom))!important;padding-bottom:calc(14px + env(safe-area-inset-bottom))!important}input,select,textarea{font-size:var(--f3)!important}.btn{min-height:46px}}
-.bp-welcome{padding:15px}
-.bp-welcome p{line-height:1.55;margin:7px 0}
-.bp-welcome-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;color:var(--txt2)}
-.bp-welcome-row .btn{margin:0;width:auto}
-.bp-wiz-help{margin:0;padding:10px 12px;line-height:1.5}
+@media (max-width:640px){.brand-icon{width:36px;height:36px;font-size:var(--f3)}.two{grid-template-columns:1fr}.fields-micro{grid-template-columns:repeat(2,minmax(0,1fr))}.inline-form input,.inline-form select,.inline-form textarea,#smart-input,#photo-note,#gemini-key,#gemini-model,#proxy-url{font-size:var(--f3)}.toast{font-size:var(--f1)}.badge-amber{letter-spacing:.02em}.plan-item{grid-template-columns:minmax(0,1fr) auto}.plan-item b{font-size:var(--f2)}.plan-item p,.notice{font-size:var(--f1)}.filter-pill{font-size:var(--f1);padding:7px 9px}.container{padding:12px}.view{margin-bottom:26px;scroll-margin-top:12px}.segmented button{font-size:var(--f1);min-height:40px}.plan-item .btn{font-size:var(--f1);padding:6px 8px;min-height:44px}.chart-caption{font-size:var(--f1)}.calendar-weekdays{gap:4px}.hevy-map{grid-template-columns:1fr 1fr}.hevy-units{grid-template-columns:1fr}.gym-ai-output{font-size:var(--f1)}.gp-heat,.gp-heat>div{gap:2px}.gp-rt-row{grid-template-columns:64px 1fr 26px 46px;font-size:var(--f1)}.app-info{grid-template-columns:1fr 1fr}.foods-tools{grid-template-columns:1fr}.pantry-row{grid-template-columns:minmax(0,1fr) 66px 44px 44px}dialog{width:100%!important;max-width:100%!important;margin:auto 0 0!important;border-radius:24px 24px 0 0!important;max-height:92dvh!important;padding:12px 16px calc(18px + env(safe-area-inset-bottom))!important;border-bottom:0!important}dialog[open]{animation:bpSheet .24s cubic-bezier(.2,.8,.2,1)}.modal-head{top:-12px!important;padding-top:18px!important}.modal-head::before{content:'';position:absolute;top:4px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--surf)}input,select,textarea{font-size:var(--f3)!important}.btn{min-height:46px}}
 .bp-cat-list{display:grid;gap:7px}
 .bp-cat{display:flex;gap:3px;padding:11px 12px}
 .bp-cat b span{font-weight:500;margin-left:4px}
@@ -581,7 +550,7 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .settings-section .card,.bp-wiz-box,.detail-progress{background:var(--surf);border:1px solid var(--line2);border-radius:12px;box-shadow:none}
 h2{text-transform:uppercase;letter-spacing:.025em}
 .coach-ai-out,.rd-fem{border-left:0;border:1px solid var(--line2);border-radius:9px;background:var(--surf);padding:11px 13px}
-.pantry-row,.bp-supp-card,.bp-goal-card{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:none;transition:transform .12s ease,border-color .15s ease,background .15s ease}
+.pantry-row,.bp-supp-card{background:var(--surf);border:1px solid var(--line);border-radius:12px;box-shadow:none;transition:transform .12s ease,border-color .15s ease,background .15s ease}
 .si-bar,.portion-track{background:var(--well)}
 input[type=number]{font-variant-numeric:tabular-nums}
 .btn:hover:not(:disabled){filter:brightness(1.06);opacity:1}
@@ -595,19 +564,18 @@ input:not([type=checkbox]):not([type=range]):focus,select:focus,textarea:focus{b
 dialog,.modal-head{background:var(--bg-card)}
 .card{padding:16px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--card-shadow)}
 #bp-menu-btn:not(.scrolled){position:relative!important;top:auto!important;left:auto!important;flex-shrink:0}
-body.bp-light .pantry-row,body.bp-light .bp-supp-card,body.bp-light .bp-goal-card,body.bp-light .settings-section .card,body.bp-light .bp-wiz-box,body.bp-light .detail-progress,body.bp-light .app-info>div,body.bp-light .gp-exrow,body.bp-light .gp-pd,body.bp-light .bp-prof-card,body.bp-light .bp-drawer-stat{background:var(--surf)!important;border-color:var(--line2)!important;color:var(--text-main)!important}
+body.bp-light .pantry-row,body.bp-light .bp-supp-card,body.bp-light .settings-section .card,body.bp-light .bp-wiz-box,body.bp-light .detail-progress,body.bp-light .app-info>div,body.bp-light .gp-exrow,body.bp-light .gp-pd,body.bp-light .bp-prof-card,body.bp-light .bp-drawer-stat{background:var(--surf)!important;border-color:var(--line2)!important;color:var(--text-main)!important}
 body.bp-light h1,body.bp-light h2,body.bp-light h3{color:var(--text-main)!important}
 body.bp-light .ghost{color:var(--text-muted)!important;border-color:var(--line2)!important}
-body.bp-light .modal-head,body.bp-light .bp-drawer,body.bp-light .bp-wiz-steps,body.bp-light .bp-wiz-foot{background:var(--bg-card)!important;color:var(--text-main)!important;border-color:var(--line2)!important}
+body.bp-light .modal-head,body.bp-light .bp-drawer{background:var(--bg-card)!important;color:var(--text-main)!important;border-color:var(--line2)!important}
 body.bp-light .toast{background:var(--bg-card)!important;color:var(--text-main)!important;border-color:var(--line2)!important;box-shadow:0 8px 24px #0f172a22!important}
 body.bp-light .bp-chip .star{border-left-color:#cbd5e1!important}
 body.bp-light .connection-state,body.bp-light .extra-chip b,body.bp-light .gp-prrow em,body.bp-light .modal-head .modal-back{color:var(--gold-ink)!important;font-weight:700}
-body.bp-light .extra-chip,body.bp-light .portion-metric,body.bp-light .portion-list button,body.bp-light .gym-ai-output,body.bp-light .bp-sex-btn:not(.active),body.bp-light .bp-lang-btn,body.bp-light .bp-cat,body.bp-light .bp-ing-row,body.bp-light .bp-sum-day,body.bp-light .bp-day-col,body.bp-light .bp-wiz-step,body.bp-light .bp-drawer-preview{background:var(--surf)!important;border-color:var(--line2)!important;color:var(--text-main)!important}
+body.bp-light .extra-chip,body.bp-light .portion-metric,body.bp-light .portion-list button,body.bp-light .gym-ai-output,body.bp-light .bp-sex-btn:not(.active),body.bp-light .bp-lang-btn,body.bp-light .bp-cat,body.bp-light .bp-ing-row,body.bp-light .bp-drawer-preview{background:var(--surf)!important;border-color:var(--line2)!important;color:var(--text-main)!important}
 body.bp-light .danger,body.bp-light .notice.error,body.bp-light .gp-st.down{background:var(--bad-bg)!important;color:var(--bad)!important;border-color:var(--bad-line)!important;font-weight:700}
 body.bp-light .gap-src li{border-bottom-color:#e2e8f0!important}
-body.bp-light .backup-reminder,body.bp-light .notice,body.bp-light .bp-welcome{background:var(--surf)!important;border-color:var(--gold)!important;color:var(--text-main)!important}
+body.bp-light .backup-reminder,body.bp-light .notice{background:var(--surf)!important;border-color:var(--gold)!important;color:var(--text-main)!important}
 body.bp-light .modal-head::before{background:var(--trk)!important}
-body.bp-light .bp-goal-card.active,body.bp-light .bp-wiz-step.active{background:var(--surf)!important;border-color:var(--gold)!important;color:var(--gold-ink)!important}
 body.bp-light .gp-ax{fill:#475569!important}
 html[data-theme=light]{background:var(--surf);color-scheme:light}
 .view,.weekly,.exercise,.calendar{scroll-margin-top:64px}
@@ -615,15 +583,6 @@ html[data-theme=light]{background:var(--surf);color-scheme:light}
 body.bp-light #bp-menu-btn.scrolled{box-shadow:0 4px 14px #0f172a29,0 0 0 2px #fff!important;filter:none!important}
 body.bp-light .btn-emerald{background:var(--ok)!important;color:#fff!important;box-shadow:none!important}
 body.bp-light .btn-amber{background:var(--gold)!important;color:var(--text-main)!important;box-shadow:none!important}
-body.bp-light .bp-wiz-step b{background:var(--trk)!important;color:var(--text-muted)!important}
-body.bp-light .bp-wiz-step.active b{background:var(--gold)!important;color:#fff!important}
-body.bp-light .bp-wiz-step.done{background:var(--surf)!important;border-color:var(--ok)!important;color:var(--ok)!important}
-body.bp-light .bp-wiz-step.done b{background:var(--ok-bg)!important;color:#fff!important}
-body.bp-light .bp-day-col[data-mode=gym]{background:var(--surf)!important;border-color:var(--gold)!important;color:var(--text-main)!important}
-body.bp-light .bp-day-col[data-mode=gym] span{background:var(--gold-bg)!important;color:var(--bad)!important}
-body.bp-light .bp-day-col[data-mode=sport]{background:var(--surf)!important;border-color:var(--m-c)!important;color:var(--text-main)!important}
-body.bp-light .bp-day-col[data-mode=sport] span{background:var(--trk)!important;color:var(--m-c)!important}
-body.bp-light .bp-day-col[data-mode=rest] span{background:var(--trk)!important;color:var(--text-muted)!important}
 body.bp-light .bp-switch{background:var(--trk)!important;border-color:var(--line2)!important;color:var(--text-muted)!important}
 body.bp-light .bp-switch i{background:#94a3b8!important}
 body.bp-light .bp-switch.on,body.bp-light .bp-supp-card.on{background:var(--surf)!important;border-color:var(--ok)!important;color:var(--ok)!important}
@@ -642,7 +601,6 @@ body.bp-light .brand-icon #bp-rim{stroke:#e5cfa0!important}
 body.bp-light .brand-icon,body.bp-light #bp-menu-btn:not(.scrolled){box-shadow:0 3px 10px #0f172a1f,0 0 0 1.5px #e5cfa0!important}
 #bp-menu-btn.scrolled:not([aria-expanded=true]):not(.bp-dragging){opacity:.58!important}
 body.bp-light #bp-menu-btn.scrolled:not([aria-expanded=true]):not(.bp-dragging){filter:none!important;transform:none!important;box-shadow:0 6px 16px #0f172a2e,0 0 0 2px #f59e0b!important}
-.bp-wiz-steps,.bp-wiz-foot{background:var(--bg-card);border-color:var(--line)}
 #bp-menu-btn.bp-custom-pos{position:fixed!important;right:auto!important;bottom:auto!important;margin:0!important;z-index:60!important}
 .gp-say{margin:4px 0 10px}
 .gp-say.ok{color:var(--ok)}
@@ -680,7 +638,7 @@ body.bp-light #bp-menu-btn.scrolled:not([aria-expanded=true]):not(.bp-dragging){
 .gp-cal2-d span{display:flex;min-height:0;line-height:1;overflow:hidden}
 body.bp-light .gp-vb-col{background:transparent}
 .gp-q{margin:0 0 10px}
-@media (max-width:420px){.bp-wiz-grid,.bp-sex-switch{grid-template-columns:1fr}.gp-vbars{gap:2px}.gp-vb{padding:2px 0}.gp-vb small{font-size:var(--f1);letter-spacing:-.05em}}
+@media (max-width:420px){.bp-sex-switch{grid-template-columns:1fr}.gp-vbars{gap:2px}.gp-vb{padding:2px 0}.gp-vb small{font-size:var(--f1);letter-spacing:-.05em}}
 .off-form{display:flex;flex-direction:column;gap:10px}
 .off-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .off-results{display:flex;flex-direction:column;gap:8px;margin-top:4px;max-height:50dvh;overflow-y:auto}
@@ -695,10 +653,6 @@ body.bp-light .gp-vb-col{background:transparent}
 .bp-cloud-pill{display:inline-flex;gap:6px;padding:4px 10px;font-weight:500}
 .bp-cloud-pill::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .bp-cloud-pill.off{background:var(--surf);color:var(--text-muted);border-color:var(--border)}
-.bp-wiz-live{display:grid;gap:8px}
-.bp-wiz-live>div{padding:10px;border-radius:9px;background:var(--bg-input)}
-.bp-wiz-live b{display:block}
-.bp-wiz-live strong{display:block;font-size:var(--f3);color:var(--accent)}
 .bp-ios-hint{display:flex;gap:10px;margin:0 0 12px;padding:11px 14px}
 .bp-scan-video{width:100%;max-height:240px;background:#000;object-fit:cover;margin-top:8px}
 .bp-portion-ratios{display:grid;gap:6px;margin-top:8px}
@@ -1278,6 +1232,7 @@ main .gu-hd .segmented.tabs{flex:1;margin:0}
 .gu-hi{padding:28px 20px;text-align:center}
 .gu-hi .gu-ic svg{width:32px;height:32px;margin:0 auto 10px}
 main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
+.gu-hi .sub{margin:6px 0}
 .gu-hi .btn{margin-top:10px}
 .gu-warn{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .gu-warn b{font-size:var(--f3);line-height:1.35}
@@ -1288,6 +1243,10 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-num span{color:var(--text-muted);font-size:var(--f2)}
 .gu-num span b{font-weight:500}
 .gu-num em{font-style:normal}
+.gu-num small{display:block;color:var(--text-muted);font-size:var(--f2)}
+.gu-num small b{color:var(--text-main)}
+.gu-live{margin:8px 0 0}
+.gu-zm{width:max-content;margin:8px auto 0}
 .gu-ring{position:relative;flex:none;width:80px;height:80px;text-align:center}
 .gu-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .gu-ring circle{fill:none;stroke:var(--trk);stroke-width:4}
@@ -1295,7 +1254,8 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-ring b{display:block;margin-top:21px;font-size:var(--f4);line-height:1.1}
 .gu-ring b small{font-size:var(--f1);line-height:1}
 .gu-ring span{display:block;color:var(--text-muted);font-size:var(--f1);line-height:1.1}
-.gu-read{height:20px;margin:6px 0 0;font-size:var(--f2);font-weight:700;line-height:20px;text-align:center}
+.gu-box{position:relative;margin-top:6px}
+.gu-read{position:absolute;inset:0 0 auto;height:20px;margin:0;font-size:var(--f2);font-weight:700;line-height:20px;text-align:center}
 .gu-svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .gu-svg text{font-size:12px;fill:var(--text-muted)}
 .gu-svg .yl{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
@@ -1310,13 +1270,21 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-svg .sc{stroke:var(--text-main);stroke-width:1}
 .gu-svg g{cursor:pointer}
 .gu-svg g rect{fill:transparent}
+.gu-svg .mv{fill:var(--c8);opacity:.13}
+.gu-svg .mvt{fill:var(--c8)}
+.gu-svg .f0{stroke:var(--text-muted);stroke-width:1;opacity:.45}
+.gu-svg .f1{stroke:var(--hi)}
+.gu-svg .f2{stroke:var(--ok)}
+.gu-svg .f3{stroke:var(--lo)}
 .gu-svg g .ins{fill:var(--c5)}
 .gu-svg g .ins.l{fill:none;stroke:var(--c5);stroke-width:1.5}
 .gu-ts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .gu-t{min-width:0;min-height:44px;padding:0;border:0;background:none;color:var(--text-main);text-align:center}
 .gu-t b{display:block;font-size:var(--f3);line-height:1.35;white-space:nowrap}
 .gu-t span{color:var(--text-muted);font-size:var(--f1)}
-.gu-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.gu-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.gu-acts.two{grid-template-columns:1fr 1fr}
+.gu-acts .btn{padding-inline:6px}
 .gu-penb{flex-direction:column;gap:0;line-height:1.25}
 .gu-penb small{font-size:var(--f1);font-weight:500;line-height:1.25}
 .gu-m{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text-main);text-align:left}
@@ -1329,10 +1297,14 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-dot{flex:none;width:10px;height:10px;border:2px solid var(--c5);border-radius:3px}
 .gu-dot.r{background:var(--c5)}
 .gu-list{margin-bottom:12px}
+.gu-mk{display:grid;flex:none;place-items:center;width:34px;height:34px}
+.gu-mk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gu-ep .gu-m>strong:first-child{min-width:32px;font-size:var(--f4);text-align:left}
+.gu-ep h3.t,.gu-box+h3.t{margin:14px 0 4px}
 .gu-sp{flex:none;width:64px;height:26px}
 .gu-sp .cv{stroke:var(--text-muted);stroke-width:1.5}
 .gu-sp .hl{stroke:var(--line2);stroke-dasharray:2 3}
-.gu-k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.gu-k3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;text-align:center}
 .gu-k3 span,.gu-k3 small{display:block;color:var(--text-muted);font-size:var(--f2)}
 .gu-k3 b{font-size:var(--f5);line-height:1.25}
 .gu-facts{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 12px;padding:0;list-style:none;color:var(--text-muted);font-size:var(--f2)}
@@ -1365,13 +1337,60 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-pt b{padding-left:9px;border-left:3px solid var(--k);font-size:var(--f4);line-height:1.2;white-space:nowrap}
 .gu-pt small{display:block;color:var(--text-muted);font-size:var(--f2);line-height:1.4}
 .gu-fo{margin:0;padding:0;list-style:none}
-.gu-fo.more{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.gu-fo li{display:grid;grid-template-columns:1fr 88px 40px;align-items:center;gap:10px;min-height:32px;font-size:var(--f2)}
-.gu-fo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gu-fo i{height:5px;border-radius:3px;background:var(--trk)}
-.gu-fo u{display:block;height:100%;border-radius:3px;background:var(--ok)}
-.gu-fo.more u{background:var(--hi)}
-.gu-fo b{text-align:right}
+.gu-fo li,.gu-f{display:grid;grid-template-columns:1fr 88px 44px;align-items:center;gap:10px;min-height:32px;font-size:var(--f2)}
+.gu-f{width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--text-main);text-align:left}
+.gu-f small{grid-column:1/-1;margin-top:-10px;padding-bottom:6px;color:var(--lo);font-size:var(--f1)}
+.gu-f>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gu-fo i,.gu-f i{height:5px;border-radius:3px;background:var(--trk)}
+.gu-fo u,.gu-f u{display:block;height:100%;border-radius:3px}
+.gu-fo b,.gu-f b{text-align:right;white-space:nowrap}
+.gu-fl hr{height:1px;margin:6px 0;border:0;background:var(--line)}
+.gu-fc li{line-height:1.3}
+.gu-n+.gu-fc{padding-top:8px;border-top:1px solid var(--line)}
+.gu-n{margin:2px 0 8px;color:var(--text-muted);font-size:var(--f1)}
+.gu-ms{margin:0 0 4px}
+.gu-cmp{width:100%;margin-top:10px;border-collapse:collapse;font-size:var(--f2)}
+.gu-cmp :is(th,td){padding:8px 4px;border-top:1px solid var(--line);text-align:right}
+.gu-cmp thead :is(th,td){border:0}
+.gu-cmp th{font-weight:700}
+.gu-cmp tbody th{color:var(--text-muted);font-weight:500;text-align:left}
+.gu-cmp th i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}
+.gu-cmp small{display:block;color:var(--text-muted);font-size:var(--f1);font-weight:500}
+.gu-hb{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;text-align:center}
+.gu-hb b,.gu-hb span{display:block;font-size:var(--f1);line-height:20px}
+.gu-hb span{color:var(--text-muted);letter-spacing:-.3px}
+.gu-hb i{display:flex;align-items:flex-end;height:88px;border-bottom:1px solid var(--line2)}
+.gu-hb u{width:100%;border-radius:4px 4px 0 0}
+.gu-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.gu-cal span,.gu-cal small{color:var(--text-muted);font-size:var(--f1);line-height:1.2}
+.gu-cal :is(button,div){min-width:0;min-height:44px;padding:5px 0;border:0;border-radius:8px;background:var(--surf)}
+.gu-cal :is(small,b){display:block}
+.gu-cal b{font-size:var(--f2);line-height:1.3}
+.gu-ib{display:flex;align-items:flex-end;gap:2px;height:88px;border-bottom:1px solid var(--line2)}
+.gu-ib div{display:flex;flex:1;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;max-width:24px}
+.gu-ib i{border-radius:2px;background:var(--c5)}
+.gu-ib .l{background:none;box-shadow:inset 0 0 0 1.5px var(--c5)}
+.gu-t .gu-dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px}
+.gu-qf{display:flex;gap:8px}
+.gu-qf input{flex:1;min-width:0}
+.gu-qf .btn{flex:none;margin:0}
+.gu-qs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gu-qs button{min-height:44px;padding:6px 12px;border:1px solid var(--line2);border-radius:9px;background:none;color:var(--text-main);font-size:var(--f2);text-align:left}
+#gu-evf:has([value=n]:checked) .gu-emin{display:none}
+#gu-print{display:none}
+@media print{
+body.gu-pr{--card:#fff;--text-main:#111;--text-muted:#444;--line:#ccc;--line2:#999;--ok:#1d7a4b;--ok-bg:#2a8a6818;--hi:#b53a69;--lo:#a8420f;--c2:#4b81bb;background:#fff!important}
+body.gu-pr>:not(#gu-print){display:none!important}
+.gu-pr #gu-print{display:block;color:#111;font-size:11pt}
+#gu-print h1{font-size:18pt}
+#gu-print h2{text-transform:none;margin:14pt 0 4pt;color:#111;font-size:12pt}
+#gu-print .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:4pt 16pt}
+#gu-print .kv div{display:flex;justify-content:space-between;border-bottom:1px solid #ccc}
+#gu-print table{width:100%;border-collapse:collapse;font-size:9pt}
+#gu-print :is(th,td){padding:2pt 4pt;border-bottom:1px solid #ccc;text-align:left}
+#gu-print tr,#gu-print .gu-box{break-inside:avoid}
+#gu-print .gu-svg{max-width:150mm}
+}
 .gu-steps{margin:0 0 14px;padding:0;list-style:none}
 .gu-steps li{display:flex;gap:12px;padding:6px 0;font-size:var(--f2);line-height:1.45}
 .gu-steps b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--trk);text-align:center;line-height:24px}
@@ -1395,7 +1414,82 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-kind span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line2);border-radius:9px;font-size:var(--f3)}
 .gu-kind input:checked+span{background:var(--sel);font-weight:700;box-shadow:inset 0 0 0 1px var(--text-main)}
 .gu-kind input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
-#gu-root .btn.full,#gu-dose .btn.full,#modal-body .btn.full.wide{width:100%}
-#gu-dose .btn,#modal-body a.btn.wide+.btn{margin-top:12px}
+#gu-root .btn.full,#gu-dose .btn.full,#gu-evf .btn.full,#modal-body .btn.full.wide{width:100%}
+#gu-dose .btn,#gu-evf .btn,#modal-body a.btn.wide+.btn{margin-top:12px}
 #modal-body a.btn{text-decoration:none}
-/*fin-gluco*//*fin-gluco*//*fin-gluco*//*fin-gluco*/
+.gu-ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gu-ask p{flex:1 1 100%;margin:0}
+.gu-ask b,.gu-ask span{display:block}
+.gu-ask b{font-size:var(--f3)}
+.gu-ask span{color:var(--text-muted);font-size:var(--f2)}
+.gu-ask .btn{flex:1;min-width:72px;margin:0}
+/* Asistente: una pregunta por pantalla, siempre con el mismo alto para que no salte */
+dialog.wz[open]{display:flex;flex-direction:column;height:min(780px,92dvh);max-height:92dvh;padding-block:12px 0!important}
+.wz .modal-head{flex:none}
+.wz #modal-body{display:flex;flex:1 0 auto;flex-direction:column}
+.wz-new .modal-head{display:none}
+#bp-wiz{display:flex;flex:1 0 auto;flex-direction:column}
+.wz-top{display:grid;position:sticky;top:-12px;z-index:2;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:0 -8px;padding:12px 0 4px;background:var(--bg-card)}
+.wz-top button{width:44px;height:44px;padding:0;border:0;background:none;color:var(--text-muted);font-size:var(--f5);line-height:1}
+.wz-bar{height:4px;border-radius:2px;background:var(--trk);overflow:hidden}
+.wz-bar i{display:block;height:100%;border-radius:2px;background:var(--gold);transition:width .25s ease}
+.wz-tabs{display:flex;position:sticky;top:48px;z-index:1;gap:4px;margin:0 -16px;padding:6px 16px;overflow-x:auto;background:var(--bg-card);scrollbar-width:none}
+.wz-tabs button{flex:none;min-height:44px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--text-muted);font-size:var(--f2);font-weight:500}
+.wz-tabs [aria-selected=true]{background:var(--sel);color:var(--text-main);font-weight:700}
+.wz-body{display:flex;flex:1 0 auto;flex-direction:column;gap:12px;padding:12px 0 20px}
+.wz-body h2{margin:0;color:var(--text-main);font-size:var(--f5);text-transform:none;line-height:1.2;letter-spacing:-.02em}
+.wz-sub{margin:-6px 0 6px;color:var(--text-muted);font-size:var(--f3);line-height:1.4}
+.wz-sub2{margin:8px 0 -4px;color:var(--text-muted);font-size:var(--f2)}
+.wz-tiny{margin:4px 0 0;color:var(--text-muted);font-size:var(--f1);line-height:1.5}
+.wz-tiny a{color:inherit}
+.wz-foot{position:sticky;bottom:0;z-index:2;padding:10px 0 calc(16px + env(safe-area-inset-bottom));background:var(--bg-card)}
+.wz-foot .btn{width:100%;min-height:52px;margin:0;font-size:var(--f3)}
+.wz-hi{display:flex;flex:1;flex-direction:column;justify-content:center;gap:16px;text-align:center}
+.wz-hi>svg{width:76px;height:76px;margin:0 auto;border-radius:18px}
+.wz-hi ul,.wz-sum{display:grid;gap:14px;margin:4px 0 8px;padding:0;list-style:none;text-align:left}
+.wz-hi li,.wz-sum li{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:14px;font-size:var(--f3);line-height:1.35}
+.wz-hi li svg,.wz-sum svg{width:24px;height:24px;color:var(--text-muted)}
+.wz-hi .bp-lang{margin:0}
+.wz-hi .btn{min-height:48px;margin:0}
+.wz-opts{display:grid;gap:10px}
+.wz-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 16px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surf);color:var(--text-main);text-align:left}
+.wz-opt span,.wz-link span{flex:1;min-width:0}
+.wz-opt b,.wz-link b{display:block;font-size:var(--f3)}
+.wz-opt small,.wz-link small{display:block;margin-top:2px;color:var(--text-muted);font-size:var(--f2);line-height:1.4}
+.wz-link small span{display:inline}
+.wz-opt>i{flex:none;width:22px;height:22px;border:2px solid var(--line2);border-radius:50%}
+.wz-opt[aria-pressed=true]{border-color:var(--gold)}
+.wz-opt[aria-pressed=true]>i{border:7px solid var(--gold)}
+.wz-link{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text-main);text-align:left}
+.wz-link i svg{display:block;width:22px;height:22px;color:var(--text-muted)}
+.wz-link em{color:var(--text-muted);font-size:var(--f4);font-style:normal}
+.wz-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--well)}
+.wz-seg button{flex:1;min-width:0;min-height:44px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--text-muted);font-size:var(--f2);font-weight:500}
+.wz-seg [aria-pressed=true]{background:var(--sel);color:var(--text-main);font-weight:700}
+.wz-f,.wz-row label{display:grid;gap:6px;color:var(--text-muted);font-size:var(--f2)}
+.wz-row{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:8px}
+.wz input,.wz select{min-height:48px}
+.wz-q{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-input);color:var(--text-main);font-size:var(--f3)}
+.wz-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wz-days button{display:grid;place-items:center;gap:6px;min-height:76px;padding:10px 0;border:1.5px solid var(--line2);border-radius:12px;background:var(--surf);color:var(--text-muted)}
+.wz-days b{color:var(--text-main);font-size:var(--f2)}
+.wz svg{flex:none}
+.wz-days svg{width:22px;height:22px}
+.wz-days [data-mode=gym]{border-color:var(--c3)}
+.wz-days [data-mode=sport]{border-color:var(--c4)}
+.wz [data-mode=gym] svg{color:var(--c3)}
+.wz [data-mode=sport] svg{color:var(--c4)}
+.wz-lg{display:flex;justify-content:center;gap:18px;margin:0;padding:0;list-style:none;color:var(--text-muted);font-size:var(--f2)}
+.wz-lg li{display:flex;align-items:center;gap:6px}
+.wz-lg svg{width:18px;height:18px}
+.wz-kcal{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:10px}
+.wz-kcal>div{padding:14px;border-radius:12px;background:var(--well)}
+.wz-kcal span{color:var(--text-muted);font-size:var(--f2)}
+.wz-kcal strong{display:block;font-size:var(--f5);line-height:1.25}
+.wz-kcal strong small{margin-left:4px;font-size:var(--f1);font-weight:500}
+.wz-kcal p{margin:6px 0 0;color:var(--text-muted);font-size:var(--f1);white-space:nowrap}
+.wz-kcal p i{display:inline-block;width:8px;height:8px;margin:0 4px 0 8px;border-radius:50%;background:var(--k)}
+.wz-kcal p i:first-child{margin-left:0}
+.wz-chip{min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--surf);color:var(--text-main);font-size:var(--f2);text-align:left}
+.wz .bp-wiz-row{align-items:center}
+@media (max-width:640px){.wz-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}

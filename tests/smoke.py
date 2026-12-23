@@ -532,19 +532,22 @@ async def browser_checks(part):
         if part == 'publica':
             print('6e. v56: app pública, guía, Más, sugerencias')
             await go_url(); await clear_storage(); await pg.reload(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await pg.wait_for_timeout(250)
-            r = await ev("({plan:state.plan.length,ctx:state.context,nes:!!state.foods.nesquik,bk:profV().breakfast.enabled,help:!!document.querySelector('#bp-wiz .bp-wiz-help'),welcome:!!document.querySelector('#bp-wiz .bp-welcome'),name:activeProfileName()})")
+            r = await ev("({plan:state.plan.length,ctx:state.context,nes:!!state.foods.nesquik,bk:profV().breakfast.enabled,welcome:!!document.querySelector('#bp-wiz .wz-hi')&&!!document.querySelector('#bp-wiz .bp-lang'),name:activeProfileName()})")
             await ev("$('modal').open&&$('modal').close()")
             ok('Usuario nuevo: «Para llegar a tus metas» no sugiere nada todavía') if await ev("$('day-coach').innerHTML.trim()===''") else fail('El usuario nuevo ve sugerencias que no ha comido: ' + (await ev("$('day-coach').innerText"))[:120])
             await ev("wizOpen({mode:'first'})")
             ok('Usuario nuevo sin datos de Diego (sin pauta, sin contexto, sin Nesquik, sin desayuno fijo)') if r['plan'] == 0 and r['ctx'] == '' and not r['nes'] and not r['bk'] and r['name'] != 'Diego' else fail('El usuario nuevo arranca con datos de Diego: ' + str(r))
-            ok('El asistente da la bienvenida y explica cada paso') if r['help'] and r['welcome'] else fail('Falta la bienvenida o la ayuda del asistente')
-            await ev("document.querySelector('[data-wiz-goto=\"4\"]').click()")
+            ok('El asistente da la bienvenida y deja elegir idioma') if r['welcome'] else fail('Falta la bienvenida del asistente')
+            seen = await ev('''(async()=>{const o=[],m=$('modal'),q=s=>m.querySelector(s);for(let i=0;i<9;i++){const h=q('h2:not(#modal-title)')?.textContent||'',b=[...m.querySelectorAll('button')].filter(x=>x.getClientRects().length).every(x=>x.getBoundingClientRect().height>=43);o.push([h,m.scrollWidth<=m.clientWidth,b]);if(q('[data-wiz-save]'))break;q('[data-wiz-nav="1"]').click();await new Promise(r=>setTimeout(r,30));}return o})()''')
+            ok(f'Bienvenida: {len(seen)} pasos sin desbordes y con botones cómodos') if len(seen) == 7 and '¿Tienes diabetes?' in [x[0] for x in seen] and all(x[1] and x[2] for x in seen) else fail('Pasos de la bienvenida: ' + str(seen))
+            await ev("wizOpen({mode:'first'})"); await ev(WIZ_TO + "('[data-wiz-goto=suple]')")
+            await ev("document.querySelector('[data-wiz-goto=suple]').click()")
             nc = await ev("document.querySelectorAll('#bp-wiz [data-wiz-cat]').length")
             ok(f'Sugerencias de suplementos genéricas ({nc})') if nc >= 8 else fail('Faltan sugerencias de suplementos en el asistente')
             await ev("document.querySelector('#bp-wiz [data-wiz-cat=\"s_d3\"]').click()")
             await ev("$('wiz-c-name').value='Vitamina B6';$('wiz-c-dose').value='10';$('wiz-c-key').value='b6';$('wiz-c-val').value='10';document.querySelector('[data-wiz-custom]').click()")
             await ev("(()=>{const b=[...document.querySelectorAll('#bp-wiz [data-wiz-supp]')].pop();b.click();})()")
-            await ev("document.querySelector('[data-wiz-goto=\"5\"]').click()"); await ev("document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(600)
+            await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(600)
             r = await ev("({tour:!!$('bp-tour'),plan:state.plan.filter(p=>p.enabled).map(p=>p.name),vitD:totals().supp.vitD,custom:state.plan.some(p=>p.name==='Vitamina B6'&&p.key==='b6'&&p.value===10)})")
             ok('Al terminar el asistente sale la guía de uso') if r['tour'] else fail('No sale la guía de uso al terminar')
             ok('La sugerencia elegida se suma sola y se puede añadir uno a mano') if r['plan'] == ['Vitamina D3'] and r['vitD'] > 0 and r['custom'] else fail('La sugerencia de suplemento no se guarda: ' + str(r))
@@ -581,8 +584,8 @@ async def browser_checks(part):
             print('6d. Perfiles y asistente')
             await go_url(); await clear_storage(); await pg.reload(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await pg.wait_for_timeout(250)
             ok('Primera vez: se abre el asistente') if await ev("$('modal').open&&!!$('bp-wiz')") else fail('Al empezar de cero no sale el asistente')
-            await ev("$('wiz-name').value='Ana';document.querySelector('[data-wiz-sex=female]').click();document.querySelector('[data-wiz-goto=\"5\"]').click()")
-            await ev("document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
+            await ev(WIZ_TO + "('#wiz-name')"); await ev("$('wiz-name').value='Ana';document.querySelector('[data-wiz-sex=female]').click()")
+            await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
             await pg.reload(); await pg.wait_for_function("() => document.body.dataset.ready==='true'"); await pg.wait_for_timeout(250)
             r = await ev("({n:activeProfileName(),sex:state.profile.sex,open:$('modal').open,p:dayGoal().p})")
             ok('Perfil de mujer se conserva al cerrar y abrir la app') if r['sex'] == 'female' and r['n'] == 'Ana' and not r['open'] else fail('Perfil de mujer tras recargar: ' + str(r))
@@ -590,9 +593,9 @@ async def browser_checks(part):
             await load(FIXTURE.read_text(encoding='utf-8'))
             before = await ev("JSON.stringify([state.plan,targetFor('" + DAY + "')])")
             await ev("document.getElementById('open-wizard-settings').click()")
-            await ev("document.querySelector('[data-wiz-goto=\"5\"]').click()"); await ev("document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
+            await ev("document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
             ok('Guardar el perfil sin cambios no toca la pauta ni las metas') if before == await ev("JSON.stringify([state.plan,targetFor('" + DAY + "')])") else fail('Guardar el asistente sin cambios modifica la pauta o las metas')
-            await ev("document.getElementById('open-wizard-settings').click()"); await ev("document.querySelector('[data-wiz-goto=\"4\"]').click()")
+            await ev("document.getElementById('open-wizard-settings').click()"); await ev("document.querySelector('[data-wiz-goto=suple]').click()")
             await ev("$('modal').scrollTop=250"); y0 = await ev("$('modal').scrollTop")
             await ev("document.querySelector('[data-wiz-supp=\"2\"]').click()")
             y1 = await ev("$('modal').scrollTop")
@@ -601,8 +604,8 @@ async def browser_checks(part):
             await ev("(()=>{[...$('modal').querySelectorAll('button')].slice(0,6).forEach(x=>{try{x.click()}catch(e){}})})()"); await pg.wait_for_timeout(250)
             ok('Tocar el asistente ya cerrado no hace nada') if await ev("typeof $==='function'&&!$('modal').open") else fail('Tras cerrar el asistente, sus botones siguen actuando')
             n_foods = await ev("Object.keys(state.foods).length"); n_plan = await ev("state.plan.filter(p=>p.enabled).length")
-            await ev("wizOpen({mode:'new'})"); await ev("$('wiz-name').value='Laura';document.querySelector('[data-wiz-sex=female]').click();document.querySelector('[data-wiz-start=peat]').click();document.querySelector('[data-wiz-goto=\"5\"]').click()")
-            await ev("document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
+            await ev("wizOpen({mode:'new'})"); await ev("$('wiz-name').value='Laura';document.querySelector('[data-wiz-sex=female]').click()"); await ev(WIZ_TO + "('[data-wiz-start=peat]').click()")
+            await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
             r = await ev("({n:activeProfileName(),sex:state.profile.sex,pl:state.plan.filter(p=>p.enabled).map(p=>p.name),d:Object.keys(state.days).length,bk:profV().breakfast.enabled,sh:profV().shake.items.map(i=>i.id),nes:!!state.foods.nesquik})")
             ok('Nuevo perfil con «Lo básico de Peat» (sin nada del perfil activo)') if r['n'] == 'Laura' and r['sex'] == 'female' and len(r['pl']) == 5 and r['bk'] and 'gelatina' in r['sh'] and r['d'] <= 1 and not r['nes'] else fail('Nuevo perfil «Lo básico de Peat»: ' + str(r))
             await ev("$('weight').value='61';$('profile-form').requestSubmit()"); await pg.wait_for_timeout(120)
@@ -945,7 +948,7 @@ async def browser_checks(part):
         if part == 'gluco':
             print('10. Glucosa e insulina')
             await load(FIXTURE.read_text(encoding='utf-8')); await ev(f"goDate('{DAY}')")
-            r = await ev("(()=>{go('log');const h=[...document.querySelectorAll('[data-meal-time]')],n=h.length,v=h.filter(b=>b.getClientRects().length).length,e=day().entries.find(x=>x.kind==='food');editEntry(e.id);const f=$('entry-time').getClientRects().length;$('modal').close();go('today');return [n>0,v,f,/glucosa|diabetes/i.test(JSON.stringify(TOUR))]})()")
+            r = await ev("(()=>{go('log');const h=[...document.querySelectorAll('[data-meal-time]')],n=h.length,v=h.filter(b=>b.getClientRects().length).length,e=day().entries.find(x=>x.kind==='food');editEntry(e.id);const f=$('entry-time').getClientRects().length;$('modal').close();go('today');return [n>0,v,f,/glucosa|diabetes/i.test(JSON.stringify(tourList()))]})()")
             ok('Sin activar no salen horas ni se menciona en la guía') if r == [True, 0, 0, False] else fail('Restos de glucosa sin activar: ' + str(r))
             r = await ev("[!!window.guRender,getComputedStyle(document.querySelector('.only-gluco')).display,$('gluco-today').hidden||getComputedStyle($('gluco-today')).display==='none',SWIPE.includes('gluco')]")
             ok('Sin activar no se descarga ni se ve') if r == [False, 'none', True, False] else fail('Glucosa visible sin activar: ' + str(r))
@@ -1051,21 +1054,30 @@ applyCloudBundle(b,3);return [gluOn(),state.gluco.ins.length===n,Object.keys(sta
             ok('Guardar lecturas no marca este móvil como el más reciente') if r == [True, None] and 'queueSave' not in (ROOT / 'assets/gluco.js').read_text(encoding='utf-8') else fail('Guardado de lecturas: ' + str(r))
             r = await ev('''(()=>{const td=date,ev=(d,m,t)=>{ensureDay(d);state.days[d].entries.push(cleanEntry({...fromRef('leche_entera',100,m),id:uid(),time:t}));},keep=state;state=clone(state);
 state.gluco={...state.gluco,ins:[{id:'1',at:'2026-10-10T13:40',u:5,k:'r'},{id:'2',at:'2026-10-12T00:05',u:3,k:'r'}]};for(const d of ['2026-10-10','2026-10-11','2026-10-12'])state.days[d]={entries:[]};
-ev('2026-10-10','Comida','13:00');ev('2026-10-10','Merienda','14:20');ev('2026-10-11','Cena','23:50');GU.ev.clear();
-const r=[guMeals('2026-10-10').map(x=>x.u||0),guMeals('2026-10-11').map(x=>[x.u,x.lead])];state=keep;GU.ev.clear();return r})()''')
+ev('2026-10-10','Comida','13:00');ev('2026-10-10','Merienda','14:20');ev('2026-10-11','Cena','23:50');GU.ev.clear();GU.ml.clear();
+const r=[guMeals('2026-10-10').map(x=>x.u||0),guMeals('2026-10-11').map(x=>[x.u,x.lead])];state=keep;GU.ev.clear();GU.ml.clear();return r})()''')
             ok('Cada dosis cuenta una vez, también pasada la medianoche') if r == [[0, 5], [[3, -15]]] else fail('Reparto de insulina: ' + str(r))
             r = await ev('''(()=>{const f=(a)=>guParseFile(['Glucosa,x','Dispositivo,Número de serie,Sello de tiempo del dispositivo,Tipo,Historial de glucosa mg/dL,Escaneo de glucosa mg/dL,Insulina de acción rápida (sin valor numérico),Insulina de acción rápida (unidades),Insulina de acción larga (unidades)',...a.map(d=>'L,1,'+d+' 08:00,0,110,,,2,9')].join('\\n'));
 const g=f(['10-01-2026','10-02-2026','10-03-2026']);return [g.his.map(x=>x[0].slice(0,10)),g.ins.slice(0,2).map(x=>x.k+x.u),f(['10-12-2026','10-13-2026']).his.length,f(['01-10-2026','02-10-2026']).his[1][0].slice(0,10)]})()''')
             ok('Archivo con fechas dudosas: elige el orden que cuadra') if r == [['2026-10-01', '2026-10-02', '2026-10-03'], ['r2', 'l9'], 2, '2026-10-02'] else fail('Fechas dudosas: ' + str(r))
             r = await ev('''(()=>{const k='bp_libre_'+activeProfileId(),t=prefs.get(k),n=storableState();pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:clone(n)});const a=!!prefs.get(k);
-pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b=!!prefs.get(k);prefs.set(k,t);GU.rep='privado';resetProfileSessionUI();return [a,b,GU.rep]})()''')
-            ok('El permiso y el informe no pasan a otra persona') if r == [True, False, ''] else fail('Permiso entre personas: ' + str(r))
+pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b=!!prefs.get(k);prefs.set(k,t);GU.rep={x:'privado'};GU.q='x';resetProfileSessionUI();return [a,b,Object.keys(GU.rep).length+GU.q]})()''')
+            ok('El permiso y el informe no pasan a otra persona') if r == [True, False, '0'] else fail('Permiso entre personas: ' + str(r))
             pide = []
             async def rep_mock(route): pide.append(route.request.post_data or ''); await ai_mock(route)
             await pg.unroute('https://generativelanguage.googleapis.com/**'); await pg.route('https://generativelanguage.googleapis.com/**', rep_mock)
             await ev("$('ai-mode').value='direct';$('gemini-key').value='CLAVE_DE_PRUEBA';syncAI();go('gluco');guReportSheet()"); await pg.wait_for_timeout(700)
             r = await ev("(()=>{const t=$('gu-ai').innerText;$('modal').close();return t})()"); cu = json.dumps(json.loads(pide[-1]), ensure_ascii=False) if pide else ''
             ok('Informe con IA: lleva los datos y prohíbe dosis') if 'NUNCA propongas dosis' in cu and '4,5, 0' in cu and len(r) > 20 else fail(f'Informe de glucosa: {cu[-500:]} {r[:200]}')
+            await ev("go('gluco');guSetTab('trend');$('gu-q').value='¿Por qué <b>subo</b>?';$('gu-qf').requestSubmit()"); await pg.wait_for_timeout(700)
+            r = await ev("(()=>{const t=[$('gu-ai').innerText.length>20,$('modal').querySelector('#modal-title').textContent,Object.keys(GU.rep).length];$('modal').close();return t})()"); cu = json.dumps(json.loads(pide[-1]), ensure_ascii=False)
+            ok('Preguntar a la IA: responde aparte del informe y sigue sin dar dosis') if r == [True, '¿Por qué <b>subo</b>?', 2] and 'PREGUNTA: ¿Por qué' in cu and 'NUNCA propongas dosis' in cu else fail('Pregunta a la IA: ' + str(r) + cu[:200])
+            r = await ev(EV114)
+            ok('Ejercicio y notas: se apuntan, se corrigen, se borran y se unen entre móviles') if r == [2, 'Andar', 45, True, 1, 'x', 1, 0] else fail('Ejercicio y notas: ' + str(r))
+            r = await ev(CRUCE114)
+            ok('Bajadas, subidas largas y comparaciones cuentan lo que deben') if r == [[['2026-10-10', 1410, 60, 50]], [['2026-10-11', 600, 135, 200]], 4, 90, True, [40, 80, 6, 6], None, 2, [1, 0], None, [20, 14, 5], ['b', 'a', 1], [36, 14]] else fail('Cruces de glucosa: ' + str(r))
+            r = await ev(VISTAS114)
+            ok('Comidas, Tendencias e informe para el médico se pintan sin huecos raros') if r == [True, True, True, True, True, None, False] else fail('Vistas de glucosa: ' + str(r))
             await ev("queueSave()"); await pg.wait_for_timeout(500); await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'&&typeof guRender==='function'")
             r = await ev(f"[guDay('{DAY}')[48],state.gluco.ins.length,migrate(clone(storableState())).gluco.ins.length,foodEntries('{DAY}')[0].time]")
             ok('Todo sigue tras cerrar y abrir') if r == [110, 3, 3, '12:00'] else fail('Glucosa tras recargar: ' + str(r))
@@ -1073,12 +1085,46 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             ok('Glucosa en inglés') if 'in range' in tx.lower() and not any(x in tx for x in ('en rango', 'Tras cada', 'Bajada', 'Rápida', 'Leer', 'hace ')) else fail('Glucosa sin traducir: ' + tx[:300])
             await ev("go('settings');$('gluco-toggle').click()"); await pg.wait_for_timeout(200)
             ok('Al desactivar se oculta y conserva los datos') if await ev("!SWIPE.includes('gluco')&&state.gluco.ins.length===3&&getComputedStyle(document.querySelector('.only-gluco')).display==='none'") else fail('Desactivar glucosa')
+            await load(FIXTURE.read_text(encoding='utf-8')); await ev("go('today')")
+            r = await ev("(()=>{const a=!!$('gu-ask');$('gu-ask')?.querySelector('[data-gu-ask=\"0\"]').click();render();return [a,!!$('gu-ask'),gluOn()]})()")
+            await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'"); await pg.wait_for_timeout(300); r.append(await ev("!!$('gu-ask')"))
+            ok('A quien ya usa la app se le pregunta una sola vez') if r == [True, False, False, False] else fail('Pregunta de diabetes en Hoy: ' + str(r))
+            await go_url(); await clear_storage(); await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'"); await pg.wait_for_timeout(300)
+            await ev(WIZ_TO + "('[data-wiz-diab=\"1\"]').click()"); await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_function("()=>typeof guRender==='function'"); await pg.wait_for_timeout(400)
+            r = await ev("[gluOn(),/glucosa/i.test(JSON.stringify(tourList())),!!$('gu-ask')]")
+            ok('Decir que sí en la bienvenida activa la glucosa') if r == [True, True, False] else fail('Diabetes en la bienvenida: ' + str(r))
             check_errs('glucosa')
         await b.close()
 
 # Bloques independientes: cada uno carga sus propios datos en su propio navegador.
 PARTS = ['base', 'gluco', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
          '7-today+add', '7-log+settings', '7-micros', '7-supplements+week', '7-exercise']
+
+EV114 = """(async()=>{const w=()=>new Promise(r=>setTimeout(r,60)),k=state.gluco,a=[],add=(kind,t,h,m)=>{guEvForm();document.querySelector('[name=gu-ek][value='+kind+']').checked=true;$('gu-et').value=t;$('gu-eh').value=h;$('gu-em').value=m;$('gu-evf').requestSubmit();};
+state.gluco={...k,ev:[]};goDate('2026-10-13');add('e','Andar','10:00',45);await w();add('n','Dormi mal <img src=x>','07:30',0);await w();a.push(state.gluco.ev.length);const e=guMoves('2026-10-13').find(x=>x.n==='Andar');a.push(e?.n,e?.min);guSetTab('day');a.push(!$('gu-root').querySelector('img')&&$('gu-root').innerText.includes('<img'));
+const id=state.gluco.ev.find(x=>x.k==='n').id,old=clone(state.gluco);old.ev.forEach(x=>x.m=1);document.querySelector('[data-gu-ev="'+id+'"]').click();await w();document.querySelector('[data-gu-evdel]').click();await w();a.push(state.gluco.ev.filter(x=>!x.off).length);
+const m=mergeGluco(old,state.gluco).ev.find(x=>x.id===id);a.push(m.off?'x':'');a.push(cleanGluco({ev:[{at:'mal',k:'e'},{at:'2026-10-13T10:00',k:'zz',min:9e9,t:'a'.repeat(999)}]}).ev.filter(x=>x.k==='n'&&!x.min&&x.t.length===80).length,(cleanGluco({}).ev||[]).length);
+state.gluco=k;render();return a})()"""
+CRUCE114 = """(()=>{const keep=state,D=['2026-10-10','2026-10-11'],fill=(v)=>Array(96).fill(v),enc=a=>a.map(v=>v==null?'..':v.toString(36).padStart(2,'0')).join('');state=clone(state);state.workouts18=[];
+const a=fill(110),b=fill(110);a[94]=60;a[95]=55;b[0]=50;b[1]=65;for(let i=40;i<49;i++)b[i]=200;b[60]=190;const rs=GU.cache;GU.cache=new Map();
+state.gluco={on:true,lo:70,hi:180,d:{[D[0]]:enc(a),[D[1]]:enc(b)},ins:[{id:'1',at:D[0]+'T22:00',u:4,k:'r'},{id:'2',at:D[0]+'T23:00',u:9,k:'r',p:true}],ev:[{id:'e',at:D[0]+'T18:00',k:'e',t:'',min:30}]};GU.ev.clear();GU.ml.clear();
+const L=guEpis(D),H=guEpis(D,true),f=e=>[e.d,e.m,e.dur,e.x],x=guBefore(L[0]),e=(meal,p,up)=>({meal,p,r:{up}}),by=guByMeal([...Array(3).fill(e('A',30,20)),...Array(3).fill(e('A',5,60)),...Array(3).fill(e('B',30,60)),...Array(3).fill(e('B',5,100))]);
+const out=[L.map(f),H.map(f),x.u,x.ua,x.tr,Object.values(guFactor(by,q=>q.p>=25)||{}),guFactor(guByMeal([e('A',30,20),e('A',5,60),e('A',5,60),e('A',5,60),e('A',5,60)]),q=>q.p>=25),guInsulin(7)===null?2:0];
+out.push([guEpis([D[0]]).length,guEpis([D[1]]).length]);
+state.workouts18=[{date:D[1],start:D[1],durationMinutes:60,title:'x'}];state.gluco.ev=[];GU.wk=null;out.push(guTrained(D[1],120));
+const td=localDate();state.gluco.ins=[1,2,3,4,5].flatMap(i=>[{id:'r'+i,at:shift(td,-i)+'T09:00',u:6,k:'r'},{id:'l'+i,at:shift(td,-i)+'T23:00',u:14,k:'l'}]).concat({id:'h',at:td+'T00:00',u:4,k:'r'});const iu=guInsulin(7);out.push([iu.r+iu.l,iu.l,iu.n]);
+const mk=(n,up,min)=>({d:D[0],t:600,names:['x'],n,c:9,p:1,f:1,fb:0,es:[],r:{up,min,before:120,peak:120+up,at:60,end:100,endAt:180}}),fs=guFoods([mk('a',-12,48),mk('b',40,95),mk('c',60,90)])[0],s=fs.l.slice().sort((p,q)=>p.r.up-q.r.up);out.push([s.find(q=>!guLow(q)).n,s[0].n,fs.lw]);
+const dl=guDelta({now:{at:'2026-10-14T13:16',v:158},hist:[['2026-10-14T12:50',100],['2026-10-14T13:02',122],['2026-10-14T13:14',150]]});out.push([dl.v,dl.m]);GU.wk=null;
+state=keep;GU.cache=rs;GU.ev.clear();GU.ml.clear();return out})()"""
+VISTAS114 = """(async()=>{const keep=state,q=s=>document.querySelector(s),a=[];state=clone(state);const td=localDate(),d={},ins=[];
+for(let i=0;i<20;i++){const k=shift(td,-i),v=[];for(let s=0;s<96;s++){const m=s*15;let g=115;for(const t of [540,870,1260]){const x=m-t;if(x>0)g+=(60+i*3%40)*Math.exp(-((x-70)**2)/2500);}if(i%4===0&&m>120&&m<190)g=60;v.push(Math.round(g).toString(36).padStart(2,'0'));}
+d[k]=v.join('');state.days[k]={entries:[['Desayuno','09:00','leche_entera'],['Comida','14:30','platano'],['Cena','21:00','leche_entera']].map(([m,t,f])=>cleanEntry({...fromRef(f,300,m),id:uid(),time:t}))};ins.push({id:'a'+i,at:k+'T08:50',u:4,k:'r'},{id:'b'+i,at:k+'T23:00',u:14,k:'l'});}
+state.gluco={on:true,lo:70,hi:180,d,ins};GU.cache.clear();go('gluco');guSetTab('meal');const t1=$('gu-root').innerText;a.push(!!q('#gu-root [data-gu-plot=meal]')&&!!q('[data-gu-food]'));q('[data-gu-food]').click();await new Promise(r=>setTimeout(r,200));a.push(!!q('#modal .gu-cmp'));$('modal').close();
+guSetTab('trend');const t2=$('gu-root').innerText;a.push(!!q('.gu-hb')&&!!q('.gu-cal [data-gu-day]')&&!!q('.gu-ib')&&!!q('[data-gu-eps]'));q('.gu-cal [data-gu-day]').click();a.push(GU.tab==='day'&&date!==td);
+const wp=window.print;let pr='';window.print=()=>{pr=$('gu-print').innerText;};guPrint();await new Promise(r=>setTimeout(r,250));a.push(document.body.classList.contains('gu-pr')&&$('gu-print').querySelectorAll('tbody tr').length>=14);window.dispatchEvent(new Event('afterprint'));window.print=wp;a.push($('gu-print'),/undefined|NaN|null|Infinity/.test(t1+t2+pr));
+state=keep;GU.cache.clear();date=td;guSetTab('day');render();return a})()"""
+# Avanza por el asistente hasta que aparece lo pedido y lo devuelve.
+WIZ_TO = "(s=>{const q=x=>document.querySelector('#modal '+x);for(let i=0;i<9&&!q(s);i++)(q('[data-wiz-nav=\"1\"]')||q('[data-wiz-goto=inicio]')).click();return q(s)})"
 
 async def run_part(part):
     """Un solo bloque (python tests/smoke.py --parte base)."""

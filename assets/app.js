@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v114 · Claude · bienvenida rehecha paso a paso con la pregunta de diabetes, y glucosa ampliada: diario del día, curva tras comer, qué cambia tu subida, cada alimento, bajadas y subidas con lo que había antes, insulina, ejercicio y notas, preguntas a la IA e informe para el médico
    v113 · Claude · Diabetes (opcional, se activa en Ajustes y tiene su propia zona en «Más»): glucosa automática desde LibreLinkUp, también con la app cerrada si se quiere; insulina a mano, con el archivo de LibreView o leyendo la NovoPen con una miniapp de Android; el día en un gráfico con comidas e insulina, tendencias, día típico, qué alimentos suben más e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
    v112 · Claude · Ventana de equilibrio mucho más simple: una frase, una barra con Falta, Casi y Bien, qué comer y la semana en siete círculos; fuera lo repetido con Micros
    v111 · Claude · Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
@@ -74,7 +75,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v113', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v114', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));

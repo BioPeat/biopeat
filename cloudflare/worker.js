@@ -505,12 +505,14 @@ async function libreRead({ token, account, region, person }, full) {
   const l = full ? await libreFetch(region, `/llu/connections/${person}/logbook`, { token, account }).catch(() => null) : null;
   const now = g.data.data?.connection?.glucoseMeasurement, cur = libreReading(now);
   const list = [...(l?.data?.status === 0 && Array.isArray(l.data.data) ? l.data.data : []), ...(g.data.data?.graphData || []), now];
-  const fresh = g.data.ticket?.token;
+  const fresh = g.data.ticket?.token, start = Number(g.data.data?.connection?.sensor?.a);
   return {
     readings: list.map(libreReading).filter(Boolean).slice(-3000),
     now: cur ? { at: cur[0], v: cur[1], trend: Number(now.TrendArrow) || 0 } : null,
     // Unidad de la cuenta: Libre manda el mismo valor en mg/dL y en la unidad que usa la persona.
     mmol: cur && Number(now.Value) > 0 ? Number(now.Value) < cur[1] / 5 : null,
+    // Cuándo se puso el sensor (segundos desde 1970).
+    sensor: start > 1.5e9 && start < 4e9 ? start : null,
     token: typeof fresh === 'string' ? fresh : ''
   };
 }
