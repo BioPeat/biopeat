@@ -122,7 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
-- **v113 · Claude:** Diabetes (opcional, en Ajustes): glucosa automática desde LibreLinkUp, insulina a mano o con el archivo de LibreView, el día entero en un gráfico con comidas e insulina, qué pasó tras cada comida, patrones e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
+- **v113 · Claude:** Diabetes (opcional, se activa en Ajustes y tiene su propia zona en «Más»): glucosa automática desde LibreLinkUp, también con la app cerrada si se quiere; insulina a mano, con el archivo de LibreView o leyendo la NovoPen con una miniapp de Android; el día en un gráfico con comidas e insulina, tendencias, día típico, qué alimentos suben más e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
 - **v112 · Claude:** Ventana de equilibrio mucho más simple: una frase, una barra con Falta, Casi y Bien, qué comer y la semana en siete círculos; fuera lo repetido con Micros
 - **v111 · Claude:** Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
 - **v110 · Claude:** Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
