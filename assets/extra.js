@@ -2537,6 +2537,9 @@ const o=g&&typeof g==='object'?g:{},lim=(v,a,b,f)=>{const n=Number(v);return n>=
 for(const k of _ok(o.d||{}).filter(validDate).sort().slice(-GU_KEEP))if(typeof o.d[k]==='string'&&/^(?:\.\.|[0-9a-z]{2}){96}$/.test(o.d[k]))out.d[k]=o.d[k];
 const sn=new Set();
 for(const x of Array.isArray(o.ins)?o.ins:[]){const u=Number(x?.u),k=x?.k==='l'?'l':'r';if(!GU_AT.test(x?.at)||!(u>0&&u<=(k==='l'?800:150))||x.at<old)continue;const id=String(x.id||uid()).slice(0,40);if(sn.has(id))continue;sn.add(id);out.ins.push({id,at:x.at,u:Math.round(u*100)/100,k,...(x.src?{src:String(x.src).slice(0,20)}:{}),...(x.m>0?{m:Number(x.m)}:{}),...(x.off?{off:true}:{}),...(x.p?{p:true}:{}),...(Array.isArray(x.alt)&&x.alt.length?{alt:x.alt.slice(0,4).map(a=>String(a).slice(0,40))}:{})});}
+// Pautas de la rápida (v120), en mg/dL: r, gramos por 1 U (rm, por comida); s, cuánto baja 1 U; t, la glucosa que busca.
+const bo=o.bolus,br=lim(bo?.r,1,150,0),bs1=lim(bo?.s,5,400,0),bt=lim(bo?.t,80,180,0);
+if(br&&bs1&&bt){const rm=Object.fromEntries(MEALS.filter(m=>lim(bo.rm?.[m],1,150,0)).map(m=>[m,Number(bo.rm[m])]));out.bolus={r:br,s:bs1,t:bt,...(_ok(rm).length?{rm}:{}),m:Number(bo.m)||0};}
 const pens={};for(const[id,p]of _oe(o.pens||{}).slice(0,8))if(/^[0-9a-f]{8}$/.test(id)&&p)pens[id]={k:p.k==='l'?'l':'r',at:Number(p.at)||0,m:Number(p.m)||0};
 if(_ok(pens).length)out.pens=pens;
 // Ejercicio (e) y notas (n) apuntados a mano.
@@ -2557,8 +2560,8 @@ const np=x=>String(x.id).startsWith('np'),ks=new Map(),twin=new Set([...all.valu
 for(const[id,p]of _oe(b.pens||{})){const q=pens[id];pens[id]=q?{...((p.m||0)>(q.m||0)?p:q),at:Math.max(p.at||0,q.at||0)}:p;}
 // Una dosis de la pluma sin tocar lleva siempre el tipo elegido para esa pluma.
 ins=ins.map(x=>{const p=np(x)&&!x.m&&pens[x.id.slice(2,10)];return p&&p.k!==x.k?{...x,k:p.k}:x;});
-const last=k=>{const m=new Map();for(const x of[...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[])]){const p=m.get(x.id);if(!p||(x.m||0)>(p.m||0))m.set(x.id,x);}return[...m.values()];},ev=last('ev'),basal=last('basal');
-return{...a,...(_ok(pens).length?{pens}:{}),...(ev.length?{ev}:{}),...(basal.length?{basal}:{}),on:s.on,lo:s.lo,hi:s.hi,...(s.unit||a.unit||b.unit?{unit:s.unit||a.unit||b.unit}:{}),...(s.m?{m:s.m}:{}),d,ins};
+const last=k=>{const m=new Map();for(const x of[...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[])]){const p=m.get(x.id);if(!p||(x.m||0)>(p.m||0))m.set(x.id,x);}return[...m.values()];},ev=last('ev'),basal=last('basal'),bolus=(b.bolus?.m||0)>(a.bolus?.m||0)?b.bolus:a.bolus||b.bolus;
+return{...a,...(_ok(pens).length?{pens}:{}),...(ev.length?{ev}:{}),...(basal.length?{basal}:{}),...(bolus?{bolus}:{}),on:s.on,lo:s.lo,hi:s.hi,...(s.unit||a.unit||b.unit?{unit:s.unit||a.unit||b.unit}:{}),...(s.m?{m:s.m}:{}),d,ins};
 }
 // A quien ya usaba la app antes de esta función se le pregunta una sola vez, en Hoy.
 function askGluco(){
@@ -3201,4 +3204,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v119');
+extraLoaded('v120');
