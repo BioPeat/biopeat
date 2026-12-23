@@ -998,6 +998,14 @@ async def browser_checks(part):
                 'L,1,10-13-2026 01:05 PM,0,5.5,,,', 'L,1,10-13-2026 12:10 AM,0,10,,,'])
             r = await pg.evaluate("t=>guParseFile(t).his.map(x=>[x[0],Math.round(x[1])])", csv)
             ok('Archivo en inglés, mmol/L y mes primero') if r == [['2026-10-13T13:05', 99], ['2026-10-13T00:10', 180]] else fail('Archivo en inglés: ' + str(r))
+            r = await ev('''(async()=>{const k=clone(state.gluco),p=n=>String(n).padStart(2,'0'),y=new Date(Date.now()-864e5),dm=t=>p(t.getDate())+'-'+p(t.getMonth()+1)+'-'+t.getFullYear();
+const L=['Datos de glucosa,x','Dispositivo,Sello de tiempo del dispositivo,Tipo de registro,Historial de glucosa mg/dL,Escaneo de glucosa mg/dL,Insulina de acción rápida (unidades),Cetonas mmol/L'];
+for(let i=0;i<60000;i++)L.push('Libre,30-07-2022 10:00,0,'+(90+i%50)+',,,');L.push('Libre,'+dm(y)+' 12:07,0,123,,,','Libre,'+dm(y)+' 13:00,4,,,6,');
+state.gluco={...k,d:{},ins:[],unit:undefined};guHistSheet();const f=()=>new File([L.join('\\n')],'x.csv');await guImport(f());
+const a=[Object.keys(state.gluco.d).length,guDay(localDate(y))[48],state.gluco.ins.length,state.gluco.unit!=='mmol'];await guImport(f());a.push(/ya estaba/.test($('toast-text').textContent));
+guHistSheet();await guImport(new File(['hola,que'],'x.csv'));a.push($('modal').open,$('gu-hist-msg').textContent.length>10);
+toast('Encima');const b=$('toast').getBoundingClientRect();a.push($('toast').contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)));$('toast').hidden=true;$('modal').close();change(()=>{state.gluco=k});return a})()''')
+            ok('Archivo de LibreView de varios años: entra, no se repite y avisa si está mal') if r == [1, 123, 1, True, True, True, True, True] else fail('Archivo grande de LibreView: ' + str(r))
             r = await ev('''(async()=>{await guKeepOn();const l=guLink(),pub=guU8(l.keep.pub),e=await crypto.subtle.generateKey(GU_EC,true,['deriveBits']),
 k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',pub,GU_EC,false,[])},e.privateKey,256)),{name:'AES-GCM'},false,['encrypt']),
 iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify([['2026-10-12T04:00',61],['2026-10-13T08:00',300]])));

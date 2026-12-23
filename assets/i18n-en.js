@@ -114,6 +114,7 @@ window.I18N_EN={
 "Elegir archivo":"Choose file",
 "Solo hace falta una vez.":"You only need to do this once.",
 "rápida":"rapid","Faltan horas de glucosa":"Some hours of glucose are missing",
+"Leyendo el archivo…":"Reading the file…","Ese archivo solo trae datos de hace más de un año.":"That file only has data from over a year ago.",
 "Frente a las parecidas":"Against similar meals",
 "Esta":"This one",
 "# con hidratos parecidos":"# with similar carbs",

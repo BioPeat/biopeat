@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v116 · Claude · Traer el historial de LibreView vale para archivos de años enteros (antes, tope de 12 MB y 50.000 filas), dice qué está haciendo y qué falla, y los avisos ya no quedan tapados cuando hay una ventana abierta
    v115 · Claude · Glucosa unida a la app: «Comidas» usa todas las apuntadas (sin hora, la pone la dosis de la pluma), cada comida de Hoy enseña su efecto, la curva dice qué había en cada momento, tarjeta para cruzar dos datos cualesquiera, calendario con hidratos e insulina y aviso claro de los días sin lecturas con la forma de traer el historial. El logo ya no se arrastra: está siempre en su sitio
    v114 · Claude · bienvenida rehecha paso a paso con la pregunta de diabetes, y glucosa ampliada: diario del día, curva tras comer, qué cambia tu subida, cada alimento, bajadas y subidas con lo que había antes, insulina, ejercicio y notas, preguntas a la IA e informe para el médico
    v113 · Claude · Diabetes (opcional, se activa en Ajustes y tiene su propia zona en «Más»): glucosa automática desde LibreLinkUp, también con la app cerrada si se quiere; insulina a mano, con el archivo de LibreView o leyendo la NovoPen con una miniapp de Android; el día en un gráfico con comidas e insulina, tendencias, día típico, qué alimentos suben más e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
@@ -76,7 +77,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v115', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v116', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -292,7 +293,11 @@ function toast(text,canUndo=false){
 clearTimeout(toastTimer);
 $('toast-text').textContent=text;
 $('toast-undo').hidden=!canUndo;
-$('toast').hidden=false;
+const t=$('toast');t.hidden=false;
+// Con una ventana abierta, el aviso va dentro y por encima: fuera quedaría tapado y sus botones no responderían.
+if(t.popover!=null)t.removeAttribute('popover');
+const m=$('modal'),home=m?.open?m:document.body;if(t.parentNode!==home)home.append(t);
+if(m?.open&&t.showPopover){t.popover='manual';t.showPopover();}
 toastTimer=setTimeout(()=>$('toast').hidden=true,6500);
 }
 let extraReady=false,extraLoading=null,heldTap=null;

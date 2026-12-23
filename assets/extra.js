@@ -2469,6 +2469,7 @@ $('gym-cancel').onclick=()=>gymController?.abort();
 onClick(e=>{const b=_CL(e,'button');if(!b)return;if(b.dataset.briefscroll)revealSection(b.dataset.briefscroll);if(b.dataset.trendweek!==undefined){const w=trendWeeks[Number(b.dataset.trendweek)];if(w){const base=shift(date,-weekday(date));weekOffset=Math.round((new Date(w.start+'T12:00:00')-new Date(base+'T12:00:00'))/(7*864e5));renderWeekly();go('week');}}if(b.dataset.gymday)openDay(b.dataset.gymday);if(b.dataset.deleteworkout){change(()=>state.workouts18=state.workouts18.filter(s=>s.id!==b.dataset.deleteworkout),'Sesión eliminada de esta copia; puedes deshacer');$('modal').close();}});
 const niceDate=d=>dfmt(new Date(d+'T12:00:00'),{day:'numeric',month:'short'});
 let modalReturnFocus=null;
+$('modal').addEventListener('close',()=>{const t=$('toast');if(!$('modal').open&&t.parentNode!==document.body){t.removeAttribute('popover');document.body.append(t);}});
 $('modal').addEventListener('close',()=>{if(modalReturnFocus&&document.contains(modalReturnFocus))modalReturnFocus.focus({preventScroll:true});modalReturnFocus=null;});
 function markBackup(){prefs.set(BACKUP_KEY,Date.now());drawBackupReminder();}
 function exportJSON(){shareOrDownload('BioPeat_copia_'+localDate()+'.json',_js(storableState(),null,2),'application/json');markBackup();toast('Copia JSON descargada. Comprueba que se haya guardado.');}
@@ -3100,4 +3101,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v115');
+extraLoaded('v116');

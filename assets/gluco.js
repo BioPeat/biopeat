@@ -21,7 +21,12 @@ const guV=v=>guMM()?(v/18.0182).toFixed(1).replace('.',LANG==='en'?'.':','):fmt(
 const guDf=v=>{const s=guV(Math.abs(v));return(Number(s.replace(',','.'))?v>0?'+':'−':'')+s;};
 const guSign=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 // Las purgas (p) y las borradas (off) no cuentan.
-const guDoses=(d,k)=>state.gluco.ins.filter(x=>!x.off&&!x.p&&x.at.startsWith(d)&&(!k||x.k===k));
+// Van agrupadas por día: con años de pluma, repasarlas todas en cada cálculo se notaba.
+function guDoses(d,k){
+const l=state.gluco.ins;
+if(GU.di?.l!==l){const m=new Map();for(const x of l)if(!x.off&&!x.p){const j=x.at.slice(0,10);if(!m.has(j))m.set(j,[]);m.get(j).push(x);}GU.di={l,m};}
+const a=GU.di.m.get(d)||[];return k?a.filter(x=>x.k===k):a.slice();
+}
 const guAndroid=/Android/i.test(navigator.userAgent);
 
 /* ---- Lecturas ---- */
@@ -40,9 +45,10 @@ if(!GU_AT.test(at)||!(v>=20&&v<=600))continue;
 const d=at.slice(0,10),i=Math.floor(guMin(at.slice(11))/15);
 if(!rows.has(d))rows.set(d,(out[d]||GU_EMPTY).match(/../g));
 const r=rows.get(d),x=Math.round(v).toString(36).padStart(2,'0');
-if(r[i]===x||(fill&&r[i]!=='..'))continue;r[i]=x;n++;
+if(!fill||r[i]==='..')r[i]=x;
 }
-for(const[d,r]of rows)out[d]=r.join('');
+// n: huecos que de verdad cambian (un archivo puede traer dos lecturas del mismo cuarto de hora).
+for(const[d,r]of rows){const p=(base[d]||GU_EMPTY).match(/../g);n+=r.filter((x,i)=>x!==p[i]).length;out[d]=r.join('');}
 return{d:out,n};
 }
 
@@ -130,19 +136,30 @@ $('modal').close();if(o.bg)await guKeepOn().catch(e=>toast(e.message));guSync(tr
 function guParseFile(tx){
 const ls=tx.replace(/^\uFEFF/,'').split(/\r?\n/),h=ls.slice(0,10).findIndex(l=>/gluc/i.test(l)&&/(insulin|serial|serie)/i.test(l)&&l.split(/[,;\t]/).length>6);
 if(h<0)_E('No parece un archivo de LibreView. Descárgalo en libreview.com con «Descargar datos de glucosa».');
-const{headers,rows}=parseCsv(ls.slice(h).join('\n'),true),nh=headers.map(normalize),col=(re,no)=>nh.findIndex(x=>re.test(x)&&!(no&&no.test(x)));
+const dl=[',',';','\t'].sort((a,b)=>ls[h].split(b).length-ls[h].split(a).length)[0],nh=ls[h].replace(/"/g,'').split(dl).map(normalize),col=(re,no)=>nh.findIndex(x=>re.test(x)&&!(no&&no.test(x)));
 const nn=/non-?numeric|no.?numeric|sin valor|texto/,ti=col(/timestamp|tiempo|temporal|fecha/),ci={h:col(/histor/),s:col(/scan|escane/),r:col(/rapid/,nn),l:col(/long|lenta|\blarga|prolongad/,nn)};
 if(ti<0||(ci.h<0&&ci.s<0))_E('No encuentro las columnas de fecha y glucosa en ese archivo.');
+// Puede traer años y cientos de miles de filas: se corta línea a línea y solo se queda lo que se guarda (GU_KEEP).
+const old=shift(localDate(),-GU_KEEP),yr=Number(old.slice(0,4)),vi=_ov(ci).filter(i=>i>=0),rows=[];let any=false;
+for(let i=h+1;i<ls.length;i++){
+let l=ls[i],r;if(!l)continue;
+if(l.includes('"')){
+for(let k=0;k<20&&(l.split('"').length%2===0)&&i+1<ls.length;k++)l+=' '+ls[++i];
+r=(l.match(new RegExp('("(?:[^"]|"")*"|[^'+dl+'"]*)('+dl+'|$)','g'))||[]).map(x=>x.replace(new RegExp(dl+'$'),'').replace(/^"|"$/g,''));
+}else r=l.split(dl);
+if(!vi.some(k=>r[k]))continue;const y=/20\d\d/.exec(r[ti]||'');any=true;if(!y||Number(y[0])>=yr)rows.push(r);
+}
 const re=/^(\d{1,4})[-\/.](\d{1,2})[-\/.](\d{1,4})[ T]+(\d{1,2}):(\d\d)(?::\d\d)?\s*(?:([ap])\.?\s*m\.?)?/i,ps=rows.map(r=>String(r[ti]||'').trim().match(re));
 const p2=v=>String(v).padStart(2,'0');
 const stamp=(m,mdy)=>{if(!m)return'';const y=m[1].length===4,a=y?[m[1],m[2],m[3]]:mdy?[m[3],m[1],m[2]]:[m[3],m[2],m[1]];let hr=Number(m[4]);if(m[6])hr=hr%12+(/p/i.test(m[6])?12:0);return a[0]+'-'+p2(a[1])+'-'+p2(a[2])+'T'+p2(hr)+':'+m[5];};
 // Día o mes primero: vale el orden sin fechas imposibles ni futuras; si valen los dos, el que deja los días más juntos.
-const lim=shift(localDate(),1),fit=md=>{let bad=0,a='9',b='';for(const m of ps){const d=stamp(m,md).slice(0,10);if(!d)continue;if(!validDate(d)||d>lim){bad++;continue;}if(d<a)a=d;if(d>b)b=d;}return{bad,span:b?new Date(b)-new Date(a):0,last:b};};
+const one=new Map();for(const m of ps)if(m)one.set(m[1]+'-'+m[2]+'-'+m[3],m);
+const lim=shift(localDate(),1),good=new Map(),isDay=d=>{if(!good.has(d))good.set(d,validDate(d));return good.get(d);},fit=md=>{let bad=0,a='9',b='';for(const m of one.values()){const d=stamp(m,md).slice(0,10);if(!isDay(d)||d>lim){bad++;continue;}if(d<a)a=d;if(d>b)b=d;}return{bad,span:b?new Date(b)-new Date(a):0,last:b};};
 const D=fit(false),M=fit(true),mdy=D.bad!==M.bad?M.bad<D.bad:D.span!==M.span?M.span<D.span:M.last!==D.last?M.last>D.last:LANG==='en';
 const num=(r,i)=>{if(i<0)return null;const v=Number(String(r[i]??'').trim().replace(',','.'));return v>0?v:null;},f=i=>i>=0&&/mmol/.test(nh[i])?18.0182:1,his=[],sca=[],ins=[];
-rows.forEach((r,i)=>{const at=stamp(ps[i],mdy);if(!GU_AT.test(at)||!validDate(at.slice(0,10))||at.slice(0,10)>lim)return;const a=num(r,ci.h),b=num(r,ci.s);if(a)his.push([at,a*f(ci.h)]);if(b)sca.push([at,b*f(ci.s)]);for(const k of['r','l']){const u=num(r,ci[k]);if(u&&u<=150)ins.push({id:'lv'+at+k+u,at,u,k,src:'LibreView'});}});
-if(!his.length&&!sca.length&&!ins.length)_E('El archivo no trae lecturas.');
-ins.sort((a,b)=>a.at<b.at?-1:1);return{his,sca,ins:guPurge(ins),mmol:nh.some(x=>/mmol/.test(x))};
+rows.forEach((r,i)=>{const at=stamp(ps[i],mdy);const d=at.slice(0,10);if(!GU_AT.test(at)||!isDay(d)||d>lim||d<old)return;const a=num(r,ci.h),b=num(r,ci.s);if(a)his.push([at,a*f(ci.h)]);if(b)sca.push([at,b*f(ci.s)]);for(const k of['r','l']){const u=num(r,ci[k]);if(u&&u<=150)ins.push({id:'lv'+at+k+u,at,u,k,src:'LibreView'});}});
+if(!his.length&&!sca.length&&!ins.length)_E(any?'Ese archivo solo trae datos de hace más de un año.':'El archivo no trae lecturas.');
+ins.sort((a,b)=>a.at<b.at?-1:1);return{his,sca,ins:guPurge(ins),mmol:[ci.h,ci.s].some(i=>/mmol/.test(nh[i]||''))};
 }
 // Purga: 2 U o menos justo antes de otra dosis del mismo tipo. Se guarda, pero no cuenta (se cambia al tocarla).
 function guPurge(list){const t=x=>x.ms||new Date(x.at).getTime();return list.map((x,i)=>{const nx=x.u<=2&&list.slice(i+1).find(y=>y.k===x.k);return nx&&t(nx)-t(x)<=120000?{...x,p:true}:x;});}
@@ -158,8 +175,12 @@ if(y)alt.set(y.id,[...(alt.get(y.id)||[]),x.id]);else add.push(x);
 return{ins:[...all.map(y=>alt.has(y.id)?{...y,alt:[...(y.alt||[]),...alt.get(y.id)]}:y),...add],add,hit:alt.size};
 }
 async function guImport(file){
-if(!file)return;if(file.size>12e6)_E('El archivo es demasiado grande.');
-const o=guParseFile(await file.text()),a=guMerge(state.gluco.d,o.his),b=guMerge(a.d,o.sca,true),q=guNewDoses(o.ins);
+if(!file)return;const say=t=>{if($('gu-hist-msg'))_T('gu-hist-msg',t);};
+if(file.size>12e7)_E('El archivo es demasiado grande.');
+say('Leyendo el archivo…');let o;
+try{const tx=await file.text();await new Promise(r=>setTimeout(r,60));o=guParseFile(tx);}
+catch(e){say(e.message);if($('gu-hist-msg'))return;throw e;}
+const a=guMerge(state.gluco.d,o.his),b=guMerge(a.d,o.sca,true),q=guNewDoses(o.ins);
 prefs.set('bp_gu_hist_'+activeProfileId(),'1');if($('gu-hist'))$('modal').close();
 if(!a.n&&!b.n&&!q.add.length&&!q.hit){guRender();return toast('Ese archivo ya estaba traído.');}
 change(()=>{state.gluco=cleanGluco({...state.gluco,d:b.d,ins:q.ins,unit:state.gluco.unit||(o.mmol?'mmol':'mg')});},'Traídas '+fmt(a.n+b.n)+' lecturas y '+fmt(q.add.length)+' dosis');
@@ -202,7 +223,7 @@ modal('Leer la pluma',guAndroid?'<ol class="gu-steps"><li><b>1</b><span>Instala 
 // El historial entero solo se puede bajar en libreview.com, con la cuenta de LibreLink y un «no soy un robot».
 function guHistSheet(){
 const st=(n,t,x='')=>'<li><b>'+n+'</b><span>'+t+'</span>'+x+'</li>';
-modal('Trae tu historial','<ol class="gu-steps" id="gu-hist">'+st(1,'Entra en libreview.com con tu cuenta de LibreLink.','<a class="btn btn-slate small" target="_blank" rel="noopener" href="https://www.libreview.com">Abrir</a>')+st(2,'Historial de glucosa → Descargar datos de glucosa.')+st(3,'Vuelve aquí y elige el archivo descargado.')+'</ol><label class="btn btn-amber full wide file-btn">Elegir archivo<input type="file" accept=".csv,.txt,text/*,application/csv,application/vnd.ms-excel" data-gu-file></label>'+_P('section-note','Solo hace falta una vez.'));
+modal('Trae tu historial','<ol class="gu-steps" id="gu-hist">'+st(1,'Entra en libreview.com con tu cuenta de LibreLink.','<a class="btn btn-slate small" target="_blank" rel="noopener" href="https://www.libreview.com">Abrir</a>')+st(2,'Historial de glucosa → Descargar datos de glucosa.')+st(3,'Vuelve aquí y elige el archivo descargado.')+'</ol><label class="btn btn-amber full wide file-btn">Elegir archivo<input type="file" accept=".csv,.txt,text/*,application/csv,application/vnd.ms-excel" data-gu-file></label>'+'<p class="form-error" id="gu-hist-msg" role="status"></p>'+_P('section-note','Solo hace falta una vez.'));
 }
 
 /* ---- Insulina a mano ---- */

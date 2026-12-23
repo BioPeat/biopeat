@@ -415,6 +415,7 @@ em.high,b.high{color:var(--hi)}
 .brand-icon{width:44px;height:44px;color:#070b14;border:0;padding:0;display:block;box-shadow:0 4px 14px #0a132277,0 0 0 1px #e9bf5c45}
 .filter-pill.active,.segmented button[aria-pressed=true],.gp-seg button[aria-pressed=true],.gp-mchip.on{background:var(--sel);color:var(--text-main);border-color:var(--sel-line);box-shadow:none}
 .toast button{border:0;min-height:32px}
+.toast[popover]{top:auto;right:auto;height:auto;margin:0}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;outline-color:#f6dc9a}
 .gap-none{margin:6px 0}
 .gap-src{margin:4px 0 6px;padding:0;list-style:none}
