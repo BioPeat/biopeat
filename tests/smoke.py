@@ -334,6 +334,19 @@ async def browser_checks(part):
             ok('Calendario con resumen y ficha del día') if cal['n'] >= 28 and 'Energía' in cal['d'] and cal['s'] > 100 else fail(f'Calendario incompleto: {cal}')
             await ev("document.querySelector('[data-calmetric=p]').click()")
             ok('Calendario cambia de métrica') if 'Proteína' in await ev("$('calendar-summary').innerText") else fail('El selector del calendario no cambia la métrica')
+            await ev("setMetric('ca');metricSheet()")
+            m = await ev("({o:$('modal').open,n:document.querySelectorAll('#modal-body [data-calmetric]').length,r:$('calendar-summary').innerText,t:$('trend-top').innerText})")
+            ok('Mes y 2 meses comparten el dato elegido') if m['o'] and m['n'] > 20 and 'Calcio' in m['r'] else fail('El selector de datos de Progreso falla: ' + str(m))
+            await ev("document.querySelector('#modal-body [data-calmetric=mg]').click()"); await pg.wait_for_timeout(200)
+            ok('Elegir un mineral cierra la hoja') if await ev("!$('modal').open&&calendarMetric==='mg'") else fail('La hoja de datos no se cierra')
+            t = await ev("""(()=>{const f=date,t=dayTrain(f),g0=JSON.stringify(state.macroGoals),m0=state.targetMode,k=()=>targetFor(f).kcal;const a=k();
+              setDayType(t?'rest':'gym');const b=k(),s=state.days[f].dayType,c=migrate(JSON.parse(JSON.stringify(storableState()))).days[f].dayType,p=targetFor(f,true).kcal;
+              undo();const u=dayTrain(f)===t;setDayType(t?'rest':'gym');setDayType(t?'gym':'rest');
+              return {t,a,b,s,c,p,u,limpio:!state.days[f].dayType,igual:k()===a};})()""")
+            ok('Entreno o descanso: cambia las calorías solo ese día, se guarda y se deshace') if t['a'] != t['b'] and (t['b'] > t['a']) == (not t['t']) and t['s'] == t['c'] and t['p'] == t['a'] and t['u'] and t['limpio'] and t['igual'] else fail('Entreno/descanso no funciona: ' + str(t))
+            q = await ev("""(()=>{openLogSearch();const e=Object.values(state.days).flatMap(d=>d.entries).find(e=>e.kind==='food');$('ls-q').value=e.name.slice(0,5);drawLogSearch();
+              const n=document.querySelectorAll('#ls-r [data-editday]').length;$('modal').close();return n;})()""")
+            ok('Buscar en mis comidas encuentra el día') if q > 0 else fail('El buscador de comidas no encuentra nada')
             check_errs('pauta/gimnasio/semana')
             print('6b. v43: IA saturada, restaurar copia, aviso de versión')
             busy = {'n': 0}
@@ -372,7 +385,7 @@ async def browser_checks(part):
             ok('Cada ficha dibuja su zona ideal y la dice al lector de pantalla') if c['se'] and 'Zona 100-200' in c['seTxt'] and c['n'] > 15 else fail('Tarjetas sin zona ideal: ' + str(c))
             ok('El fósforo es solo referencia (sin verde ni rojo)') if 'ok' not in c['phosCls'].split() and 'bad' not in c['phosCls'].split() and 'referencia' in c['phosTxt'] else fail('El fósforo se valora como meta: ' + str(c))
             await ev("renderWeekly()")
-            g = await ev("(()=>{const b=$('week-gaps');return {chips:b.querySelectorAll('.gap-chip').length,rows:b.querySelectorAll('.gap-card').length,phos:!!b.querySelector('[data-gap-toggle=phos]'),na:!!b.querySelector('[data-gap-toggle=na]'),open:b.querySelectorAll('.gap-body').length,cls:[...new Set([...document.querySelectorAll('#week-micros .week-micro-card')].map(x=>x.className.replace('week-micro-card','').trim()))],ratios:$('week-ratios').innerText}})()")
+            g = await ev("(()=>{const b=$('week-gaps');return {chips:b.querySelectorAll('.gap-chip').length,rows:b.querySelectorAll('.gap-card').length,phos:!!b.querySelector('[data-gap-toggle=phos]'),na:!!b.querySelector('[data-gap-toggle=na]'),open:b.querySelectorAll('.gap-body').length,cls:[...new Set([...(document.querySelector('[data-gap-tab=all]').click(),document.querySelectorAll('#week-micros .week-micro-card'))].map(x=>x.className.replace('week-micro-card','').trim()))],ratios:$('week-ratios').innerText}})()")
             ok('¿Qué me falta? se dibuja con 4 filtros y como mucho una fila abierta') if g['chips'] == 4 and g['rows'] > 0 and g['open'] <= 1 else fail('¿Qué me falta? mal dibujado: ' + str(g))
             ok('Fósforo y sodio nunca salen como «te falta»') if not g['phos'] and not g['na'] else fail('Fósforo o sodio aparecen en «te faltan»')
             ok('Las tarjetas de la semana usan colores de la zona (sin clases inventadas)') if all(c in ('met', 'below', 'above', '') for c in g['cls']) else fail('Clases raras en las tarjetas de la semana: ' + str(g['cls']))

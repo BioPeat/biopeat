@@ -164,11 +164,12 @@ function bmr(w=state.profile.weight){
   const p=state.profile;
   return 10*w+6.25*p.height-5*p.age+(isFemale()?-161:5);
 }
-function targetFor(d){
+/* plan=true: solo el plan de la semana, sin lo que se haya cambiado ese día. */
+function targetFor(d,plan){
   const i=weekday(d),t={kcal:0,p:0,c:0,f:0,activity:i,cap:1.2,pufa:4,cp:3};
   for(const m of MICRO)t[m.k]=state?.targets?.[m.k]??m.target;
   if(!state||!state.profile)return t;
-  const v=profV(),fem=isFemale(),train=isTrainDay(i),wt=state.profile.weight,ht=Math.max(100,Number(state.profile.height)||172),bmi=wt/((ht/100)*(ht/100)),effWt=bmi>26?(24*(ht/100)*(ht/100)+.4*(wt-24*(ht/100)*(ht/100))):wt,mg=state.macroGoals||{},mode=state.targetMode==='split'?'split':'all';
+  const v=profV(),fem=isFemale(),train=plan?isTrainDay(i):dayTrain(d),wt=state.profile.weight,ht=Math.max(100,Number(state.profile.height)||172),bmi=wt/((ht/100)*(ht/100)),effWt=bmi>26?(24*(ht/100)*(ht/100)+.4*(wt-24*(ht/100)*(ht/100))):wt,mg=state.macroGoals||{},mode=state.targetMode==='split'?'split':'all';
   const dayG=state.days?.[d]?.macroGoals,modeG=mode==='split'?(train?mg.split?.workout:mg.split?.rest):mg.all;
   const use=g=>g&&g.p!=null&&g.f!=null;
   const g=use(dayG)?dayG:use(modeG)?modeG:null,gt=GOAL_TYPES[v.goalType]||GOAL_TYPES.prometabolic;
@@ -176,7 +177,7 @@ function targetFor(d){
   if(g){p=Number(g.p);f=Number(g.f);}
   else{const k=(fem?0:2)+(train?0:1);p=Math.round(Math.max(fem?80:100,effWt*gt.p[k]));f=Math.round(Math.max(fem?45:55,effWt*gt.f[k]));}
   const cp=state.ratioGoals17?.cp??3;
-  let raw=bmr(effWt)*dayFaf(i)*gt.kcalMult;
+  let raw=bmr(effWt)*(plan?dayFaf(i):dayFafOn(d))*gt.kcalMult;
   if(fem)raw=Math.max(raw,effWt*(train?34.5:31.5)*gt.kcalMult);
   let kcal=g&&g.kcal?Number(g.kcal):Math.round(raw/5)*5;
   let c=(kcal-p*4-f*9)/4;
@@ -376,7 +377,7 @@ function syncHead(){
   let name=s.name,sub='';
   if(s.day&&view!=='add')name=date===today?'Hoy':date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
   if(s.day){
-    const act=view==='today'?activityName(dayGoal().activity??weekday(date)):'';
+    const act=view==='today'?dayActivity(date):'';
     sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>'+(act?'<span class="hd-act">'+esc(act)+'</span>':'');
   }else if(view==='settings')sub='<span>'+esc(activeProfileName())+'</span>';
   $('screen-title').textContent=name;
@@ -585,6 +586,7 @@ function animateValue(el,to,suffix='%',digits=0){
   function tick(now){const p=Math.min(1,(now-start)/120),ease=1-Math.pow(1-p,3);write(fmt(old+(to-old)*ease,digits)+suffix);if(p<1)anim.set(el,requestAnimationFrame(tick));}
   anim.set(el,requestAnimationFrame(tick));
 }
+const GYM_ICO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></svg>';
 function macroCard(key,name){
   return '<button class="macro-card" type="button" data-macro="'+key+'" style="--m:var(--m-'+key+')"><span class="macro-name">'+name+'</span>'
     +'<span class="macro-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle class="ring-fill" data-ring="'+key+'" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/></svg>'
@@ -594,20 +596,23 @@ function macroCard(key,name){
 function renderToday(){
   const t=totals(),g=dayGoal(),pct=g.kcal>0?t.all.kcal/g.kcal*100:0,names={c:'Hidratos',p:'Proteína',f:'Grasa'},fac={c:4,p:4,f:9};
   if(!$('energy-card')){
-    $('kpis').innerHTML='<button class="energy-card" id="energy-card" type="button" data-macro="kcal"><span class="ec-t">Energía del día</span>'
+    const dt=(k,ic,n)=>'<button type="button" data-daytype="'+k+'">'+ic+n+'</button>';
+    $('kpis').innerHTML='<div class="energy-card" id="energy-card"><div class="ec-h"><span>Energía</span><div class="ec-day" role="group" aria-label="¿Entrenas este día?">'
+      +dt('gym',GYM_ICO,'Entreno')+dt('rest','','Descanso')+'</div></div><button class="ec-b" type="button" data-macro="kcal">'
       +'<span class="ec-n"><strong id="energy-current">0</strong> kcal</span><b id="energy-pct">0%</b><span id="energy-target"></span><span id="energy-remaining"></span>'
-      +'<i class="energy-track"><i id="energy-fill"></i></i><small id="energy-planned"></small></button>';
+      +'<i class="energy-track"><i id="energy-fill"></i></i></button></div>';
     $('macro-progress-grid').innerHTML=Object.keys(names).map(k=>macroCard(k,names[k])).join('');
   }
   const ec=$('energy-card'),left=g.kcal-t.all.kcal;
   animateValue($('energy-current'),t.all.kcal,'',0);
   animateValue($('energy-pct'),pct);
-  $('energy-target').textContent='Objetivo: '+fmt(g.kcal)+' kcal';
+  $('energy-target').textContent='de '+fmt(g.kcal)+' kcal';
   $('energy-remaining').textContent=left<0?'+'+fmt(-left)+' kcal':'Faltan '+fmt(left)+' kcal';
   $('energy-fill').style.width=Math.min(100,pct)+'%';
-  $('energy-planned').textContent=t.supp.kcal?'Incluye '+fmt(t.supp.kcal)+' kcal de tus suplementos':'';
   ec.classList.toggle('over',pct>(state.compare17||cleanCompare()).macroHigh);
-  ec.setAttribute('aria-label','Energía: '+fmt(t.all.kcal)+' de '+fmt(g.kcal)+' kcal');
+  const tr=dayTrain(date);
+  ec.querySelectorAll('[data-daytype]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.daytype==='gym')===tr)));
+  ec.querySelector('.ec-b').setAttribute('aria-label','Energía: '+fmt(t.all.kcal)+' de '+fmt(g.kcal)+' kcal');
   for(const key in names){
     const val=key==='f'?t.all.fc:t.all[key],p=g[key]>0?val/g[key]*100:null,b=$('macro-progress-grid').querySelector('[data-macro="'+key+'"]');
     animateValue(b.querySelector('[data-macro-pct]'),p);
@@ -923,7 +928,7 @@ function copyGoals(s,o){
 function storableState(){
   const out={...state,days:{}},seedSigs={};
   const sig=list=>list.map(e=>e.planId+':'+e.dose+':'+JSON.stringify(e.nutrients)).sort().join('|');
-  for(const [dt,d] of Object.entries(state.days)){const untouched=d.autoEnabled!==false&&!d.complete&&d.entries.every(e=>e.auto&&!e.confirmed);if(untouched&&!d.macroGoals&&!d.bio){const wd=weekday(dt);if(!(wd in seedSigs))seedSigs[wd]=sig(seedPlan(d,dt));if(sig(d.entries)===seedSigs[wd])continue;}out.days[dt]=d;}
+  for(const [dt,d] of Object.entries(state.days)){const untouched=d.autoEnabled!==false&&!d.complete&&d.entries.every(e=>e.auto&&!e.confirmed);if(untouched&&!d.macroGoals&&!d.bio&&!d.dayType){const wd=weekday(dt);if(!(wd in seedSigs))seedSigs[wd]=sig(seedPlan(d,dt));if(sig(d.entries)===seedSigs[wd])continue;}out.days[dt]=d;}
   return out;
 }
 const lazyDirty={weekly:true,gym:true,micros:false,log:false,supps:false,settings:false,foods:false,presets:false};
@@ -944,9 +949,9 @@ function render(){
     applySexOpt(getSex());
     const d=day(),t=dayTotalsCache,g=dayGoal();
     const profSig=LANG+'|'+activeProfileName()+'|'+getSex()+'|'+state.profile.weight+'|'+state.profile.height+'|'+state.profile.age+'|'+state.profile.pufa+'|'+state.profile.cap+'|'+state.targetMode+'|'+JSON.stringify(state.macroGoals)+'|'+JSON.stringify(state.v54)+'|'+state.plan.length+'|'+Object.keys(state.foods).length+'|'+(state.favorites22?.length||0)+'|'+(state.aiNotes||'')+'|'+Object.keys(state.days).length+'|'+(state.workouts18?.length||0);
-    const daySig=date+'|'+LANG+'|'+d.entries.length+'|'+t.all.kcal.toFixed(1)+'|'+t.all.p.toFixed(1)+'|'+t.all.c.toFixed(1)+'|'+t.all.f.toFixed(1)+'|'+t.all.ca.toFixed(1)+'|'+t.all.fe.toFixed(2)+'|'+t.all.mg.toFixed(1)+'|'+t.all.vitA.toFixed(1)+'|'+t.all.vitC.toFixed(1)+'|'+t.all.vitD.toFixed(2)+'|'+t.supp.kcal.toFixed(1)+'|'+JSON.stringify(d.macroGoals||null)+'|'+JSON.stringify(d.ratioGoals17||null)+'|'+JSON.stringify(d.bio||null)+'|'+d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal).join(',');
+    const daySig=date+'|'+LANG+'|'+d.entries.length+'|'+t.all.kcal.toFixed(1)+'|'+t.all.p.toFixed(1)+'|'+t.all.c.toFixed(1)+'|'+t.all.f.toFixed(1)+'|'+t.all.ca.toFixed(1)+'|'+t.all.fe.toFixed(2)+'|'+t.all.mg.toFixed(1)+'|'+t.all.vitA.toFixed(1)+'|'+t.all.vitC.toFixed(1)+'|'+t.all.vitD.toFixed(2)+'|'+t.supp.kcal.toFixed(1)+'|'+JSON.stringify(d.macroGoals||null)+'|'+JSON.stringify(d.ratioGoals17||null)+'|'+JSON.stringify(d.bio||null)+'|'+(d.dayType||'')+'|'+d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal).join(',');
     if(_daysRef!==state.days){_daysRef=state.days;_rSig.header='';}
-    const headerSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal;
+    const headerSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal+'|'+(d.dayType||'');
     if(_rSig.header!==headerSig){_rSig.header=headerSig;renderHeader();dirtyRoots.push(document.querySelector('.header-bar'));}
     else if(_rSig.today!==daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text)paintDayRing();
     const todaySig=daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text;
@@ -1031,6 +1036,15 @@ function profV(){if(!state.v54)state.v54=cleanV54(null,getSex());return state.v5
 function isTrainDay(i){return (profV().dayTypes[i]||'rest')!=='rest';}
 function activityName(i){return state?.v54?.dayNames?.[i]||ACTIVITIES[i];}
 function dayFaf(i){return state?.v54?.faf?.[i]??FAF[i];}
+/* Un día puede no seguir el plan de la semana: days[fecha].dayType ('gym' o 'rest') manda sobre él. */
+function dayTrain(d){const o=state.days?.[d]?.dayType;return o?o!=='rest':isTrainDay(weekday(d));}
+function dayFafOn(d){
+  const i=weekday(d),t=dayTrain(d);
+  if(t===isTrainDay(i))return dayFaf(i);
+  const j=profV().dayTypes.findIndex(x=>(x!=='rest')===t);
+  return j>=0?dayFaf(j):DAY_TYPES[t?'gym':'rest'].faf[isFemale()?'female':'male'];
+}
+function dayActivity(d){const i=weekday(d),t=dayTrain(d);return t===isTrainDay(i)?activityName(i):t?'Entreno':'Descanso';}
 const I18N_EN=window.I18N_EN||{};
 const NUM_RE=/\d+(?:[.,]\d+)*/g,TR_ORIG=new WeakMap(),TR_DONE=new WeakMap(),TR_ATTR=new WeakMap(),TR_ATTR_DONE=new WeakMap(),TR_ATTRS=['placeholder','aria-label','title'];
 const WD_EN=['M','T','W','T','F','S','S'];
