@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v120** (revisión de datos 28)
+**Versión actual: v121** (revisión de datos 28)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -15,7 +15,7 @@ Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos dir
 - **Lanzamiento (v59):** `inicio.html` es la web de presentación (ES/EN) con instalación, preguntas, **privacidad** (#privacidad) y **aviso legal** (#aviso-legal); contacto biopeatapp@gmail.com. Estadísticas sin cookies con GoatCounter (código `biopeat`, solo en la web publicada). **Mudanza:** Ajustes → «Mudar mis datos a otra dirección» abre la nueva dirección con los datos comprimidos en el enlace (`#bp-move=`) y allí se confirman. Sugerencias con «¿Cómo nos has conocido?» (va en la descripción como «[Origen: …]»).
 - **v68:** equilibrios con zona «aceptable» (lima) y meta visible en cada tarjeta (`ratioZones`, `ratioTone`); gimnasio con «¿Cuánto entrenas cada semana?» y «¿Qué días entrenas?»; asistente garantizado la primera vez (también con `?empezar=1` desde la web); `inicio.html` con la estética de la app, modo claro, botón Instalar y textos de venta. El historial de este archivo se rellena solo desde el Registro de cambios.
 - **v69:** gimnasio con «Series por semana» (barras apiladas por músculo, media, filtro por músculo, detalle al tocar) y «Constancia» (mapa de días de 3 o 6 meses, detalle del día); modo claro legible en gimnasio y semana; el informe para IA incluye un marco de referencia (`aiFrameworkLines`) para que cualquier IA lo entienda sin contexto; «Para llegar a tus metas» solo sugiere lo que el usuario ya come.
-- **Actualizaciones:** cada `index.html` publicado llega a todos los usuarios (aviso «Hay una versión nueva»). Los datos de cada uno no se tocan.
+- **Actualizaciones:** desde la 1.0, los cambios se acumulan en la rama `rediseno` y salen todos juntos cuando Diego lanza la siguiente (`tools/lanzar.py 1.1`). Lo publicado llega a todos los usuarios (aviso «Hay una versión nueva»). Los datos de cada uno no se tocan.
 
 ## 1. Diego y cómo quiere la app
 - La app tiene **perfiles**. Cada perfil guarda sus datos aparte y tiene **sexo** (hombre o mujer), objetivo, semana, desayuno, batido y pauta propios. Lo que sigue describe **solo el perfil de Diego** (sus datos guardados), no lo que ve un usuario nuevo.
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v120)
+## 6. Qué hace la app (v121)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -108,7 +108,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 ## 8. Datos y publicación
 - Los datos viven en el navegador del móvil (`localStorage`, clave `biopeat_pro_v10`). **Nunca se suben a GitHub.**
 - Claves guardadas que **no se renombran:** `biopeat_pro_v10`, `biopeat_profiles_v1` (perfiles), compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17, macroGoals, targetMode, `v54` (ajustes del perfil: el nombre es histórico) y `profile.sex`.
-- Publicada con **GitHub Pages** (rama main) e instalada como app (manifest.json + sw.js). Al subir un index.html nuevo la app se actualiza sola en 1-2 minutos sin perder datos.
+- Publicada con **GitHub Pages** (rama main) e instalada como app (manifest.json + sw.js). Al lanzar una versión la app se actualiza sola en 1-2 minutos sin perder datos.
 
 ## 9. Cómo está hecho el código (resumen técnico)
 - `index.html` (HTML), `assets/styles.css`, `assets/data.js` (tablas), `assets/app.js` (lo justo para pintar «Hoy») y `assets/extra.js` (el resto; se carga justo después). Inglés en `assets/i18n-en.js`. Sin librerías ni compilación.
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v121 · Claude:** BioPeat 1.0: el número que ve la gente pasa a ser el de lanzamiento (1.0) en Ajustes y en el título; el interno (vNN) queda al lado para localizar fallos.
 - **v120 · Claude:** Glucosa: «Comidas» pasa a ser un botón y un gráfico. «¿Cuánta insulina me pongo?» estima la dosis de lo que vas a comer con tus propias pautas, tu glucosa y la insulina que queda, con la cuenta a la vista y cómo acabaron otras veces parecidas. El gráfico dice en qué momento del día te falta o te sobra. Se retiran los platos.
 - **v119 · Claude:** Recena también para lo de antes: si hay noches con algo apuntado bastante después de la cena, Hoy ofrece pasarlas a Recena; se ve la lista, se quita lo que no toque y se puede deshacer.
 - **v118 · Claude:** Glucosa: «Comidas» y «Tendencias» rehechas. Comidas es una lista de tus platos por momento (antes → máximo), que se abren en su sitio con su curva, cada vez que lo comiste y según cuándo te pones la rápida. Tendencias son tres tarjetas: el % con tus días en barras, tu día típico por tramos (o el día que toques encima) y, al tocar, mejores días, insulina, preguntas e informe. La hora de cada comida sale sola de cuándo la apuntaste y de tu dosis, y los nombres distintos de lo mismo cuentan como un solo plato. Nueva comida «Recena» (antes de dormir) en toda la app. Sugerencias: llegan con móvil, pantalla y últimos fallos, esperan sin conexión y guardan el borrador.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v116 · Claude:** Traer el historial de LibreView vale para archivos de años enteros (antes, tope de 12 MB y 50.000 filas), dice qué está haciendo y qué falla, y los avisos ya no quedan tapados cuando hay una ventana abierta
 - **v115 · Claude:** Glucosa unida a la app: «Comidas» usa todas las apuntadas (sin hora, la pone la dosis de la pluma), cada comida de Hoy enseña su efecto, la curva dice qué había en cada momento, tarjeta para cruzar dos datos cualesquiera, calendario con hidratos e insulina y aviso claro de los días sin lecturas con la forma de traer el historial. El logo ya no se arrastra: está siempre en su sitio
 - **v114 · Claude:** bienvenida rehecha paso a paso con la pregunta de diabetes, y glucosa ampliada: diario del día, curva tras comer, qué cambia tu subida, cada alimento, bajadas y subidas con lo que había antes, insulina, ejercicio y notas, preguntas a la IA e informe para el médico
-- **v113 · Claude:** Diabetes (opcional, se activa en Ajustes y tiene su propia zona en «Más»): glucosa automática desde LibreLinkUp, también con la app cerrada si se quiere; insulina a mano, con el archivo de LibreView o leyendo la NovoPen con una miniapp de Android; el día en un gráfico con comidas e insulina, tendencias, día típico, qué alimentos suben más e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

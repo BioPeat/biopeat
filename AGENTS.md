@@ -4,11 +4,16 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 
 ## 0. Cómo funciona el flujo
 1. Los cambios se desarrollan directamente sobre el repositorio modular (`index.html`, `assets/*`, `cloudflare/worker.js`) o mediante traspasos ZIP de **Puente IA** (`biopeat.github.io/puente-ia/`).
-2. Antes de publicar, ejecuta siempre `python tools/security_check.py` y `python tests/smoke.py`.
+2. **Nada llega a la gente hasta que Diego lanza una versión** (1.0, 1.1, 1.2…). Lo pidió el 2026-12-24 y manda sobre cualquier regla general de «publica sin preguntar»:
+   - Todo cambio se hace y se guarda en la rama `rediseno` (`git push origin rediseno`), uno tras otro. `main` es lo que ve todo el mundo: **no se sube a `main`** ni se fusiona nada en ella.
+   - Con las pruebas pasadas (`python tools/security_check.py` y `python tests/smoke.py`), pon el cambio en la **versión de prueba** de Diego para que lo toque en su móvil (`C:\Users\drami\biopeat-prueba\subir.ps1`; su dirección es secreta: no la escribas en el repositorio). Al contestar, dile que está en la de prueba, no publicado.
+   - `python tools/lanzar.py` enseña qué hay pendiente. **Solo cuando Diego diga que se lance**, `python tools/lanzar.py 1.1` prueba todo y lo publica junto como una sola actualización. Después, comprueba la app oficial.
+   - El Worker y la base de datos de verdad los usan todos: mientras tanto, sus cambios van solo a la de prueba. Al lanzar se despliegan primero y tienen que seguir valiendo para quien aún tenga la versión anterior.
+   - Si algo publicado falla de verdad, díselo a Diego y propón un arreglo suelto (1.0.1) hecho desde `main`, sin arrastrar lo que está a medias.
 3. `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` se actualizan automáticamente en GitHub Actions cuando pasan las pruebas.
 
 ## 1. Archivos del repositorio
-`index.html`, `inicio.html`, `tiktok-studio.html`, `privacy.html`, `terms.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/gluco.js`, `assets/i18n-en.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `cloudflare/config.json`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
+`index.html`, `inicio.html`, `tiktok-studio.html`, `privacy.html`, `terms.html`, `assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/gluco.js`, `assets/i18n-en.js`, `cloudflare/worker.js`, `cloudflare/schema.sql`, `cloudflare/config.json`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `AGENTS.md`, `CONTEXTO_BIOPEAT.md`, `MAPA_DEL_CODIGO.md`, `README.md`, `tests/smoke.py`, `tests/datos_prueba.json`, `tools/lanzar.py`, `tools/mapa.py`, `tools/security_check.py`, `tools/sincronizar_version.py`, `.github/workflows/check.yml`. GitHub regenera solo la versión de `CONTEXTO_BIOPEAT.md` y `MAPA_DEL_CODIGO.md` en cada subida: no los edites para eso.
 - La app usa arquitectura modular (`assets/styles.css`, `assets/data.js`, `assets/app.js`, `assets/extra.js`, `assets/i18n-en.js`); `actualizar.html` fue retirado en v81. No crees archivos innecesarios.
 - **Dos partes (desde v95):** `app.js` es solo lo que hace falta para pintar «Hoy» al abrir; el resto (otras secciones, ventanas, IA, gimnasio, copias, migraciones) va en `extra.js`, que se carga justo después de pintar (`loadExtra()`). Código nuevo → `extra.js`, salvo que «Hoy» lo necesite para pintarse. Desde `app.js` no llames a algo de `extra.js` sin comprobar `extraReady`.
 - En `index.html`, las secciones que no se ven al abrir están dentro de `<template id="bp-rest">`: `mountRest()` las coloca en su sitio. Desde `app.js` no des por hecho que esos elementos existen.
@@ -43,7 +48,7 @@ Lo usan todas las IA que programan BioPeat. Escribe siempre en **español de Esp
 - Móvil primero: probar con 400 px de ancho; botones de al menos 44 px de alto.
 
 ## 5. En cada cambio (obligatorio)
-1. **Versión:** sube `APP_VERSION` exactamente una unidad (`'v37'` → `'v38'`), y el mismo número en los `?v=` de `index.html` y `sw.js`, en `CACHE` de `sw.js` y en la última línea de `extra.js` (`extraLoaded('vNN')`). `smoke.py` falla si no coinciden.
+1. **Versión:** la gente ve `APP_PUBLIC` (1.0, 1.1…), que solo cambia `tools/lanzar.py`. En cada cambio sube la interna, `APP_VERSION`, exactamente una unidad (`'v37'` → `'v38'`), y el mismo número en los `?v=` de `index.html` y `sw.js`, en `CACHE` de `sw.js` y en la última línea de `extra.js` (`extraLoaded('vNN')`). `smoke.py` falla si no coinciden.
 2. **Registro de cambios del script:** en el comentario inicial de `assets/app.js`, añade arriba una línea `vNN · <tu nombre> · resumen` con la misma sangría que las demás.
 3. **Datos:** nunca cambies `STORE`, `migrate()`, `render()`, `storableState()` ni las claves guardadas. Si cambias la forma de los datos: `upgradeToNN(s,o)` + llamada en `migrate()` + sube `APP_REVISION`.
 4. **Respuesta:** qué ha cambiado (2-5 viñetas) y cómo probarlo en el móvil (1-3 pasos).

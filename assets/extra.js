@@ -940,11 +940,11 @@ $('btn-ai-apply').textContent='Aplicar instrucciones en toda la app con IA';
 }
 };
 function renderAppInfo(force=false){
-if($('bp-ver-tag'))$('bp-ver-tag').textContent=APP_VERSION;
+if($('bp-ver-tag'))$('bp-ver-tag').textContent=APP_PUBLIC;
 if(!force&&!$('settings-details')?.open)return;
 const days=_ov(state.days).filter(d=>d.entries.some(e=>e.kind==='food')).length,foods=_ov(state.foods).filter(f=>!f.legacy),inc=foods.filter(f=>!['kcal','p','c','f'].every(k=>own(f.nutrients,k))).length,last=Number(prefs.get(BACKUP_KEY))||0,ago=last?Math.floor((Date.now()-last)/864e5):null,kb=Math.round((lastSavedBytes||_js(storableState()).length)/1024);
 const names={local:'En este navegador',idb:'Base alternativa',session:'Solo esta sesión',memory:'Sin guardar'};
-$('app-info').innerHTML=[['Versión',APP_VERSION],['Guardado',names[storageMode]],['Tamaño',kb+' KB'],['Días con comidas',days],['Alimentos',foods.length+(inc?' ('+inc+' incompl.)':'')],['Entrenamientos',(state.workouts18||[]).length],['Favoritos',(state.favorites22||[]).length],['Última copia',ago==null?'Nunca':ago===0?'Hoy':'Hace '+ago+' d'],['IA',aiConnected()?'Conectada':'Sin conectar']].map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
+$('app-info').innerHTML=[['Versión',APP_PUBLIC+' ('+APP_VERSION+')'],['Guardado',names[storageMode]],['Tamaño',kb+' KB'],['Días con comidas',days],['Alimentos',foods.length+(inc?' ('+inc+' incompl.)':'')],['Entrenamientos',(state.workouts18||[]).length],['Favoritos',(state.favorites22||[]).length],['Última copia',ago==null?'Nunca':ago===0?'Hoy':'Hace '+ago+' d'],['IA',aiConnected()?'Conectada':'Sin conectar']].map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
 }
 $('settings-details')?.addEventListener('toggle',()=>{if($('settings-details').open)renderAppInfo(true);});
 $('app-info-details')?.addEventListener('toggle',()=>{if($('app-info-details').open)renderAppInfo(true);});
@@ -976,7 +976,7 @@ const penCode=storeLocked?'':takePenCode();
 $('undo-log').disabled=!undoStack.length;
 decimalInputs();
 afterPaint(()=>{if($('prompt-text'))$('prompt-text').value=makePrompt();});
-{const pn=activeProfileName();document.title='BioPeat '+(LANG==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_VERSION;}
+{const pn=activeProfileName();document.title='BioPeat '+(LANG==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_PUBLIC;}
 $('whey').value=profV().shake.defaultWhey||$('whey').value;
 {const q=new URLSearchParams(location.search),hasFood=_ov(state.days).some(d=>d.entries.some(e=>e.kind==='food'));
 if(q.get('dev')==='1'){if($('bp-dev-tools'))$('bp-dev-tools').hidden=false;if($('download-icons'))$('download-icons').hidden=false;}
@@ -3139,7 +3139,7 @@ LANG=l;
 try{localStorage.setItem('bp_lang',l);}catch(e){}
 document.documentElement.lang=l;
 if(changed){_qa('[data-tr-done]').forEach(el=>delete el.dataset.trDone);untrTree(document.body);resetRenderSigs();}
-if(changed&&ready){render();flushLazy('week');flushLazy('exercise');refreshDrawerSummary();const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_VERSION;}
+if(changed&&ready){render();flushLazy('week');flushLazy('exercise');refreshDrawerSummary();const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_PUBLIC;}
 if(l==='en'){trTree(document.body);window._trTake?.();}
 syncTrObserver();
 _qa('[data-set-lang]').forEach(b=>{const on=b.dataset.setLang===l;_cl(b,'active',on);b.setAttribute('aria-pressed',String(on));});
@@ -3204,4 +3204,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v120');
+extraLoaded('v121');
