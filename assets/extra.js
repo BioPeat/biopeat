@@ -1035,13 +1035,15 @@ function refreshDrawerSummary(){
   const det=$('bp-ai-details');
   if(det&&det.open&&$('bp-ai-preview'))$('bp-ai-preview').value=buildAIExportText();
 }
+/* Sin IA conectada, el chat del menú es solo un botón para conectarla. */
+function syncDrawerAI(){$('bp-drawer-chat').classList.toggle('noai',!aiConnected());}
 function toggleLeftDrawer(force){
   const dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),btn=$('bp-menu-btn');
   if(!dr||!bg)return;
   const open=typeof force==='boolean'?force:dr.hidden;
   dr.hidden=bg.hidden=!open;
   btn?.setAttribute('aria-expanded',String(open));
-  if(open){$('bp-chat-connect').hidden=aiConnected();if(drawerDirty)setTimeout(refreshDrawerSummary,calmMotion()?0:280);return;}
+  if(open){syncDrawerAI();if(drawerDirty)setTimeout(refreshDrawerSummary,calmMotion()?0:280);return;}
   profEditingId=profDeletingId='';
   dr.querySelectorAll('.bp-acc[open]').forEach(d=>{d.open=false;});
 }
@@ -2308,7 +2310,7 @@ function bindDrawerGestures(){
       if(Math.abs(dx)<dy*1.3){lock=-1;return;}
       lock=1;W=innerWidth;
       menu=dx>0&&!next();
-      if(menu){dr.classList.add('drag');bg.classList.add('drag');dr.hidden=bg.hidden=false;}
+      if(menu){syncDrawerAI();dr.classList.add('drag');bg.classList.add('drag');dr.hidden=bg.hidden=false;}
       else{cur=viewEl(view);cur.classList.add('slide');nav.classList.add('dragging','flat');}
     }
     if(menu){menuAt(dx);return;}
@@ -2584,13 +2586,13 @@ function microCardHTML(m,x,personal,type){
   const open='<button type="button" class="mi '+type+' '+st+'" data-micro="'+m.k+'" aria-label="'+say+'">';
   if(type==='tk'){
     const was=rollingMicro(m.k,shift(date,-1)).value,d=x.value-was,dir=!x.known||Math.abs(d)<=was*.01?'':d>0?'up':'down';
-    return open+'<span class="tk-b"><i class="tk-l" style="height:'+Math.min(100,pct||0)+'%"></i></span><em>'+(st==='ok'&&pct>=100?'Lleno':val)+'</em><b>'+name+'</b><small class="'+dir+'">'+(dir==='up'?'▲ Subiendo':dir==='down'?'▼ Bajando':x.known?'':'Sin datos')+'</small></button>';
+    return open+'<span class="tk-b"><i class="tk-l" style="height:'+Math.min(100,(pct||0)*.8)+'%"></i></span><em>'+(st==='ok'&&pct>=125?'Lleno':val)+'</em><b>'+name+'</b><small class="'+dir+'">'+(dir==='up'?'▲ Subiendo':dir==='down'?'▼ Bajando':x.known?'':'Sin datos')+'</small></button>';
   }
   if(m.k==='phos')return open+'<b>'+name+'</b><small>Se mira junto al calcio</small></button>';
   return open+'<b>'+name+'</b><span class="mi-bar">'+(zone?'<i class="mc-zone" style="left:'+zone[0]+'%;width:'+zone[1]+'%"></i>':'')
     +'<i class="mi-f" style="width:'+food+'%"></i><i class="mi-s" style="width:'+supp+'%"></i></span><em>'+val+(isMax&&z.hi?'<small>máx. '+fmt(z.hi,1)+'</small>':'')+'</em></button>';
 }
-const MICRO_G=[['dy','sun','Diarios','Se gastan cada día: cúbrelos hoy.'],['tk','tank','Depósitos','Se guardan varios días. En rosa, los que van de más.'],['li','stop','Con tope','Mejor no pasarse de la marca.']];
+const MICRO_G=[['dy','sun','Diarios','Se gastan cada día: cúbrelos hoy.'],['tk','tank','Depósitos','Se guardan varios días. La raya es lo que necesitas.'],['li','stop','Con tope','Mejor no pasarse de la marca.']];
 function renderMicrosForDay(){
   const personal=$('micro-mode').value!=='amounts',t=totals();
   const pass=(m,x)=>microFilter==='all'||m.group===microFilter||(microFilter==='unknown'&&(!x.known||x.partial));
@@ -3311,7 +3313,7 @@ function renderMoves(){
     return {k,n,p,a,b,over:b>hi&&far(b)>far(a),d:a==null||b==null?0:far(a)-far(b)};});
   const list=(title,rows,cls)=>rows.length?'<h3 class="tm-h '+cls+'">'+title+'</h3>'+rows.slice(0,4).map(x=>{
     const mx=Math.max(1,...x.p.map(v=>v||0));
-    return '<button type="button" class="tm '+(x.over?'high':cls)+'" data-trend-key="'+x.k+'"><b>'+esc(x.n)+'</b><span class="tm-b">'+x.p.map(v=>'<i style="height:'+Math.max(6,(v||0)/mx*100)+'%"></i>').join('')
+    return '<button type="button" class="tm '+(x.over?'high':cls)+'" data-trend-key="'+x.k+'"><b>'+esc(x.n)+(x.d>0&&x.b<x.a?'<small>Baja a su sitio</small>':'')+'</b><span class="tm-b">'+x.p.map(v=>'<i style="height:'+Math.max(6,(v||0)/mx*100)+'%"></i>').join('')
       +'</span><em>'+fmt(x.a)+' <i>'+(x.b>x.a?'↗':'↘')+'</i> <strong>'+fmt(x.b)+'%</strong></em></button>';}).join(''):'';
   const up=all.filter(x=>x.d>=3).sort((x,y)=>y.d-x.d),down=all.filter(x=>x.d<=-3).sort((x,y)=>x.d-y.d),got=all.some(x=>x.a!=null&&x.b!=null);
   $('trend-list').innerHTML=list('Va mejor',up,'ok')+list('Va peor',down,'low')||'<p class="empty">'+(got?'Todo sigue más o menos igual.':'Hacen falta más semanas con comidas para comparar.')+'</p>';
@@ -4777,12 +4779,13 @@ const ICON={cup:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5c0 3 1.5 4.5 3.7 4.7M
 /* Iniciales de los días en el idioma de la app. */
 function dayLetters(){return LANG==='en'?['M','T','W','T','F','S','S']:['L','M','X','J','V','S','D'];}
 function ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ICON[n]||'')+'</svg>';}
-/* Guía: una ventana con cinco láminas dibujadas con las piezas de la app. No señala la pantalla de debajo: en algunos móviles
+/* Guía: una ventana con seis láminas dibujadas con las piezas de la app. No señala la pantalla de debajo: en algunos móviles
    ese hueco salía en blanco. [título, texto, dibujo] */
 const TOUR=[
  ['Apunta lo que comes','Toca + y escríbelo como lo dirías. También vale una foto o un código de barras.','add'],
  ['Di si hoy entrenas','Está arriba, en Hoy. Tócalo si cambias de idea: tus calorías y macros se ajustan solas.','day'],
  ['Mira cómo vas','La barra se llena con lo que comes. El color te avisa:','tones'],
+ ['El equilibrio del día','Compara dos nutrientes que trabajan juntos. El punto eres tú y lo verde, tu meta. Toca uno y te dice qué comer.','ratio'],
  ['Vitaminas y minerales','Están en Hoy, en la pestaña Micros. Hay de tres tipos:','groups'],
  ['Muévete por la app','Desliza el dedo a los lados para cambiar de pantalla. En «Más» tienes esta guía y los ajustes.','nav']
 ];
@@ -4793,6 +4796,8 @@ const TOUR_ART={
     +'<p class="ec-n"><strong>2800</strong> kcal de meta</p><p class="sub gd-s">Si tocas Descanso, baja a 2500.</p>',
   tones:()=>'<ul class="tr-l">'+[['ok',90,'Verde','vas bien'],['low',45,'Naranja','te falta'],['high',100,'Rosa','te has pasado']].map(([k,w,n,t])=>
     '<li class="'+k+'"><span class="mi-bar"><i class="mi-f" style="width:'+w+'%"></i></span><b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
+  ratio:()=>[['warn','!','Calcio : fósforo','0,8 : 1',35],['ok','✓','Hidratos : proteína','3,4 : 1',78]].map(([k,s,n,v,x])=>'<div class="rg '+k+'"><span class="rg-h"><em>'+s+'</em><b>'+n+'</b>'
+    +'<strong>'+v+'</strong></span><span class="rb"><i class="rb-zone" style="left:52%;right:0"></i><b class="rb-you" style="left:'+x+'%"></b></span></div>').join(''),
   groups:()=>'<ul class="tr-l ic">'+[['sun','Diarios','cúbrelos cada día'],['tank','Depósitos','el cuerpo los guarda'],['stop','Con tope','mejor no pasarse']].map(([i,n,t])=>
     '<li>'+ico(i)+'<b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
   nav:()=>'<div class="gd-nav">'+[['ring','Hoy'],['gym','Gimnasio'],['plus',''],['chart','Progreso'],['mas','Más']].map(([i,n])=>

@@ -1,7 +1,10 @@
 "use strict";
 window.I18N_EN={
-"Conectar gratis":"Connect for free",
-"Se guardan varios días. En rosa, los que van de más.":"Stored for days. Pink means too much.",
+"Pregúntale por tus comidas, tus micros o tus entrenos.":"Ask about your meals, micros or workouts.",
+"Baja a su sitio":"Back towards range",
+"Se guardan varios días. La raya es lo que necesitas.":"Stored for days. The line is what you need.",
+"El equilibrio del día":"The day's balance",
+"Compara dos nutrientes que trabajan juntos. El punto eres tú y lo verde, tu meta. Toca uno y te dice qué comer.":"It compares two nutrients that work together. The dot is you and green is your goal. Tap one to see what to eat.",
 "Toca un músculo para ver su parte de cada semana.":"Tap a muscle to see its share of each week.",
 "Toca un día para abrirlo.":"Tap a day to open it.",
 "# a mejorar":"# to improve",

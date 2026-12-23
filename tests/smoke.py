@@ -454,7 +454,7 @@ async def browser_checks(part):
             await ev("$('micro-mode').value='personal';$('micro-mode').onchange()")
             ok('Al volver a «mis metas» se usan tus metas') if 'Tu meta' in await ev("document.querySelector('#micros-grid [data-micro=\"k\"]').getAttribute('aria-label')") else fail('No vuelve a las metas personales')
             await ev("toggleLeftDrawer(true)")
-            r = await ev("(()=>{const i=$('bp-chat-input'),rc=i.getBoundingClientRect();return {vis:rc.height>0&&rc.bottom<=innerHeight+1,inAcc:!!i.closest('details')}})()")
+            r = await ev("(()=>{$('bp-drawer-chat').classList.remove('noai');const i=$('bp-chat-input'),rc=i.getBoundingClientRect();return {vis:rc.height>0&&rc.bottom<=innerHeight+1,inAcc:!!i.closest('details')}})()")
             ok('El chat de IA se ve nada más abrir el menú') if r['vis'] and not r['inAcc'] else fail('El chat del menú no se ve al abrirlo: ' + str(r))
             await ev("toggleLeftDrawer(false)")
             r = await ev("({g:[...new Set(SUPP_CATALOG.map(c=>c.g))],n:SUPP_CATALOG.length})")
@@ -541,7 +541,7 @@ async def browser_checks(part):
             ok('La guía se recorre hasta el final y se cierra') if not await ev("$('modal').open") else fail('La guía no se cierra al terminar')
             await ev("$('nav-more').click()"); await pg.wait_for_timeout(350)
             hub = await ev("[...document.querySelectorAll('#bp-hub [data-hub]')].map(b=>b.dataset.hub)")
-            hub += [n for n, i in (('@chat', 'bp-chat-form'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
+            hub += [n for n, i in (('@chat', 'bp-chat-off'), ('@profiles', 'bp-acc-profiles'), ('@report', 'bp-acc-export'), ('@idea', 'bp-fb-open')) if await ev("(()=>{const r=$('"+i+"').getBoundingClientRect();return r.height>40&&r.left>=0;})()")]
             reach = set(hub) | set(await ev("[...document.querySelectorAll('.bottom-nav [data-view],.day-tabs [data-view]')].map(b=>b.dataset.view)"))
             ok(f'Desde la barra de abajo se llega a todas las secciones ({len(hub)} accesos en «Más»)') if {'today', 'log', 'add', 'week', 'exercise', 'micros', 'supplements', 'settings', '@chat', '@profiles', '@report', '@backup', '@tour', '@idea', '@foods'} <= reach else fail('No se llega a todo desde la barra: ' + str(sorted(reach)))
             await ev("document.querySelector('#bp-hub [data-hub=settings]').click()"); await pg.wait_for_timeout(350)
