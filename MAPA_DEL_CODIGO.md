@@ -2,7 +2,7 @@
 
 Generado con `python tools/mapa.py`. No lo edites a mano. Las líneas son orientativas: busca siempre por nombre.
 
-Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js`, `assets/app.js` (84 KB, lo justo para pintar «Hoy»), `assets/extra.js` (394 KB, el resto; se carga justo después) y `assets/i18n-en.js`.
+Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js`, `assets/app.js` (84 KB, lo justo para pintar «Hoy»), `assets/extra.js` (393 KB, el resto; se carga justo después) y `assets/i18n-en.js`.
 
 ## Secciones de la página (id)
 
@@ -100,73 +100,73 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L566 constante `SUN_SVG`
 - L567 constante `MOON_SVG`
 - L569 `syncThemeUI()`
-- L583 `syncLogoTheme()`
-- L593 `invalidateScrollGeo()`
-- L595 `animateValue(el,to,suffix='%',digits=0)`
-- L606 `tick(now)`
-- L609 constante `GYM_ICO`
-- L610 `macroCard(key,name)`
-- L616 `renderToday()`
-- L648 `renderBio()`
-- L659 constante `HOME`
-- L661 `coachCandidates()`
-- L667 `coachIdeas(t,g,ref,meal,cands=coachCandidates()`
-- L687 `renderCoach()`
-- L700 constante `MEAL_ICO`
-- L708 constante `MEAL_C`
-- L709 `mealMark(g)`
-- L714 constante `RATIO_NAMES`
-- L715 `ratioRefs()`
-- L719 `ratioInfo(key,t=totals()`
-- L728 `ratioZones(i)`
-- L733 constante `NEAR_HEAD`
-- L734 `ratioNeedBase(i,t=totals()`
-- L747 `ratioNeed(i,t=totals()`
-- L751 `adBalance(t=totals()`
-- L782 `zncuSuppKey()`
-- L783 `zncuSuppCfg()`
-- L794 `zncuDoseLabel(zn,cu)`
-- L797 `hasZncuSupp(d=day()`
-- L802 `zncuAfter(t,c)`
-- L803 `zncuHelps(t,c)`
-- L804 `ratioHead(i)`
-- L811 `ratioGauge(i)`
-- L822 `ratioShort(i,tone)`
-- L830 `ratioTones(t=totals()` — Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
-- L837 `renderRatios()`
-- L854 `cleanGoals(o,fallback)`
-- L859 `cleanCompare(o={})`
-- L863 `snapshotDay(d,reference='saved')`
-- L868 `goalsFor(dt)`
-- L877 `tone(pct,mode='macro')`
-- L885 constante `BACKUP_KEY`
-- L887 `drawBackupReminder()`
-- L896 `syncDayComplete()`
-- L897 `drawMeals()`
-- L912 `copyGoals(s,o)`
-- L920 `storableState()`
-- L928 `resetRenderSigs()`
-- L929 `render()`
-- L974 `mealByHour(h=new Date()`
-- L982 `getSex(s=state)`
-- L983 `isFemale(s=state)`
-- L984 `sexBadge(sex)`
-- L986 constante `OPT_FEMALE`
-- L996 `applySexOpt(sex)`
-- L1004 `cleanPreset(p,fb)`
-- L1008 `dayNamesFor(types)`
-- L1009 `cleanV54(v,sex)`
-- L1017 `profV()`
-- L1018 `isTrainDay(i)`
-- L1019 `activityName(i)`
-- L1020 `dayFaf(i)`
-- L1021 `dayTrain(d)`
-- L1022 `dayFafOn(d)`
-- L1028 `dayActivity(d)`
-- L1034 `syncTrObserver()`
-- L1035 `loadEnDict()`
-- L1048 constante `MOVE_TAG`
-- L1049 `takeMoveCode()`
+- L582 `syncLogoTheme()`
+- L592 `invalidateScrollGeo()`
+- L594 `animateValue(el,to,suffix='%',digits=0)`
+- L605 `tick(now)`
+- L608 constante `GYM_ICO`
+- L609 `macroCard(key,name)`
+- L615 `renderToday()`
+- L647 `renderBio()`
+- L658 constante `HOME`
+- L660 `coachCandidates()`
+- L666 `coachIdeas(t,g,ref,meal,cands=coachCandidates()`
+- L686 `renderCoach()`
+- L699 constante `MEAL_ICO`
+- L707 constante `MEAL_C`
+- L708 `mealMark(g)`
+- L713 constante `RATIO_NAMES`
+- L714 `ratioRefs()`
+- L718 `ratioInfo(key,t=totals()`
+- L727 `ratioZones(i)`
+- L732 constante `NEAR_HEAD`
+- L733 `ratioNeedBase(i,t=totals()`
+- L746 `ratioNeed(i,t=totals()`
+- L750 `adBalance(t=totals()`
+- L781 `zncuSuppKey()`
+- L782 `zncuSuppCfg()`
+- L793 `zncuDoseLabel(zn,cu)`
+- L796 `hasZncuSupp()`
+- L801 `zncuAfter(t,c)`
+- L802 `zncuHelps(t,c)`
+- L803 `ratioHead(i)`
+- L810 `ratioGauge(i)`
+- L821 `ratioShort(i,tone)`
+- L829 `ratioTones(t=totals()` — Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
+- L836 `renderRatios()`
+- L853 `cleanGoals(o,fallback)`
+- L858 `cleanCompare(o={})`
+- L862 `snapshotDay(d,reference='saved')`
+- L867 `goalsFor(dt)`
+- L876 `tone(pct,mode='macro')`
+- L884 constante `BACKUP_KEY`
+- L886 `drawBackupReminder()`
+- L895 `syncDayComplete()`
+- L896 `drawMeals()`
+- L911 `copyGoals(s,o)`
+- L919 `storableState()`
+- L927 `resetRenderSigs()`
+- L928 `render()`
+- L973 `mealByHour(h=new Date()`
+- L981 `getSex(s=state)`
+- L982 `isFemale(s=state)`
+- L983 `sexBadge(sex)`
+- L985 constante `OPT_FEMALE`
+- L995 `applySexOpt(sex)`
+- L1003 `cleanPreset(p,fb)`
+- L1007 `dayNamesFor(types)`
+- L1008 `cleanV54(v,sex)`
+- L1016 `profV()`
+- L1017 `isTrainDay(i)`
+- L1018 `activityName(i)`
+- L1019 `dayFaf(i)`
+- L1020 `dayTrain(d)`
+- L1021 `dayFafOn(d)`
+- L1027 `dayActivity(d)`
+- L1033 `syncTrObserver()`
+- L1034 `loadEnDict()`
+- L1047 constante `MOVE_TAG`
+- L1048 `takeMoveCode()`
 
 ## assets/extra.js: funciones (en orden)
 
@@ -229,8 +229,8 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L251 `lookupOFFBarcode(code,sig,ms=3200)`
 - L252 `searchOFF(q,sig,ms=4500)`
 - L253 `openProductSearch()`
-- L281 `nutrientFields(n,px='n_')`
-- L282 `readNutrients(fm,px='n_')`
+- L281 `nutrientFields(n)`
+- L282 `readNutrients(fm)`
 - L283 `editEntry(id)`
 - L289 `editFood(id,pd=null)`
 - L294 `renderFoods(force=false)`
@@ -278,9 +278,9 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L497 `refreshDrawerSummary()`
 - L504 `syncDrawerAI()`
 - L505 `toggleLeftDrawer(force)`
-- L515 `_rStr(a,b,d=2,s=' : 1')`
+- L515 `_rStr(a,b,d=2)`
 - L516 `_adR(a,d)`
-- L517 `_bioTxt(b,sep,lp='')`
+- L517 `_bioTxt(b,sep)`
 - L518 `buildAIExportText(ro)`
 - L599 `copyAIExport()`
 - L603 `downloadAIExport()`
@@ -300,7 +300,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L684 `hasMeaningfulData()`
 - L685 `buildCloudBundle()`
 - L689 `encryptVaultPayload(o,k)`
-- L694 `readDecompressedText(bs,mx=10*1024*1024)`
+- L694 `readDecompressedText(bs)`
 - L699 `decryptVaultPayload(rp,k)`
 - L704 `bundleHash(b)`
 - L705 `keepLocalGluco(o)`
@@ -363,8 +363,8 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L1388 `updateMacroPreview()`
 - L1392 `upgradeTo12(s)`
 - L1393 `benfotiamineTotals(es=effectiveEntries()`
-- L1399 `rollingWindow(dt=date,src='all')`
-- L1406 `rollingMicro(k,dt=date,src='all')`
+- L1399 `rollingWindow(dt)`
+- L1406 `rollingMicro(k,dt=date)`
 - L1413 `microStat(m,t=totals()`
 - L1418 `metric(m,t=totals()`
 - L1422 `ratioFixes(info,t=totals()`
@@ -382,7 +382,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L1540 `editTargetsForm()`
 - L1579 constante `FAT_KEYS`
 - L1581 `fatData(es=effectiveEntries()`
-- L1604 `energyData(es=effectiveEntries()`
+- L1604 `energyData(es)`
 - L1610 `renderMealChart()`
 - L1618 `renderFat()`
 - L1625 `fatDetail(k)`
@@ -403,7 +403,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L1719 constante `MEAL_WORD`
 - L1722 `canonMeal(v,fb)`
 - L1729 `localMeal(raw,ml)`
-- L1733 constante `AI_FALLBACK`
+- L1733 constante `AI_BUSY`
 - L1734 constante `GEMINI_DEFAULTS`
 - L1735 constante `GROQ_DEFAULTS`
 - L1736 `aiTaskProfile(task,img=false)`
@@ -431,7 +431,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L1935 `upgradeTo16(s,o)`
 - L1937 constante `MACROS`
 - L1939 `upgradeTo17(s,o)`
-- L1941 `dayRow(dt,src=weekSource)`
+- L1941 `dayRow(dt)`
 - L1942 `metricValue(r,k)`
 - L1948 `weekSummary()`
 - L1949 `aggregate(k,s=weekSummary()`
@@ -470,7 +470,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L2073 `askUnitWeightAI(nm)`
 - L2077 `promptUnitWeight(fid,cnt,ml)`
 - L2083 `analyzeDay(up=false)`
-- L2129 `parseCsv(tx,lax)`
+- L2129 `parseCsv(tx)`
 - L2139 `hevyDate(val,df='auto')`
 - L2151 constante `MAP`
 - L2166 constante `GYM_APPS`
@@ -504,7 +504,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L2311 `gpRepTable(e)`
 - L2318 `gpKpis(model)`
 - L2323 `gpWeekData(model,w)`
-- L2324 `gpWeekLabel(w,short)`
+- L2324 `gpWeekLabel(w)`
 - L2326 `gpWeekly(model)`
 - L2338 `gpHeat(model)`
 - L2350 `gpExList(model)`
@@ -581,7 +581,7 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L2741 `gapRows(sum)`
 - L2742 `gapRow(x,open,meal,sum,ctx)`
 - L2747 `renderGaps(sum,s)`
-- L2758 `sexLabel(s=state)`
+- L2758 `sexLabel()`
 - L2759 constante `NEW_PROFILE_MICRO`
 - L2760 `femaleWhy(k)`
 - L2761 `upgradeTo26(s,o)`
