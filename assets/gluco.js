@@ -624,11 +624,11 @@ return top+guDiary(evs,lows);
 
 /* ---- Pestaña Comidas: tus platos de cada momento, del máximo más bajo al más alto ---- */
 const GU_PD=90,guMid=a=>guQ(a.slice().sort((x,y)=>x-y),.5),guAsk1=()=>!prefs.get('bp_gu_hist_'+activeProfileId());
-// Lo habitual: la comida real más parecida a todas, por su máximo y por toda su curva. Así lista, curva y cifras son la misma.
+// Lo habitual: la comida real más parecida a todas, por de dónde parte, su máximo y toda su curva. Así lista, curva y cifras son la misma.
 function guUsual(l){
 if(l.length<2)return l[0];
-const pk=guMid(l.map(e=>e.r.peak)),cv=l.map(e=>Array.from({length:14},(_,i)=>i*15<=e.r.endAt+15?guAt(e.d,e.t+i*15-15):null)),md=cv[0].map((_,i)=>{const v=cv.map(c=>c[i]).filter(Boolean);return v.length?guMid(v):null;});
-const q=l.map((e,j)=>{const v=cv[j].map((x,i)=>x&&md[i]?Math.abs(x-md[i]):null).filter(x=>x!=null);return 2*Math.abs(e.r.peak-pk)+(v.length?guAvg(v)*3:99)+(180-e.r.endAt)/6;});
+const pk=guMid(l.map(e=>e.r.peak)),bf=guMid(l.map(e=>e.r.before)),cv=l.map(e=>Array.from({length:14},(_,i)=>i*15<=e.r.endAt+15?guAt(e.d,e.t+i*15-15):null)),md=cv[0].map((_,i)=>{const v=cv.map(c=>c[i]).filter(Boolean);return v.length?guMid(v):null;});
+const q=l.map((e,j)=>{const v=cv[j].map((x,i)=>x&&md[i]?Math.abs(x-md[i]):null).filter(x=>x!=null);return 2*(Math.abs(e.r.peak-pk)+Math.abs(e.r.before-bf))+(v.length?guAvg(v)*3:99)+(180-e.r.endAt)/6;});
 return l[q.lastIndexOf(Math.min(...q))];
 }
 // Por qué una comida no tiene curva.
