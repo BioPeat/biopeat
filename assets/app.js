@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v112 · Claude · Ventana de equilibrio mucho más simple: una frase, una barra con Falta, Casi y Bien, qué comer y la semana en siete círculos; fuera lo repetido con Micros
    v111 · Claude · Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
    v110 · Claude · Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
    v109 · Claude · En Comidas, cada alimento lleva un lápiz a la vista: al tocarlo salen la cantidad, editar y eliminar (antes no se veía que se podía). Las franjas fijas del asistente ya son opacas en modo oscuro.
@@ -72,7 +73,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v111', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v112', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -710,7 +711,6 @@ if(key==='ad'){const ad=adBalance(t,date),A7=n=>(n===a?ad.vitA:n.vitA||0)*3.33,D
 const zn=a.zn||0,cu=a.cu||0,v=cu>0?zn/cu:null,hi=v!=null&&v>12,lo=v!=null&&v<8,ok=v!=null&&!hi&&!lo;
 return mk(v,ok,20,[8,12],'Zona buena: entre 8 y 12 de zinc por cada 1 de cobre',v==null?'Faltan datos de zinc o cobre.':ok?'Bien: zinc y cobre equilibrados.':hi?'Mucho zinc para el cobre que llevas: te falta cobre.':'Poco zinc para el cobre que llevas.','Zinc y cobre compiten al absorberse. Peat daba mucha importancia al cobre: hace funcionar la enzima con la que la mitocondria usa el oxígeno. Lo ideal es unas 10 veces más zinc que cobre.',hi?{num:n=>n.cu||0,den:n=>n.zn||0,target:1/12,prefer:['higado','gambas','merluza']}:lo?{num:n=>n.zn||0,den:n=>n.cu||0,target:8,prefer:['ternera','parmigiano','huevos']}:null,hi?['Cobre: hígado (una ración pequeña a la semana), marisco o cacao.']:lo?['Zinc: carne roja, queso u ostras.']:['Sigue alternando carne roja con algo de marisco o hígado.'],['zn','cu'],'Zinc '+fmt(zn,1)+' mg · cobre '+fmt(cu,2)+' mg',v==null?'Sin datos':fmt(v,1)+' : 1');
 }
-const RATIO_ENDS={ca:['Más fósforo','Más calcio'],pufa:['Menos PUFA','Más PUFA'],c:['Más proteína','Más hidratos'],ad:['Más D','Más A'],zncu:['Más cobre','Más zinc']};
 function ratioZones(i){
 const [a,b]=i.zone;
 return i.key==='ca'?{near:[[Math.min(.95,a*.85),a]],goal:'≥ '+fmt(a,2)+' : 1'}:i.key==='pufa'?{near:[[b,b*1.25]],goal:'≤ '+fmt(b,1)+' g'}:i.key==='c'?{near:[[Math.min(2,a*.8),a]],goal:'≥ '+fmt(a,1)+' : 1'}:i.key==='ad'?{near:[[1.6,2],[4,5]],goal:'2–4 : 1'}:{near:[[6.5,8],[12,15]],goal:'8–12 : 1'};
@@ -794,21 +794,16 @@ if(i.key==='c')return 'Faltan hidratos';
 if(i.key==='ad')return i.v>4?'Falta vitamina D':'Falta vitamina A';
 return i.v>12?'Falta cobre':'Falta zinc';
 }
-function ratioGauge(i,big=false){
+function ratioGauge(i){
 const at=v=>Math.max(0,Math.min(100,(v-i.min)/(i.max-i.min)*100)),[z0,z1]=i.zone.map(at),near=(i.near||ratioZones(i).near);
 const xy=(p,r)=>{const w=Math.PI*(1-p/100);return [(30+r*Math.cos(w)).toFixed(1),(31-r*Math.sin(w)).toFixed(1)];};
 const arc=(c,p,q)=>'<path class="'+c+'" d="M7 31A23 23 0 0 1 53 31" pathLength="100"'+(q==null?'':' stroke-dasharray="0 '+p.toFixed(1)+' '+(q-p).toFixed(1)+' 200"')+'/>';
 const dot=(c,p,r)=>{const [x,y]=xy(p,23);return '<circle class="'+c+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';};
 // La zona aceptable va pegada a la buena, con un hueco fino entre las dos.
 let h=arc('eq-t')+near.map(([p,q])=>{p=at(p);q=at(q);return arc('eq-n',p>=z1?p+1.6:p,p>=z1?q:q-1.6);}).join('')+arc('eq-z',z0,z1);
-h+=[z0,z1].filter(p=>p===0||p===100).map(p=>dot('eq-c',p,big?1.8:2.5)).join('');
-if(big){
-const ts=[...i.zone];
-for(const v of near.flat())if(ts.every(x=>Math.abs(at(x)-at(v))>6))ts.push(v);
-h+=ts.filter(v=>v>i.min&&v<i.max).map(v=>{const [x,y]=xy(at(v),29);return '<text x="'+x+'" y="'+y+'">'+fmt(v,2)+'</text>';}).join('');
-}
-if(i.v!=null)h+=dot('eq-d',at(i.v),big?3:4.8);
-return '<svg viewBox="'+(big?'-8 -4 76 38':'0 0 60 38')+'" aria-hidden="true">'+h+'</svg>';
+h+=[z0,z1].filter(p=>p===0||p===100).map(p=>dot('eq-c',p,3)).join('');
+if(i.v!=null)h+=dot('eq-d',at(i.v),5.4);
+return '<svg viewBox="0 0 60 38" aria-hidden="true">'+h+'</svg>';
 }
 function ratioShort(i,tone){
 const bad=tone==='near'||tone==='warn',hi=i.v>i.zone[1];
