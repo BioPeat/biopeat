@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v109 · Claude · En Comidas, cada alimento lleva un lápiz a la vista: al tocarlo salen la cantidad, editar y eliminar (antes no se veía que se podía). Las franjas fijas del asistente ya son opacas en modo oscuro.
    v108 · Claude · «Hoy» solo propone tu suplemento de zinc si una toma mejora de verdad el equilibrio zinc : cobre (antes lo ofrecía aunque te pasaras de largo); al tocar el equilibrio se ve cómo quedaría. El aviso de versión nueva ya es opaco.
    v107 · Claude · Las fotos y textos analizados con IA ya no se atascan en «Falta kcal»: si un plato llega sin macros se calculan aparte, y repetir vuelve a preguntar de verdad. Gráfico de cada ejercicio más claro: línea azul, récords en verde, sin puntos de relleno y escala con números redondos.
    v106 · Antigravity · Arranque ~2× más rápido (-71 % bloqueo, -62 % memoria y -44 % nodos), gestos de deslizar nativos a 60 fps con velocidad real y goma elástica, y poda/compactación general (-21 % bytes y -37 % líneas) sin cambiar diseño ni funciones.
@@ -69,7 +70,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v108', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v109', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));

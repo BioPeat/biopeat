@@ -62,13 +62,13 @@ const f=_fe(e),q=f?e.amount:e.dose,u=f?e.unit:e.doseUnit,id=esc(e.id),nm=esc(e.n
 const sp=(s,t,a)=>_b('lr-s','data-step="'+s+'" data-step-id="'+id+'" aria-label="'+a+' '+nm+'"',t);
 const num=q==null?'':sp('-','−','Menos')+'<input type="number" min="0.001" max="1000000" step="any" value="'+q+'" data-quantity="'+id+'" aria-label="Cantidad de '+nm+'"><small>'+esc(u)+'</small>'+sp('+','+','Más');
 const sub=[q==null?'':fmt(q,f?0:3)+' '+esc(u),n?[['c','C'],['p','P'],['f','G']].map(([k,l])=>fmt(n[k])+' <i style="color:var(--m-'+k+')">'+l+'</i>').join(' · '):''].filter(Boolean).join(' · ');
-return'<div class="lr'+(on?' open':'')+'">'+_b('lr-b','data-log-open="'+id+'" aria-expanded="'+on+'"','<b>'+esc(e.name.replace(/\s*\((g|ml)\)$/,''))+'</b>'+(sub?'<small>'+sub+'</small>':'')+(n?'<em>'+fmt(n.kcal)+'</em>':''))+'<div class="lr-x"'+(on?'':' hidden')+'><div class="lr-t">'+num+_b('lr-s edit','data-edit-entry="'+id+'" aria-label="Editar '+nm+'"',ico('pen'))+_b('lr-s del','data-remove="'+id+'" aria-label="Eliminar '+nm+'"',ico('bin'))+'</div></div></div>';
+return'<div class="lr'+(on?' open':'')+'">'+_b('lr-b','data-log-open="'+id+'" aria-expanded="'+on+'"','<b>'+esc(e.name.replace(/\s*\((g|ml)\)$/,''))+'</b>'+(sub?'<small>'+sub+'</small>':'')+(n?'<em>'+fmt(n.kcal)+'</em>':'')+ico('pen'))+'<div class="lr-x"'+(on?'':' hidden')+'><div class="lr-t">'+num+_b('lr-s edit','data-edit-entry="'+id+'" aria-label="Editar '+nm+'"',ico('pen'))+_b('lr-s del','data-remove="'+id+'" aria-label="Eliminar '+nm+'"',ico('bin'))+'</div></div></div>';
 }
 function renderLog(){
 const all=effectiveEntries(),food=all.filter(_fe),supp=all.filter(e=>!_fe(e)),gs=[...new Set([...MEALS,...food.map(e=>e.meal)])].filter(g=>food.some(e=>e.meal===g));
 const h=gs.map(g=>{const rs=food.filter(e=>e.meal===g),q=esc(g);return'<section class="card mea" data-group="'+q+'"><header>'+mealMark(g)+'<h3>'+q+'</h3><em>'+fmt(fastMacros(rs).kcal)+' kcal</em>'+_b('','data-meal-add="'+q+'" aria-label="Añadir a '+q+'"','+')+'</header>'+rs.map(logRow).join('')+'</section>';}).join('');
 const sup=supp.length?'<details class="card mea" data-group="supp"'+(supp.some(e=>e.id===logOpen)?' open':'')+'><summary><i class="mm" style="color:var(--c7)">'+ico('pill')+'</i><h3>Suplementos</h3><em>'+supp.length+'</em></summary>'+supp.map(logRow).join('')+'</details>':'';
-$('full-log').innerHTML=(h||_b('card mea-none','data-view="add"',ico('plus')+'<b>Añade tu primera comida del día</b>'))+sup;
+$('full-log').innerHTML=(h?_P('sub','Toca un alimento para cambiar la cantidad, editarlo o eliminarlo.')+h:_b('card mea-none','data-view="add"',ico('plus')+'<b>Añade tu primera comida del día</b>'))+sup;
 const t=totals().all,lg=dayGoal();$('log-kcal').textContent=fmt(t.kcal);$('log-goal').textContent='de '+fmt(lg.kcal)+' kcal';
 $('log-macros').innerHTML=[['c',t.c,'hidratos'],['p',t.p,'proteína'],['f',t.fc,'grasa']].map(x=>'<span><i style="background:var(--m-'+x[0]+')"></i>'+_mTag(x)+'</span>').join('');
 $('clear-foods').hidden=!food.length;renderMealChart();
@@ -2986,4 +2986,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v108');
+extraLoaded('v109');

@@ -862,6 +862,18 @@ async def browser_checks(part):
             })()""")
             ok('Normalización de grasas: yogur desnatado 125g (f=0.4) y casos límite sin bloqueos') if fat_res['yOk'] and fat_res['zOk'] and fat_res['rOk'] and fat_res['hOk'] and fat_res['added'] else fail(f'Normalización de grasas falló: {fat_res}')
 
+            # 8g. Registro: se ve que cada alimento se puede tocar, y se cambia, edita y elimina
+            r = await ev("""(async()=>{
+              const w=ms=>new Promise(r=>setTimeout(r,ms)),out=[],q=s=>document.querySelector('#full-log '+s);
+              addEntries([cleanEntry({kind:'food',name:'Zzregistro',meal:'Otro',amount:100,basis:100,unit:'g',nutrients:{kcal:100,p:5,c:10,f:4}})]);
+              const id=day().entries.at(-1).id,x=()=>day().entries.find(e=>e.id===id);go('log');await w(80);
+              const row=q('[data-log-open="'+id+'"]');if(!row.querySelector('svg')?.getBoundingClientRect().width)out.push('sin lápiz');
+              row.click();if(!q('[data-remove="'+id+'"]').offsetHeight)out.push('no se abre');
+              q('[data-step="+"][data-step-id="'+id+'"]').click();if(x().amount<=100)out.push('cantidad');
+              q('[data-edit-entry="'+id+'"]').click();$('entry-amount').value='50';$('entry-form').requestSubmit();await w(80);if(x().amount!==50)out.push('editar');
+              q('[data-remove="'+id+'"]').click();if(x())out.push('eliminar');go('add');return out;})()""")
+            ok('Registro: lápiz a la vista, y cambiar cantidad, editar y eliminar funcionan') if not r else fail('Registro de comidas: ' + ', '.join(r))
+
             # 8f. Un plato sin macros y desconocido no bloquea la foto, y repetir vuelve a preguntar
             pide = {'n': 0, 'mal': True}
             async def crema_mock(route):
