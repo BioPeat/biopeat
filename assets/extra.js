@@ -2532,12 +2532,15 @@ function cleanGluco(g){
 const o=g&&typeof g==='object'?g:{},lim=(v,a,b,f)=>{const n=Number(v);return n>=a&&n<=b?n:f;},out={on:o.on===true,lo:lim(o.lo,55,110,70),hi:lim(o.hi,120,300,180),...(o.m>0?{m:Number(o.m)}:{}),...(['mg','mmol'].includes(o.unit)?{unit:o.unit}:{}),d:{},ins:[]},old=shift(localDate(),-GU_KEEP);
 for(const k of _ok(o.d||{}).filter(validDate).sort().slice(-GU_KEEP))if(typeof o.d[k]==='string'&&/^(?:\.\.|[0-9a-z]{2}){96}$/.test(o.d[k]))out.d[k]=o.d[k];
 const sn=new Set();
-for(const x of Array.isArray(o.ins)?o.ins:[]){const u=Number(x?.u),k=x?.k==='l'?'l':'r';if(!GU_AT.test(x?.at)||!(u>0&&u<=150)||x.at<old)continue;const id=String(x.id||uid()).slice(0,40);if(sn.has(id))continue;sn.add(id);out.ins.push({id,at:x.at,u:Math.round(u*100)/100,k,...(x.src?{src:String(x.src).slice(0,20)}:{}),...(x.m>0?{m:Number(x.m)}:{}),...(x.off?{off:true}:{}),...(x.p?{p:true}:{}),...(Array.isArray(x.alt)&&x.alt.length?{alt:x.alt.slice(0,4).map(a=>String(a).slice(0,40))}:{})});}
+for(const x of Array.isArray(o.ins)?o.ins:[]){const u=Number(x?.u),k=x?.k==='l'?'l':'r';if(!GU_AT.test(x?.at)||!(u>0&&u<=(k==='l'?800:150))||x.at<old)continue;const id=String(x.id||uid()).slice(0,40);if(sn.has(id))continue;sn.add(id);out.ins.push({id,at:x.at,u:Math.round(u*100)/100,k,...(x.src?{src:String(x.src).slice(0,20)}:{}),...(x.m>0?{m:Number(x.m)}:{}),...(x.off?{off:true}:{}),...(x.p?{p:true}:{}),...(Array.isArray(x.alt)&&x.alt.length?{alt:x.alt.slice(0,4).map(a=>String(a).slice(0,40))}:{})});}
 const pens={};for(const[id,p]of _oe(o.pens||{}).slice(0,8))if(/^[0-9a-f]{8}$/.test(id)&&p)pens[id]={k:p.k==='l'?'l':'r',at:Number(p.at)||0,m:Number(p.m)||0};
 if(_ok(pens).length)out.pens=pens;
 // Ejercicio (e) y notas (n) apuntados a mano.
 const en=new Set(),ev=[];for(const x of Array.isArray(o.ev)?o.ev:[]){const id=String(x?.id||uid()).slice(0,40);if(!GU_AT.test(x?.at)||x.at<old||en.has(id))continue;en.add(id);const mn=Math.round(Number(x.min));ev.push({id,at:x.at,k:x.k==='e'?'e':'n',t:String(x.t||'').slice(0,80),...(mn>0&&mn<=600?{min:mn}:{}),...(x.m>0?{m:Number(x.m)}:{}),...(x.off?{off:true}:{})});}
 if(ev.length)out.ev=ev.sort((a,b)=>a.at<b.at?-1:1).slice(-2000);
+// Pauta de lenta: desde qué día, cuál, qué días de la semana (w; sin él, todos) y sus tomas [hora, unidades].
+const bn=new Set(),bs=[];for(const x of Array.isArray(o.basal)?o.basal:[]){const id=String(x?.id||uid()).slice(0,40);if(!validDate(x?.from)||bn.has(id)||!Array.isArray(x.s))continue;bn.add(id);const w=Array.isArray(x.w)?[...new Set(x.w.map(Number))].filter(i=>i>=0&&i<7&&i%1===0).sort():[],s=x.s.filter(y=>Array.isArray(y)&&TIME_RE.test(y[0])&&y[1]>0&&y[1]<=800).slice(0,2).map(y=>[y[0],Math.round(y[1]*100)/100]);if((x.w?.length&&!w.length)||(x.s.length&&!s.length))continue;bs.push({id,from:x.from,t:String(x.t||'otra').slice(0,20),...(w.length?{w}:{}),s,...(x.m>0?{m:Number(x.m)}:{}),...(x.off?{off:true}:{})});}
+if(bs.length)out.basal=bs.sort((a,b)=>a.from<b.from?-1:1).slice(-80);
 out.ins=out.ins.sort((a,b)=>a.at<b.at?-1:1).slice(-6000);return out;
 }
 function mergeGluco(a,b){
@@ -2550,8 +2553,8 @@ const np=x=>String(x.id).startsWith('np'),ks=new Map(),twin=new Set([...all.valu
 for(const[id,p]of _oe(b.pens||{})){const q=pens[id];pens[id]=q?{...((p.m||0)>(q.m||0)?p:q),at:Math.max(p.at||0,q.at||0)}:p;}
 // Una dosis de la pluma sin tocar lleva siempre el tipo elegido para esa pluma.
 ins=ins.map(x=>{const p=np(x)&&!x.m&&pens[x.id.slice(2,10)];return p&&p.k!==x.k?{...x,k:p.k}:x;});
-const evs=new Map();for(const x of[...(Array.isArray(a.ev)?a.ev:[]),...(Array.isArray(b.ev)?b.ev:[])]){const p=evs.get(x.id);if(!p||(x.m||0)>(p.m||0))evs.set(x.id,x);}
-return{...a,...(_ok(pens).length?{pens}:{}),...(evs.size?{ev:[...evs.values()]}:{}),on:s.on,lo:s.lo,hi:s.hi,...(s.unit||a.unit||b.unit?{unit:s.unit||a.unit||b.unit}:{}),...(s.m?{m:s.m}:{}),d,ins};
+const last=k=>{const m=new Map();for(const x of[...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[])]){const p=m.get(x.id);if(!p||(x.m||0)>(p.m||0))m.set(x.id,x);}return[...m.values()];},ev=last('ev'),basal=last('basal');
+return{...a,...(_ok(pens).length?{pens}:{}),...(ev.length?{ev}:{}),...(basal.length?{basal}:{}),on:s.on,lo:s.lo,hi:s.hi,...(s.unit||a.unit||b.unit?{unit:s.unit||a.unit||b.unit}:{}),...(s.m?{m:s.m}:{}),d,ins};
 }
 // A quien ya usaba la app antes de esta función se le pregunta una sola vez, en Hoy.
 function askGluco(){
@@ -3101,4 +3104,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v116');
+extraLoaded('v117');
