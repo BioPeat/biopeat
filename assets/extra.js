@@ -3737,20 +3737,27 @@ const GP_MUS=['Pecho','Espalda','Hombro','Bíceps','Tríceps','Cuádriceps','Gl�
 const gpMu=g=>'--mu:var(--c'+(GP_MUS.indexOf(g)+1||14)+')';
 const gpDot=g=>'<i class="md" style="'+gpMu(g)+'"></i>';
 const gpByMus=by=>GP_MUS.filter(g=>by[g]).map(g=>[g,by[g]]);
+/* El músculo según el nombre, en español o en inglés. Gana la primera línea que coincide: el orden importa. */
 const GP_GROUPS=[
-  ['Cuello',/cuello/],
+  ['Cuello',/cuello|neck (curl|extension|flexion)/],
   ['Pliometría',/jump|salto|drop|pogo|sprint|broad/],
-  ['Core',/abdominal|rueda|plancha|pies? a (la )?barra/],
-  ['Antebrazo',/muneca|curl invertido|colgado|dead hang/],
-  ['Gemelos',/pantorrilla|gemelo|tibialis/],
-  ['Tríceps',/tricep|fondo/],
-  ['Bíceps',/curl(?! de pierna)/],
-  ['Hombro',/hombro|elevacion lateral|elevacion frontal|vuelo|tiron a la cara|elevacion en y/],
-  ['Pecho',/banca|press de pecho|mariposa|pec deck|apertura|cruzado/],
-  ['Espalda',/remo|jalon|dominada|pulldown|encogimiento|hiperextension|extension de espalda/],
-  ['Isquios',/curl de pierna|peso muerto/],
-  ['Glúteo',/cadera|hip thrust|swing/],
-  ['Cuádriceps',/sentadilla|extension de pierna|extensiones a una pierna|zancada|bulgara|split squat|subida al cajon|step/]
+  ['Gemelos',/pantorrilla|gemelo|tibialis|calf|calves|talones|soleo/],
+  ['Core',/abdominal|\babs\b|rueda|ab wheel|plancha|plank|pies? a (la )?barra|toes to bar|crunch|sit.?up|giros? rusos?|russian twist|pallof/],
+  ['Core',/elevacion(es)? de (las )?(piernas?|rodillas?)|(leg|knee) raise/],
+  ['Antebrazo',/muneca|wrist|curl invertido|reverse curl|colgado|dead hang|antebrazo|forearm|farmer/],
+  ['Isquios',/(curl|flexion|flexiones) (de |con )?(piernas?|femoral|isquios?)|leg curl|femoral|isquio|hamstring|nordic|glute.?ham/],
+  ['Cuádriceps',/leg press|press de piernas?|prensa(?! de (pecho|hombro))/],
+  ['Tríceps',/tricep|fondo|\bdips?\b|press frances|skull|rompecraneos|pushdown/],
+  ['Bíceps',/curl(?! de pierna)|bicep/],
+  ['Hombro',/hombro|shoulder|militar|arnold|overhead press|push press|press.*por encima|tras nuca|menton|upright row|pajaros?/],
+  ['Hombro',/elevacion(es)? (lateral|frontal)|(lateral|front) raise|vuelo|tiron a la cara|face pull|elevacion en y|rear delt|reverse fl|deltoid/],
+  ['Pecho',/banca|bench|(press|prensa) de pecho|chest (press|fly)|mariposa|pec deck|apertura|cruzado|cruces? (de|en) polea|crossover|\bfl(y|ye|yes|ies)\b/],
+  ['Pecho',/press (inclinado|declinado|plano)|(incline|decline|floor).*press|flexiones|flexion de (brazo|pecho)|lagartija|push.?up/],
+  ['Espalda',/remo|\brows?\b|jalon|dominada|pull.?down|pull.?up|chin.?up|pull.?over|encogimiento|shrug|hiperextension|extension de espalda|back extension|lumbar/],
+  ['Isquios',/peso muerto|deadlift|\brdl\b|buenos dias|good morning/],
+  ['Glúteo',/cadera|\bhip\b|swing|glute|abductor|aductor/],
+  ['Cuádriceps',/sentadilla|squat|extension(es)? de (piernas?|cuadriceps)|extensiones a una pierna|leg extension|cuadricep|\bquads?\b/],
+  ['Cuádriceps',/zancada|lunge|bulgara|subida al cajon|step/]
 ];
 function gpGroup(name){const n=gpNorm(name).replace(/aduccion|abduccion/,'cadera');for(const [g,re] of GP_GROUPS)if(re.test(n))return g;return 'Otros';}
 function gpWorkSets(s){return (s.sets||[]).filter(x=>!/warm|calent/i.test(x.type||''));}
@@ -3961,17 +3968,24 @@ function gpMoreMetrics(list){
   return '<select class="gp-msel'+(list.includes(GP.metric)?' on':'')+'" id="gp-msel" aria-label="Otra medida"><option value="">Más</option>'
     +list.map(m=>'<option value="'+m+'"'+(GP.metric===m?' selected':'')+'>'+GP_METRICS[m].t+'</option>').join('')+'</select>';
 }
+/* Mejora en 3 meses (%). Si el peso casi se dobla de una sesión a otra es otra máquina: cuenta desde ahí. */
+function gpGain(e,k){
+  const from=shift(localDate(),-92);let h=e.hist.filter(x=>x[k]>0);
+  if(e.type==='weighted')for(let i=h.length-1;i>0;i--){const r=h[i][k]/h[i-1][k];if(r>=1.8||r<=1/1.8){h=h.slice(i);break;}}
+  h=h.filter(x=>x.date>=from);
+  return h.length<2?null:(h.at(-1)[k]-h[0][k])/h[0][k]*100;
+}
 function gpExDetail(model){
   const e=model.ex.get(GP.ex);if(!e)return '';
   const opts=gpMetricsFor(e);if(!opts.includes(GP.metric))GP.metric=opts[0];
-  const l=e.last,best=e.type==='weighted'?Math.max(...e.hist.map(h=>h.e1rm||0)):null,bestTop=Math.max(0,...e.hist.map(h=>h.top||0)),first=e.hist[0];
-  const k=e.type==='weighted'?'e1rm':e.type==='assisted'?'assist':e.type==='bodyweight'?'bestReps':e.type==='time'?'maxDur':'top',tot=l[k]!=null&&first[k]?(l[k]-first[k])/first[k]*100:null;
+  const l=e.last,best=e.type==='weighted'?Math.max(...e.hist.map(h=>h.e1rm||0)):null,bestTop=Math.max(0,...e.hist.map(h=>h.top||0));
+  const k=e.type==='weighted'?'e1rm':e.type==='assisted'?'assist':e.type==='bodyweight'?'bestReps':e.type==='time'?'maxDur':'top',tot=gpGain(e,k);
   const last=e.type==='assisted'&&l.assist!=null?gpF(l.assist,1)+' kg × '+l.repsAtAssist:l.top?gpF(l.top,1)+' kg × '+l.repsAtTop:l.bestReps?l.bestReps+' reps':l.maxDur?l.maxDur+' s':'—';
   const kpi=(v,n,c)=>'<div class="k3 '+(c||'')+'"><b>'+v+'</b><span>'+n+'</span></div>',seg=(at,list,on,extra)=>'<div class="gp-seg'+(at==='range'?' gp-seg-s':' three')+'" role="group">'+list.map(([v,t])=>'<button type="button" data-gp-'+at+'="'+v+'" aria-pressed="'+(on===v)+'">'+t+'</button>').join('')+(extra||'')+'</div>';
   const nx=gpNext(e);
   return (nx?'<p class="gp-next">'+esc(nx)+'</p>':'')
     +'<div class="ks">'+kpi(last,'última')+(best?kpi(gpF(best,1)+' kg','máx. 1 rep'):bestTop?kpi(gpF(bestTop,1)+' kg','máximo'):kpi(e.count,'sesiones'))
-    +(tot==null?'':kpi((tot>=0?'+':'')+gpF(tot,0)+'%','desde el inicio',(k==='assist'?-tot:tot)>=0?'up':'down'))+'</div>'
+    +(tot!=null?kpi((tot>0?'+':'')+gpF(tot,0)+'%','en 3 meses',Math.abs(tot)<.5?'':(k==='assist'?-tot:tot)>0?'up':'down'):best||bestTop?kpi(e.count,'sesiones'):'')+'</div>'
     +seg('metric',opts.slice(0,3).map(m=>[m,GP_METRICS[m].t]),GP.metric,opts.length>3?gpMoreMetrics(opts.slice(3)):'')+'<div class="gp-chartwrap">'+gpChart(e)+'</div>'
     +seg('range',[['3m','3 m'],['6m','6 m'],['1y','1 año'],['all','Todo']],GP.range)+'<div id="gp-point">'+gpPointDetail(e)+'</div>'+gpRepTable(e)
     +'<details class="gp-hist"><summary>Historial ('+e.count+')</summary>'+e.hist.slice().reverse().map(h=>'<button type="button" class="gp-hrow" data-gp-session="'+esc(h.s.id)+'"><span>'+esc(gpDate(h.date,{day:'numeric',month:'short',year:'2-digit'}))+'</span><b>'+esc(h.label)+'</b>'+(h.pr?'<em>'+ico('cup')+'</em>':'')+'</button>').join('')+'</details>';
@@ -4874,7 +4888,7 @@ function ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
    ese hueco salía en blanco. [título, texto, dibujo] */
 const TOUR=[
  ['Apunta lo que comes','Toca + y escríbelo como lo dirías. También vale una foto o un código de barras.','add'],
- ['Di si hoy entrenas','Está arriba, en Hoy. Tócalo si cambias de idea: tus calorías y macros se ajustan solas.','day'],
+ ['Di si hoy entrenas','Está arriba, en Hoy: tus calorías y macros se ajustan solas. Las series se apuntan en Gimnasio.','day'],
  ['Mira cómo vas','La barra se llena con lo que comes. El color te avisa:','tones'],
  ['El equilibrio del día','Compara dos nutrientes que trabajan juntos. El punto eres tú y lo verde, tu meta. Toca uno y te dice qué comer.','ratio'],
  ['Vitaminas y minerales','Están en Hoy, en la pestaña Micros. Hay de tres tipos:','groups'],
@@ -5147,4 +5161,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
    v47 · Gemini · Cálculo exacto de micronutrientes (incluyendo sal de cocinado y estimación en platos de IA), clasificación completa de tipos de grasa y mayor diferencia entre modo resumen y explicaciones en toda la app.
    v46 · Gemini · Arreglo estético de Equilibrio del día en modo resumen conservando toda su información y modo resumen mucho más compacto y diferenciado en toda la app.
 */
-extraLoaded('v104');
+extraLoaded('v105');

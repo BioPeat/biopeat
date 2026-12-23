@@ -554,6 +554,8 @@ async def browser_checks(part):
             for _ in order[1:]: seen.append(await pg.evaluate(sw, [-160, 0]))
             ok('Deslizar a los lados cambia de sección; hacia abajo, no') if r[0] == order[1] and r[1] == 'today' and r[2] == 'today' and seen == order else fail('Deslizar entre secciones: ' + str([r, seen, order]))
             tabs = await ev("[...document.querySelectorAll('[data-tab]')].map(b=>{const [v,p]=b.dataset.tab.split(':');b.click();return b.dataset.tab+'='+[...document.querySelectorAll('[data-panel]')].filter(x=>x.dataset.panel.startsWith(v+':')&&!x.hidden).every(x=>x.dataset.panel.split(':')[1].split(' ').includes(p));})")
+            gg = await ev("['Press militar','Curl femoral','Leg press','Push up','Jalón al pecho','Peso muerto rumano','Elevación de piernas colgado','Hip thrust'].map(gpGroup).join()")
+            ok('Cada ejercicio va a su músculo, en español y en inglés') if gg == 'Hombro,Isquios,Cuádriceps,Pecho,Espalda,Isquios,Core,Glúteo' else fail('Músculos: ' + gg)
             ok(f'Pestañas de Semana y Gimnasio ({len(tabs)})') if len(tabs) == 6 and all(x.endswith('true') for x in tabs) else fail('Pestañas: ' + str(tabs))
             await ev("openFeedback()")
             f = await ev("(()=>{$('fb-title').value='Recetas';$('fb-text').value='Poder guardar recetas con varios ingredientes';const x=feedbackText();return x.title+'|'+x.body.slice(0,40)})()")
