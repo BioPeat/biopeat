@@ -335,7 +335,7 @@ const tm=es.map(e=>e.time).filter(Boolean).sort()[0],lg=es.map(e=>guLog(e,d)),ok
 const mn=(h,l)=>{const m=guMin(h);return guDawn(meal,m)&&!guDawn(meal,l)?m+1440:m;};
 let l0=tm?mn(tm,lg[es.findIndex(e=>e.time===tm)]):lg.filter(ok).sort((a,b)=>a-b)[0];if(l0==null){const x=mealTime(d,meal).t;l0=x?mn(x):null;}
 // La puso la app si coincide con cuando se apuntó este alimento u otro de la misma comida (entryTime la copia).
-const by=es.map((e,i)=>{if(!e.time)return null;const m=mn(e.time,lg[i]),au=lg.some(l=>l!=null&&Math.abs(l-guMin(e.time))<=1);return au&&guDawn(meal,m)&&ok(lg[i])&&!guDawn(meal,lg[i])?{t:lg[i]}:{t:m,own:!au};});
+const by=es.map((e,i)=>{if(!e.time)return null;const m=mn(e.time,lg[i]),au=lg.some(l=>l!=null&&Math.abs(l-guMin(e.time))<=1);return au&&guDawn(meal,guMin(e.time))&&ok(lg[i])&&!guDawn(meal,lg[i])?{t:lg[i]}:{t:m,own:!au};});
 const xs=es.map((e,i)=>({e,l:lg[i],t:by[i]?by[i].t:one||!ok(lg[i])?l0:lg[i],own:!!by[i]?.own})).filter(x=>x.t!=null).sort((a,b)=>a.t-b.t);let cur=null;
 for(const x of xs){if(!cur||x.t-cur.last>75){cur={meal,d,t:x.t,last:x.t,est:true,own:false,dw:guDawn(meal,x.t),lg:[],es:[]};ev.push(cur);}cur.last=x.t;cur.es.push(x.e);if(x.e.time)cur.est=false;if(x.own)cur.own=true;if(x.l!=null)cur.lg.push(x.l);}
 }
