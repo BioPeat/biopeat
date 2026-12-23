@@ -1,8 +1,8 @@
-# MAPA DEL CÓDIGO · BioPeat v113 (revisión de datos 28)
+# MAPA DEL CÓDIGO · BioPeat v114 (revisión de datos 28)
 
 Generado con `python tools/mapa.py`. No lo edites a mano. Las líneas son orientativas: busca siempre por nombre.
 
-Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js`, `assets/app.js` (80 KB, lo justo para pintar «Hoy»), `assets/extra.js` (386 KB, el resto; se carga justo después) y `assets/i18n-en.js`.
+Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js`, `assets/app.js` (81 KB, lo justo para pintar «Hoy»), `assets/extra.js` (388 KB, el resto; se carga justo después) y `assets/i18n-en.js`.
 
 ## Secciones de la página (id)
 
@@ -20,153 +20,153 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 
 ## assets/app.js: funciones (en orden)
 
-- L24 constante `REF_MAP`
-- L25 constante `REF_CACHE`
-- L27 `ensureRefIndex()`
-- L34 `refNutrients(id)`
-- L42 constante `STRIP_PREP_RE`
-- L43 constante `DISH_IDS`
-- L44 `pickRef(q,hits)`
-- L53 `findRef(text,strict=false)`
-- L77 constante `FAF`
-- L79 constante `LOC`
-- L82 `fmt(n,d=0)`
-- L91 `dfmt(d,o)`
-- L92 `number(v,min=0,max=1e6)`
-- L98 `localDate(d=new Date()`
-- L99 `shift(s,n)`
-- L107 `stripProto(o)`
-- L114 `cleanBio(b)`
-- L122 constante `CONTEXT`
-- L123 constante `GOAL_TYPES`
-- L129 constante `DAY_TYPES`
-- L130 constante `NEW_V54`
-- L133 `defaults()`
-- L135 `bmr(w=state.profile.weight)`
-- L139 `targetFor(d,plan)`
-- L156 `cleanNutrients(o,req=false)`
-- L171 constante `TIME_RE`
-- L172 `cleanEntry(e)`
-- L177 `planEntry(p)`
-- L188 `seedPlan(d,whichDate)`
-- L192 `ensureDay(d=date)`
-- L199 `effectiveEntries(d=day()`
-- L200 constante `SALTED_IDS`
-- L201 constante `SWEET_RE`
-- L203 constante `FAT_SHARES`
-- L218 `inferFatShares(e,txt=foodText(e||{})`
-- L224 constante `EN_WORDS`
-- L225 `foodText(e)`
-- L235 constante `INF_REF`
-- L247 constante `SAVOURY_RE`
-- L248 `inferredNutrients(e)`
-- L276 `invalidateCalcCaches()`
-- L277 `totals(entries)`
-- L288 `afterPaint(fn)`
-- L289 `toast(text,canUndo=false)`
-- L297 constante `EXTRA_URL`
-- L298 constante `SCREENS`
-- L300 `mountRest()`
-- L317 `loadExtra()`
-- L332 `extraLoaded(v)`
-- L336 `holdTap(e)`
-- L338 constante `CLICK_HANDLERS`
-- L340 `fastMacros(list)`
-- L349 `dayRing(dt)`
-- L356 `paintDayRing()`
-- L363 `syncHead()`
-- L375 `renderHeader()`
-- L390 `entryValues(e)`
-- L391 `summary(entries)`
-- L396 `usageStats(days=90)`
-- L404 `cleanDayGoals(g)`
-- L412 `syncAppIcons()`
-- L423 constante `PROFILES_KEY`
-- L425 `ensureProfilesStore()`
-- L439 `_profMeta()`
-- L455 `activeProfileId()`
-- L456 `activeProfileName()`
-- L457 constante `CLOUD_OFF_KEY`
-- L465 `takeSyncCode()`
-- L471 `storageStatus()`
-- L478 `idbReadWrite(mode,value,key='current')`
-- L479 constante `BIG_KEY`
-- L481 `readBig()`
-- L493 `openDB()`
-- L494 `fastLoadLocal(raw)`
-- L512 `loadSaved(raw)`
-- L513 `init()`
-- L554 constante `THEME_KEY`
-- L555 constante `SUN_SVG`
-- L556 constante `MOON_SVG`
-- L558 `syncThemeUI()`
-- L572 `syncLogoTheme()`
-- L582 `invalidateScrollGeo()`
-- L584 `animateValue(el,to,suffix='%',digits=0)`
-- L595 `tick(now)`
-- L598 constante `GYM_ICO`
-- L599 `macroCard(key,name)`
-- L605 `renderToday()`
-- L637 `renderBio()`
-- L648 constante `HOME`
-- L650 `coachCandidates()`
-- L656 `coachIdeas(t,g,ref,meal,cands=coachCandidates()`
-- L676 `renderCoach()`
-- L689 constante `MEAL_ICO`
-- L696 constante `MEAL_C`
-- L697 `mealMark(g)`
-- L702 constante `RATIO_NAMES`
-- L703 `ratioRefs()`
-- L707 `ratioInfo(key,t=totals()`
-- L716 `ratioZones(i)`
-- L721 constante `NEAR_HEAD`
-- L722 `ratioNeedBase(i,t=totals()`
-- L735 `ratioNeed(i,t=totals()`
-- L739 `adBalance(t=totals()`
-- L770 `zncuSuppKey()`
-- L771 `zncuSuppCfg()`
-- L782 `zncuDoseLabel(zn,cu)`
-- L785 `hasZncuSupp(d=day()`
-- L790 `zncuAfter(t,c)`
-- L791 `zncuHelps(t,c)`
-- L792 `ratioHead(i)`
-- L799 `ratioGauge(i)`
-- L810 `ratioShort(i,tone)`
-- L818 `ratioTones(t=totals()` — Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
-- L825 `renderRatios()`
-- L842 `cleanGoals(o,fallback)`
-- L847 `cleanCompare(o={})`
-- L851 `snapshotDay(d,reference='saved')`
-- L856 `goalsFor(dt)`
-- L865 `tone(pct,mode='macro')`
-- L873 constante `BACKUP_KEY`
-- L875 `drawBackupReminder()`
-- L884 `syncDayComplete()`
-- L885 `drawMeals()`
-- L900 `copyGoals(s,o)`
-- L908 `storableState()`
-- L916 `resetRenderSigs()`
-- L917 `render()`
-- L962 `mealByHour(h=new Date()`
-- L968 `getSex(s=state)`
-- L969 `isFemale(s=state)`
-- L970 `sexBadge(sex)`
-- L972 constante `OPT_FEMALE`
-- L982 `applySexOpt(sex)`
-- L990 `cleanPreset(p,fb)`
-- L994 `dayNamesFor(types)`
-- L995 `cleanV54(v,sex)`
-- L1003 `profV()`
-- L1004 `isTrainDay(i)`
-- L1005 `activityName(i)`
-- L1006 `dayFaf(i)`
-- L1007 `dayTrain(d)`
-- L1008 `dayFafOn(d)`
-- L1014 `dayActivity(d)`
-- L1020 `syncTrObserver()`
-- L1021 `loadEnDict()`
-- L1034 constante `MOVE_TAG`
-- L1035 `takeMoveCode()`
+- L25 constante `REF_MAP`
+- L26 constante `REF_CACHE`
+- L28 `ensureRefIndex()`
+- L35 `refNutrients(id)`
+- L43 constante `STRIP_PREP_RE`
+- L44 constante `DISH_IDS`
+- L45 `pickRef(q,hits)`
+- L54 `findRef(text,strict=false)`
+- L78 constante `FAF`
+- L80 constante `LOC`
+- L83 `fmt(n,d=0)`
+- L92 `dfmt(d,o)`
+- L93 `number(v,min=0,max=1e6)`
+- L99 `localDate(d=new Date()`
+- L100 `shift(s,n)`
+- L108 `stripProto(o)`
+- L115 `cleanBio(b)`
+- L123 constante `CONTEXT`
+- L124 constante `GOAL_TYPES`
+- L130 constante `DAY_TYPES`
+- L131 constante `NEW_V54`
+- L134 `defaults()`
+- L136 `bmr(w=state.profile.weight)`
+- L140 `targetFor(d,plan)`
+- L157 `cleanNutrients(o,req=false)`
+- L172 constante `TIME_RE`
+- L173 `cleanEntry(e)`
+- L178 `planEntry(p)`
+- L189 `seedPlan(d,whichDate)`
+- L193 `ensureDay(d=date)`
+- L200 `effectiveEntries(d=day()`
+- L201 constante `SALTED_IDS`
+- L202 constante `SWEET_RE`
+- L204 constante `FAT_SHARES`
+- L219 `inferFatShares(e,txt=foodText(e||{})`
+- L225 constante `EN_WORDS`
+- L226 `foodText(e)`
+- L236 constante `INF_REF`
+- L248 constante `SAVOURY_RE`
+- L249 `inferredNutrients(e)`
+- L277 `invalidateCalcCaches()`
+- L278 `totals(entries)`
+- L289 `afterPaint(fn)`
+- L290 `toast(text,canUndo=false)`
+- L298 constante `EXTRA_URL`
+- L299 constante `SCREENS`
+- L301 `mountRest()`
+- L318 `loadExtra()`
+- L333 `extraLoaded(v)`
+- L337 `holdTap(e)`
+- L339 constante `CLICK_HANDLERS`
+- L341 `fastMacros(list)`
+- L350 `dayRing(dt)`
+- L357 `paintDayRing()`
+- L364 `syncHead()`
+- L376 `renderHeader()`
+- L391 `entryValues(e)`
+- L392 `summary(entries)`
+- L397 `usageStats(days=90)`
+- L405 `cleanDayGoals(g)`
+- L413 `syncAppIcons()`
+- L424 constante `PROFILES_KEY`
+- L426 `ensureProfilesStore()`
+- L440 `_profMeta()`
+- L456 `activeProfileId()`
+- L457 `activeProfileName()`
+- L458 constante `CLOUD_OFF_KEY`
+- L466 `takeSyncCode()`
+- L472 `storageStatus()`
+- L479 `idbReadWrite(mode,value,key='current')`
+- L480 constante `BIG_KEY`
+- L482 `readBig()`
+- L494 `openDB()`
+- L495 `fastLoadLocal(raw)`
+- L513 `loadSaved(raw)`
+- L514 `init()`
+- L555 constante `THEME_KEY`
+- L556 constante `SUN_SVG`
+- L557 constante `MOON_SVG`
+- L559 `syncThemeUI()`
+- L573 `syncLogoTheme()`
+- L583 `invalidateScrollGeo()`
+- L585 `animateValue(el,to,suffix='%',digits=0)`
+- L596 `tick(now)`
+- L599 constante `GYM_ICO`
+- L600 `macroCard(key,name)`
+- L606 `renderToday()`
+- L638 `renderBio()`
+- L649 constante `HOME`
+- L651 `coachCandidates()`
+- L657 `coachIdeas(t,g,ref,meal,cands=coachCandidates()`
+- L677 `renderCoach()`
+- L690 constante `MEAL_ICO`
+- L697 constante `MEAL_C`
+- L698 `mealMark(g)`
+- L703 constante `RATIO_NAMES`
+- L704 `ratioRefs()`
+- L708 `ratioInfo(key,t=totals()`
+- L717 `ratioZones(i)`
+- L722 constante `NEAR_HEAD`
+- L723 `ratioNeedBase(i,t=totals()`
+- L736 `ratioNeed(i,t=totals()`
+- L740 `adBalance(t=totals()`
+- L771 `zncuSuppKey()`
+- L772 `zncuSuppCfg()`
+- L783 `zncuDoseLabel(zn,cu)`
+- L786 `hasZncuSupp(d=day()`
+- L791 `zncuAfter(t,c)`
+- L792 `zncuHelps(t,c)`
+- L793 `ratioHead(i)`
+- L800 `ratioGauge(i)`
+- L811 `ratioShort(i,tone)`
+- L819 `ratioTones(t=totals()` — Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
+- L826 `renderRatios()`
+- L843 `cleanGoals(o,fallback)`
+- L848 `cleanCompare(o={})`
+- L852 `snapshotDay(d,reference='saved')`
+- L857 `goalsFor(dt)`
+- L866 `tone(pct,mode='macro')`
+- L874 constante `BACKUP_KEY`
+- L876 `drawBackupReminder()`
+- L885 `syncDayComplete()`
+- L886 `drawMeals()`
+- L901 `copyGoals(s,o)`
+- L909 `storableState()`
+- L917 `resetRenderSigs()`
+- L918 `render()`
+- L963 `mealByHour(h=new Date()`
+- L969 `getSex(s=state)`
+- L970 `isFemale(s=state)`
+- L971 `sexBadge(sex)`
+- L973 constante `OPT_FEMALE`
+- L983 `applySexOpt(sex)`
+- L991 `cleanPreset(p,fb)`
+- L995 `dayNamesFor(types)`
+- L996 `cleanV54(v,sex)`
+- L1004 `profV()`
+- L1005 `isTrainDay(i)`
+- L1006 `activityName(i)`
+- L1007 `dayFaf(i)`
+- L1008 `dayTrain(d)`
+- L1009 `dayFafOn(d)`
+- L1015 `dayActivity(d)`
+- L1021 `syncTrObserver()`
+- L1022 `loadEnDict()`
+- L1035 constante `MOVE_TAG`
+- L1036 `takeMoveCode()`
 
 ## assets/extra.js: funciones (en orden)
 
@@ -546,92 +546,97 @@ Arquitectura modular: `index.html` (55 KB), `assets/styles.css`, `assets/data.js
 - L2618 `upgradeTo27(s,o)`
 - L2620 constante `GU_SLOTS` — Glucosa e insulina (opcional). Cada día son 96 huecos de 15 min con dos letras por lectura en base 36 («..» = sin dato).
 - L2622 `cleanGluco(g)`
-- L2631 `mergeGluco(a,b)`
-- L2644 `loadGluco()`
-- L2648 `syncGluco()` — Enseña u oculta su zona del menú según el perfil y repinta si ya está cargada.
-- L2660 `takePenCode()` — La miniapp de la pluma abre BioPeat con #bp-pen=<dosis>; #bp-pluma enseña cómo instalarla.
-- L2664 `openPen(c)`
-- L2667 `upgradeTo28(s,o)`
-- L2668 `migrate(o)`
-- L2673 `flushLazy(force='')`
-- L2693 `viewEl(v)`
-- L2695 `prepareLazy()`
-- L2707 `withTrBusy(fn)`
-- L2708 `scheduleLazyRender()`
-- L2713 constante `REF_NAMES`
-- L2714 constante `REF_KEYS`
-- L2716 constante `REF_TABLE`
-- L2721 `refTargets(m)`
-- L2722 `syncMicroMode()`
-- L2732 `syncMealByHour()`
-- L2737 `dataSummary(s)`
-- L2738 `confirmImport(next,name)`
-- L2743 `shareOrDownload(name,text,type)`
-- L2745 `checkUpdate()`
-- L2746 `showUpdate(v)`
-- L2752 constante `GAP_PREFER`
-- L2753 `gapQty(f,x)`
-- L2754 constante `GAP_GUARD`
-- L2755 `gapFoods(key,gap,ctx)`
-- L2760 `weekSources(key,sum)`
-- L2761 `gapRows(sum)`
-- L2762 `gapRow(x,open,meal,sum,ctx)`
-- L2767 `renderGaps(sum,s)`
-- L2778 `sexLabel(s=state)`
-- L2779 constante `NEW_PROFILE_MICRO`
-- L2780 `femaleWhy(k)`
-- L2781 `upgradeTo26(s,o)`
-- L2782 `presetDesc(cfg,shake)`
-- L2783 `profileDescription()`
-- L2784 constante `WIZ_STEPS`
-- L2786 `wizCatalog()`
-- L2787 `wizOpen(opts={})`
-- L2794 `wizTitle()`
-- L2795 `wizPaint(same=true)`
-- L2796 `wizSync()`
-- L2808 `wizFoodOptions()`
-- L2809 `wizPresetSummary(cfg,whey)`
-- L2810 `wizPresetHTML(kind)`
-- L2817 `wizPreview()`
-- L2822 `wizLiveHTML()`
-- L2823 `wizHTML()`
-- L2851 `isStandalonePWA()`
-- L2852 `isInAppWebview()`
-- L2853 `isBraveBrowser()`
-- L2854 `syncInstallButtons()`
-- L2857 `buildTransferUrl()`
-- L2863 `triggerPWAInstall()`
-- L2875 `wizCommit()`
-- L2897 `showPostWizInstallBanner(name)`
-- L2938 constante `ALL_DAYS`
-- L2939 constante `SUPP_CATALOG`
-- L2963 constante `PEAT_BASIC`
-- L2964 constante `WIZ_HELP`
-- L2965 `benfoUser()`
-- L2966 constante `ICON`
-- L2967 `dayLetters()`
-- L2968 `ico(n)`
-- L2969 constante `TOUR`
-- L2970 constante `TOUR_ART`
-- L2978 `showTour(i=0)`
-- L2991 constante `HUB`
-- L2993 `hubAction(v)`
-- L2994 constante `FB_CATS`
-- L2996 `openFeedback()`
-- L2997 `feedbackData()`
-- L2998 `feedbackText()`
-- L2999 `sendFeedback()`
-- L3012 `shareFeedback()`
-- L3017 `bindSheetSwipe()`
-- L3057 `bindDateSwipe()`
-- L3081 `untrTree(root)`
-- L3082 `setLang(l,quiet)`
-- L3097 `langPickerHTML()`
-- L3099 constante `GC_CODE`
-- L3100 `pingAnalytics(extra={})`
-- L3103 `startStats()`
-- L3105 `packMove()`
-- L3111 `unpackMove(code)`
-- L3118 `moveData()`
-- L3124 `checkMove(code)`
-- L3135 `aiFrameworkLines()`
+- L2634 `mergeGluco(a,b)`
+- L2648 `askGluco()` — A quien ya usaba la app antes de esta función se le pregunta una sola vez, en Hoy.
+- L2653 `loadGluco()`
+- L2657 `syncGluco()` — Enseña u oculta su zona del menú según el perfil y repinta si ya está cargada.
+- L2670 `takePenCode()` — La miniapp de la pluma abre BioPeat con #bp-pen=<dosis>; #bp-pluma enseña cómo instalarla.
+- L2674 `openPen(c)`
+- L2677 `upgradeTo28(s,o)`
+- L2678 `migrate(o)`
+- L2683 `flushLazy(force='')`
+- L2703 `viewEl(v)`
+- L2705 `prepareLazy()`
+- L2717 `withTrBusy(fn)`
+- L2718 `scheduleLazyRender()`
+- L2723 constante `REF_NAMES`
+- L2724 constante `REF_KEYS`
+- L2726 constante `REF_TABLE`
+- L2731 `refTargets(m)`
+- L2732 `syncMicroMode()`
+- L2742 `syncMealByHour()`
+- L2747 `dataSummary(s)`
+- L2748 `confirmImport(next,name)`
+- L2753 `shareOrDownload(name,text,type)`
+- L2755 `checkUpdate()`
+- L2756 `showUpdate(v)`
+- L2762 constante `GAP_PREFER`
+- L2763 `gapQty(f,x)`
+- L2764 constante `GAP_GUARD`
+- L2765 `gapFoods(key,gap,ctx)`
+- L2770 `weekSources(key,sum)`
+- L2771 `gapRows(sum)`
+- L2772 `gapRow(x,open,meal,sum,ctx)`
+- L2777 `renderGaps(sum,s)`
+- L2788 `sexLabel(s=state)`
+- L2789 constante `NEW_PROFILE_MICRO`
+- L2790 `femaleWhy(k)`
+- L2791 `upgradeTo26(s,o)`
+- L2792 `presetDesc(cfg,shake)`
+- L2793 `profileDescription()`
+- L2795 constante `WIZ_NAMES` — Asistente: una pregunta por pantalla. «comidas» y «suple» se abren desde «inicio» al crear, y son pestañas al editar.
+- L2796 constante `WIZ_FLOW`
+- L2798 `wizCatalog()`
+- L2799 `wizOpen(opts={})`
+- L2806 `wizTitle()`
+- L2807 `wizPaint(same=true)`
+- L2808 `wizSync()`
+- L2820 `wizFoodOptions()`
+- L2821 `wizPresetSummary(cfg,whey)`
+- L2822 `wizPresetHTML(kind)`
+- L2829 `wizPreview()`
+- L2834 `wizLiveHTML()`
+- L2842 constante `WIZ_BODY`
+- L2856 constante `IC`
+- L2880 constante `WIZ_HEAD`
+- L2881 `wizHTML()`
+- L2888 `isStandalonePWA()`
+- L2889 `isInAppWebview()`
+- L2890 `isBraveBrowser()`
+- L2891 `syncInstallButtons()`
+- L2894 `buildTransferUrl()`
+- L2900 `triggerPWAInstall()`
+- L2912 `wizCommit()`
+- L2934 `showPostWizInstallBanner(name)`
+- L2977 constante `ALL_DAYS`
+- L2978 constante `SUPP_CATALOG`
+- L3002 constante `PEAT_BASIC`
+- L3003 `benfoUser()`
+- L3004 constante `ICON`
+- L3005 `dayLetters()`
+- L3006 `ico(n)`
+- L3007 constante `TOUR`
+- L3009 constante `TOUR_GLU` — Solo para quien tiene activada la glucosa.
+- L3010 constante `TOUR_ART`
+- L3019 `showTour(i=0)`
+- L3032 constante `HUB`
+- L3034 `hubAction(v)`
+- L3035 constante `FB_CATS`
+- L3037 `openFeedback()`
+- L3038 `feedbackData()`
+- L3039 `feedbackText()`
+- L3040 `sendFeedback()`
+- L3053 `shareFeedback()`
+- L3058 `bindSheetSwipe()`
+- L3098 `bindDateSwipe()`
+- L3122 `untrTree(root)`
+- L3123 `setLang(l,quiet)`
+- L3138 `langPickerHTML()`
+- L3140 constante `GC_CODE`
+- L3141 `pingAnalytics(extra={})`
+- L3144 `startStats()`
+- L3146 `packMove()`
+- L3152 `unpackMove(code)`
+- L3159 `moveData()`
+- L3165 `checkMove(code)`
+- L3176 `aiFrameworkLines()`
