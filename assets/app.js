@@ -862,7 +862,7 @@ function renderRatios(){
     if(tone in count)count[tone]++;
     const bad=tone==='near'||tone==='warn',amt=!bad?'':k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':(n.amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
     return '<button class="rg '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'
-      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(bad?ratioHead(i):i.name.replace(/ \(.*\)/,''))+'</b><strong>'+esc(bad?amt:i.label)+'</strong></span>'
+      +'<span class="rg-h"><em>'+dot+'</em><b>'+esc(bad?ratioHead(i):i.name)+'</b><strong>'+esc(bad?amt:i.label)+'</strong></span>'
       +(bad?'<span class="rg-f">'+esc(i.name.replace(/ \(.*\)/,''))+' <b>'+esc(i.label.replace(' : 1',''))+'</b> · meta '+esc(ratioZones(i).goal.replace(' : 1',''))+'</span>':'')+ratioBar(i)+'</button>'
       +(k==='zncu'&&(zn||cfg.cu>0||!(i.v>12))?'<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>':'');
   }).join('');

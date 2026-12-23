@@ -2576,7 +2576,7 @@ onClick(e=>{const b=e.target.closest('[data-ratio-add]');if(!b)return;attempt(()
 /* A menos de un 15 % de la meta no es una alarma: «casi». */
 const nearly=(st,pct)=>st!=='low'?st:pct>=85?'near':pct>=60?'low mid':st;
 function microCardHTML(m,x,personal,type){
-  const goal=personal&&x.goal?x.goal:null,z=optInfo(m.k,x.goal),isMax=!refMode&&(x.kind==='limit'||m.k==='pufa'),u=x.unit||m.unit,name=esc((x.name||m.name).replace('B1 / b','B'));
+  const goal=personal&&x.goal?x.goal:null,z=optInfo(m.k,x.goal),isMax=!refMode&&(x.kind==='limit'||m.k==='pufa'),u=x.unit||m.unit,name=esc((x.name||m.name).replace('B1 / benfotiamina','Vitamina B1'));
   const pct=goal&&x.known?x.value/goal*100:null,st=pct==null?'none':nearly(optState(m.k,x.value,x.goal),pct);
   let scale=goal||1;if(z.kind==='band'&&z.hi)scale=z.hi*1.15;else if(isMax&&z.hi)scale=z.hi*1.3;
   const at=v=>Math.min(100,v/scale*100),food=goal&&x.known?at(x.food):0,supp=goal?Math.max(0,Math.min(100-food,x.supp/scale*100)):0;
