@@ -299,6 +299,8 @@ async def browser_checks(part):
             await ev("document.querySelector('[data-ratio-key=c]').click()")
             body = await ev("$('modal-body').innerText")
             ok('Detalle del equilibrio con porqué y cómo') if '¿Por qué importa?' in body and ('Cómo llegar' in body or 'Para mantenerlo' in body) else fail('El detalle del equilibrio no explica el porqué o el cómo')
+            r = await ev("(()=>{const o=[];for(const k of ['ca','pufa','ad','zncu','c']){document.querySelector('#modal-body .rx-tabs [data-ratio-key='+k+']').click();o.push([$('modal-title').textContent,document.querySelectorAll('#modal-body .rx-g .eq-n').length,$('modal-back').hidden,document.querySelectorAll('#modal-body .rx-t').length,$('modal-body').scrollWidth<=$('modal-body').clientWidth+1,k!=='pufa'||/Más PUFA\\s+Aceites de semillas/.test($('modal-body').innerText)])}return o})()")
+            ok('Ventana de equilibrio: se pasa de uno a otro sin apilar y con su zona aceptable') if len({x[0] for x in r}) == 5 and all(x[1] >= 1 and x[2] and x[3] == 2 and x[4] and x[5] for x in r) else fail('Ventana de equilibrio: ' + str(r))
             fx = await ev("document.querySelectorAll('#modal-body [data-ratio-add]').length")
             if fx:
                 n0 = await ev("day().entries.length"); await ev("document.querySelector('#modal-body [data-ratio-add]').click()")

@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v110** (revisión de datos 27)
+**Versión actual: v111** (revisión de datos 27)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v110)
+## 6. Qué hace la app (v111)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v111 · Claude:** Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
 - **v110 · Claude:** Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
 - **v109 · Claude:** En Comidas, cada alimento lleva un lápiz a la vista: al tocarlo salen la cantidad, editar y eliminar (antes no se veía que se podía). Las franjas fijas del asistente ya son opacas en modo oscuro.
 - **v108 · Claude:** «Hoy» solo propone tu suplemento de zinc si una toma mejora de verdad el equilibrio zinc : cobre (antes lo ofrecía aunque te pasaras de largo); al tocar el equilibrio se ve cómo quedaría. El aviso de versión nueva ya es opaco.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v106 · Antigravity:** Arranque ~2× más rápido (-71 % bloqueo, -62 % memoria y -44 % nodos), gestos de deslizar nativos a 60 fps con velocidad real y goma elástica, y poda/compactación general (-21 % bytes y -37 % líneas) sin cambiar diseño ni funciones.
 - **v105 · Claude:** Colores suaves para distinguir de un vistazo músculos, comidas y menú, amarillo para «falta poco», Hoy con menos texto y lo importante en grande, equilibrios en palabras («Falta calcio»), apuntar y editar entrenos a mano, Añadir sin pestañas, mejora de cada ejercicio en 3 meses sin contar cambios de máquina y vídeo nuevo en la web.
 - **v104 · Claude:** Más sobria y clara: tarjetas lisas y colores con un solo significado, botón de entreno o descanso en Hoy, equilibrio tras los macros, Progreso rehecho en Semana, Mes y 2 meses, gimnasio en un color, buscador en Comidas, frascos con la raya del 100 %, ajustes más limpios, guía nueva de seis láminas y vídeo nuevo en la web.
-- **v103 · Claude:** Lectura más clara: barra Hoy · Gimnasio · + · Progreso · Más, pestañas del día dentro de Hoy, micros separados en diarios, depósitos y con tope, evolución del mes arriba con todas las macros y micros, batido recuperado, guía nueva de cinco pasos, menos tamaños de letra y menú lateral más rápido.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v111 · Claude · Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
    v110 · Claude · Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
    v109 · Claude · En Comidas, cada alimento lleva un lápiz a la vista: al tocarlo salen la cantidad, editar y eliminar (antes no se veía que se podía). Las franjas fijas del asistente ya son opacas en modo oscuro.
    v108 · Claude · «Hoy» solo propone tu suplemento de zinc si una toma mejora de verdad el equilibrio zinc : cobre (antes lo ofrecía aunque te pasaras de largo); al tocar el equilibrio se ve cómo quedaría. El aviso de versión nueva ya es opaco.
@@ -71,7 +72,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v110', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v111', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -716,10 +717,6 @@ return i.key==='ca'?{near:[[Math.min(.95,a*.85),a]],goal:'≥ '+fmt(a,2)+' : 1'}
 }
 const ratioTone=i=>i.v==null?'none':i.ok?'ok':ratioZones(i).near.some(([a,b])=>i.v>=a&&i.v<=b)?'near':'warn';
 const NEAR_HEAD={ca:'Calcio aceptable, casi en la meta',pufa:'Un poco por encima de tu límite',c:'Hidratos casi suficientes',ad:'A y D casi equilibradas',zncu:'Zinc y cobre casi equilibrados'};
-function ratioBar(i,big=false){
-const pos=v=>Math.max(0,Math.min(100,(v-i.min)/(i.max-i.min)*100)),z=ratioZones(i),e=RATIO_ENDS[i.key];
-return '<div class="rb'+(big?' big':'')+'">'+z.near.map(([a,b])=>'<i class="rb-near" style="left:'+pos(a)+'%;width:'+Math.max(0,pos(b)-pos(a))+'%"></i>').join('')+'<i class="rb-zone" style="left:'+pos(i.zone[0])+'%;width:'+(pos(i.zone[1])-pos(i.zone[0]))+'%"></i>'+i.zone.filter(v=>v>i.min&&v<i.max).map(v=>'<b class="rb-goal" style="left:'+pos(v)+'%"></b>').join('')+(i.v!=null?'<b class="rb-you" style="left:'+pos(i.v)+'%">'+(big?'<span>Tú</span>':'')+'</b>':'')+'</div>'+(big&&e?'<div class="rb-ends"><span>'+e[0]+'</span><span>'+e[1]+'</span></div>':'');
-}
 function ratioNeedBase(i,t=totals()){
 const [capRef,pufaRef,cpRef]=ratioRefs(),a=t.all,R=(kind,head,amt)=>({kind,head,amt});
 if(i.v==null)return R('none','Sin datos','Añade comidas para ver qué te falta.');
@@ -733,7 +730,6 @@ return i.ok?R('ok','A y D equilibradas',base.trim()):i.v>4?R('low','Te falta VIT
 const zn=a.zn||0,cu=a.cu||0,base='Llevas '+fmt(zn,1)+' mg de zinc y '+fmt(cu,2)+' mg de cobre. ';
 return i.ok?R('ok','Zinc y cobre equilibrados',base.trim()):i.v>12?R('low','Te falta COBRE',base+'Faltan unos '+fmt(Math.max(0,zn/12-cu),2)+' mg de cobre para llegar a 12 : 1.'):R('low','Te falta ZINC',base+'Faltan unos '+fmt(Math.max(0,8*cu-zn),1)+' mg de zinc para llegar a 8 : 1.');
 }
-function needHTML(i,t){const n=ratioNeed(i,t);return `<div class="rg-need ${n.kind}"><b>${esc(n.head)}</b><span>${esc(n.amt)}</span></div>`;}
 function ratioNeed(i,t=totals()){
 const n=ratioNeedBase(i,t);
 return ratioTone(i)==='near'?{...n,kind:'near',head:NEAR_HEAD[i.key]||n.head}:n;
@@ -798,11 +794,21 @@ if(i.key==='c')return 'Faltan hidratos';
 if(i.key==='ad')return i.v>4?'Falta vitamina D':'Falta vitamina A';
 return i.v>12?'Falta cobre':'Falta zinc';
 }
-function ratioGauge(i){
-const at=v=>Math.max(0,Math.min(1,(v-i.min)/(i.max-i.min))),a=at(i.zone[0])*100,b=at(i.zone[1])*100,w=Math.PI*(1-(i.v==null?0:at(i.v)));
-const arc=(c,d)=>'<path class="'+c+'" d="M7 31A23 23 0 0 1 53 31" pathLength="100"'+d+'/>';
-return '<svg viewBox="0 0 60 38" aria-hidden="true">'+arc('eq-t','')+arc('eq-z',' stroke-dasharray="0 '+a.toFixed(1)+' '+(b-a).toFixed(1)+' 200"')
-+(i.v==null?'':'<circle cx="'+(30+23*Math.cos(w)).toFixed(1)+'" cy="'+(31-23*Math.sin(w)).toFixed(1)+'" r="5.5"/>')+'</svg>';
+function ratioGauge(i,big=false){
+const at=v=>Math.max(0,Math.min(100,(v-i.min)/(i.max-i.min)*100)),[z0,z1]=i.zone.map(at),near=(i.near||ratioZones(i).near);
+const xy=(p,r)=>{const w=Math.PI*(1-p/100);return [(30+r*Math.cos(w)).toFixed(1),(31-r*Math.sin(w)).toFixed(1)];};
+const arc=(c,p,q)=>'<path class="'+c+'" d="M7 31A23 23 0 0 1 53 31" pathLength="100"'+(q==null?'':' stroke-dasharray="0 '+p.toFixed(1)+' '+(q-p).toFixed(1)+' 200"')+'/>';
+const dot=(c,p,r)=>{const [x,y]=xy(p,23);return '<circle class="'+c+'" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';};
+// La zona aceptable va pegada a la buena, con un hueco fino entre las dos.
+let h=arc('eq-t')+near.map(([p,q])=>{p=at(p);q=at(q);return arc('eq-n',p>=z1?p+1.6:p,p>=z1?q:q-1.6);}).join('')+arc('eq-z',z0,z1);
+h+=[z0,z1].filter(p=>p===0||p===100).map(p=>dot('eq-c',p,big?1.8:2.5)).join('');
+if(big){
+const ts=[...i.zone];
+for(const v of near.flat())if(ts.every(x=>Math.abs(at(x)-at(v))>6))ts.push(v);
+h+=ts.filter(v=>v>i.min&&v<i.max).map(v=>{const [x,y]=xy(at(v),29);return '<text x="'+x+'" y="'+y+'">'+fmt(v,2)+'</text>';}).join('');
+}
+if(i.v!=null)h+=dot('eq-d',at(i.v),big?3:4.8);
+return '<svg viewBox="'+(big?'-8 -4 76 38':'0 0 60 38')+'" aria-hidden="true">'+h+'</svg>';
 }
 function ratioShort(i,tone){
 const bad=tone==='near'||tone==='warn',hi=i.v>i.zone[1];
@@ -810,19 +816,26 @@ const n={ca:'Calcio',pufa:'PUFA',c:'Hidratos',ad:!bad?'A y D':hi?'Vit. D':'Vit. 
 const low=i.key==='pufa'?'De más':i.key==='c'?'Faltan':'Falta';
 return [n,{ok:'Bien',near:i.key==='pufa'?'Al límite':'Casi',warn:low,soon:'Pronto',none:'Sin datos'}[tone]];
 }
+const ratioAmt=(i,t)=>(ratioNeed(i,t).amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
+// Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
+function ratioTones(t=totals()){
+const early=date===localDate()&&t.all.kcal<dayGoal().kcal*.3,waits=['ca','c','zncu'];
+return {early,all:['ca','pufa','c','ad','zncu'].map(k=>{
+const i=ratioInfo(k,t),r=ratioTone(i);
+return {k,i,tone:early&&waits.includes(k)&&(r==='warn'||r==='near')?'soon':r};
+})};
+}
 function renderRatios(){
-const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg,goal=dayGoal().kcal;
+const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
 const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
-// Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo.
-const early=date===localDate()&&t.all.kcal<goal*.3,waits=['ca','c','zncu'];
-const all=['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t),r=ratioTone(i);return {k,i,tone:early&&waits.includes(k)&&(r==='warn'||r==='near')?'soon':r};});
+const {early,all}=ratioTones(t);
 const top=all.find(x=>x.tone==='warn')||all.find(x=>x.tone==='near');
 let h=all.map(({k,i,tone})=>{
 const [n,st]=ratioShort(i,tone);
 return '<button class="eq '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'+ratioGauge(i)+'<b>'+n+'</b><small>'+st+'</small></button>';
 }).join('');
 if(top){
-const {k,i}=top,amt=k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':(ratioNeed(i,t).amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
+const {k,i}=top,amt=k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':ratioAmt(i,t);
 h+='<button class="eq-tip '+top.tone+'" type="button" data-ratio-key="'+k+'"><b>'+ratioHead(i)+'</b><strong>'+esc(amt)+'</strong><span>Cómo corregirlo</span></button>';
 }
 if(zn||!early&&zncuHelps(t,cfg))h+='<button type="button" class="rg-supp-btn'+(zn?' on':'')+'" data-zncu-supp="1">'+znTxt+'</button>';
