@@ -1100,6 +1100,8 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             ok('Cenas de noche a Recena: solo las que tocan, con lista, a medias, deshacer y «No»') if r == ['03 1470 1,02 1470 1,01 1470 1', True, 3, 'Cena', 'CCR-,CCR-,CCR-,CCC,CCC', False, 'CCC,CCC,CCC,CCC,CCC', True, 'CCR-,CCR-,CCC,CCC,CCC', False, False, 'CCC,CCC,CCC,CCC,CCC'] else fail('Cenas de noche a Recena: ' + str(r))
             r = await ev(BOLUS120)
             ok('Estimar la dosis: solo con las pautas, resta lo que queda, no calcula estando bajo') if r == ['100,67,16,0,0,100', True, '8.5,8,7.5,10,0,0,6', '0000', '{"r":10,"s":40,"t":110,"rm":{"Cena":8},"m":5}', 12, 10, True, True, '10|40', True, '7 U', 'Estás bajo', '', True, True, '6', '2.2|6.1'] else fail('Estimar la dosis: ' + str(r))
+            r = await ev(CACHE120)
+            ok('Nada calculado se queda viejo: ni un alimento recién cambiado ni Glucosa al pasar la medianoche') if r == [777, True] else fail('Cálculos viejos: ' + str(r))
             r = await ev(HORA118)
             ok('La hora de cada comida sale de cuándo se apuntó y de su dosis; la puesta a mano manda') if r == ['Desayuno 08:12 si,Media mañana 11:19 no,Comida 14:28 si,Merienda 19:00 si,Cena 23:05 si', 'Desayuno 08:12 ,Comida 14:28 ', 'Desayuno 11:20 -', '14:33 si', 'C13:50 dz pen 5U | M16:25 dz pen 5U,M19:15 dz pen 5U | C00:20+ dz pen 6U | C00:30+ own 6U L10 | C00:20 dz pen 5U | C00:20 dz pen 5U,C21:25 dz pen 5U | C00:30,C21:30', 'D12:00 dz 5U ?,C14:30 ? | C13:45 dz 5U ? | D11:30 ?,M11:31 ? | D08:30 dz pen 5U,C14:30 dz pen 5U'] else fail('Hora de las comidas: ' + str(r))
             r = await ev(LENTA117)
@@ -1191,6 +1193,11 @@ state.gluco={...state.gluco,ins:[]};guFresh();guBolusSheet();a.push(!!$('gu-bf1'
 const go=async(x,v)=>{$('gu-bx').value=x;$('gu-bv').value=v;$('gu-bq').requestSubmit();await w(80);return $('gu-bo').querySelector('.gu-bn')?.innerText.split(String.fromCharCode(10))[0]||'';};a.push(await go('60','150'),await go('60 g de hidratos','60'),await go('xyzzy raro','150'));a.push(await go('200 g de platano','110')===fmt(Math.floor(fastMacros([fromRef('platano',200,'Comida')]).c/10*2)/2,1)+' U');
 state.gluco={...state.gluco,ins:[{id:'z',at:at(30),u:6,k:'r'}]};guFresh();await go('60','150');a.push($('gu-bo').innerText.includes('no la repitas'));$('modal').querySelector('[data-gu-bput]').click();await w(400);a.push($('gu-u').value);$('modal').close();await w(60);state.gluco={...state.gluco,unit:'mmol'};guBolusForm();a.push($('gu-bs').value+'|'+$('gu-bg').value);$('modal').close();
 state=keep;guFresh();guRender();return a})()"""
+CACHE120 = """(()=>{const keep=state,kd=date,D=Date,td=localDate(),a=[];state=clone(state);const e=cleanEntry({...fromRef('platano',100,'Comida'),id:uid()});state.days[td]={entries:[e]};
+change(()=>{entryValues(e);e.nutrients.kcal=777;a.push(entryValues(e).kcal);});go('gluco');guSetTab('trend');guSetTab('day');
+window.Date=class extends D{constructor(...x){x.length?super(...x):super(D.now()+864e5);}static now(){return D.now()+864e5;}};
+try{guSetTab('trend');a.push(guTrendData().span.at(-1)===shift(td,1));}finally{window.Date=D;}
+undoStack.pop();state=keep;date=kd;guSetTab('day');render();return a})()"""
 HORA118 = """(()=>{const keep=state,D='2026-10-11',a=[];state=clone(state);let n=0;
 const E=(meal,h,g,o={},f='platano')=>{const e=cleanEntry({...fromRef(f,g,meal),id:uid(),...o});e.id=new Date(D+'T'+h).getTime().toString(36)+'prueba'+(n++);return e;},S=(es,ds)=>{state.days[D]={entries:es};state.gluco={on:true,lo:70,hi:180,d:{},ins:ds.map((t,i)=>({id:'q'+i,at:D+'T'+t,u:5,k:'r'}))};guFresh();return guMeals(D);},H=['08:12','14:28','19:00','23:05'];
 for(const d in state.days)for(const e of state.days[d].entries)delete e.time;

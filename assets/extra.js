@@ -34,7 +34,7 @@ if(!p||!Array.isArray(p.days))throw Error('Pauta inválida.');
 const v=p.value??p.nutrient;
 return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:String(p.name||'Suplemento').slice(0,160),dose:p.dose==null?null:number(p.dose,.001,1e6),unit:['g','mg','µg','UI','cápsulas','gotas'].includes(p.unit)?p.unit:'mg',slot:String(p.slot||'Otro').slice(0,80),key:MICRO.some(m=>m.k===p.key)?p.key:'',value:v==null?null:number(v),days:[...new Set(p.days.map(d=>{const n=number(d,0,6);if(!Number.isInteger(n))throw Error('Día de pauta inválido.');return n;}))],kind:['supp','medicine','glycine','creatine'].includes(p.kind)?p.kind:'supp',enabled:p.enabled!==false,note:String(p.note||'').slice(0,1500)};
 }
-function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;const run=()=>{snapPending=false;try{lastStateSnap=fastClone(state);}catch(e){lastStateSnap=null;}};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1500});else setTimeout(run,250);}
+function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;afterPaint(()=>{snapPending=false;try{lastStateSnap=fastClone(state);}catch(e){lastStateSnap=null;}});}
 const fastClone=x=>typeof structuredClone==='function'?structuredClone(x):clone(x);
 function change(fn,msg='Guardado'){
 const bf=lastStateSnap||fastClone(state);lastStateSnap=null;
@@ -278,8 +278,8 @@ try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environmen
 };
 $('off-form').onsubmit=e=>{e.preventDefault();run();};
 }
-function nutrientFields(n,px='n_'){return[...EXTRA,...MICRO.map(m=>[m.k,m.name,m.unit])].map(([k,nm,u])=>'<label>'+nm+' ('+u+')<input type="number" name="'+px+k+'" min="0" max="1000000" step="any" value="'+(n[k]??'')+'" placeholder="Desconocido"></label>').join('');}
-function readNutrients(fm,px='n_'){const fd=new FormData(fm),n={};for(const k of KEYS){const v=fd.get(px+k);if(v!==null&&v!=='')n[k]=number(v);}return cleanNutrients(n);}
+function nutrientFields(n){return[...EXTRA,...MICRO.map(m=>[m.k,m.name,m.unit])].map(([k,nm,u])=>'<label>'+nm+' ('+u+')<input type="number" name="n_'+k+'" min="0" max="1000000" step="any" value="'+(n[k]??'')+'" placeholder="Desconocido"></label>').join('');}
+function readNutrients(fm){const fd=new FormData(fm),n={};for(const k of KEYS){const v=fd.get('n_'+k);if(v!==null&&v!=='')n[k]=number(v);}return cleanNutrients(n);}
 function editEntry(id){
 const e=day().entries.find(x=>x.id===id);if(!e)return;const isF=_fe(e),orig=isF?e.amount:(e.dose??1);
 modal('Editar registro','<form id="entry-form" data-id="'+esc(id)+'"><div class="inline-form"><label class="wide">Nombre<input id="entry-name" value="'+esc(e.name)+'" maxlength="180" required></label><label>Momento<select id="entry-meal">'+[...new Set([...(isF?MEALS:SUPP_SLOTS),e.meal])].map(m=>'<option'+(m===e.meal?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+(isF?'<label class="only-gluco">Hora<input id="entry-time" type="time" value="'+(e.time||'')+'"></label>':'')+'<label>Cantidad ('+esc(isF?e.unit:e.doseUnit)+')<input id="entry-amount" type="number" min="0.001" max="1000000" step="any" value="'+orig+'" required></label></div>'+(e.auto?'<label class="pill-toggle" style="margin:12px 0"><input type="checkbox" id="entry-confirmed"'+(e.confirmed?' checked':'')+'>Marcar como tomada</label>':'')+'<details><summary>Editar macros y micros de la ración actual</summary><p class="section-note">Valores de la cantidad que aparece arriba. Si cambias la cantidad, los valores se escalan automáticamente. Un campo vacío significa desconocido.</p><div class="fields-micro" id="entry-nutrients">'+nutrientFields(entryValues(e))+'</div></details><p class="section-note">'+esc(e.source)+'</p>'+_b('btn btn-amber full','','Guardar cambios','submit')+'</form>');
@@ -512,9 +512,9 @@ if(open){syncDrawerAI();if(LANG==='en'&&!dr.dataset.trDone){dr.dataset.trDone='1
 profEditingId=profDeletingId='';
 dr.querySelectorAll('.bp-acc[open]').forEach(d=>{d.open=false;});
 }
-function _rStr(a,b,d=2,s=' : 1'){return b>0?fmt(a/b,d)+s:'sin datos';}
+function _rStr(a,b,d=2){return b>0?fmt(a/b,d)+' : 1':'sin datos';}
 function _adR(a,d){return d>0&&a>0?fmt((a*3.33)/(d*40),2):null;}
-function _bioTxt(b,sep,lp=''){return!b?'':(b.temp!=null?' Temp '+fmt(b.temp,1)+' °C':'')+(b.pulse!=null?sep+'Pulso '+b.pulse+' lpm':'')+(b.energy!=null?sep+'Energía '+b.energy+'/5':'');}
+function _bioTxt(b,sep){return!b?'':(b.temp!=null?' Temp '+fmt(b.temp,1)+' °C':'')+(b.pulse!=null?sep+'Pulso '+b.pulse+' lpm':'')+(b.energy!=null?sep+'Energía '+b.energy+'/5':'');}
 function buildAIExportText(ro){
 const rng=ro||($('bp-export-range')?.value||'all'),td=localDate(),md=rng==='all'?'0000-00-00':shift(td,-(Number(rng)-1));
 const dts=_ok(state.days||{}).filter(_isDt).sort().reverse().filter(d=>d>=md),fds=dts.filter(d=>(state.days[d]?.entries||[]).some(_fe)),cds=fds.filter(d=>state.days[d]?.complete===true);
@@ -691,9 +691,9 @@ const{aesKey}=await deriveSyncCreds(k);let bs=new TextEncoder().encode(_js(o)),c
 if(typeof CompressionStream==='function'){bs=new Uint8Array(await new Response(new Blob([bs]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());cp=true;}
 const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,bs);return{iv:bytesToB64(iv),ciphertext:bytesToB64(new Uint8Array(ct)),compressed:cp};
 }
-async function readDecompressedText(bs,mx=10*1024*1024){
+async function readDecompressedText(bs){
 const r=new Blob([bs]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(),cs=[];let t=0;
-try{for(;;){const{value,done}=await r.read();if(done)break;t+=value.byteLength;if(t>mx){try{await r.cancel();}catch(e){}throw Error('Archivo comprimido demasiado grande.');}cs.push(value);}}finally{try{r.releaseLock();}catch(e){}}
+try{for(;;){const{value,done}=await r.read();if(done)break;t+=value.byteLength;if(t>10*1024*1024){try{await r.cancel();}catch(e){}throw Error('Archivo comprimido demasiado grande.');}cs.push(value);}}finally{try{r.releaseLock();}catch(e){}}
 const o=new Uint8Array(t);let f=0;for(const c of cs){o.set(c,f);f+=c.byteLength;}return new TextDecoder().decode(o);
 }
 async function decryptVaultPayload(rp,k){
@@ -1220,7 +1220,7 @@ _ae(main,'touchstart',e=>{
 if(lock===1){end(e,false);return;}
 settle();
 lock=-1;
-if(e.touches.length!==1||$('modal').open||_CL(e,'input,select,textarea,.day-strip,[data-no-swipe]'))return;
+if(e.touches.length!==1||$('modal').open||_CL(e,'input,select,textarea,.day-strip'))return;
 lock=0;dx=0;startEl=e.target;pts=[];
 x0=e.touches[0].clientX;y0=e.touches[0].clientY;
 pushPt(x0,e.timeStamp);
@@ -1396,27 +1396,27 @@ for(const e of es){if(e.kind==='food')continue;let v=null;if(own(e.nutrients,'be
 return{total,planned,rows};
 }
 const dayActive=d=>!!d&&d.entries.some(e=>e.kind==='food'||!e.auto||e.confirmed);
-function rollingWindow(dt=date,src='all'){
-const open=dt===localDate()&&!state.days[dt]?.complete,end=open?shift(dt,-1):dt,wk=dt+'|'+end+'|'+src,hit=rollWinCache.get(wk);if(hit)return hit;
-const pick=d=>totals(src==='food'?d.entries.filter(e=>e.kind==='food'):effectiveEntries(d)),slots=[];
+function rollingWindow(dt){
+const open=dt===localDate()&&!state.days[dt]?.complete,end=open?shift(dt,-1):dt,wk=dt+'|'+end,hit=rollWinCache.get(wk);if(hit)return hit;
+const pick=d=>totals(effectiveEntries(d)),slots=[];
 for(let i=6;i>=0;i--){const d=shift(end,-i),st=state.days[d];slots.push({dt:d,t:dayActive(st)?pick(st):null});}
 const st0=state.days[dt],res={open,slots,todayT:open&&dayActive(st0)?pick(st0):null};
 rollWinCache.set(wk,res);return res;
 }
-function rollingMicro(k,dt=date,src='all'){
-const ck=dt+'|'+k+'|'+src;if(rollCache.has(ck))return rollCache.get(ck);
-const w=rollingWindow(dt,src);let food=0,supp=0,planned=0,missing=0,logged=0;const days=[];
+function rollingMicro(k,dt=date){
+const ck=dt+'|'+k;if(rollCache.has(ck))return rollCache.get(ck);
+const w=rollingWindow(dt);let food=0,supp=0,planned=0,missing=0,logged=0;const days=[];
 for(const sl of w.slots){if(!sl.t){days.push({dt:sl.dt,value:null});continue;}const t=sl.t;logged++;food+=t.food[k];supp+=t.supp[k];planned+=t.planned[k];if(t.missing[k])missing++;days.push({dt:sl.dt,value:t.all[k]});}
 const r={value:(food+supp)/7,food:food/7,supp:supp/7,planned:planned/7,logged,foodDays:logged,unlogged:7-logged,missing,days,known:logged>0,open:w.open,todayValue:w.todayT?w.todayT.all[k]:0};
 rollCache.set(ck,r);return r;
 }
 function microStat(m,t=totals()){
 const kind=microKind(m.k),goal=state.targets[m.k];
-if(DEPOSIT.has(m.k)){const r=rollingMicro(m.k);return{kind,dep:true,open:r.open,goal,value:r.value,food:r.food,supp:r.supp,planned:r.planned,known:r.known,partial:r.missing>0,foodDays:r.logged,unlogged:r.unlogged,days:r.days,today:t.all[m.k],todayKnown:t.known[m.k]>0};}
+if(DEPOSIT.has(m.k)){const r=rollingMicro(m.k);return{kind,dep:true,open:r.open,goal,value:r.value,food:r.food,supp:r.supp,planned:r.planned,known:r.known,partial:r.missing>0,foodDays:r.logged,unlogged:r.unlogged,days:r.days,today:t.all[m.k]};}
 return{kind,dep:false,goal,value:t.all[m.k],food:t.food[m.k],supp:t.supp[m.k],planned:t.planned[m.k],known:t.known[m.k]>0,partial:t.missing[m.k]>0,missing:t.missing[m.k]};
 }
 function metric(m,t=totals()){
-if(m.k==='b1'&&benfoUser()){const b=benfotiamineTotals();return{value:b.total,food:0,supp:b.total,known:b.rows.length>0,partial:false,goal:day().microTargets17?.b1??state.targets.b1,name:'B1 / benfotiamina',unit:'mg benfotiamina',foodB1:t.food.b1,planned:b.planned,kind:'daily'};}
+if(m.k==='b1'&&benfoUser()){const b=benfotiamineTotals();return{value:b.total,food:0,supp:b.total,known:b.rows.length>0,partial:false,goal:day().microTargets17?.b1??state.targets.b1,name:'B1 / benfotiamina',unit:'mg benfotiamina',planned:b.planned,kind:'daily'};}
 return{...microStat(m,t),name:m.name,unit:m.unit};
 }
 function ratioFixes(info,t=totals()){
@@ -1602,7 +1602,7 @@ rows.push({e,fat,parts:pts,sources:src,unknown:rem,conflict:false,profile:prof})
 return{values,total,unknown,estimated,classified,coverage:total?classified/total*100:0,rows,issues};
 }
 function energyData(es){
-const t=es?totals(es):totals(),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'var(--m-c)'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'var(--m-p)'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'var(--m-f)'}];
+const t=totals(es),items=[{key:'c',name:'Hidratos',grams:t.all.c,kcal:t.all.c*4,color:'var(--m-c)'},{key:'p',name:'Proteínas',grams:t.all.p,kcal:t.all.p*4,color:'var(--m-p)'},{key:'f',name:'Grasas',grams:t.all.f,kcal:t.all.f*9,color:'var(--m-f)'}];
 return{t,items,total:_SUM(items,x=>x.kcal)};
 }
 const segmentedBar=(its,tot,at)=>!tot?_P('chart-caption','Añade una comida para ver el reparto.'):its.filter(x=>x.value>0).map(x=>'<button '+at+'="'+x.key+'" style="flex:'+x.value+';background:'+x.color+'" aria-label="'+esc(x.name)+': '+fmt(x.value,2)+', '+fmt(x.value/tot*100)+' por ciento" title="'+esc(x.name)+' · '+fmt(x.value/tot*100)+' %"></button>').join('');
@@ -1938,17 +1938,17 @@ const MACROS=[['kcal','Energía','kcal','var(--m-kcal)'],['p','Proteína','g','v
 let calendarMonth=date.slice(0,7),calendarSelected=date,calendarMetric='kcal';
 function upgradeTo17(s,o){s.appRevision=17;s.compare17=cleanCompare(o.compare17);for(const[dt,d]of _oe(s.days)){const ol=o.days?.[dt];d.microTargets17=cleanGoals(ol?.microTargets17,s.targets);d.goalOrigin17=ol?.microTargets17?(ol.goalOrigin17==='saved'?'saved':'current-reference'):'current-reference';d.ratioGoals17={cap:number(ol?.ratioGoals17?.cap??s.profile.cap??1.2,.1,5),pufa:number(ol?.ratioGoals17?.pufa??s.profile.pufa,.1,100)};}}
 const entriesFor=(d,src=weekSource)=>!d?[]:src==='food'?d.entries.filter(e=>e.kind==='food'):effectiveEntries(d);
-function dayRow(dt,src=weekSource){const ck=dt+'|'+src+'|'+weekScope,hit=dayRowCache.get(ck);if(hit)return hit;const d=state.days[dt],has=!!d&&d.entries.some(e=>e.kind==='food'),entries=has?entriesFor(d,src):[],res={dt,d,has,entries,t:totals(entries),eligible:has&&(weekScope==='logged'||d.complete===true)};dayRowCache.set(ck,res);return res;}
+function dayRow(dt){const ck=dt+'|'+weekSource+'|'+weekScope,hit=dayRowCache.get(ck);if(hit)return hit;const d=state.days[dt],has=!!d&&d.entries.some(e=>e.kind==='food'),entries=has?entriesFor(d,weekSource):[],res={dt,d,has,entries,t:totals(entries),eligible:has&&(weekScope==='logged'||d.complete===true)};dayRowCache.set(ck,res);return res;}
 function metricValue(r,k){
 if(!r.has)return{known:false,value:0,food:0,supp:0,planned:0,partial:true};
 if(k==='b1'&&benfoUser()){const b=benfotiamineTotals(r.entries);return{known:b.rows.length>0,value:b.total,food:0,supp:b.total,planned:b.planned,partial:!b.rows.length};}
 const k2=k==='f'?'fc':k;return{known:r.t.known[k2]>0,value:r.t.all[k2]||0,food:r.t.food[k2]||0,supp:r.t.supp[k2]||0,planned:r.t.planned[k2]||0,partial:r.t.missing[k2]>0};
 }
 const targetOf=(dt,k)=>goalsFor(dt)[k];
-function weekSummary(){const rows=weekDates().map(dt=>dayRow(dt)),inc=rows.filter(r=>r.eligible);return{rows,included:inc,denominator:inc,dates:rows.map(r=>r.dt)};}
+function weekSummary(){const rows=weekDates().map(dayRow),inc=rows.filter(r=>r.eligible);return{rows,included:inc,denominator:inc,dates:rows.map(r=>r.dt)};}
 function aggregate(k,s=weekSummary()){
 const kn=s.included.map(r=>({r,v:metricValue(r,k)})).filter(x=>x.v.known),val=_SUM(kn,x=>x.v.value),gs=kn.map(x=>targetOf(x.r.dt,k)),goal=gs.length&&gs.every(g=>g!=null&&g>0)?_SUM(gs,x=>x):null;
-return{key:k,value:val,known:kn.length,goal,pct:kn.length&&goal?val/goal*100:null,food:_SUM(kn,x=>x.v.food),supp:_SUM(kn,x=>x.v.supp),planned:_SUM(kn,x=>x.v.planned),partial:kn.some(x=>x.v.partial)||kn.length<s.included.length||s.included.length<s.denominator.length,days:s.included.length,goalDays:s.denominator.length,reference:s.denominator.some(r=>goalsFor(r.dt).reference)};
+return{key:k,value:val,known:kn.length,goal,pct:kn.length&&goal?val/goal*100:null,food:_SUM(kn,x=>x.v.food),supp:_SUM(kn,x=>x.v.supp),planned:_SUM(kn,x=>x.v.planned),partial:kn.some(x=>x.v.partial)||kn.length<s.included.length||s.included.length<s.denominator.length,days:s.included.length,reference:s.denominator.some(r=>goalsFor(r.dt).reference)};
 }
 const pctText=a=>a.pct==null?'—':fmt(a.pct)+'%';
 function weekRatios(s){const t=totals(s.included.flatMap(r=>r.entries)),n=s.included.length||1;return['ca','pufa','c','zncu'].map(k=>{const i=ratioInfo(k,t);if(k==='pufa'&&i.v!=null){i.v/=n;i.ok=i.v<=i.zone[1];i.label=fmt(i.v,1)+' g al día';}return{k,i,tone:ratioTone(i)};});}
@@ -2126,14 +2126,14 @@ _S(msg);if(up){st.textContent=msg;st.classList.add('form-error');toast(msg);}if(
 }
 $('smart-add').onclick=()=>attempt(()=>analyzeDay(false));
 $('analyze-photo').onclick=()=>attempt(()=>analyzeDay(true));
-function parseCsv(tx,lax){
+function parseCsv(tx){
 const f0=tx.split(/\r?\n/)[0],dl=(f0.match(/;/g)||[]).length>(f0.match(/,/g)||[]).length?';':',',rows=[];let row=[],cell='',q=false;
 for(let i=0;i<tx.length;i++){const c=tx[i];if(c==='"'){if(q&&tx[i+1]==='"'){cell+='"';i++;}else q=!q;}else if(c===dl&&!q){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&tx[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}else cell+=c;}
 if(q)_E('CSV con comillas sin cerrar.');row.push(cell);if(row.some(v=>v.trim()))rows.push(row);
 if(rows.length<2)_E('CSV vacío o sin filas de datos.');if(rows.length>50001)_E('Máximo 50.000 filas por importación.');
 const headers=rows.shift().map(h=>h.replace(/^\uFEFF/,'').trim());
-if(!lax&&new Set(headers).size!==headers.length)_E('Cabeceras duplicadas.');
-if(!lax&&rows.some(r=>r.length!==headers.length))_E('Hay filas con distinto número de columnas; revisa separadores y comillas.');
+if(new Set(headers).size!==headers.length)_E('Cabeceras duplicadas.');
+if(rows.some(r=>r.length!==headers.length))_E('Hay filas con distinto número de columnas; revisa separadores y comillas.');
 return{headers,rows};
 }
 function hevyDate(val,df='auto'){
@@ -2252,7 +2252,7 @@ for(const e of ex.values()){const all=e.hist.flatMap(h=>h.sets),reps=all.map(x=>
 return(gpModelCache={sig,model:{sessions,ex}}).model;
 }
 function gpSessionMetrics(e,sets){
-const ok=sets.filter(x=>!e.outlier(x)),wr=ok.filter(x=>x.reps>0),w=x=>e.type==='assisted'?Math.abs(x.weight||0):x.weight>0?x.weight:0,top=wr.length?Math.max(...wr.map(w)):null,at=wr.filter(x=>w(x)===top),durs=ok.map(x=>x.duration).filter(d=>d>0),m={nSets:ok.length,flagged:sets.length-ok.length,top,repsAtTop:at.length?Math.max(...at.map(x=>x.reps)):null,bestReps:wr.length?Math.max(...wr.map(x=>x.reps)):null,totalReps:wr.reduce((a,x)=>a+x.reps,0)||null,volume:e.type==='weighted'||e.type==='added'?wr.reduce((a,x)=>a+w(x)*x.reps,0)||null:null,e1rm:e.type==='weighted'?Math.max(0,...wr.filter(x=>w(x)>0).map(x=>w(x)*(1+x.reps/30)))||null:null,assist:e.type==='assisted'&&wr.length?Math.min(...wr.map(w)):null,maxDur:durs.length?Math.max(...durs):null,totalDur:durs.reduce((a,b)=>a+b,0)||null};
+const ok=sets.filter(x=>!e.outlier(x)),wr=ok.filter(x=>x.reps>0),w=x=>e.type==='assisted'?Math.abs(x.weight||0):x.weight>0?x.weight:0,top=wr.length?Math.max(...wr.map(w)):null,at=wr.filter(x=>w(x)===top),durs=ok.map(x=>x.duration).filter(d=>d>0),m={nSets:ok.length,top,repsAtTop:at.length?Math.max(...at.map(x=>x.reps)):null,bestReps:wr.length?Math.max(...wr.map(x=>x.reps)):null,totalReps:wr.reduce((a,x)=>a+x.reps,0)||null,volume:e.type==='weighted'||e.type==='added'?wr.reduce((a,x)=>a+w(x)*x.reps,0)||null:null,e1rm:e.type==='weighted'?Math.max(0,...wr.filter(x=>w(x)>0).map(x=>w(x)*(1+x.reps/30)))||null:null,assist:e.type==='assisted'&&wr.length?Math.min(...wr.map(w)):null,maxDur:durs.length?Math.max(...durs):null,totalDur:durs.reduce((a,b)=>a+b,0)||null};
 m.repsAtAssist=m.assist!=null?Math.max(...wr.filter(x=>w(x)===m.assist).map(x=>x.reps)):null;
 m.label=ok.map(x=>x.reps>0?(w(x)>0?gpF(w(x),1)+'×'+x.reps:x.reps+' reps'):x.duration>0?x.duration+' s':'—').join(' · ');
 return m;
@@ -2321,7 +2321,7 @@ let streak=0;for(let w=mon,k=0;k<200;w=shift(w,-7),k++){if(S.some(s=>s.date>=w&&
 return[[week,'esta semana'],[streak,'semanas seguidas'],[ico('cup')+gpPRs(model).filter(p=>p.h.date>=shift(today,-30)).length,'récords del mes']].map(([v,n])=>'<div class="k3"><b>'+v+'</b><span>'+n+'</span></div>').join('');
 }
 function gpWeekData(model,w){const ss=model.sessions.filter(s=>s.date>=w&&s.date<shift(w,7)),by={};let sets=0;for(const s of ss)for(const st of gpWorkSets(s)){const g=gpGroup(st.exercise);by[g]=(by[g]||0)+1;sets++;}return{w,ss,by,sets,days:new Set(ss.map(s=>s.date)).size};}
-function gpWeekLabel(w,short){const mon=gpMonday(localDate());return w===mon?'Esta semana':w===shift(mon,-7)?'Semana pasada':(short?'':'Semana del ')+gpDate(w);}
+function gpWeekLabel(w){const mon=gpMonday(localDate());return w===mon?'Esta semana':w===shift(mon,-7)?'Semana pasada':'Semana del '+gpDate(w);}
 const gpMrows=(grp,mx)=>grp.map(([g,n])=>'<div class="gp-mrow"><span>'+esc(g)+'</span><div><b style="width:'+(n/mx*100)+'%;'+gpMu(g)+'"></b></div><strong>'+n+'</strong></div>').join('');
 function gpWeekly(model){
 const mon=gpMonday(localDate()),data=[];for(let i=GP.weeks-1;i>=0;i--)data.push(gpWeekData(model,shift(mon,-7*i)));
@@ -2654,9 +2654,8 @@ function flushLazy(force=''){
 const v=force||view,on=x=>x===v,dirtyTr=[];
 if(lazyDirty.presets&&on('add')){lazyDirty.presets=false;renderPresets();dirtyTr.push($('preset-area'));}
 if(lazyDirty.log&&on('log')){lazyDirty.log=false;renderLog();dirtyTr.push($('view-log'));}
-else if(on('log')&&typeof GU!=='undefined'&&GU.lgd&&window.guPaintLog){guPaintLog();dirtyTr.push($('full-log'));}
 if(lazyDirty.micros&&on('micros')){lazyDirty.micros=false;renderMicros();dirtyTr.push($('view-micros'));}
-if(on('gluco')&&window.guRender){if(lazyDirty.gluco||GU.ref!==state.gluco||GU.dref!==state.days||GU.dt!==date){lazyDirty.gluco=false;guRender('tap');dirtyTr.push($('view-gluco'));}}
+if(on('gluco')&&window.guRender){guRender('gluco');dirtyTr.push($('view-gluco'));}
 if(lazyDirty.supps&&on('supplements')){lazyDirty.supps=false;renderSupps();dirtyTr.push($('view-supplements'));}
 if(lazyDirty.settings&&on('settings')){const focus=document.activeElement;if(!focus||!$('view-settings').contains(focus)){lazyDirty.settings=false;renderSettings();dirtyTr.push($('view-settings'));}}
 if(lazyDirty.foods&&on('add')){lazyDirty.foods=false;drawQuickFoods();renderFoods();dirtyTr.push($('bp-fast'),$('foods-card'));}
@@ -2756,7 +2755,7 @@ else list='<div class="week-micro-cards" id="week-micros">'+rows.map(x=>'<button
 box.innerHTML='<div class="gs" role="group" aria-label="Filtrar por estado">'+[['low','Faltan'],['high','Sobran'],['ok','Bien'],['all','Todos']].map(([k,n])=>'<button type="button" class="gap-chip gc '+k+'" data-gap-tab="'+k+'" aria-pressed="'+(gapTab===k)+'"><b>'+sets[k].length+'</b><span>'+n+'</span></button>').join('')+'</div>'+list;
 }
 onClick(e=>{const t=_CL(e,'[data-gap-tab],[data-gap-toggle],[data-gap-more]');if(!t)return;if(t.dataset.gapTab){gapTab=t.dataset.gapTab;gapOpen=null;gapAll=false;}else if(t.dataset.gapMore)gapAll=!gapAll;else gapOpen=gapOpen===t.dataset.gapToggle?'':t.dataset.gapToggle;if(lastGap)renderGaps(lastGap.sum,lastGap.s);});
-function sexLabel(s=state){return isFemale(s)?'♀ Mujer':'♂ Hombre';}
+function sexLabel(){return isFemale()?'♀ Mujer':'♂ Hombre';}
 const NEW_PROFILE_MICRO={male:{mg:400,fe:14,zn:11,colina:550,mn:2.3,vitA:1500,vitD:50},female:{mg:400,fe:18,zn:8,colina:425,mn:1.8,vitA:1500,vitD:50}};
 function femaleWhy(k){if(!isFemale())return '';const t={pufa:'«From PMS to Menopause» dedica un capítulo a los aceites insaturados: Peat los describe como tóxicos y estrogénicos.',c:'«Nutrition for Women»: el hígado fabrica la mayor parte de la T3 solo si tiene glucosa; Peat proponía comer a menudo y tomar sorbos de zumo de naranja a lo largo del día.',ca:'Peat («From PMS to Menopause»): el calcio de la leche frena la PTH y protege el hueso; lo prefería a los estrógenos.',ad:'Peat («Nutrition for Women»): la vitamina A es una de las sustancias que se oponen al estrógeno.'}[k];return t?'<p class="rd-p rd-fem"><b>♀ En mujer:</b> '+esc(t)+'</p>':'';}
 function upgradeTo26(s,o){if((Number(o.appRevision)||0)>=26||!o.v54?.useDiegoPlan)return;const w=s.profile.weight/77.5,r=x=>Math.round(x*w),mg=s.macroGoals||{},use=g=>g&&g.p!=null&&g.f!=null;if(!(s.targetMode==='split'?use(mg.split?.workout)||use(mg.split?.rest):use(mg.all))){s.targetMode='split';s.macroGoals={all:mg.all||{p:null,f:null},split:{workout:{p:r(145),f:r(75)},rest:{p:r(130),f:r(65)}}};}s.v54.goalType='prometabolic';}
