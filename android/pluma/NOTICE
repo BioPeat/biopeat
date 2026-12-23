@@ -1,0 +1,17 @@
+BioPeat Pluma
+https://biopeat.github.io/
+
+This app includes the following software, licensed under the Apache License,
+Version 2.0 (see LICENSE-2.0.txt, or META-INF/LICENSE inside the APK):
+
+- nvplib-core 0.2.0 (Nov Open Reader), by Leo Cacheux
+  https://github.com/lcacheux/nov-open-reader
+- bytonio-core 0.0.3, by Leo Cacheux
+- Kotlin Standard Library 2.2.20, by JetBrains s.r.o. and Kotlin contributors
+  https://github.com/JetBrains/kotlin
+
+The libraries are used unmodified, except that R8 shrinks and renames their code.
+test/nvp_datatest.txt is a recording taken from the nvplib tests (not in the APK).
+
+NovoPen and Echo are trademarks of Novo Nordisk A/S. This app is not affiliated
+with or endorsed by Novo Nordisk.

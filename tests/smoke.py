@@ -34,9 +34,10 @@ ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png
            'cloudflare/schema.sql', 'cloudflare/config.json', 'cloudflare/worker.js',
            'inicio.html', 'privacy.html', 'terms.html', 'tiktok-studio.html',
            'tiktokyW0KYnBXq0JNMcgjYiC3ABTl98vuT74G.txt',
-           'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/i18n-en.js',
+           'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/gluco.js', 'assets/i18n-en.js',
            'assets/web/RedHatDisplay.woff2', 'assets/web/RedHatText.woff2',
-           'assets/web/demo-es.mp4', 'assets/web/demo-en.mp4', 'assets/web/demo-es.webp', 'assets/web/demo-en.webp', 'assets/web/mini.mp4', 'assets/web/mini.webp'}
+           'assets/web/demo-es.mp4', 'assets/web/demo-en.mp4', 'assets/web/demo-es.webp', 'assets/web/demo-en.webp', 'assets/web/mini.mp4', 'assets/web/mini.webp',
+           'assets/pluma/biopeat-pluma.apk'}
 
 def static_checks():
     print('1. Comprobaciones del código')
@@ -49,7 +50,7 @@ def static_checks():
     if not (css_p.exists() and data_p.exists() and app_p.exists() and extra_p.exists() and i18n_p.exists()):
         fail('Falta alguno de los archivos modulares en assets/')
         return
-    js = data_p.read_text(encoding='utf-8') + '\n' + app_p.read_text(encoding='utf-8') + '\n' + extra_p.read_text(encoding='utf-8')
+    js = data_p.read_text(encoding='utf-8') + '\n' + app_p.read_text(encoding='utf-8') + '\n' + extra_p.read_text(encoding='utf-8') + '\n' + (ROOT / 'assets' / 'gluco.js').read_text(encoding='utf-8')
     page = html
     ids = set(re.findall(r'id="([^"$]+)"', page)) | set(re.findall(r'id="([^"$]+)"', js)) | set(re.findall(r"\.id\s*=\s*'([^']+)'", js))
     used = set(re.findall(r"\$\('([^']+)'\)", js))
@@ -88,7 +89,7 @@ def static_checks():
     moji_pat = re.compile(r'(\u00c3[\u0080-\u00bf]|\u00c2[\u0080-\u00bf]|\u00e2\u20ac|\u00e2\u2020|\u00e2\u0153|\u00e2\u0161|\u00f0\u0178)')
     moji_bad = []
     for rel in ['index.html', 'inicio.html', 'privacy.html', 'terms.html', 'manifest.json', 'sw.js',
-                'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/i18n-en.js', 'cloudflare/worker.js']:
+                'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/gluco.js', 'assets/i18n-en.js', 'cloudflare/worker.js']:
         p = ROOT / rel
         if not p.exists(): continue
         raw = p.read_bytes()
@@ -101,7 +102,7 @@ def static_checks():
     if (ROOT / '.git').exists():
         import subprocess
         tracked = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()
-        extra = sorted(t for t in tracked if t not in ALLOWED)
+        extra = sorted(t for t in tracked if t not in ALLOWED and not t.startswith('android/pluma/'))
         print('  ⚠ Archivos que sobran en el repositorio (puedes borrarlos): ' + ', '.join(extra)) if extra else ok('Repositorio limpio')
 
 # ---------- 2. Pruebas en navegador ----------
@@ -941,10 +942,142 @@ async def browser_checks(part):
                 ok(f'Si falta un archivo avisa y no toca los datos guardados ({nm})') if same else fail(f'Sin extra.js se han modificado los datos ({nm})')
                 await c2.close()
 
+        if part == 'gluco':
+            print('10. Glucosa e insulina')
+            await load(FIXTURE.read_text(encoding='utf-8')); await ev(f"goDate('{DAY}')")
+            r = await ev("(()=>{go('log');const h=[...document.querySelectorAll('[data-meal-time]')],n=h.length,v=h.filter(b=>b.getClientRects().length).length,e=day().entries.find(x=>x.kind==='food');editEntry(e.id);const f=$('entry-time').getClientRects().length;$('modal').close();go('today');return [n>0,v,f,/glucosa|diabetes/i.test(JSON.stringify(TOUR))]})()")
+            ok('Sin activar no salen horas ni se menciona en la guía') if r == [True, 0, 0, False] else fail('Restos de glucosa sin activar: ' + str(r))
+            r = await ev("[!!window.guRender,getComputedStyle(document.querySelector('.only-gluco')).display,$('gluco-today').hidden||getComputedStyle($('gluco-today')).display==='none',SWIPE.includes('gluco')]")
+            ok('Sin activar no se descarga ni se ve') if r == [False, 'none', True, False] else fail('Glucosa visible sin activar: ' + str(r))
+            r = await ev("(()=>{const D='" + DAY + "',f=(m,h,d)=>stampTime(m,d||D,new Date(D+'T'+h));return [f('Comida','13:20'),f('Comida','22:00'),f('Cena','23:10'),f('Otro','04:00'),f('Comida','13:20','2026-10-13')]})()")
+            ok('Hora automática: ahora si toca, vacía si apuntas tarde') if r == ['13:20', '', '23:10', '04:00', ''] else fail('Hora automática: ' + str(r))
+            await ev("change(()=>{day().entries=day().entries.filter(e=>e.kind!=='food')});addEntries([fromRef('leche_entera',300,'Comida')])")
+            r = [await ev("day().entries.at(-1).time"), await ev("cleanEntry({...day().entries.at(-1),time:'99:99'}).time||''")]
+            await ev("go('log');document.querySelector('[data-meal-time=Comida]').click();$('meal-time').value='12:00';$('meal-time-form').requestSubmit()"); await pg.wait_for_timeout(200)
+            r.append(await ev("day().entries.at(-1).time"))
+            ok('Cada comida guarda su hora y se puede cambiar') if re.match(r'\d\d:\d\d$', r[0] or '') and r[1:] == ['', '12:00'] else fail('Hora de la comida: ' + str(r))
+            calls = []; mode = {'err': ''}
+            async def libre_mock(route):
+                body = json.loads(route.request.post_data or '{}'); calls.append(body)
+                if mode['err']: return await route.fulfill(status=401, content_type='application/json', body=json.dumps({'error': mode['err']}))
+                if 'login' not in route.request.url and 'data' not in route.request.url:
+                    o = {'ok': True} if 'pull' not in route.request.url else {'err': '', 'batches': mode.get('batches', [])}
+                    return await route.fulfill(status=200, content_type='application/json', body=json.dumps(o))
+                if 'login' in route.request.url:
+                    o = {'token': 'tok.1', 'account': 'a' * 64, 'region': 'eu', 'people': [{'id': '9dfd0d64-4863-4775-9438-712fa68787df', 'name': 'Prueba'}]}
+                else:
+                    rd = [[f'{DAY}T11:55', 100]] + [[f'{DAY}T12:{m:02d}', 100 + m] for m in range(0, 60, 5)] + [['mal', 5], [f'{DAY}T12:57', 9000]]
+                    o = {'readings': rd, 'now': {'at': f'{DAY}T12:56', 'v': 158, 'trend': 4}, 'token': 'tok.2'}
+                await route.fulfill(status=200, content_type='application/json', body=json.dumps(o))
+            await pg.route('**/api/libre/**', libre_mock)
+            await ev("go('settings');$('gluco-toggle').click()"); await pg.wait_for_function("()=>typeof guRender==='function'"); await pg.wait_for_timeout(200)
+            await ev("go('today');toggleLeftDrawer(true)"); await pg.wait_for_timeout(300); await ev("$('gluco-menu').click()"); await pg.wait_for_timeout(300)
+            r = await ev("[view,$('screen-title').textContent,$('bp-drawer').hidden||!$('bp-drawer').classList.contains('open'),!!document.querySelector('.day-tabs [data-view=gluco]'),!!document.querySelector('#view-gluco .day-tabs'),document.querySelector('.nav-item[aria-current]')?.innerText.trim(),SWIPE.slice(-3).join()]")
+            ok('Zona propia en el menú «Más», fuera de las pestañas de Hoy') if r == ['gluco', 'Glucosa', True, False, False, 'Más', 'week,gluco,settings'] else fail('Zona de glucosa: ' + str(r))
+            await ev("document.querySelector('[data-gu=connect]').click();$('gu-mail').value='a@b.es';$('gu-pass').value='secreta';$('gu-login').requestSubmit()"); await pg.wait_for_timeout(500)
+            r = await ev(f"({{v:view,m:$('modal').open,d:guDay('{DAY}').slice(47,52),now:document.querySelector('#gu-root .gu-num strong')?.innerText||'',l:guLink()?.token,s:JSON.stringify([storableState(),buildCloudBundle()]),ls:JSON.stringify({{...localStorage}})}})")
+            ok('Conecta, trae lecturas y descarta las imposibles') if r['v'] == 'gluco' and not r['m'] and r['d'] == [100, 110, 125, 140, 155] and '158' in r['now'] and r['l'] == 'tok.2' else fail('Conexión con Libre: ' + str({**r, 's': '', 'ls': ''}))
+            ok('La contraseña no se guarda y el permiso no entra en copias') if 'secreta' not in r['s'] + r['ls'] and 'tok.' not in r['s'] else fail('Datos de acceso guardados donde no deben')
+            mode['err'] = 'auth'; await ev('guSync(true)'); await pg.wait_for_timeout(200); mode['err'] = ''; n = len(calls); await ev('guSync()'); await pg.wait_for_timeout(100)
+            ok('Sesión caducada: avisa y deja de insistir') if await ev("!!document.querySelector('.gu-warn')") and len(calls) == n and await ev(f"guDay('{DAY}')[48]") == 110 else fail('Sesión caducada mal tratada')
+            await ev("document.querySelector('[data-gu=dose]').click();$('gu-u').value='4.5';$('gu-t').value='11:50';$('gu-dose').requestSubmit()"); await pg.wait_for_timeout(250)
+            r = await ev(f"(()=>{{const e=guMeals('{DAY}')[0];return [e.u,e.lead,guClock(e.t),e.est]}})()")
+            ok('Insulina a mano, unida a su comida') if r == [4.5, 10, '12:00', False] else fail('Insulina: ' + str(r))
+            csv = '\n'.join(['Datos de glucosa,Generado el,14-10-2026 10:00 UTC,Generado por,Nombre',
+                'Dispositivo,Número de serie,Sello de tiempo del dispositivo,Tipo de registro,Historial de glucosa mg/dL,Escaneo de glucosa mg/dL,Insulina de acción rápida no numérica,Insulina de acción rápida (unidades),Alimento no numérico,Insulina de acción lenta (unidades)',
+                'L,1,13-10-2026 08:00,0,120,,,,,', 'L,1,13-10-2026 08:15,0,65,,,,,', 'L,1,13-10-2026 08:16,1,,90,,,,', 'L,1,13-10-2026 09:01,1,,99,,,,',
+                'L,1,13-10-2026 08:05,4,,,,"3,5",,', 'L,1,13-10-2026 23:00,4,,,,,,16', 'L,1,14-10-2026 11:52,4,,,,"4,5",,', ''])
+            r = await pg.evaluate("async t=>{const f=()=>new File([t],'x.csv');await guImport(f());const a=state.gluco.ins.length;await guImport(f());return [guDay('2026-10-13').slice(32,37),state.gluco.ins.map(x=>x.k+x.u).sort(),a===state.gluco.ins.length]}", csv)
+            ok('Archivo de LibreView: glucosa e insulina, sin duplicar') if r == [[120, 65, None, None, 99], ['l16', 'r3.5', 'r4.5'], True] else fail('Archivo de LibreView: ' + str(r))
+            csv = '\n'.join(['Glucose Data,x', 'Device,Serial Number,Device Timestamp,Record Type,Historic Glucose mmol/L,Scan Glucose mmol/L,Non-numeric Rapid-Acting Insulin,Rapid-Acting Insulin (units)',
+                'L,1,10-13-2026 01:05 PM,0,5.5,,,', 'L,1,10-13-2026 12:10 AM,0,10,,,'])
+            r = await pg.evaluate("t=>guParseFile(t).his.map(x=>[x[0],Math.round(x[1])])", csv)
+            ok('Archivo en inglés, mmol/L y mes primero') if r == [['2026-10-13T13:05', 99], ['2026-10-13T00:10', 180]] else fail('Archivo en inglés: ' + str(r))
+            r = await ev('''(async()=>{await guKeepOn();const l=guLink(),pub=guU8(l.keep.pub),e=await crypto.subtle.generateKey(GU_EC,true,['deriveBits']),
+k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',await crypto.subtle.deriveBits({name:'ECDH',public:await crypto.subtle.importKey('raw',pub,GU_EC,false,[])},e.privateKey,256)),{name:'AES-GCM'},false,['encrypt']),
+iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify([['2026-10-12T04:00',61],['2026-10-13T08:00',300]])));
+return {n:7,e:guB64(await crypto.subtle.exportKey('raw',e.publicKey)),iv:guB64(iv),c:guB64(c)}})()''')
+            mode['batches'] = [r]
+            r = await ev('''(async()=>{const k=guKey();guSetLink(k,{...guLink(),pulled:0});await guSync(true);const now=!!guLink().ack;await new Promise(r=>setTimeout(r,4300));
+return [guDay('2026-10-12')[16],guDay('2026-10-13')[32],now,guLink().ack,JSON.stringify([storableState(),buildCloudBundle()]).includes(guLink().keep.s)]})()''')
+            ok('Con la app cerrada: descifra, rellena huecos y confirma solo tras guardar') if r == [61, 120, False, 7, False] else fail('Recogida cerrada: ' + str(r))
+            r = await ev("(async()=>{const s=guLink().keep.s;stopLibreKeep(activeProfileId());await new Promise(r=>setTimeout(r,200));return [!!guLink().keep,!!guLink().token,prefs.get('bp_forget_libre'),s]})()")
+            ok('Al apagarlo se pide borrar lo del servidor') if r[:3] == [False, True, None] and calls[-1] == {'secret': r[3]} else fail('Olvidar en el servidor: ' + str(r[:3]))
+            pen = '''(async()=>{const enc=(b,l)=>{const u=new Uint8Array(l.length*6),v=new DataView(u.buffer);l.forEach(([s,x],i)=>{v.setUint32(i*6,s);v.setUint16(i*6+4,x)});return '1.0a1b2c3d.'+b+'.'+btoa(String.fromCharCode(...u)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=/g,'')};
+const T=t=>Math.round(new Date(t).getTime()/1000),b=T('2026-10-01T00:00'),D=[['2026-10-12T09:00:00',20],['2026-10-12T09:00:40',60],['2026-10-12T14:00:00',50],['2026-10-12T14:00:00',30],['2026-10-14T11:52:00',45],['2030-01-01T00:00:00',40]].map(([t,u])=>[T(t)-b,u]);
+const wait=()=>new Promise(r=>setTimeout(r,350)),n0=state.gluco.ins.length,wipe=state.gluco;location.hash='bp-pen='+enc(b,D);await wait();const ask=!!document.querySelector('[data-gu-pen=r]'),h=location.hash;document.querySelector('[data-gu-pen=r]').click();await wait();
+const p=state.gluco.ins.filter(x=>x.src==='Pluma'),a=[ask,h,p.map(x=>x.u+(x.p?'p':'')).join(),guDoses('2026-10-12','r').length,guPenAge()];
+location.hash='bp-pen='+enc(b+2,D);await wait();a.push(state.gluco.ins.length-n0,$('modal').open);
+const m=mergeGluco(state.gluco,cleanGluco({...wipe}));a.push(m.ins.filter(x=>x.src==='Pluma').length,Object.keys(m.pens||{}).length);
+guPenKind('0a1b2c3d','l');a.push(guDoses('2026-10-12','l').length);location.hash='bp-pen=1.zz.1.abc';await wait();a.push(/entendido/.test($('toast-text').textContent));
+change(()=>{state.gluco={...state.gluco,ins:[],pens:{'0a1b2c3d':{k:'r',at:Date.now()-6*864e5,m:9}}}});a.push(document.querySelectorAll('#gluco-today .gu-old,.gu-penb .gu-old').length);
+change(()=>{state.gluco=wipe});return a})()'''
+            r = await ev(pen)
+            ok('Pluma: pregunta una vez, aparta purgas, no duplica y recuerda si hace mucho') if r == [True, '', '2p,6,5,3', 3, 0, 4, False, 4, 1, 3, True, 2] else fail('Pluma: ' + str(r))
+            r = await ev('''(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),keep=state.gluco,mk=(o)=>({id:'q',at:'2026-10-12T14:00',u:8,k:'r',...o}),x={id:'np0a1b2c3d1-28',at:'2026-10-12T14:03',u:8,k:'r',src:'Pluma'},x2={...x,id:'np0a1b2c3d2-28',at:'2026-10-12T14:06'},a=[];
+state.gluco={...keep,ins:[mk({})]};let q=guNewDoses([x]);a.push(q.add.length,q.hit);state.gluco=cleanGluco({...state.gluco,ins:q.ins.map(y=>({...y,u:9,m:5}))});a.push(guNewDoses([x]).add.length,guNewDoses([x,x2]).add.length);
+state.gluco={...state.gluco,ins:state.gluco.ins.map(y=>({...y,off:true}))};a.push(guNewDoses([x]).add.length);
+a.push(mergeGluco({d:{},ins:[mk({u:9,m:5,alt:[x.id]})]},{d:{},ins:[mk({}),x]}).ins.map(y=>y.u).join());
+const P=(k,m,at)=>({'0a1b2c3d':{k,m,at}}),m=mergeGluco({d:{},ins:[{...x,k:'l',m:9}],pens:P('l',9,9)},{d:{},ins:[x,x2],pens:P('r',1,99)});a.push(m.ins.map(y=>y.k).join(''),m.pens['0a1b2c3d'].k+m.pens['0a1b2c3d'].at);
+state.gluco={...keep,ins:[{id:'lvp',at:'2026-10-12T14:00',u:2,k:'r',src:'LibreView',p:true}]};guDoseForm('lvp');$('gu-dose').requestSubmit();await w(50);a.push(state.gluco.ins[0].p===true);
+change(()=>{state.gluco=keep;});return a})()''')
+            ok('Corregir una dosis no la duplica, y el tipo de pluma no se pisa') if r == [0, 1, 0, 1, 0, '9', 'll', 'l99', True] else fail('Dosis por dos vías: ' + str(r))
+            mode['batches'] = []
+            r = await ev('''(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),a=[],D='2026-10-14';state.gluco={...state.gluco,d:{...state.gluco.d,[D]:GU_EMPTY}};lastStateSnap=null;change(()=>{day().water=1;});await guSync(true);undo();a.push(guDay(D)[48]);
+const api=guApi;window.__f=fetch;window.fetch=async(u,o)=>{const r=await __f(u,o);if(/keep$/.test(u))throw Error('red');return r;};await guKeepOn().catch(()=>a.push('fallo'));await w(200);a.push(!!guLink().keep,prefs.get('bp_forget_libre'));
+window.fetch=async(u,o)=>{if(/keep$/.test(u))await w(300);return __f(u,o)};const p=guKeepOn();await w(100);dropLibre('nada');const l=guLink();stopLibreKeep(activeProfileId());await p;await w(200);a.push(!!l.keep,!!guLink().keep);window.fetch=__f;
+await guKeepOn();a.push(!!guLink().keep);change(()=>{state.gluco={...state.gluco,on:false}});await w(200);a.push(!!guLink().keep);change(()=>{state.gluco={...state.gluco,on:true}});await w(200);go('gluco');return a})()''')
+            ok('Deshacer no pierde lecturas y el permiso nunca se queda en el servidor') if r == [110, 'fallo', False, None, True, False, True, False] and 'secret' in calls[-1] else fail('Deshacer o permiso: ' + str(r))
+            r = await ev('''(()=>{const k=state.gluco,a=[];state.gluco={...k,unit:'mmol'};a.push(guV(100),guV(180),guV(70),guDf(-36),guDf(.2),guU(),guReport(30).join(' ').includes('mg/dL'));go('gluco');guRender();a.push($('gu-root').innerText.includes('mg/dL'));guSettings();
+const i=document.querySelector('[data-gu-rng=hi]');a.push(i.value,i.checkValidity());i.value='9.0';i.dispatchEvent(new Event('change',{bubbles:true}));a.push(state.gluco.hi);document.querySelector('[data-gu-unit=mg]').click();a.push(state.gluco.unit,cleanGluco(state.gluco).unit,mergeGluco({...k,unit:'mg',m:1},{...k,unit:'mmol',m:9}).unit);
+$('modal').close();const v=guDay('2026-10-14')[48];change(()=>{state.gluco=k});return [...a,v]})()''')
+            ok('mmol/L: cambia lo que se ve, no lo guardado') if r == ['5,5', '10,0', '3,9', '−2,0', '0,0', 'mmol/L', False, False, '10.0', True, 162, 'mg', 'mg', 'mmol', 110] else fail('mmol/L: ' + str(r))
+            await ev("goDate('" + DAY + "')"); r = await ev('''(async()=>{const w=()=>new Promise(r=>setTimeout(r,200)),q=s=>document.querySelector(s),vis=()=>getComputedStyle($('day-strip')).display!=='none';go('gluco');await w();const a=[vis()];
+const p=q('#gu-root [data-gu-plot]'),b=p.getBoundingClientRect();p.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:b.left+b.width*(12.3/24),clientY:b.top+30}));a.push(q('#gu-root .gu-read').textContent);
+q('[data-gu-tab=trend]').click();await w();a.push(vis(),$('screen-sub').hidden,!!q('.gu-z'));go('today');await w();a.push(vis());go('gluco');await w();q('[data-gu-tab=day]').click();await w();a.push(vis());return a})()''')
+            ok('Día y Tendencias, y lectura al pasar el dedo') if r == [True, '12:15 · 125 mg/dL', False, True, True, True, True] else fail('Pestañas de glucosa: ' + str(r))
+            r = await ev("(()=>{const e='..'.repeat(96),w=(i,v)=>e.slice(0,i*2)+v+e.slice(i*2+2),a={on:true,d:{'2026-10-01':w(0,'2s')},ins:[{id:'a',at:'2026-10-01T08:00',u:4,k:'r'}]},b={on:false,d:{'2026-10-01':w(1,'2t'),'2026-10-02':w(0,'2s')},ins:[{id:'z',at:'2026-10-01T08:00',u:4,k:'r'},{id:'b',at:'2026-10-02T08:00',u:5,k:'r'}]},s=storableState(),m=mergeStateData({...s,gluco:a},{...s,gluco:b}).gluco;return [m.d['2026-10-01'].slice(0,6),Object.keys(m.d).length,m.ins.map(x=>x.at+x.u)]})()")
+            ok('Dos móviles: se juntan lecturas y dosis sin pisarse') if r == ['2s2t..', 2, ['2026-10-01T08:004', '2026-10-02T08:005']] else fail('Unir glucosa: ' + str(r))
+            r = await ev("(()=>{const c=cleanGluco({on:true,lo:5,hi:9e9,d:{'2026-10-01':'mal','x':'..'.repeat(96)},ins:[{at:'x',u:1},{at:'2026-10-01T08:00',u:-1},{at:'2026-10-01T08:00',u:999}]});return [c.lo>=55&&c.lo<=110,c.hi>=120&&c.hi<=300,Object.keys(c.d).length,c.ins.length]})()")
+            ok('Una copia dañada no mete datos imposibles') if r == [True, True, 0, 0] else fail('cleanGluco: ' + str(r))
+            r = await ev('''(()=>{const w=(on,m,ins)=>({on,lo:70,hi:180,m,d:{},ins}),x=(o)=>({id:'q',at:'2026-10-01T08:00',u:5,k:'r',...o}),g=(a,b)=>mergeGluco(a,b).ins.map(y=>y.u+(y.off?'x':'')).join();
+return [g(w(true,1,[x()]),w(true,1,[x({off:true,m:9})])),g(w(true,1,[x()]),w(true,1,[x({u:6,m:9})])),g(w(true,1,[x({off:true,m:9})]),w(true,1,[x({id:'n',m:12})])),mergeGluco(w(false,1,[]),w(true,9,[])).on]})()''')
+            ok('Borrar, corregir o activar en un móvil vale en los dos') if r == ['5x', '6', '5x,5', True] else fail('Últimos cambios de glucosa: ' + str(r))
+            r = await ev('''(()=>{const b=clone(buildCloudBundle()),id=b.store.activeId,u=state.updated,n=state.gluco.ins.length,k=Object.keys(state.gluco.d).length;
+for(const o of [b.main,b.store.items[id].data]){delete o.gluco;for(const d of Object.values(o.days))for(const e of d.entries)delete e.time;}
+applyCloudBundle(b,3);return [gluOn(),state.gluco.ins.length===n,Object.keys(state.gluco.d).length===k,day().entries.find(e=>e.kind==='food').time,!!guLink(),JSON.stringify(b).includes('gluco')]})()''')
+            ok('Una copia de una versión antigua no borra glucosa ni horas') if r == [True, True, True, '12:00', True, False] else fail('Copia antigua: ' + str(r))
+            r = await ev('''(()=>{const u=state.updated=1000;prefs.del('bp_sync_dirty');save(true);return [state.updated===u,prefs.get('bp_sync_dirty')]})()''')
+            ok('Guardar lecturas no marca este móvil como el más reciente') if r == [True, None] and 'queueSave' not in (ROOT / 'assets/gluco.js').read_text(encoding='utf-8') else fail('Guardado de lecturas: ' + str(r))
+            r = await ev('''(()=>{const td=date,ev=(d,m,t)=>{ensureDay(d);state.days[d].entries.push(cleanEntry({...fromRef('leche_entera',100,m),id:uid(),time:t}));},keep=state;state=clone(state);
+state.gluco={...state.gluco,ins:[{id:'1',at:'2026-10-10T13:40',u:5,k:'r'},{id:'2',at:'2026-10-12T00:05',u:3,k:'r'}]};for(const d of ['2026-10-10','2026-10-11','2026-10-12'])state.days[d]={entries:[]};
+ev('2026-10-10','Comida','13:00');ev('2026-10-10','Merienda','14:20');ev('2026-10-11','Cena','23:50');GU.ev.clear();
+const r=[guMeals('2026-10-10').map(x=>x.u||0),guMeals('2026-10-11').map(x=>[x.u,x.lead])];state=keep;GU.ev.clear();return r})()''')
+            ok('Cada dosis cuenta una vez, también pasada la medianoche') if r == [[0, 5], [[3, -15]]] else fail('Reparto de insulina: ' + str(r))
+            r = await ev('''(()=>{const f=(a)=>guParseFile(['Glucosa,x','Dispositivo,Número de serie,Sello de tiempo del dispositivo,Tipo,Historial de glucosa mg/dL,Escaneo de glucosa mg/dL,Insulina de acción rápida (sin valor numérico),Insulina de acción rápida (unidades),Insulina de acción larga (unidades)',...a.map(d=>'L,1,'+d+' 08:00,0,110,,,2,9')].join('\\n'));
+const g=f(['10-01-2026','10-02-2026','10-03-2026']);return [g.his.map(x=>x[0].slice(0,10)),g.ins.slice(0,2).map(x=>x.k+x.u),f(['10-12-2026','10-13-2026']).his.length,f(['01-10-2026','02-10-2026']).his[1][0].slice(0,10)]})()''')
+            ok('Archivo con fechas dudosas: elige el orden que cuadra') if r == [['2026-10-01', '2026-10-02', '2026-10-03'], ['r2', 'l9'], 2, '2026-10-02'] else fail('Fechas dudosas: ' + str(r))
+            r = await ev('''(()=>{const k='bp_libre_'+activeProfileId(),t=prefs.get(k),n=storableState();pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:clone(n)});const a=!!prefs.get(k);
+pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b=!!prefs.get(k);prefs.set(k,t);GU.rep='privado';resetProfileSessionUI();return [a,b,GU.rep]})()''')
+            ok('El permiso y el informe no pasan a otra persona') if r == [True, False, ''] else fail('Permiso entre personas: ' + str(r))
+            pide = []
+            async def rep_mock(route): pide.append(route.request.post_data or ''); await ai_mock(route)
+            await pg.unroute('https://generativelanguage.googleapis.com/**'); await pg.route('https://generativelanguage.googleapis.com/**', rep_mock)
+            await ev("$('ai-mode').value='direct';$('gemini-key').value='CLAVE_DE_PRUEBA';syncAI();go('gluco');guReportSheet()"); await pg.wait_for_timeout(700)
+            r = await ev("(()=>{const t=$('gu-ai').innerText;$('modal').close();return t})()"); cu = json.dumps(json.loads(pide[-1]), ensure_ascii=False) if pide else ''
+            ok('Informe con IA: lleva los datos y prohíbe dosis') if 'NUNCA propongas dosis' in cu and '4,5, 0' in cu and len(r) > 20 else fail(f'Informe de glucosa: {cu[-500:]} {r[:200]}')
+            await ev("queueSave()"); await pg.wait_for_timeout(500); await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'&&typeof guRender==='function'")
+            r = await ev(f"[guDay('{DAY}')[48],state.gluco.ins.length,migrate(clone(storableState())).gluco.ins.length,foodEntries('{DAY}')[0].time]")
+            ok('Todo sigue tras cerrar y abrir') if r == [110, 3, 3, '12:00'] else fail('Glucosa tras recargar: ' + str(r))
+            await ev("setLang('en');go('gluco')"); await pg.wait_for_timeout(400); tx = await ev("$('view-gluco').innerText")
+            ok('Glucosa en inglés') if 'in range' in tx.lower() and not any(x in tx for x in ('en rango', 'Tras cada', 'Bajada', 'Rápida', 'Leer', 'hace ')) else fail('Glucosa sin traducir: ' + tx[:300])
+            await ev("go('settings');$('gluco-toggle').click()"); await pg.wait_for_timeout(200)
+            ok('Al desactivar se oculta y conserva los datos') if await ev("!SWIPE.includes('gluco')&&state.gluco.ins.length===3&&getComputedStyle(document.querySelector('.only-gluco')).display==='none'") else fail('Desactivar glucosa')
+            check_errs('glucosa')
         await b.close()
 
 # Bloques independientes: cada uno carga sus propios datos en su propio navegador.
-PARTS = ['base', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
+PARTS = ['base', 'gluco', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
          '7-today+add', '7-log+settings', '7-micros', '7-supplements+week', '7-exercise']
 
 async def run_part(part):

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wait_title">Acerca la pluma</string>
+    <string name="wait_line">Pega la parte de arriba de la pluma a la espalda del móvil</string>
+    <string name="read_title">Leyendo…</string>
+    <string name="read_line">No separes la pluma del móvil</string>
+    <string name="done_title">Hecho</string>
+    <plurals name="done_line">
+        <item quantity="one">%d dosis leída. Abriendo BioPeat…</item>
+        <item quantity="many">%d dosis leídas. Abriendo BioPeat…</item>
+        <item quantity="other">%d dosis leídas. Abriendo BioPeat…</item>
+    </plurals>
+    <string name="error_title">No se ha podido leer</string>
+    <string name="error_lost">La pluma se ha separado antes de acabar. Vuelve a acercarla.</string>
+    <string name="error_other">Esto no parece una NovoPen 6 ni una Echo Plus. Prueba otra vez con la pluma.</string>
+    <string name="error_data">La lectura ha quedado a medias. Separa la pluma y vuelve a acercarla.</string>
+    <string name="error_empty">La pluma no tiene dosis guardadas. Acércala después de la próxima.</string>
+    <string name="error_browser">No hay ningún navegador para abrir BioPeat. Instala uno y prueba otra vez.</string>
+    <string name="off_title">El NFC está apagado</string>
+    <string name="off_line">Enciéndelo para leer la pluma</string>
+    <string name="off_button">Abrir ajustes de NFC</string>
+    <string name="none_title">Este móvil no tiene NFC</string>
+    <string name="none_line">Hace falta un móvil con NFC para leer la pluma</string>
+</resources>

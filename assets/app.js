@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v113 · Claude · Diabetes (opcional, se activa en Ajustes y tiene su propia zona en «Más»): glucosa automática desde LibreLinkUp, también con la app cerrada si se quiere; insulina a mano, con el archivo de LibreView o leyendo la NovoPen con una miniapp de Android; el día en un gráfico con comidas e insulina, tendencias, día típico, qué alimentos suben más e informe con IA. Cada comida guarda ya su hora y se puede cambiar en Comidas
    v112 · Claude · Ventana de equilibrio mucho más simple: una frase, una barra con Falta, Casi y Bien, qué comer y la semana en siete círculos; fuera lo repetido con Micros
    v111 · Claude · Equilibrio del día: medidores más finos con la zona aceptable en verde suave, y ventana completa de cada uno (medidor grande, cantidades, últimos 7 días, qué comer, de dónde sale y por qué importa) con las cinco a un toque
    v110 · Claude · Equilibrio del día con cinco medidores en una fila (y sin avisar de más con poca comida) y estilos perdidos en v106 recuperados: frascos de Micros en cuatro columnas, márgenes de Ajustes y botones de 44 px
@@ -73,7 +74,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v112', APP_REVISION=27, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v113', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -167,10 +168,11 @@ if(n.sugars>n.c)n.sugars=n.c;
 if(n.retinol>n.vitA)n.retinol=n.vitA;
 return n;
 }
+const TIME_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
 function cleanEntry(e){
 if(!e||typeof e!=='object')throw Error('Registro inválido.');
 const kind=['food','supp','medicine','glycine','creatine'].includes(e.kind)?e.kind:'food',sl=(v,d,m)=>String(v||d).slice(0,m);
-return {id:sl(e.id,uid(),120),kind,name:sl(e.name,'Registro',180),meal:sl(e.meal,'Otro',80),amount:number(e.amount,.001,10000),basis:number(e.basis,.001,10000),unit:['g','ml','toma'].includes(e.unit)?e.unit:'g',nutrients:cleanNutrients(e.nutrients||{},kind==='food'),source:sl(e.source,'Sin fuente',1200),foodId:sl(e.foodId,'',100),auto:e.auto===true,planId:sl(e.planId,'',100),confirmed:e.confirmed===true,dose:e.dose==null?null:number(e.dose,.001,1e6),doseUnit:sl(e.doseUnit,'',30),note:sl(e.note,'',1500)};
+return {id:sl(e.id,uid(),120),kind,name:sl(e.name,'Registro',180),meal:sl(e.meal,'Otro',80),amount:number(e.amount,.001,10000),basis:number(e.basis,.001,10000),unit:['g','ml','toma'].includes(e.unit)?e.unit:'g',nutrients:cleanNutrients(e.nutrients||{},kind==='food'),source:sl(e.source,'Sin fuente',1200),foodId:sl(e.foodId,'',100),auto:e.auto===true,planId:sl(e.planId,'',100),confirmed:e.confirmed===true,dose:e.dose==null?null:number(e.dose,.001,1e6),doseUnit:sl(e.doseUnit,'',30),note:sl(e.note,'',1500),...(TIME_RE.test(e.time)?{time:e.time}:{})};
 }
 function planEntry(p){
 const n={};
@@ -294,7 +296,7 @@ toastTimer=setTimeout(()=>$('toast').hidden=true,6500);
 let extraReady=false,extraLoading=null,heldTap=null;
 const EXTRA_URL='assets/extra.js?v='+APP_VERSION.slice(1);
 const SCREENS={today:{name:'Hoy',day:true,strip:true},add:{name:'Añadir',day:true},log:{name:'Comidas',day:true,strip:true},week:{name:'Progreso'},micros:{name:'Micros',day:true,strip:true},
-supplements:{name:'Suplementos',day:true,strip:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
+supplements:{name:'Suplementos',day:true,strip:true},gluco:{name:'Glucosa',day:true,strip:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
 function mountRest(){
 const t=$('bp-rest');if(!t)return;
 t.replaceWith(t.content);
@@ -361,7 +363,7 @@ b.querySelector('.ds-fill').setAttribute('stroke-dasharray',r.dash+' 100');
 function syncHead(){
 const s=SCREENS[view],at=new Date(date+'T12:00:00'),today=localDate();
 let name=s.name,sub='';
-if(s.day&&view!=='add')name=date===today?'Hoy':date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
+if(s.strip&&view!=='gluco')name=date===today?'Hoy':date===shift(today,-1)?'Ayer':dfmt(at,{weekday:'long'});
 if(s.day){
 sub='<span data-no-tr="1">'+dfmt(at,{weekday:'short',day:'numeric',month:'short'})+'</span>';
 }else if(view==='settings')sub='<span>'+esc(activeProfileName())+'</span>';
@@ -919,7 +921,7 @@ try{
 applySexOpt(getSex());
 const d=day(),t=dayTotalsCache,g=dayGoal(),pf=state.profile,al=t.all;
 const profSig=[LANG,activeProfileName(),getSex(),pf.weight,pf.height,pf.age,pf.pufa,pf.cap,state.targetMode,JSON.stringify(state.macroGoals),JSON.stringify(state.v54),state.plan.length,Object.keys(state.foods).length,state.favorites22?.length||0,state.aiNotes||'',Object.keys(state.days).length,state.workouts18?.length||0].join('|');
-const daySig=[date,LANG,d.entries.length,al.kcal.toFixed(1),al.p.toFixed(1),al.c.toFixed(1),al.f.toFixed(1),al.ca.toFixed(1),al.fe.toFixed(2),al.mg.toFixed(1),al.vitA.toFixed(1),al.vitC.toFixed(1),al.vitD.toFixed(2),t.supp.kcal.toFixed(1),JSON.stringify(d.macroGoals||null),JSON.stringify(d.ratioGoals17||null),JSON.stringify(d.bio||null),d.dayType||'',d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal).join(',')].join('|');
+const daySig=[date,LANG,d.entries.length,al.kcal.toFixed(1),al.p.toFixed(1),al.c.toFixed(1),al.f.toFixed(1),al.ca.toFixed(1),al.fe.toFixed(2),al.mg.toFixed(1),al.vitA.toFixed(1),al.vitC.toFixed(1),al.vitD.toFixed(2),t.supp.kcal.toFixed(1),JSON.stringify(d.macroGoals||null),JSON.stringify(d.ratioGoals17||null),JSON.stringify(d.bio||null),d.dayType||'',d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal+':'+(e.time||'')).join(',')].join('|');
 if(_daysRef!==state.days){_daysRef=state.days;_rSig.header='';}
 const hSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal+'|'+(d.dayType||''),tSig=daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text;
 if(_rSig.header!==hSig){_rSig.header=hSig;renderHeader();dirtyRoots.push(document.querySelector('.header-bar'));}
@@ -939,7 +941,7 @@ if(_foodsRef!==state.foods){_foodsRef=state.foods;_rSig.foods='';}
 syncV('foods','add',LANG+'|'+Object.keys(state.foods).length+'|'+($('foods-q')?.value||'')+'|'+foodsFilter+'|'+(state.favorites22?.length||0)+'|'+Object.keys(state.days).length+'|'+daySig,()=>{drawQuickFoods();renderFoods();},[$('bp-fast'),$('foods-card')]);
 }
 drawBackupReminder();
-if(extraReady)syncAddTools();
+if(extraReady){syncAddTools();syncGluco();}
 if($('undo-log'))$('undo-log').disabled=!undoStack.length;
 $('bp-undo').hidden=!undoStack.length;
 storageStatus();

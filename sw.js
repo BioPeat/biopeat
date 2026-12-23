@@ -1,9 +1,9 @@
 // BioPeat · service worker v14 (Cache-First en ?v=NN + SWR en HTML, precache mínimo de arranque).
-const CACHE = 'biopeat-v112';
+const CACHE = 'biopeat-v113';
 const PRECACHE = [
   './', 'index.html', 'manifest.json',
-  'assets/styles.css?v=112', 'assets/data.js?v=112',
-  'assets/app.js?v=112', 'assets/extra.js?v=112', 'assets/i18n-en.js?v=112', 'icon-192.png?v=112'
+  'assets/styles.css?v=113', 'assets/data.js?v=113',
+  'assets/app.js?v=113', 'assets/extra.js?v=113', 'assets/i18n-en.js?v=113', 'icon-192.png?v=113'
 ];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -15,7 +15,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  if (u.pathname.endsWith('.mp4') || /\/(terms|privacy|tiktok-studio)\.html$|\/tiktok[^/]*\.txt$/i.test(u.pathname)) return;
+  if (/\.(mp4|apk)$/.test(u.pathname) || /\/(terms|privacy|tiktok-studio)\.html$|\/tiktok[^/]*\.txt$/i.test(u.pathname)) return;
   if (u.searchParams.has('u')) {
     e.respondWith(fetch(r, { cache: 'no-store' }).then(res => {
       if (res?.ok && res.type === 'basic' && /\/(index\.html)?$/i.test(u.pathname)) {

@@ -47,6 +47,25 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   expires_at INTEGER NOT NULL
 );
 
+-- Glucosa con la app cerrada (opcional): permiso cifrado y lecturas cifradas para el dispositivo del usuario.
+CREATE TABLE IF NOT EXISTS libre_keep (
+  id TEXT PRIMARY KEY,
+  link TEXT NOT NULL,
+  pub TEXT NOT NULL,
+  err TEXT NOT NULL DEFAULT '',
+  next_at INTEGER NOT NULL,
+  seen_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS libre_batches (
+  n INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_libre_keep_next ON libre_keep(err, next_at);
+CREATE INDEX IF NOT EXISTS idx_libre_batches_id ON libre_batches(id, n);
 CREATE INDEX IF NOT EXISTS idx_feedback_status_created ON feedback(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_vaults_updated ON vaults(updated_at);
 CREATE INDEX IF NOT EXISTS idx_visitors_day ON active_visitors_daily(day);

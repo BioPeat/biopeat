@@ -425,6 +425,222 @@ input,select,textarea{background:var(--surf);color:var(--txt);border:1px solid v
 </html>`;
 }
 
+// LibreLinkUp (glucosa). Nunca guarda ni registra correo ni contraseña. Solo si el usuario activa «con la app cerrada»
+// guarda el permiso cifrado y las lecturas cifradas para su dispositivo (libre_keep y libre_batches).
+const LIBRE_REGION_RE = /^[a-z]{2}\d?$/;
+const LIBRE_UUID_RE = /^[a-f0-9-]{16,64}$/i;
+
+async function libreFetch(region, path, { method = 'GET', body, token, account } = {}) {
+  const headers = {
+    'User-Agent': 'Mozilla/5.0 (compatible; http-client/1.0)',
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache',
+    'product': 'llu.android',
+    'version': '4.16.0'
+  };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (account) headers['Account-Id'] = account;
+  const res = await fetch(`https://api-${region}.libreview.io${path}`, {
+    method, headers, body: body ? JSON.stringify(body) : undefined, redirect: 'manual', signal: AbortSignal.timeout(12000)
+  });
+  let data = null;
+  try { data = await res.json(); } catch { /* respuesta sin JSON: se trata como fallo */ }
+  return { http: res.status, data };
+}
+
+// Traduce los fallos de Libre a un código corto que la app sabe explicar.
+function libreError(r) {
+  const st = r.data?.status;
+  if (r.http === 429 || r.http === 430 || st === 429) return { code: 'wait', status: 429 };
+  if (st === 4) return { code: r.data?.data?.step?.type === 'verifyEmail' ? 'verify' : 'terms', status: 409 };
+  if (r.http === 401 || st === 2) return { code: 'auth', status: 401 };
+  if (r.http !== 200 || !r.data || st !== 0) return { code: 'libre', status: 502 };
+  return null;
+}
+
+// «10/14/2026 1:05:00 PM» (hora del móvil del sensor) → «2026-10-14T13:05»
+function libreStamp(s) {
+  const m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d\d)(?::\d\d)?(?: ?(AM|PM))?$/i);
+  if (!m) return '';
+  let h = Number(m[4]);
+  if (m[6]) h = (h % 12) + (/pm/i.test(m[6]) ? 12 : 0);
+  const p = v => String(v).padStart(2, '0');
+  return `${m[3]}-${p(m[1])}-${p(m[2])}T${p(h)}:${m[5]}`;
+}
+
+function libreReading(x) {
+  const at = libreStamp(x?.Timestamp), v = Math.round(Number(x?.ValueInMgPerDl));
+  return at && v >= 20 && v <= 600 ? [at, v] : null;
+}
+
+async function libreLogin(email, password) {
+  let region = 'eu', r = null;
+  for (let i = 0; i < 3; i++) {
+    r = await libreFetch(region, '/llu/auth/login', { method: 'POST', body: { email, password } });
+    const next = r.data?.data?.redirect ? String(r.data.data.region || '') : '';
+    if (!next) break;
+    if (!LIBRE_REGION_RE.test(next)) return { error: { code: 'libre', status: 502 } };
+    region = next;
+  }
+  const error = libreError(r);
+  if (error) return { error };
+  const token = r.data.data?.authTicket?.token, userId = r.data.data?.user?.id;
+  if (!token || !userId) return { error: { code: 'libre', status: 502 } };
+  const account = await sha256Hex(String(userId));
+  const c = await libreFetch(region, '/llu/connections', { token, account });
+  const cErr = libreError(c);
+  if (cErr) return { error: cErr };
+  const people = (Array.isArray(c.data.data) ? c.data.data : []).slice(0, 10)
+    .map(p => ({ id: String(p.patientId || ''), name: cleanStr(`${p.firstName || ''} ${p.lastName || ''}`, 60) }))
+    .filter(p => LIBRE_UUID_RE.test(p.id));
+  return { ok: { token, account, region, people } };
+}
+
+// Lecturas de una persona. full: añade el cuaderno de escaneos (unas dos semanas).
+async function libreRead({ token, account, region, person }, full) {
+  const g = await libreFetch(region, `/llu/connections/${person}/graph`, { token, account });
+  const error = libreError(g);
+  if (error) return { error };
+  const l = full ? await libreFetch(region, `/llu/connections/${person}/logbook`, { token, account }).catch(() => null) : null;
+  const now = g.data.data?.connection?.glucoseMeasurement, cur = libreReading(now);
+  const list = [...(l?.data?.status === 0 && Array.isArray(l.data.data) ? l.data.data : []), ...(g.data.data?.graphData || []), now];
+  const fresh = g.data.ticket?.token;
+  return {
+    readings: list.map(libreReading).filter(Boolean).slice(-3000),
+    now: cur ? { at: cur[0], v: cur[1], trend: Number(now.TrendArrow) || 0 } : null,
+    // Unidad de la cuenta: Libre manda el mismo valor en mg/dL y en la unidad que usa la persona.
+    mmol: cur && Number(now.Value) > 0 ? Number(now.Value) < cur[1] / 5 : null,
+    token: typeof fresh === 'string' ? fresh : ''
+  };
+}
+
+function libreLink(b) {
+  const l = { token: String(b.token || ''), account: String(b.account || ''), region: String(b.region || ''), person: String(b.person || '') };
+  return /^[A-Za-z0-9_.-]{4,4000}$/.test(l.token) && /^[a-f0-9]{64}$/.test(l.account) && LIBRE_REGION_RE.test(l.region) && LIBRE_UUID_RE.test(l.person) ? l : null;
+}
+
+/* ---- Recogida con la app cerrada (opcional) ---- */
+const KEEP_EVERY = 4 * 3600, KEEP_DAYS = 45, KEEP_UNSEEN_DAYS = 45, KEEP_PER_RUN = 8, KEEP_PULL = 60;
+const toB64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function aesFrom(bytes) {
+  return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', bytes), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+
+// El permiso se guarda cifrado con el secreto del servidor.
+const keepKey = env => aesFrom(new TextEncoder().encode('biopeat-libre-keep-v1:' + env.SALT_SECRET));
+async function sealLink(env, id, link) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(id) }, await keepKey(env), new TextEncoder().encode(JSON.stringify(link)));
+  return toB64(iv) + '.' + toB64(ct);
+}
+async function openLink(env, id, blob) {
+  const [iv, ct] = String(blob).split('.').map(fromB64);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(id) }, await keepKey(env), ct)));
+}
+
+// Las lecturas se cifran para la llave pública del dispositivo: el servidor no puede volver a abrirlas.
+async function sealForDevice(pub, data) {
+  const curve = { name: 'ECDH', namedCurve: 'P-256' };
+  const theirs = await crypto.subtle.importKey('raw', fromB64(pub), curve, false, []);
+  const mine = await crypto.subtle.generateKey(curve, true, ['deriveBits']);
+  const key = await aesFrom(await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, mine.privateKey, 256));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+  return JSON.stringify({ e: toB64(await crypto.subtle.exportKey('raw', mine.publicKey)), iv: toB64(iv), c: toB64(c) });
+}
+
+async function libreCollect(env) {
+  if (!env.SALT_SECRET) return;
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM libre_keep WHERE seen_at < ?').bind(now - KEEP_UNSEEN_DAYS * 86400),
+    env.DB.prepare('DELETE FROM libre_batches WHERE created_at < ? OR id NOT IN (SELECT id FROM libre_keep)').bind(now - KEEP_DAYS * 86400)
+  ]);
+  const due = await env.DB.prepare("SELECT id, link, pub FROM libre_keep WHERE err = '' AND next_at <= ? ORDER BY next_at LIMIT ?").bind(now, KEEP_PER_RUN).all();
+  for (const row of due.results || []) {
+    try {
+      // Se aplaza antes de leer: si algo falla a medias, no se insiste en bucle.
+      await env.DB.prepare('UPDATE libre_keep SET next_at = ? WHERE id = ?').bind(now + 3600, row.id).run();
+      const link = await openLink(env, row.id, row.link), r = await libreRead(link, false);
+      if (r.error) {
+        if (['auth', 'terms', 'verify'].includes(r.error.code)) await env.DB.prepare("UPDATE libre_keep SET err = ?, link = '' WHERE id = ? AND link = ?").bind(r.error.code, row.id, row.link).run();
+        continue;
+      }
+      const body = r.readings.length ? await sealForDevice(row.pub, r.readings) : '';
+      const next = await sealLink(env, row.id, { ...link, token: r.token || link.token });
+      await env.DB.batch([
+        env.DB.prepare('UPDATE libre_keep SET next_at = ?, link = ? WHERE id = ? AND link = ?').bind(now + KEEP_EVERY, next, row.id, row.link),
+        ...(body ? [env.DB.prepare('INSERT INTO libre_batches (id, body, created_at) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM libre_keep WHERE id = ?)').bind(row.id, body, now, row.id)] : [])
+      ]);
+    } catch { /* se reintenta en la próxima hora */ }
+  }
+}
+
+async function handleKeep(path, b, env, ip, origin) {
+  const secret = String(b.secret || '');
+  if (!/^[a-f0-9]{64}$/.test(secret)) return jsonResp({ error: 'bad' }, 400, origin);
+  const id = await sha256Hex('biopeat-libre-id-v1:' + secret), now = Math.floor(Date.now() / 1000);
+  if (path === '/api/libre/forget') {
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM libre_batches WHERE id = ?').bind(id),
+      env.DB.prepare('DELETE FROM libre_keep WHERE id = ?').bind(id)
+    ]);
+    return jsonResp({ ok: true }, 200, origin);
+  }
+  if (path === '/api/libre/keep') {
+    if (!(await checkRateLimit(env, 'libre-keep', ip, 20, 3600))) return jsonResp({ error: 'wait' }, 429, origin);
+    const link = libreLink(b), pub = String(b.pub || '');
+    if (!link || !/^[A-Za-z0-9+/]{87}=$/.test(pub) || !env.SALT_SECRET) return jsonResp({ error: 'bad' }, 400, origin);
+    await sealForDevice(pub, []); // llave no válida: falla aquí y no se guarda
+    const r = await libreRead(link, false); // solo se guardan permisos que funcionan
+    if (r.error) return jsonResp({ error: r.error.code }, r.error.status, origin);
+    if (r.token) link.token = r.token;
+    await env.DB.prepare(
+      "INSERT INTO libre_keep (id, link, pub, err, next_at, seen_at) VALUES (?, ?, ?, '', ?, ?) " +
+      "ON CONFLICT(id) DO UPDATE SET link = excluded.link, pub = excluded.pub, err = '', next_at = excluded.next_at, seen_at = excluded.seen_at"
+    ).bind(id, await sealLink(env, id, link), pub, now + KEEP_EVERY, now).run();
+    return jsonResp({ ok: true }, 200, origin);
+  }
+  if (!(await checkRateLimit(env, 'libre-pull', ip, 120, 3600))) return jsonResp({ error: 'wait' }, 429, origin);
+  const row = await env.DB.prepare('UPDATE libre_keep SET seen_at = ? WHERE id = ? RETURNING err').bind(now, id).first();
+  if (!row) return jsonResp({ error: 'gone' }, 404, origin);
+  const ack = Math.max(0, Math.floor(Number(b.ack)) || 0);
+  if (ack) await env.DB.prepare('DELETE FROM libre_batches WHERE id = ? AND n <= ?').bind(id, ack).run();
+  const res = await env.DB.prepare('SELECT n, body FROM libre_batches WHERE id = ? AND n > ? ORDER BY n LIMIT ?').bind(id, ack, KEEP_PULL).all();
+  return jsonResp({ err: row.err, batches: (res.results || []).map(x => ({ n: x.n, ...JSON.parse(x.body) })) }, 200, origin);
+}
+
+async function handleLibre(url, request, env, ip, origin) {
+  if (!isAllowedOrigin(origin)) return jsonResp({ error: 'Origin not allowed' }, 403, '');
+  if (request.method !== 'POST') return jsonResp({ error: 'Method not allowed' }, 405, origin);
+  const parsed = await readLimitedJson(request, 6144);
+  if (parsed.error) return jsonResp({ error: 'bad' }, parsed.status, origin);
+  const b = parsed.data || {};
+  try {
+    if (url.pathname === '/api/libre/login') {
+      if (!(await checkRateLimit(env, 'libre-login', ip, 10, 3600))) return jsonResp({ error: 'wait' }, 429, origin);
+      const email = String(b.email || '').trim(), password = String(b.password || '');
+      if (!/^[^\s@]{1,100}@[^\s@]{1,150}$/.test(email) || !password || password.length > 128) return jsonResp({ error: 'auth' }, 400, origin);
+      const r = await libreLogin(email, password);
+      return r.error ? jsonResp({ error: r.error.code }, r.error.status, origin) : jsonResp(r.ok, 200, origin);
+    }
+    if (url.pathname === '/api/libre/data') {
+      if (!(await checkRateLimit(env, 'libre-data', ip, 120, 3600))) return jsonResp({ error: 'wait' }, 429, origin);
+      const link = libreLink(b);
+      if (!link) return jsonResp({ error: 'bad' }, 400, origin);
+      const r = await libreRead(link, true);
+      return r.error ? jsonResp({ error: r.error.code }, r.error.status, origin) : jsonResp(r, 200, origin);
+    }
+    if (['/api/libre/keep', '/api/libre/pull', '/api/libre/forget'].includes(url.pathname)) return await handleKeep(url.pathname, b, env, ip, origin);
+  } catch {
+    return jsonResp({ error: 'libre' }, 502, origin);
+  }
+  return jsonResp({ error: 'Not found' }, 404, origin);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -560,6 +776,8 @@ export default {
 
       return jsonResp({ error: 'Method not allowed' }, 405, origin);
     }
+
+    if (url.pathname.startsWith('/api/libre/')) return handleLibre(url, request, env, ip, origin);
 
     // Public anonymous suggestions endpoint
     if (url.pathname === '/api/feedback' && request.method === 'POST') {
@@ -904,5 +1122,9 @@ export default {
     }
 
     return jsonResp({ error: 'Not found' }, 404, origin);
+  },
+  // Cada 10 minutos (cron «*/10 * * * *» en config.json): recoge la glucosa de quien lo haya activado.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(libreCollect(env));
   }
 };

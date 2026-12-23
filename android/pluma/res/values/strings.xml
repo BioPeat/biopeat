@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">BioPeat Pluma</string>
+    <string name="wait_title">Hold the pen close</string>
+    <string name="wait_line">Rest the top of the pen against the back of your phone</string>
+    <string name="read_title">Reading…</string>
+    <string name="read_line">Keep the pen still, don’t move it away</string>
+    <string name="done_title">Done</string>
+    <plurals name="done_line">
+        <item quantity="one">%d dose read. Opening BioPeat…</item>
+        <item quantity="other">%d doses read. Opening BioPeat…</item>
+    </plurals>
+    <string name="error_title">Couldn’t read the pen</string>
+    <string name="error_lost">The pen moved away too soon. Hold it close again.</string>
+    <string name="error_other">This doesn’t look like a NovoPen 6 or Echo Plus. Try again with the pen.</string>
+    <string name="error_data">The reading was incomplete. Move the pen away and hold it close again.</string>
+    <string name="error_empty">The pen has no saved doses. Hold it close again after your next one.</string>
+    <string name="error_browser">There is no browser to open BioPeat. Install one and try again.</string>
+    <string name="off_title">NFC is off</string>
+    <string name="off_line">Turn it on to read the pen</string>
+    <string name="off_button">Open NFC settings</string>
+    <string name="none_title">This phone has no NFC</string>
+    <string name="none_line">You need a phone with NFC to read the pen</string>
+</resources>

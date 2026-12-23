@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#0a0f18</color>
+    <color name="card">#141c2a</color>
+    <color name="text">#fbfaf7</color>
+    <color name="soft">#a9b4c6</color>
+    <color name="gold">#e9bf5c</color>
+</resources>

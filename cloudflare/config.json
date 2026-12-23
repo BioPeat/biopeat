@@ -5,5 +5,6 @@
   "adminUrl": "https://biopeat-api.dramirezcp7.workers.dev/admin",
   "databaseName": "biopeat-db",
   "databaseId": "9ff7fc2f-e4e0-43c7-a4dd-3b28dd5c65a0",
-  "jurisdiction": "eu"
+  "jurisdiction": "eu",
+  "crons": ["*/10 * * * *"]
 }

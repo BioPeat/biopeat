@@ -47,6 +47,7 @@ def main():
         ROOT / "assets" / "data.js",
         ROOT / "assets" / "app.js",
         ROOT / "assets" / "extra.js",
+        ROOT / "assets" / "gluco.js",
         ROOT / "assets" / "i18n-en.js",
         ROOT / "cloudflare" / "worker.js",
     ]
