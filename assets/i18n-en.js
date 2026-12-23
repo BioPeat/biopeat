@@ -1,5 +1,7 @@
 "use strict";
 window.I18N_EN={
+"Conectar gratis":"Connect for free",
+"Se guardan varios días. En rosa, los que van de más.":"Stored for days. Pink means too much.",
 "Toca un músculo para ver su parte de cada semana.":"Tap a muscle to see its share of each week.",
 "Toca un día para abrirlo.":"Tap a day to open it.",
 "# a mejorar":"# to improve",

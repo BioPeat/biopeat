@@ -1041,7 +1041,7 @@ function toggleLeftDrawer(force){
   const open=typeof force==='boolean'?force:dr.hidden;
   dr.hidden=bg.hidden=!open;
   btn?.setAttribute('aria-expanded',String(open));
-  if(open){if(drawerDirty)setTimeout(refreshDrawerSummary,calmMotion()?0:280);return;}
+  if(open){$('bp-chat-connect').hidden=aiConnected();if(drawerDirty)setTimeout(refreshDrawerSummary,calmMotion()?0:280);return;}
   profEditingId=profDeletingId='';
   dr.querySelectorAll('.bp-acc[open]').forEach(d=>{d.open=false;});
 }
@@ -2145,7 +2145,7 @@ function getScrollGeo(){
   const ih=innerHeight;
   if(_scGeo&&_scGeo.ih===ih)return _scGeo;
   const sy=window.scrollY||0,{hbar,dateCard}=scRefs(),bottom=el=>el?el.getBoundingClientRect().bottom+sy:60;
-  _scGeo={ih,hbarB:bottom(hbar),dateB:SCREENS[view].day?bottom(dateCard):0};
+  _scGeo={ih,hbarB:bottom(hbar),dateB:SCREENS[view].strip?bottom(dateCard):SCREENS[view].day?bottom(hbar):0};
   return _scGeo;
 }
 function applyMenuBtnState(geo){
@@ -2280,7 +2280,7 @@ function bindDrawerGestures(){
     hidePeek();to=v;
     if(!v)return;
     flushLazy(v);
-    const a=SCREENS[view].day,b=SCREENS[v].day;
+    const a=SCREENS[view].strip,b=SCREENS[v].strip;
     if(a)stripH=strip.offsetHeight+8;
     offY=window.scrollY-(screenY[v]||0)+(a&&!b?-stripH:!a&&b?stripH:0);
     peek=viewEl(v);
@@ -2318,7 +2318,7 @@ function bindDrawerGestures(){
     if(!v)return;
     const part=Math.min(1,Math.abs(dx)/W);
     lensAt(slot(view)+(slot(v)-slot(view))*part);
-    if(SCREENS[view].day&&!SCREENS[v].day)strip.style.opacity=1-Math.min(1,part*2);
+    if(SCREENS[view].strip&&!SCREENS[v].strip)strip.style.opacity=1-Math.min(1,part*2);
   },{passive:true});
   const end=(e,ok)=>{
     if(lock!==1){lock=-1;return;}
@@ -2590,7 +2590,7 @@ function microCardHTML(m,x,personal,type){
   return open+'<b>'+name+'</b><span class="mi-bar">'+(zone?'<i class="mc-zone" style="left:'+zone[0]+'%;width:'+zone[1]+'%"></i>':'')
     +'<i class="mi-f" style="width:'+food+'%"></i><i class="mi-s" style="width:'+supp+'%"></i></span><em>'+val+(isMax&&z.hi?'<small>máx. '+fmt(z.hi,1)+'</small>':'')+'</em></button>';
 }
-const MICRO_G=[['dy','sun','Diarios','Se gastan cada día: cúbrelos hoy.'],['tk','tank','Depósitos','Se guardan: el nivel sube si los tomas y baja si no.'],['li','stop','Con tope','Mejor no pasarse de la marca.']];
+const MICRO_G=[['dy','sun','Diarios','Se gastan cada día: cúbrelos hoy.'],['tk','tank','Depósitos','Se guardan varios días. En rosa, los que van de más.'],['li','stop','Con tope','Mejor no pasarse de la marca.']];
 function renderMicrosForDay(){
   const personal=$('micro-mode').value!=='amounts',t=totals();
   const pass=(m,x)=>microFilter==='all'||m.group===microFilter||(microFilter==='unknown'&&(!x.known||x.partial));
@@ -3308,10 +3308,10 @@ function renderMoves(){
   const mean=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;};
   const all=[...MACRO4.map(x=>[x[0],x[1]]),['pufa','PUFA'],...MICRO.filter(m=>OPT[m.k]?.kind!=='ref').map(m=>[m.k,calMetricInfo(m.k)[1]])].map(([k,n])=>{
     const p=trendSums.map(s=>aggregate(k,s).pct),a=mean(p.slice(0,4)),b=mean(p.slice(4)),[lo,hi]=metricZone(k,Infinity),far=v=>v<lo?lo-v:v>hi?Math.min(v,300)-hi:0;
-    return {k,n,p,a,b,d:a==null||b==null?0:far(a)-far(b)};});
+    return {k,n,p,a,b,over:b>hi&&far(b)>far(a),d:a==null||b==null?0:far(a)-far(b)};});
   const list=(title,rows,cls)=>rows.length?'<h3 class="tm-h '+cls+'">'+title+'</h3>'+rows.slice(0,4).map(x=>{
     const mx=Math.max(1,...x.p.map(v=>v||0));
-    return '<button type="button" class="tm '+cls+'" data-trend-key="'+x.k+'"><b>'+esc(x.n)+'</b><span class="tm-b">'+x.p.map(v=>'<i style="height:'+Math.max(6,(v||0)/mx*100)+'%"></i>').join('')
+    return '<button type="button" class="tm '+(x.over?'high':cls)+'" data-trend-key="'+x.k+'"><b>'+esc(x.n)+'</b><span class="tm-b">'+x.p.map(v=>'<i style="height:'+Math.max(6,(v||0)/mx*100)+'%"></i>').join('')
       +'</span><em>'+fmt(x.a)+' <i>'+(x.b>x.a?'↗':'↘')+'</i> <strong>'+fmt(x.b)+'%</strong></em></button>';}).join(''):'';
   const up=all.filter(x=>x.d>=3).sort((x,y)=>y.d-x.d),down=all.filter(x=>x.d<=-3).sort((x,y)=>x.d-y.d),got=all.some(x=>x.a!=null&&x.b!=null);
   $('trend-list').innerHTML=list('Va mejor',up,'ok')+list('Va peor',down,'low')||'<p class="empty">'+(got?'Todo sigue más o menos igual.':'Hacen falta más semanas con comidas para comparar.')+'</p>';
@@ -3429,7 +3429,7 @@ function renderCalendar(){
   $('calendar-summary').innerHTML=st.n?metricTop(key,st.avgPct,st.avgVal,pv.n>=3&&st.n>=3?st.avgPct-pv.avgPct:null,'que el mes anterior')+sparkline(st.pts,key):'<p class="empty">Sin datos este mes.</p>';
   $('calendar-grid').innerHTML=Array.from({length:start},()=>'<span aria-hidden="true"></span>').join('')+st.pts.map((p,i)=>{
     const dt=calendarMonth+'-'+String(i+1).padStart(2,'0');
-    return '<button type="button" class="cx '+metricTone(key,p)+(dt===calendarSelected?' sel':'')+(dt===today?' today':'')+'" data-calday="'+dt+'" aria-label="'+dt+': '+(p==null?'sin datos':fmt(p)+' por ciento de '+m[1].toLowerCase())+'">'+(i+1)+'</button>';}).join('');
+    return '<button type="button" class="cx '+metricTone(key,p)+(dt===calendarSelected?' sel':'')+(dt===today?' today':dt>today?' fut':'')+'" data-calday="'+dt+'" aria-label="'+dt+': '+(p==null?'sin datos':fmt(p)+' por ciento de '+m[1].toLowerCase())+'">'+(i+1)+'</button>';}).join('');
   $('calendar-detail').innerHTML=dayCard(calendarSelected);
   $('cal-title').textContent=m[1];
   if(!$('compare-form').contains(document.activeElement)){$('compare-low').value=state.compare17.macroLow;$('compare-high').value=state.compare17.macroHigh;}
@@ -3974,7 +3974,7 @@ function gpNutrition(model){
   if($('gp-nut-card').hidden)return '';
   const av=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
   return '<div class="gp-nut">'+[['kcal','Energía','kcal'],['p','Proteína','g'],['c','Hidratos','g']].map(([k,n,u])=>{const a=av(rows.t,k),b=av(rows.r,k),mx=Math.max(a,b)||1;
-    return '<div><span>'+n+'</span><div class="gp-nb"><i style="width:'+a/mx*100+'%" class="te"></i><b>'+gpF(a)+' '+u+'</b></div><div class="gp-nb"><i style="width:'+b/mx*100+'%" class="de"></i><b>'+gpF(b)+' '+u+'</b></div></div>';}).join('')+'</div><div class="gp-legend"><span><i class="te"></i>Entreno</span><span><i class="de"></i>Descanso</span></div>';
+    return '<div><span>'+n+'</span><div class="gp-nb"><small>Entreno</small><div><i style="width:'+a/mx*100+'%" class="te"></i></div><b>'+gpF(a)+' '+u+'</b></div><div class="gp-nb"><small>Descanso</small><div><i style="width:'+b/mx*100+'%" class="de"></i></div><b>'+gpF(b)+' '+u+'</b></div></div>';}).join('')+'</div>';
 }
 function gpRecentPRs(model){
   const p=gpPRs(model).slice(0,8);if(!p.length)return '<p class="gp-empty">Aún no hay récords detectados.</p>';
@@ -3985,7 +3985,8 @@ function gpSessions(model){
   for(const x of gpPRs(model))prBy[x.h.s.id]=(prBy[x.h.s.id]||0)+1;
   return S.map(s=>{
     const ws=gpWorkSets(s),grp={};for(const x of ws){const g=gpGroup(x.exercise);grp[g]=(grp[g]||0)+1;}
-    return '<button type="button" class="gp-ses" data-gp-session="'+esc(s.id)+'"><div class="row between"><b>'+esc(s.title)+'</b>'+(prBy[s.id]?'<span class="gp-chip pr">'+ico('cup')+prBy[s.id]+'</span>':'')+'</div><small>'+esc(gpDate(s.date,{weekday:'short',day:'numeric',month:'short'}))+(s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':'')+' · '+ws.length+' series</small>'
+    const kg=ws.reduce((t,x)=>t+(x.weight||0)*(x.reps||0),0);
+    return '<button type="button" class="gp-ses" data-gp-session="'+esc(s.id)+'"><div class="row between"><b>'+esc(s.title)+'</b>'+(prBy[s.id]?'<span class="gp-chip pr">'+ico('cup')+prBy[s.id]+'</span>':'')+'</div><small>'+esc(gpDate(s.date,{weekday:'short',day:'numeric',month:'short'}))+(s.durationMinutes?' · '+gpF(s.durationMinutes)+' min':'')+' · '+ws.length+' series'+(kg?' · '+gpF(kg)+' kg':'')+'</small>'
       +'<span class="gp-ses-g">'+Object.entries(grp).map(([g,c])=>'<span><span>'+esc(g)+'</span> '+c+'</span>').join('')+'</span></button>';
   }).join('')+(model.sessions.length>GP.limit?'<button type="button" class="btn ghost small full" data-gp-more="1">Ver más sesiones</button>':'');
 }

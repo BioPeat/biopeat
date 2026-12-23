@@ -330,8 +330,8 @@ function toast(text,canUndo=false){
 let extraReady=false,extraLoading=null,heldTap=null;
 const EXTRA_URL='assets/extra.js?v='+APP_VERSION.slice(1);
 /* Cada sección es una pantalla: body[data-view] dice cuál se ve. day: la pantalla depende del día elegido. */
-const SCREENS={today:{name:'Hoy',day:true},add:{name:'Añadir',day:true},log:{name:'Comidas',day:true},week:{name:'Progreso'},micros:{name:'Micros',day:true},
-  supplements:{name:'Suplementos',day:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
+const SCREENS={today:{name:'Hoy',day:true,strip:true},add:{name:'Añadir',day:true},log:{name:'Comidas',day:true,strip:true},week:{name:'Progreso'},micros:{name:'Micros',day:true,strip:true},
+  supplements:{name:'Suplementos',day:true,strip:true},exercise:{name:'Gimnasio'},settings:{name:'Ajustes'}};
 /* Las secciones que no se ven al abrir van en <template id="bp-rest">: se colocan en su sitio al cargar el resto. */
 function mountRest(){const t=$('bp-rest');if(t)t.replaceWith(t.content);}
 function loadExtra(){
