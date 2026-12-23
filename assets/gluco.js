@@ -4,10 +4,10 @@
  Datos: state.gluco (ver cleanGluco). El permiso de LibreLinkUp vive solo en este dispositivo (bp_libre_<perfil>), nunca en copias.
  Aquí se describen patrones; nunca se calculan ni proponen dosis.
 */
-const GU={tab:'day',days:14,zoom:false,hour:'mean',meal:'',more:false,cal:'ok',xd:'',at:null,busy:false,ai:null,rep:{},q:'',cache:new Map(),msg:'',ev:new Map(),ml:new Map(),dv:new Map(),vb:new Map(),pen:null};
-function guReset(){GU.ai?.abort();Object.assign(GU,{ai:null,rep:{},q:'',msg:'',meal:'',more:false,xd:'',pick:null,pen:null});GU.cache.clear();guFresh();}
+const GU={tab:'day',days:14,zoom:false,meal:'',dish:'',one:'',lead:'',more:false,sg:null,td:'',figs:false,xd:'',at:null,busy:false,ai:null,rep:{},q:'',cache:new Map(),msg:'',ev:new Map(),ml:new Map(),dv:new Map(),vb:new Map(),pen:null};
+function guReset(){GU.ai?.abort();Object.assign(GU,{ai:null,rep:{},q:'',msg:'',meal:'',dish:'',one:'',lead:'',more:false,sg:null,td:'',xd:'',pick:null,pen:null});GU.cache.clear();guFresh();}
 // Vacía lo calculado: se rehace al pintar.
-function guFresh(){GU.wk=null;GU.at=null;for(const m of[GU.ev,GU.ml,GU.dv,GU.vb])m.clear();}
+function guFresh(){GU.wk=GU.at=GU.ds=GU.tr=null;for(const m of[GU.ev,GU.ml,GU.dv,GU.vb])m.clear();}
 const guKey=()=>'bp_libre_'+activeProfileId();
 function guLink(k=guKey()){try{const o=_jp(prefs.get(k)||'null');return o&&o.token?o:null;}catch(e){return null;}}
 const guSetLink=(k,o)=>prefs.set(k,_js(o));
@@ -19,7 +19,6 @@ const guTone=v=>v<54?'bad':v<state.gluco.lo?'lo':v>state.gluco.hi?'hi':'ok';
 const guMM=()=>state.gluco.unit==='mmol',guU=()=>guMM()?'mmol/L':'mg/dL';
 const guV=v=>guMM()?(v/18.0182).toFixed(1).replace('.',LANG==='en'?'.':','):fmt(v);
 const guDf=v=>{const s=guV(Math.abs(v));return(Number(s.replace(',','.'))?v>0?'+':'−':'')+s;};
-const guSign=n=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
 // Las purgas (p) y las borradas (off) no cuentan.
 // Van agrupadas por día: con años de pluma, repasarlas todas en cada cálculo se notaba.
 function guDoses(d,k){
@@ -89,13 +88,14 @@ const l=guPlans(),p=guPlan(),o=p&&l[l.indexOf(p)-1];if(!p?.s.length||!o?.s.lengt
 const td=localDate(),ds=(a,b)=>Array.from({length:14},(_,i)=>shift(p.from,a+i)).filter(d=>d>=b&&d<td&&guFull(d)),A=ds(-14,o.from),B=ds(0,p.from);
 return A.length>=4&&B.length>=4?{o,p,a:guStats(A),b:guStats(B),n1:A.length,n2:B.length}:null;
 }
-function guBasalCard(){
+function guBasalInfo(){
 const p=guPlan();if(!p?.s.length)return'';const nt=guPlanNights(GU.days),df=guBasalDiff();
-let h=guRow('data-gu="basal"','<i class="gu-mk"><i class="gu-dot l"></i></i>','<span'+(p.t==='otra'?'':' data-no-tr="1"')+'>'+guPlanName(p)+'</span>',guPlanTxt(p)+' · <span>'+guPlanDays(p)+'</span>','<em>›</em>');
-if(nt)h+=guSay('c5',Math.abs(nt.v)<15?'De madrugada te mantienes':nt.v>0?'De madrugada subes '+guV(nt.v)+' '+guU():'De madrugada bajas '+guV(-nt.v)+' '+guU(),'De 03 h a 07 h, '+nt.n+' noches sin comer ni rápida');
+let h='<h3 class="t">Tu lenta</h3>'+guRow('data-gu="basal"','<i class="gu-mk"><i class="gu-dot l"></i></i>','<span'+(p.t==='otra'?'':' data-no-tr="1"')+'>'+guPlanName(p)+'</span>',guPlanTxt(p)+' · <span>'+guPlanDays(p)+'</span>','<em>›</em>');
+if(nt)h+=guRow('',guMk('c5',ico('bed')),guNightTxt(nt),'De 03 h a 07 h, '+nt.n+' noches sin comer ni rápida');
 if(df)h+='<h3 class="t">Desde el último cambio</h3><table class="gu-cmp"><thead><tr><td></td>'+[['Antes',df.o,df.n1],['Ahora',df.p,df.n2]].map(([l,q,n])=>'<th scope="col"><span>'+l+'</span><small data-no-tr="1">'+guPlanName(q).split(' · ')[0]+' '+fmt(guPlanU(q),1)+' U</small></th>').join('')+'</tr></thead><tbody>'+[['En rango',x=>fmt(x.ok)+' %'],['Glucosa media',x=>guV(x.mean)],['Bajadas al día',x=>fmt(x.lows/x.days,1)]].map(([l,g])=>'<tr><th scope="row">'+l+'</th><td data-no-tr="1">'+g(df.a)+'</td><td data-no-tr="1">'+g(df.b)+'</td></tr>').join('')+'</tbody></table>'+_P('gu-n','<span>'+df.n1+' y '+df.n2+' días con lecturas</span>');
-return _D('card','<h2 class="t">Tu lenta</h2>'+h);
+return h;
 }
+const guNightTxt=nt=>Math.abs(nt.v)<15?'De madrugada te mantienes':nt.v>0?'De madrugada subes '+guV(nt.v)+' '+guU():'De madrugada bajas '+guV(-nt.v)+' '+guU();
 const guAndroid=/Android/i.test(navigator.userAgent);
 
 /* ---- Lecturas ---- */
@@ -458,26 +458,21 @@ return cols.map((_,i)=>{const a=[cols[(i+95)%96],cols[i],cols[(i+1)%96]].flat().
 const guH=h=>String(h%24).padStart(2,'0')+' h';
 // Cada hallazgo: t (qué pasa, en una frase) y s (el dato). Lo de cada comida va en su pestaña y lo de cada día, en guDayDiffs.
 function guPatterns(ds,st){
-const out=[],add=(w,c,t,s)=>out.push({w,c,t,s}),B=st.blocks;
+const out=[],add=(w,c,t,s,g)=>out.push({w,c,t,s,g}),B=st.blocks;
 if(st.lows>=4){let b=0,mx=0;for(let i=0;i<8;i++){const s=B[i].lows+B[(i+1)%8].lows;if(s>mx){mx=s;b=i;}}if(mx/st.lows>=.5)add(100,'lo','Bajas sobre todo de '+guH(b*3)+' a '+guH(b*3+6),mx+' de '+st.lows+' bajadas empiezan ahí');}
 const top=B.filter(b=>b.mean!=null).sort((a,b)=>b.mean-a.mean)[0];
 if(top&&st.days>=5&&top.mean>state.gluco.hi)add(80,'hi','Estás más alto de '+guH(top.from)+' a '+guH(top.from+3),guV(top.mean)+' '+guU()+' de media');
 const nt=[[],[]];for(const d of ds){const v=guDay(shift(d,1)).slice(0,24).filter(Boolean);if(v.length>=16)nt[guMoves(d).length?0:1].push(v);}
-if(nt[0].length>=5&&nt[1].length>=5){const p=nt.map(a=>a.filter(v=>v.some(x=>x<state.gluco.lo)).length/a.length*100);if(Math.abs(p[0]-p[1])>=20)add(85,'lo',p[0]>p[1]?'Más bajadas la noche después de entrenar':'Menos bajadas la noche después de entrenar',fmt(p[0])+' % de esas noches; '+fmt(p[1])+' % de las demás');}
+if(nt[0].length>=5&&nt[1].length>=5){const p=nt.map(a=>a.filter(v=>v.some(x=>x<state.gluco.lo)).length/a.length*100);if(Math.abs(p[0]-p[1])>=20)add(85,'lo',p[0]>p[1]?'Más bajadas la noche después de entrenar':'Menos bajadas la noche después de entrenar',fmt(p[0])+' % de esas noches; '+fmt(p[1])+' % de las demás',1);}
 // Subida del amanecer: de las 4 a las 7 sin haber comido.
 const dw=[];for(const d of ds){const a=guAvg(guDay(d).slice(15,18).filter(Boolean)),z=guAvg(guDay(d).slice(27,30).filter(Boolean));if(a&&z&&a>=state.gluco.lo&&!guEvents(d).some(e=>e.t<450))dw.push(z-a);}
-if(dw.length>=5&&guAvg(dw)>=20)add(72,'hi','Subes de madrugada sin comer',guV(guAvg(dw))+' '+guU()+' más de 04 h a 07 h');
+if(dw.length>=5&&guAvg(dw)>=20)add(72,'hi','Subes de madrugada sin comer',guV(guAvg(dw))+' '+guU()+' más de 04 h a 07 h',1);
 return out.sort((a,b)=>b.w-a.w);
 }
-// Alimentos en al menos 3 comidas con hora real, de menor a mayor subida.
+// Alimentos en al menos 3 comidas con hora real, de menor a mayor subida (solo para el informe).
 function guFoods(evs){
 const m=new Map();for(const e of evs)for(const n of new Set(e.names)){const x=m.get(n)||{n,k:0,up:0,c:0,lw:0,l:[]};x.k++;if(guLow(e))x.lw++;x.up+=e.r.up;x.c+=e.c;x.l.push(e);m.set(n,x);}
 return[...m.values()].filter(x=>x.k>=3).map(x=>({...x,up:x.up/x.k,c:x.c/x.k})).sort((a,b)=>a.up-b.up);
-}
-// Curva media tras comer: [minuto, cuartil 1, mediana, cuartil 3], sin contar lo que ya es de la toma siguiente.
-function guCurve(l){
-const out=[];for(let m=-30;m<=180;m+=15){const a=[];for(const e of l){const v=m<=e.r.endAt&&guAt(e.d,e.t+m);if(v)a.push(v);}if(a.length>=3&&a.length>=l.length/3){a.sort((x,y)=>x-y);out.push([m,...[.25,.5,.75].map(p=>guQ(a,p))]);}}
-return out;
 }
 
 /* ---- Gráficos ---- */
@@ -506,22 +501,20 @@ mk+=ds.map(y=>{const x=X(y.m),tx=mid(x),q=Math.min(10,3+y.u*.6),b=H+66+rows.inde
 const now=o.at!=null?'<path class="at" d="M'+guN(X(o.at))+' '+T+'V'+H+'"/>':'',z=pts.at(-1),dot=o.marks&&z&&td<1440&&td-z[0]<45?'<circle class="nw" cx="'+guN(X(z[0]))+'" cy="'+guN(Y(z[1]))+'" r="4.5" style="fill:var(--'+guTone(z[1])+')"/>':'';
 return guBox(d+'|'+a+'|'+b,h,H,'Glucosa',F.back+now+mk+(pts.length?'<path class="cv" d="'+guPath(pts,X,Y)+'" stroke="url(#'+F.id+')"/>':'')+dot+F.front);
 }
-// all: añade la banda de casi todos los días (solo en el informe en papel).
-function guTypicalChart(tp,all){
-const ok=tp.map((q,i)=>q&&[i*15+7,q]).filter(Boolean),mx=Math.min(400,Math.max(250,Math.ceil((Math.max(...ok.map(x=>x[1][all?4:3]))+10)/25)*25)),F=guFrame(0,1440,170,mx,360),{X,Y,H}=F;
+// all: añade la banda de casi todos los días (solo en el informe en papel). d: ese día encima de lo habitual. sg: tramo de 6 h marcado.
+function guTypicalChart(tp,{all,d,sg}={}){
+const ok=tp.map((q,i)=>q&&[i*15+7,q]).filter(Boolean),dy=d?guDay(d).map((v,i)=>v&&[i*15+7,v]).filter(Boolean):[],mx=Math.min(400,Math.max(250,Math.ceil((Math.max(0,...ok.map(x=>x[1][all?4:3]),...dy.map(x=>x[1]))+10)/25)*25)),F=guFrame(0,1440,170,mx,360),{X,Y,T,H}=F;
 const runs=[];for(const x of ok){const r=runs.at(-1);if(!r||x[0]-r.at(-1)[0]>45)runs.push([x]);else r.push(x);}
-const area=(l,h)=>runs.map(r=>'M'+r.map(x=>guN(X(x[0]))+' '+guN(Y(x[1][h]))).join('L')+'L'+r.slice().reverse().map(x=>guN(X(x[0]))+' '+guN(Y(x[1][l]))).join('L')+'Z').join('');
-return guBox('typ',H+22,H,'Día típico',F.back+(all?'<path class="p90" d="'+area(0,4)+'"/>':'')+'<path class="p50" d="'+area(1,3)+'"/><path class="cv" d="'+guPath(ok.map(x=>[x[0],x[1][2]]),X,Y)+'" stroke="url(#'+F.id+')"/>'+F.front);
+const area=(l,h)=>runs.map(r=>'M'+r.map(x=>guN(X(x[0]))+' '+guN(Y(x[1][h]))).join('L')+'L'+r.slice().reverse().map(x=>guN(X(x[0]))+' '+guN(Y(x[1][l]))).join('L')+'Z').join(''),line=(p,c)=>'<path class="cv'+c+'" d="'+guPath(p,X,Y)+'"'+(c?'':' stroke="url(#'+F.id+')"')+'/>',md=ok.map(x=>[x[0],x[1][2]]);
+return guBox('typ',H+22,H,'Día típico',(sg==null?'':'<rect class="sg" x="'+guN(X(sg*360))+'" y="'+T+'" width="'+guN(GU_W/4)+'" height="'+(H-T)+'"/>')+F.back+(all?'<path class="p90" d="'+area(0,4)+'"/>':'')+'<path class="p50" d="'+area(1,3)+'"/>'+(d?line(md,' f0')+line(dy,''):line(md,''))+F.front);
 }
 const guPlus=m=>m?'+'+m/60+' h':LANG==='en'?'Meal':'Al comer';
-function guCurveChart(c){
-const F=guFrame(-30,180,150,Math.max(220,Math.ceil((Math.max(...c.map(x=>x[3]))+10)/25)*25),60,guPlus),{X,Y,T,H}=F,pt=i=>c.map(x=>guN(X(x[0]))+' '+guN(Y(x[i]))).join('L');GU.mc=c;
-return guBox('meal',H+22,H,'Después de comer',F.back+'<path class="p50" d="M'+pt(3)+'L'+c.slice().reverse().map(x=>guN(X(x[0]))+' '+guN(Y(x[1]))).join('L')+'Z"/><path class="at" d="M'+guN(X(0))+' '+T+'V'+H+'"/><path class="cv" d="M'+pt(2)+'" stroke="url(#'+F.id+')"/>'+F.front);
-}
-// Todas las veces de un alimento, con la menor subida (verde) y la mayor (rosa) encima.
-function guFoodChart(l,best,worst){
-const cv=l.map(e=>{const p=[];for(let m=0;m<=e.r.endAt;m+=15){const v=guAt(e.d,e.t+m);if(v)p.push([m,v]);}return[e,p];}),F=guFrame(0,180,140,Math.max(220,Math.ceil((Math.max(...l.map(e=>e.r.peak))+10)/25)*25),60,guPlus),k=e=>e===best?guLow(e)?3:2:e===worst?1:0;
-return guBox('none',F.H+22,F.H,'Cada vez que lo comiste',F.back+cv.sort((a,b)=>k(a[0])-k(b[0])).map(([e,p])=>'<path class="cv f'+k(e)+'" d="'+guPath(p,F.X,F.Y)+'"/>').join('')+F.front);
+// Un plato: cada vez en un hilo fino con un punto en su máximo y, encima, la que se mira (one).
+function guDishChart(l,one){
+const ls=l.slice(-20);if(!ls.includes(one))ls.push(one);
+const ps=ls.map(e=>{const p=[];for(let m=-30;m<=e.r.endAt;m+=15){const v=guAt(e.d,e.t+m);if(v)p.push([m,v]);}return p;}),F=guFrame(-30,180,150,Math.max(220,Math.ceil((Math.max(...ps.flat().map(x=>x[1]))+10)/25)*25),60,guPlus),{X,Y,T,H}=F,dot=(e,r)=>'<circle cx="'+guN(X(e.r.at))+'" cy="'+guN(Y(e.r.peak))+'" r="'+r+'" style="fill:var(--'+guTone(e.r.peak)+')"/>';
+GU.mc=ps[ls.indexOf(one)];
+return guBox('meal',H+22,H,'Después de comer',F.back+'<path class="at" d="M'+guN(X(0))+' '+T+'V'+H+'"/>'+ls.map((e,i)=>e===one?'':'<path class="cv f0" d="'+guPath(ps[i],X,Y)+'"/>').join('')+ls.map(e=>e===one?'':dot(e,2.5)).join('')+'<path class="cv" d="'+guPath(GU.mc,X,Y)+'" stroke="url(#'+F.id+')"/>'+dot(one,4.5)+F.front);
 }
 function guSpark(d,t){
 const W=64,H=26,pts=[];for(let m=0;m<=180;m+=15){const v=guAt(d,t+m);if(v)pts.push([m,v]);}
@@ -578,7 +571,8 @@ return b?{v:n.v-b.v,m:b.m}:null;
 }
 const guRow=(a,ic,t,s,v='')=>{const h=ic+'<span><b>'+t+'</b><small>'+s+'</small></span>'+v;return a?_b('gu-m',a,h):_D('gu-m',h);};
 const guMk=(c,h)=>'<i class="gu-mk" style="color:var(--'+c+')">'+h+'</i>',guNum=(v,c)=>'<strong data-no-tr="1"'+(c?' style="color:var(--'+c+')"':'')+'>'+v+'</strong>',guTm=(m,x)=>'<span data-no-tr="1">'+guClock(m)+'</span>'+(x?' · '+x:'');
-const guEpRow=(e,high,day)=>guRow('data-gu-epi="'+e.d+'|'+e.m+(high?'|1':'')+'"',guMk(high?'hi':e.x<54?'bad':'lo','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(high?'M12 19V5m-6 6 6-6 6 6':'M12 5v14m-6-6 6 6 6-6')+'"/></svg>'),day?'<span data-no-tr="1">'+niceDate(e.d)+'</span>':high?'Glucosa alta':'Bajada',guTm(e.m,guDur(e.dur)),guUntil('hasta',e.x,high?'hi':e.x<54?'bad':'lo'));
+const guArrow=high=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(high?'M12 19V5m-6 6 6-6 6 6':'M12 5v14m-6-6 6 6 6-6')+'"/></svg>';
+const guEpRow=(e,high,day)=>guRow('data-gu-epi="'+e.d+'|'+e.m+(high?'|1':'')+'"',guMk(high?'hi':e.x<54?'bad':'lo',guArrow(high)),day?'<span data-no-tr="1">'+niceDate(e.d)+'</span>':high?'Glucosa alta':'Bajada',guTm(e.m,guDur(e.dur)),guUntil('hasta',e.x,high?'hi':e.x<54?'bad':'lo'));
 const guUntil=(l,v,c)=>'<strong class="gu-ab"><small>'+l+'</small> <span data-no-tr="1" style="color:var(--'+c+')">'+guV(v)+'</span></strong>';
 // Todo lo del día en orden: comidas, insulina suelta, ejercicio, notas, bajadas y subidas largas.
 function guDiary(evs,lows){
@@ -603,45 +597,76 @@ if(!l)top+=_b('btn btn-slate full wide','data-gu="connect"','Conecta tu sensor')
 return top+guDiary(evs,lows);
 }
 
-/* ---- Pestaña Comidas ---- */
-const guSeg=()=>'<div class="gp-seg gp-seg-s">'+[7,14,30,90].map(x=>_b('','data-gu-days="'+x+'" aria-pressed="'+(x===GU.days)+'"',x+' días')).join('')+'</div>';
-const guBar=(l,v,mx,c='c14')=>'<li><span>'+l+'</span><i><u style="width:'+guN(Math.max(2,v/mx*100))+'%;background:var(--'+c+')"></u></i><b data-no-tr="1">'+guDf(v)+'</b></li>';
-const guPicked=()=>{const l=guOk(guSpan(GU.days));return GU.meal?l.filter(e=>e.meal===GU.meal):l;};
-const guMealRow=e=>_b('gu-m gu-mr','data-gu-md="'+e.d+'|'+e.i+'"',mealMark(e.meal)+'<span data-no-tr="1"><b class="gu-el">'+esc(e.names.join(', '))+'</b><small>'+niceDate(e.d)+' · '+fmt(e.c)+' g'+(e.u?' · '+fmt(e.u,1)+' U':'')+'</small></span>'+(guSure(e)?guAB(e.r):'<em>—</em>'));
-function guMealView(){
-const all=guSpan(GU.days).flatMap(guMeals),ms=MEALS.filter(m=>all.some(e=>e.meal===m));if(GU.meal&&!ms.includes(GU.meal))GU.meal='';
-let h=guSeg();if(!all.length)return h+_D('card gu-hi','<i class="gu-ic">'+ico('cup')+'</i><h2 class="t">Sin comidas en este periodo</h2>'+_P('sub','Apunta lo que comes y aquí verás qué hace en tu glucosa.')+_b('btn btn-amber full','data-view="add"','Apuntar comida'));
-if(ms.length>1)h+='<div class="gp-seg gu-ms">'+['',...ms].map(m=>_b('','data-gu-mm="'+esc(m)+'" aria-pressed="'+(m===GU.meal)+'"',m||'Todas')).join('')+'</div>';
-const own1=GU.meal?all.filter(e=>e.meal===GU.meal):all,l=own1.filter(guGood),fo=guFoods(l),fc=guFactors(l).filter(x=>!x.when).slice(0,3),c=guCurve(l),e3=l.filter(e=>e.r.endAt>=165),av=f=>guAvg(l.map(f)),un=_P('gu-n','Subida media, en '+guU());
-if(c.length>=6)h+=_D('card',guHead('Después de comer','De media')+guCurveChart(c)+guK3({before:av(e=>e.r.before),peak:av(e=>e.r.peak),at:Math.round(av(e=>e.r.at)/5)*5,end:guAvg((e3.length?e3:l).map(e=>e.r.end)),endAt:e3.length?180:0})+_P('gu-ok','<span>'+l.filter(e=>e.r.peak<=state.gluco.hi).length+' de '+l.length+' comidas no pasaron de '+guV(state.gluco.hi)+'</span>'));
-else h+=_D('card',guHead('Después de comer')+_P('sub gu-few','<span>Su curva sale con 3 comidas con glucosa.</span> <span>Llevas '+l.length+'.</span>'));
-const row=own1.slice().reverse(),n=GU.more?60:6;
-h+=_D('card',guHead('Tus comidas',l.length?'Antes → máximo':'')+row.slice(0,n).map(guMealRow).join('')+(row.length>n&&!GU.more?_b('btn ghost full wide','data-gu="more"','Ver más'):''));
-if(fc.length){const mx=Math.max(...fc.flatMap(x=>[x.f.a,x.f.z]),1);h+=_D('card','<h2 class="t">Cuándo subes menos</h2>'+un+fc.map(x=>{const a=[[x.a,x.f.a],[x.z,x.f.z]].sort((p,q)=>p[1]-q[1]);return'<ul class="gu-fo gu-fc">'+guBar(a[0][0],a[0][1],mx)+guBar(a[1][0],a[1][1],mx)+'</ul>';}).join(''));}
-if(fo.length>=2){const k=Math.min(3,Math.floor(fo.length/2)),mx=Math.max(1,...fo.map(x=>x.up)),rw=x=>guFoodRow(x,mx);h+=_D('card','<h2 class="t">Según lo que lleva</h2>'+un+_D('gu-fl','<h3 class="t">Subes menos</h3>'+fo.slice(0,k).map(rw).join('')+'<h3 class="t">Subes más</h3>'+fo.slice(-k).reverse().map(rw).join(''))+(fo.length>k*2?_b('btn ghost full wide','data-gu="foods"','Ver todos'):''));}
+/* ---- Pestaña Comidas: tus platos de cada momento, del máximo más bajo al más alto ---- */
+const GU_PD=90,guMid=a=>guQ(a.slice().sort((x,y)=>x-y),.5),guAsk1=()=>!prefs.get('bp_gu_hist_'+activeProfileId());
+// Lo habitual: la comida real más parecida a la mediana de todas, sobre todo en su máximo. Así lista, curva y cifras son la misma.
+function guUsual(l){
+const f=k=>guMid(l.map(e=>e.r[k])),m={before:f('before'),peak:f('peak'),end:f('end')},q=e=>6*Math.abs(e.r.peak-m.peak)+Math.abs(e.r.before-m.before)+Math.abs(e.r.end-m.end)+180-e.r.endAt;
+return l.reduce((a,e)=>q(e)<=q(a)?e:a);
+}
+// Por qué una comida no tiene curva.
+const guWhy=e=>e.est&&!e.pen?'sin hora':guAt(e.d,e.t)&&guAt(e.d,e.t+30)?'otra comida cerca':'sin glucosa';
+const guTop1=a=>{const m=new Map();for(const x of a)m.set(x,(m.get(x)||0)+1);return[...m].sort((x,y)=>y[1]-x[1])[0]?.[0];};
+// Un plato son las comidas con el mismo alimento principal: el que aporta el 35 % de los hidratos o más y, si hay varios, el que más se repite.
+function guDishes(l){
+const nm=normalize,cnt=new Map(),out=new Map();for(const e of l)for(const n of new Set(e.names.map(nm)))cnt.set(n,(cnt.get(n)||0)+1);
+for(const e of l){
+const xs=e.es.map((x,i)=>{const m=fastMacros([x]);return{n:e.names[i],c:m.c,q:m.kcal};}),big=e.c>=5?xs.filter(x=>x.c>=.35*e.c):[];
+const b=big.length?big.sort((x,y)=>cnt.get(nm(y.n))-cnt.get(nm(x.n))||y.c-x.c)[0]:xs.sort((x,y)=>(e.c>=5?y.c-x.c:y.q-x.q))[0],k=nm(b.n);
+if(!out.has(k))out.set(k,{k,l:[]});const o=out.get(k);o.n=b.n;o.l.push(e);
+}
+for(const o of out.values()){
+o.g=o.l.filter(guGood);o.r=o.g.length?guUsual(o.g).r:null;const w=new Map();for(const e of o.l)for(const n of new Set(e.names))if(nm(n)!==o.k)w.set(n,(w.get(n)||0)+1);
+o.w=[...w].filter(x=>x[1]>=o.l.length/2).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]);
+}
+return[...out.values()].sort((a,b)=>b.g.length-a.g.length||b.l.length-a.l.length);
+}
+// Se abre en la comida que toca: la primera que suele venir a partir de hace una hora.
+function guNextMeal(all,ms){const now=guMin(hhmm())-60,f=m=>(guMid(all.filter(e=>e.meal===m).map(e=>e.t))-now+2880)%1440;return ms.slice().sort((a,b)=>f(a)-f(b))[0];}
+// GU.ds: lo calculado para la comida elegida, hasta el siguiente guRender.
+function guDishData(){
+if(GU.ds)return GU.ds;const all=guSpan(GU_PD).flatMap(guMeals),ms=MEALS.filter(m=>all.some(e=>e.meal===m));if(!ms.length)return GU.ds={ms};
+if(!ms.includes(GU.meal))GU.meal=guNextMeal(all,ms);
+const l=all.filter(e=>e.meal===GU.meal),g=l.filter(guGood),ds=guDishes(l);return GU.ds={ms,l,ds:[...(ds.length>1&&g.length>1?[{k:'',n:'Todas',l,g,r:guUsual(g).r,w:[]}]:[]),...ds],off:l.length-g.length};
+}
+function guTrack(r,mx){const x=v=>guN(Math.min(100,Math.max(0,(v-50)/(mx-50)*100))),{lo,hi}=state.gluco,a=Number(x(r.before)),b=Number(x(r.peak)),dot=v=>'<u class="d" style="left:'+x(v)+'%;background:var(--'+guTone(v)+')"></u>';return'<i class="gu-tk" aria-hidden="true"><u class="r" style="left:'+x(lo)+'%;width:'+guN(x(hi)-x(lo))+'%"></u><u class="l" style="left:'+guN(Math.min(a,b))+'%;width:'+guN(Math.abs(b-a))+'%"></u>'+dot(r.before)+dot(r.peak)+'</i>';}
+function guDishList(){
+const D=guDishData(),all=D.ds[0].k===''?D.ds[0]:null,ds=D.ds.filter(x=>x.k),rep=ds.filter(x=>x.g.length>1),top=GU.more?ds:ds.slice(0,Math.min(6,Math.max(4,rep.length))),on=GU.dish===''?D.ds[0]:D.ds.find(x=>x.k===GU.dish);
+if(on?.k&&!top.includes(on))top.push(on);
+const sh=[...(all?[all]:[]),...top.filter(x=>x.r).sort((a,b)=>a.r.peak-b.r.peak),...top.filter(x=>!x.r)],mx=Math.max(250,...sh.map(x=>(x.r?.peak||0)+10));
+const row=x=>{const o=x===on&&x.r,bt=x.r?h=>_b('gu-db1','data-gu-dish="'+D.ds.indexOf(x)+'" aria-expanded="'+!!o+'"',h):h=>_D('gu-db1',h);return _D('gu-di'+(o?' on':''),bt('<span><b'+(x.k?' data-no-tr="1"':'')+'>'+esc(x.n)+'</b><small data-no-tr="1">×'+(x.g.length||x.l.length)+'</small></span>'+(o?'<em class="up">›</em>':x.r?guAB(x.r)+guTrack(x.r,mx):'<em>'+guTop1(x.l.map(guWhy))+'</em>'))+(o?guDishOpen(x):''));};
+let h=guHead('Tus platos',all||ds.some(x=>x.r)?'Antes → máximo':'');
+const wy=ds.some(x=>x.r)?'':guTop1(D.l.map(guWhy));if(wy)h+=_P('sub gu-few',wy==='sin hora'?'Ponles hora y verás su curva.':wy==='sin glucosa'?'Aún no hay glucosa de las horas en que comiste esto.':'Su curva sale si pasan 2 h hasta la comida siguiente.')+(wy==='sin glucosa'&&guAsk1()?_b('btn btn-slate full wide','data-gu="hist"','Traer historial'):'');
+h+=sh.map(row).join('');if(ds.length>top.length)h+=_b('btn ghost full wide','data-gu="more"','Ver los '+ds.length+' platos');
+return h+_P('gu-n','<span>Últimos '+GU_PD+' días</span>'+(D.off&&ds.some(x=>x.r)?' · <span>'+(D.off===1?'1 comida sin curva':D.off+' comidas sin curva')+'</span>':''));
+}
+function guDishOpen(x){
+const id=e=>esc(e.es[0].id),A=x.g.filter(e=>e.lead>=10),Z=x.g.filter(e=>e.lead!=null&&e.lead<10),two=A.length>=3&&Z.length>=3,l=two&&GU.lead?GU.lead==='a'?A:Z:x.g,us=guUsual(l),pk=GU.one&&l.find(q=>q.es.some(y=>y.id===GU.one)),e=pk||us,all=l.length>2;
+const chip=(v,t,on,no)=>_b('','data-gu-one="'+v+'" aria-pressed="'+on+'"'+(no?' data-no-tr="1"':''),t),tl=(k,t,q)=>{const m=guUsual(q).r.peak;return _b('','data-gu-lead="'+k+'" aria-pressed="'+(GU.lead===k)+'"','<span>'+t+'</span>'+guUntil('hasta',m,guTone(m))+'<small>'+q.length+' veces</small>');};
+let h=(x.w.length?_P('gu-w','<span>Con</span> <span data-no-tr="1">'+esc(x.w.join(', '))+'</span>'):'')+guK3(e.r)+guDishChart(l,e);
+if(l.length>1)h+='<div class="gu-ch">'+(all?chip('','Lo habitual',!pk):'')+l.slice(-15).reverse().map(q=>chip(id(q),niceDate(q.d),q===(all?pk:e),1)).join('')+'</div>';
+if(pk||!all)h+=_b('gu-m gu-ei','data-gu-md="'+e.d+'|'+e.i+'"','<span data-no-tr="1"><b class="gu-el">'+esc(e.names.join(', '))+'</b><small>'+guHour(e)+' · '+fmt(e.c)+' g'+(e.u?' · '+fmt(e.u,1)+' U':'')+'</small>'+(e.u&&e.lead!=null?'<small>'+(LANG==='en'?'Rapid ':'Rápida ')+guLeadTxt(e.lead)+'</small>':'')+'</span><em>›</em>');
+else if(two)h+='<h3 class="t">Según cuándo te pones la rápida</h3><div class="gu-le">'+tl('a','10 min antes o más',A)+tl('z','Más tarde',Z)+'</div>';
 return h;
 }
-const guFoodRow=(x,mx)=>_b('gu-f','data-gu-food="'+esc(x.n)+'"','<span data-no-tr="1">'+esc(x.n)+'</span><i><u style="width:'+guN(Math.max(2,x.up/mx*100))+'%;background:var(--c14)"></u></i><b data-no-tr="1">'+guDf(x.up)+'</b>'+(x.lw?'<small>'+x.lw+' de '+x.k+' con bajada</small>':''));
-function guFoodList(){const fo=guFoods(guPicked()),mx=Math.max(1,...fo.map(x=>x.up));modal('Tus alimentos',_P('sub','Subida media de las comidas que lo llevan')+_D('gu-fl',fo.map(x=>guFoodRow(x,mx)).join('')));}
-// Un alimento: cada vez que se comió y en qué se diferencian la menor subida (sin bajada) y la mayor.
-function guFoodModal(n){
-const x=guFoods(guPicked()).find(x=>x.n===n);if(!x)return;const s=x.l.slice().sort((a,b)=>a.r.up-b.r.up),A=s.find(e=>!guLow(e))||s[0],Z=s.findLast(e=>e!==A);
-const rows=[['Subida',e=>guDf(e.r.up)],['Antes de comer',e=>guV(e.r.before)],['Mínimo',e=>'<span'+(guLow(e)?' style="color:var(--lo)"':'')+'>'+guV(e.r.min)+'</span>'],['Hidratos',e=>fmt(e.c)+' g'],['Proteína',e=>fmt(e.p)+' g'],['Grasa',e=>fmt(e.f)+' g'],['Fibra',e=>fmt(e.fb)+' g'],...(A.u||Z.u?[['Rápida',e=>e.u?fmt(e.u,1)+' U':'—'],['Puesta',e=>guLead(e.lead)||'—',1]]:[]),['Ejercicio antes',e=>({true:'Sí',false:'No'})[guTrained(e.d,e.t)]||'—',1]];
-const hd=(e,c,t)=>'<th scope="col"><i style="background:var(--'+c+')"></i>'+t+'<small data-no-tr="1">'+niceDate(e.d)+' '+guClock(e.t)+'</small></th>';
-modal(n,_P('sub','<b data-no-tr="1">'+guDf(x.up)+'</b> de subida media en '+x.k+' comidas')+guFoodChart(x.l.slice(-12).concat([A,Z].filter(e=>!x.l.slice(-12).includes(e))),A,Z)+'<table class="gu-cmp"><thead><tr><td></td>'+hd(A,guLow(A)?'lo':'ok','Menor subida')+hd(Z,'hi','Mayor subida')+'</tr></thead><tbody>'+rows.map(([l,g,tr])=>'<tr><th scope="row">'+l+'</th>'+[A,Z].map(e=>'<td'+(tr?'':' data-no-tr="1"')+'>'+g(e)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');
+const guLeadTxt=m=>LANG!=='en'?guLead(m):m>0?m+' min before':m<0?-m+' min after':'at the start';
+// Repinta solo la lista y deja lo tocado donde estaba, aunque arriba se cierre otro plato.
+function guDishPaint(sel){
+const q=()=>sel&&$('gu-dl').querySelector(sel),y=q()?.getBoundingClientRect().top,x=$('gu-dl').querySelector('.gu-ch')?.scrollLeft;$('gu-dl').innerHTML=guDishList();
+const z=q()?.getBoundingClientRect().top,c=$('gu-dl').querySelector('.gu-ch');if(c&&x)c.scrollLeft=x;if(y!=null&&z!=null&&Math.abs(z-y)>1)window.scrollBy({top:z-y,behavior:'instant'});invalidateScrollGeo();
+}
+function guMealView(){
+const D=guDishData();if(!D.ms.length)return _D('card gu-hi','<i class="gu-ic">'+ico('cup')+'</i><h2 class="t">Sin comidas todavía</h2>'+_P('sub','Apunta lo que comes y aquí verás qué hace en tu glucosa.')+_b('btn btn-amber full','data-view="add"','Apuntar comida'));
+return(D.ms.length>1?'<div class="gp-seg gu-ms">'+D.ms.map(m=>_b('','data-gu-mm="'+esc(m)+'" aria-pressed="'+(m===GU.meal)+'"',m)).join('')+'</div>':'')+'<div class="card" id="gu-dl">'+guDishList()+'</div>';
 }
 
 /* ---- Pestaña Tendencias ---- */
-function guZones(st,pv){
+const guSeg=()=>'<div class="gp-seg gp-seg-s">'+[7,14,30,90].map(x=>_b('','data-gu-days="'+x+'" aria-pressed="'+(x===GU.days)+'"',x+' días')).join('')+'</div>';
+const guPct=v=>(v>0&&v<1?'<1':fmt(v))+' %';
+function guZones(st){
 const{lo,hi}=state.gluco,one=guMM()?1.80182:1,z=[['Muy alto','>'+guV(st.top),st.vhigh,'hi2'],['Alto',guV(hi+one)+'–'+guV(st.top),st.high-st.vhigh,'hi'],['En rango',guV(lo)+'–'+guV(hi),st.ok,'ok'],['Bajo',guV(54)+'–'+guV(lo-one),st.low-st.vlow,'lo'],['Muy bajo','<'+guV(54),st.vlow,'bad']];
 if(hi>=st.top)z.splice(1,1);
-const df=pv?Math.round(st.ok-pv.ok):0;
-return _D('card','<div class="gu-z"><div class="gu-zb" aria-hidden="true">'+z.filter(x=>x[2]>0).map(x=>'<i class="z-'+x[3]+'" style="flex:'+Math.max(1.5,x[2])+'"></i>').join('')+'</div><dl>'+z.map(x=>'<div class="'+(x[3]==='ok'?'main':'')+'"><dt><i class="z-'+x[3]+'"></i><span>'+x[0]+'</span><small data-no-tr="1">'+x[1]+'</small></dt><dd data-no-tr="1">'+(x[2]>0&&x[2]<1?'<1':fmt(x[2]))+' %</dd></div>').join('')+'</dl></div>'+(pv&&df?'<p class="gu-df '+(df>0?'up':'dn')+'"><b data-no-tr="1">'+guSign(df)+'</b> puntos en rango frente a los '+GU.days+' días anteriores</p>':'')+'<div class="gu-ts">'+guTile(guV(st.mean),'Media')+guTile(st.gmi?fmt(st.gmi,1)+' %':'—','HbA1c est.')+guTile(fmt(st.cv)+' %','Variabilidad')+guTile(st.days+'/'+GU.days,'Días')+'</div>');
-}
-const guPt=p=>p>=70?'ok':p>=50?'mdi':'hi';
-function guHours(B){
-const k=GU.hour,v=B.map(b=>k==='mean'?b.mean:k==='lows'?b.lows:b.ok),mx=Math.max(k==='ok'?100:1,...v.map(x=>x||0));
-return'<div class="gp-seg gp-seg-s">'+[['mean','Media'],['ok','En rango'],['lows','Bajadas']].map(([x,l])=>_b('','data-gu-hour="'+x+'" aria-pressed="'+(x===k)+'"',l)).join('')+'</div><div class="gu-hb" data-no-tr="1">'+B.map((b,i)=>'<div><b>'+(v[i]==null?'':k==='mean'?guV(v[i]):fmt(v[i]))+'</b><i><u style="height:'+guN((v[i]||0)/mx*100)+'%;background:var(--'+(v[i]==null?'no':k==='mean'?guTone(v[i]):k==='lows'?'lo':guPt(v[i]))+')"></u></i><span>'+String(b.from).padStart(2,'0')+'–'+String(b.from+3).padStart(2,'0')+'</span></div>').join('')+'</div>';
+return'<div class="gu-ts">'+guTile(guV(st.mean),'Media')+guTile(st.gmi?fmt(st.gmi,1)+' %':'—','HbA1c est.')+guTile(fmt(st.cv)+' %','Variabilidad')+guTile(st.days+'/'+GU.days,'Días')+'</div><dl class="gu-z">'+z.map(x=>'<div><dt><i class="z-'+x[3]+'"></i><span>'+x[0]+'</span><small data-no-tr="1">'+x[1]+'</small></dt><dd data-no-tr="1">'+guPct(x[2])+'</dd></div>').join('')+'</dl>';
 }
 // Días sin lecturas: por qué faltan y cómo traerlos. Con el historial ya traído, solo la cuenta.
 function guCov(){
@@ -649,11 +674,47 @@ const n=guRange(GU.days).length,l=guLink();if(guSpan(GU.days).filter(guFull).len
 const got=prefs.get('bp_gu_hist_'+activeProfileId());
 return _D('card gu-cov','<b><span>'+(n<GU.days*.7?'Hay glucosa de '+n+' de '+GU.days+' días':'Faltan horas de glucosa')+'</span></b>'+(got?'':_P('sub','Libre solo envía las últimas 12 horas. Trae una vez tu historial y saldrá todo.')+_b('btn btn-amber','data-gu="hist"','Traer historial'))+(l&&!l.keep?'<label class="pill-toggle gu-tg"><input type="checkbox" data-gu-bg><span><b>Con la app cerrada</b><small>Sin huecos. Nuestro servidor guarda tu permiso cifrado.</small></span></label>':''));
 }
-function guCal(){
-const n=Math.min(GU.days,35),ds=guSpan(n),k=GU.cal,vs=ds.map(d=>guDayVal(k,d)),w=vs.filter((v,i)=>v!=null&&(k==='ok'||ds[i]!==localDate())),any=d=>state.gluco.d[d]||foodEntries(d).length||guDoses(d).length;
-const sub=k==='ok'&&w.length?'<span>'+w.filter(p=>p>=70).length+' de '+w.length+' días con 70 % o más en rango</span>':w.length?'<span>De media</span> <b data-no-tr="1">'+guVal(k,guAvg(w))+'</b>':'<span>Sin datos en este periodo.</span>';
-return _D('card','<h2 class="t">Día a día</h2><div class="gp-seg gp-seg-s">'+['ok','c','r'].map(x=>_b('','data-gu-cal="'+x+'" aria-pressed="'+(x===k)+'"',GU_DAY[x][0])).join('')+'</div>'+_P('sub',sub+(GU.days>35?' · <span>últimos 35 días</span>':''))+'<div class="gu-cal" data-no-tr="1">'+dayLetters().map(x=>'<span>'+x+'</span>').join('')+'<i></i>'.repeat(weekday(ds[0]))+ds.map((d,i)=>{const v=vs[i],t='<small>'+Number(d.slice(8))+'</small>'+(v==null?'':'<b'+(k==='ok'?' style="color:var(--'+guPt(v)+')"':'')+'>'+fmt(v,k==='r'?1:0)+'</b>');return any(d)?_b('','data-gu-day="'+d+'" aria-label="'+niceDate(d)+(v==null?'':': '+guVal(k,v))+'"',t):'<div>'+t+'</div>';}).join('')+'</div>');
+const GU_SG=['Madrugada','Mañana','Tarde','Noche'];
+// Los cuatro tramos de 6 h: % en rango, las bajadas que empiezan en cada uno y los ratos altos que pasan en él más tiempo.
+const guMain=e=>{let b=0,x=0;for(let g=Math.floor(e.m/360);g*360<e.m+e.dur;g++){const q=Math.min(e.m+e.dur,g*360+360)-Math.max(e.m,g*360);if(q>x){x=q;b=g%4;}}return b;};
+function guSegs(ds,L,H){
+const{lo,hi}=state.gluco,v=[0,0,0,0],k=[0,0,0,0];for(const d of ds)guDay(d).forEach((x,i)=>{if(x){const g=Math.floor(i/24);k[g]++;if(x>=lo&&x<=hi)v[g]++;}});
+return GU_SG.map((n,i)=>{return{n,ok:k[i]?v[i]/k[i]*100:null,L:L.filter(e=>Math.floor(e.m/360)===i),H:H.filter(e=>guMain(e)===i)};});
 }
+// GU.tr: lo calculado para el periodo, hasta el siguiente guRender.
+function guTrendData(){
+if(GU.tr)return GU.tr;const ds=guRange(GU.days),st=guStats(ds,GU.days),pd=guRange(GU.days,GU.days),tp=ds.length>=5?guTypical(ds):[],H=guEpis(ds,true),sg=guSegs(ds,st.epis,H);
+return GU.tr={ds,st,H,sg,tp:tp.filter(Boolean).length>=48?tp:null,pv:pd.length>=GU.days/2?guStats(pd):null,span:guSpan(GU.days)};
+}
+// Se abre en el tramo que peor va; una bajada a la semana pesa como 12 puntos menos en rango.
+const guWorst=(sg,n)=>sg.map((x,i)=>[x.ok==null?-1:100-x.ok+x.L.length/n*84,i]).sort((a,b)=>b[0]-a[0])[0][1];
+function guTop(){
+const{st,pv,span}=guTrendData(),z=d=>{const v=guDay(d).filter(Boolean),n=v.length;if(n<24)return'';const p=f=>guN(v.filter(f).length/n*100),{lo,hi}=state.gluco;return'<i class="z-hi" style="height:'+p(x=>x>hi)+'%"></i><i class="z-ok"></i><i class="z-lo" style="height:'+p(x=>x<lo)+'%"></i>';};
+return'<div class="gu-pc"><strong data-no-tr="1">'+fmt(st.ok)+' %</strong><span>en rango</span>'+(pv?'<small><span>Antes</span> <b data-no-tr="1">'+fmt(pv.ok)+' %</b></small>':'')+'</div>'+(!span.some(guFull)?'':'<div class="gu-bars'+(GU.days>30?' many':'')+'" data-gu-plot="days" role="img" aria-label="Tiempo en rango de cada día">'+span.map(d=>'<div'+(d===GU.td?' class="on"':'')+'>'+z(d)+'</div>').join('')+'</div><p class="gu-ax"><span data-no-tr="1">'+niceDate(span[0])+'</span><span>Toca un día</span><span>Hoy</span></p>')+_b('gu-fg','data-gu="figs" aria-expanded="'+GU.figs+'"','<span><i class="gu-kd z-lo"></i><span data-no-tr="1">'+guPct(st.low)+'</span> <span>bajo</span></span><span><i class="gu-kd z-hi"></i><span data-no-tr="1">'+guPct(st.high)+'</span> <span>alto</span></span><em>'+(GU.figs?'Menos cifras':'Más cifras')+'</em>')+(GU.figs?guZones(st):'');
+}
+// Bajadas o ratos altos de un tramo: una fila que abre la lista; si solo hay uno, su ficha.
+function guEpiSum(l,high,g){
+if(!l.length)return'';if(l.length===1)return guEpRow(l[0],high,true);const x=(high?Math.max:Math.min)(...l.map(e=>e.x)),c=high?'hi':x<54?'bad':'lo';
+return guRow('data-gu-eps="'+g+(high?'|1':'')+'"',guMk(c,guArrow(high)),l.length+(high?' ratos altos':' bajadas'),guDur(Math.round(guAvg(l.map(e=>e.dur))/5)*5)+' de media',guUntil('hasta',x,c)+'<em>›</em>');
+}
+function guDayFacts(d){
+const li=(v,s)=>'<li><b data-no-tr="1">'+v+'</b> <span>'+s+'</span></li>',c=guDayVal('c',d)??(foodEntries(d).length?fastMacros(foodEntries(d)).c:null),r=guDoses(d,'r'),l=guDoses(d,'l'),m=_SUM(guMoves(d),x=>x.min);
+return'<ul class="gu-facts">'+(c!=null?li(fmt(c)+' g','hidratos'):'')+(r.length?li(fmt(_SUM(r,x=>x.u),1)+' U','rápida'):'')+(l.length?li((l.some(x=>x.a)?'≈ ':'')+fmt(_SUM(l,x=>x.u),1)+' U','lenta'):'')+(m?li(guDur(m),'ejercicio'):'')+'</ul>';
+}
+function guTypCard(){
+const T=guTrendData(),d=GU.td&&state.gluco.d[GU.td]?GU.td:'',sg=d?guSegs([d],guEpis([d]),guEpis([d],true)):T.sg,i=GU.sg??(GU.sg=guWorst(T.sg,T.ds.length)),x=sg[i];
+let h='<h2 class="t gu-h">'+(d?'<span data-no-tr="1">'+dfmt(new Date(d+'T12:00:00'),{weekday:'long',day:'numeric',month:'short'})+'</span>'+_b('lnk','data-gu="typ"','Quitar'):'Tu día típico'+(T.tp?'<small>Pasa el dedo</small>':''))+'</h2>';
+h+=d||T.tp?guTypicalChart(T.tp||[],{d,sg:d?null:i}):_P('sub','Tu día típico sale con 5 días de glucosa.');
+h+='<div class="gu-sg">'+sg.map((y,j)=>_b('','data-gu-sg="'+j+'" aria-pressed="'+(!d&&j===i)+'"','<b data-no-tr="1">'+(y.ok==null?'—':fmt(y.ok)+' %')+'</b><span>'+y.n+'</span>'+(y.L.length?'<small data-no-tr="1">↓ '+y.L.length+'</small>':'<small></small>'))).join('')+'</div>';
+if(d){const e=[...sg.flatMap(y=>y.L.map(q=>[q,false])),...sg.flatMap(y=>y.H.map(q=>[q,true]))].sort((a,b)=>a[0].m-b[0].m);return h+guDayFacts(d)+e.map(([q,hi])=>guEpRow(q,hi)).join('')+_b('btn btn-slate full wide','data-gu-day="'+d+'"','Ver ese día');}
+h+=guEpiSum(x.L,false,i)+guEpiSum(x.H,true,i);
+if(!i){const nt=guPlanNights(GU.days);for(const p of guPatterns(T.ds,T.st).filter(p=>p.g&&!(nt&&p.w===72)))h+=guRow('',guMk('c14',ico(p.w===85?'run':'bed')),p.t,p.s);if(nt)h+=guRow('data-gu="ins"',guMk('c14',ico('bed')),guNightTxt(nt),'De 03 h a 07 h, '+nt.n+' noches sin comer ni rápida','<em>›</em>');}
+if(x.ok==null)h+=_P('gu-ok','Sin lecturas a estas horas');else if(x.ok===100)h+=_P('gu-ok','Siempre en rango');
+return h;
+}
+// Al tocar solo cambia lo de arriba y la tarjeta del día típico.
+function guTrendPaint(){const r=$('gu-root');r.querySelector('#gu-tt').innerHTML=guTypCard();const b=r.querySelector('.gu-bars'),l=guTrendData().span;for(let j=0;j<(b?.children.length||0);j++)_cl(b.children[j],'on',l[j]===GU.td);invalidateScrollGeo();}
+function guPickDay(p,x,tap){const l=guTrendData().span,r=p.getBoundingClientRect(),d=l[Math.min(l.length-1,Math.max(0,Math.floor((x-r.left)/r.width*l.length)))];if(!state.gluco.d[d]||(d===GU.td&&!tap))return;GU.td=d===GU.td?'':d;guTrendPaint();}
 
 /* ---- Qué días van mejor: el tiempo en rango frente a otro dato del día ---- */
 const GU_DAY={ok:['En rango','%','ok'],r:['Rápida','U','c5'],c:['Hidratos','g','m-c'],p:['Proteína','g','m-p'],f:['Grasa','g','m-f'],fiber:['Fibra','g','c4'],mg:['Magnesio','mg','c9'],gym:['Ejercicio','min','c8']};
@@ -681,12 +742,7 @@ const ds=guSpan(n+1).slice(0,-1),out=[],add=(k,a,z,t)=>{if(Math.abs(a-z)>=10)out
 for(const[k,u]of[['c','g de hidratos'],['f','g de grasa'],['p','g de proteína'],['fiber','g de fibra'],['mg','mg de magnesio'],['gym']]){const s=guSplit('ok',k,ds);if(s)add(k,s.hi,s.lo,k==='gym'?['Los días que haces ejercicio','Los días sin ejercicio']:['Con '+fmt(s.md)+' '+u+' o más','Con menos de '+fmt(s.md)+' '+u]);}
 const wk=[[],[]];for(const d of ds){const p=guDayVal('ok',d);if(p!=null)wk[weekday(d)>=5?1:0].push(p);}
 if(wk[0].length>=5&&wk[1].length>=4)add('',guAvg(wk[0]),guAvg(wk[1]),['Entre semana','En fin de semana']);
-return out.sort((x,y)=>(y.a-y.z)-(x.a-x.z)).slice(0,3);
-}
-const guSay=(c,t,s,a='')=>guRow(a,'<i class="gu-say" style="background:var(--'+c+')"></i>',t,s,a?'<em>›</em>':'');
-function guDaysCard(){
-const l=guDayDiffs(GU.days);if(!l.length)return'';
-return _D('card','<h2 class="t">Tus mejores días</h2>'+_P('sub','Lo que coincide con más tiempo en rango')+l.map(x=>guSay('ok',x.t,fmt(x.a)+' % en rango; '+fmt(x.z)+' % los demás días',x.k?'data-gu-x="'+x.k+'"':'')).join(''));
+return out.sort((x,y)=>(y.a-y.z)-(x.a-x.z));
 }
 // Los días uno a uno, con el tiempo en rango encima y el otro dato debajo.
 function guXModal(b){
@@ -698,13 +754,12 @@ function guXRead(){
 const{a,b}=GU.xs,d=GU.xd,v=k=>{const x=guDayVal(k,d);return'<span><i style="background:var(--'+GU_DAY[k][2]+')"></i>'+(x==null?'—':guVal(k,x))+'</span>';};
 return _b('gu-xd','data-gu-day="'+d+'" data-no-tr="1"','<b>'+dfmt(new Date(d+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'})+'</b>'+v(a)+v(b)+'<em>›</em>');
 }
-function guEpiCard(ds,st){
-const L=st.epis,H=guEpis(ds,true),row=(l,k,t)=>l.length?guRow('data-gu-eps="'+k+'"',guNum(l.length,k?'hi':'lo'),t,'Duran '+guDur(Math.round(guAvg(l.map(e=>e.dur))/5)*5)+' de media','<em>›</em>'):'';
-if(!L.length&&!H.length)return'';
-let bf='';if(L.length>=4){const B=L.map(e=>({...guBefore(e),log:guDoses(e.d,'r').length+guDoses(shift(e.d,-1),'r').length})),lg=B.filter(b=>b.log),tr=B.filter(b=>b.tr!=null),one=(t,k,n)=>k?'<li><span>'+t+'</span><i><u style="width:'+guN(k/n*100)+'%;background:var(--c14)"></u></i><b>'+k+' de '+n+'</b></li>':'',f=one('Rápida en las 3 h de antes',lg.filter(b=>b.u).length,lg.length)+one('Ejercicio en las 12 h de antes',tr.filter(b=>b.tr).length,tr.length);if(f)bf='<h3 class="t">Qué había antes de bajar</h3><ul class="gu-fo gu-fc">'+f+'</ul>';}
-return _D('card gu-ep','<h2 class="t">Bajadas y ratos altos</h2>'+row(L,'',L.length===1?'Bajada':'Bajadas')+row(H,'1',H.length===1?'Rato alto de más de 2 h':'Ratos altos de más de 2 h')+bf);
+// Lista de un tramo («2|1»: tarde, ratos altos). En las bajadas, arriba, cuántas tenían algo antes.
+function guEpiList(q){
+const[g,hi]=q.split('|'),y=guTrendData().sg[Number(g)],l=(hi?y.H:y.L).slice().reverse();let bf='';
+if(!hi&&l.length>=4){const B=l.map(e=>({...guBefore(e),log:guDoses(e.d,'r').length+guDoses(shift(e.d,-1),'r').length})),lg=B.filter(b=>b.log),tr=B.filter(b=>b.tr!=null),li=(t,k,n)=>k?'<li><b data-no-tr="1">'+k+'/'+n+'</b> <span>'+t+'</span></li>':'',f=li('con rápida en las 3 h de antes',lg.filter(b=>b.u).length,lg.length)+li('con ejercicio en las 12 h de antes',tr.filter(b=>b.tr).length,tr.length);if(f)bf='<ul class="gu-facts">'+f+'</ul>';}
+modal(hi?'Ratos altos de más de 2 h':'Bajadas',_P('sub',GU_SG[g])+bf+'<div class="gu-list">'+l.map(e=>guEpRow(e,!!hi,true)).join('')+'</div>');
 }
-function guEpiList(high){const l=guEpis(guRange(GU.days),high).reverse().slice(0,60);modal(high?'Ratos altos de más de 2 h':'Bajadas','<div class="gu-list">'+l.map(e=>guEpRow(e,high,true)).join('')+'</div>');}
 // Insulina del periodo, sin contar hoy: la rápida, de media en los días con rápida apuntada (nr); la lenta, en los días con lenta o con pauta (nl), también si ese día no tocaba.
 function guInsulin(days){
 const td=localDate(),ds=guSpan(days),by=new Map(),sm=(a,k)=>_SUM(a.filter(x=>x.k===k),x=>x.u);for(const d of ds){const a=guDoses(d);if(a.length)by.set(d,{r:sm(a,'r'),l:sm(a,'l')});}
@@ -713,34 +768,34 @@ const r=nr>=3?_SUM(R,d=>by.get(d).r)/nr:0,l=nl>=3?_SUM(L,d=>by.get(d)?.l||0)/nl:
 const miss=ds.filter(d=>by.get(d)?.r).flatMap(guMeals).filter(e=>!e.est&&e.c>=20&&!e.u).length;
 return{ds,by,r,l,n:Math.max(nr,nl),nr,nl,miss};
 }
-function guInsCard(){
-const x=guInsulin(GU.days);if(!x||!x.l||!x.r||x.nr*2<x.nl)return'';const ds=x.ds.slice(-30),mx=Math.max(...[...x.by.values()].map(v=>v.r+v.l)),p=v=>guN(v/mx*100)+'%',pc=v=>fmt(v/(x.r+x.l)*100)+' %';
-return _D('card','<h2 class="t">Insulina</h2>'+(GU.days>30?_P('sub','Últimos 30 días'):'')+'<div class="gu-ib" role="img" aria-label="Unidades por día">'+ds.map(d=>{const v=x.by.get(d);return'<div>'+(v?'<i class="r" style="height:'+p(v.r)+'"></i><i class="l" style="height:'+p(v.l)+'"></i>':'')+'</div>';}).join('')+'</div><div class="gu-ts">'+guTile(fmt(x.r+x.l,1)+' U','Al día')+guTile(pc(x.r),'<i class="gu-dot r"></i>Rápida')+guTile(pc(x.l),'<i class="gu-dot l"></i>Lenta')+guTile(x.nr+'/'+(GU.days-1),'Días')+'</div>');
+// Un total solo si hay de las dos y de días parecidos; si no, se dice cuál es.
+const guInsN=()=>Math.min(30,GU.days),guInsBoth=x=>x.r&&x.l&&x.nr*2>=x.nl&&x.nl*2>=x.nr;
+function guInsSheet(){
+const x=guInsulin(guInsN()),ds=x?.ds||[],mx=x?Math.max(...[...x.by.values()].map(v=>v.r+v.l)):1,p=v=>guN(v/mx*100)+'%',t=x?x.r+x.l:0,pc=v=>guInsBoth(x)?' · '+fmt(v/t*100)+' %':'';
+modal('Insulina',(x?_P('sub','Últimos '+guInsN()+' días')+'<div class="gu-ib" role="img" aria-label="Unidades por día">'+ds.map(d=>{const v=x.by.get(d);return'<div>'+(v?'<i class="r" style="height:'+p(v.r)+'"></i><i class="l" style="height:'+p(v.l)+'"></i>':'')+'</div>';}).join('')+'</div><ul class="gu-facts">'+(x.r?'<li><i class="gu-dot r"></i><b data-no-tr="1">'+fmt(x.r,1)+' U'+pc(x.r)+'</b> <span>rápida al día</span></li>':'')+(x.l?'<li><i class="gu-dot l"></i><b data-no-tr="1">'+fmt(x.l,1)+' U'+pc(x.l)+'</b> <span>lenta al día</span></li>':'')+'</ul>':'')+(guBasalInfo()||_b('btn btn-slate full wide','data-gu="basal"','Poner mi lenta')));
 }
 const GU_ASK=['¿Por qué bajo por la noche?','¿Qué desayuno me va mejor?','¿Cómo me afecta entrenar?','¿Qué cambió esta semana?'];
+const guAskSheet=()=>modal('Pregunta a tus datos','<form id="gu-qf" class="gu-qf"><input id="gu-q" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Tu pregunta" placeholder="Escribe tu pregunta">'+_b('btn btn-amber','','Preguntar','submit')+'</form><div class="gu-qs">'+GU_ASK.map(q=>_b('','data-gu-q="1"',q)).join('')+'</div>'+_b('btn btn-slate full wide','data-gu="ai"','Informe completo'));
+// Lo que no se mira a diario: una fila por cosa y el resto, al tocar.
+function guMoreCard(has){
+const b=has&&guDayDiffs(GU.days).find(x=>['c','p','f','gym',''].includes(x.k)),x=guInsulin(guInsN()),p=guPlan(),pl=p?.s.length,go1='<em>›</em>';
+return _D('card gu-mo',(b?guRow(b.k?'data-gu-x="'+b.k+'"':'',guMk('c6',ico('sun')),'Tus mejores días','<span>'+b.t+'</span>: <span>'+fmt(b.a)+' % en rango</span>',b.k?go1:''):'')+(x||pl?guRow('data-gu="ins"',guMk('c5',ico('drop')),'Insulina',(x?guInsBoth(x)?'<span data-no-tr="1">'+fmt(x.r+x.l,1)+' U</span> <span>al día</span>':[['r','rápida al día'],['l','lenta al día']].filter(k=>x[k[0]]).map(k=>'<span data-no-tr="1">'+fmt(x[k[0]],1)+' U</span> <span>'+k[1]+'</span>').join(' · '):'')+(x&&pl?' · ':'')+(pl?'<span'+(p.t==='otra'?'':' data-no-tr="1"')+'>'+guPlanName(p).split(' · ')[0]+'</span>':''),go1):'')+(has?guRow('data-gu="ask"',guMk('c1',ico('spark')),'Pregunta a tus datos','Con tu IA, o pide un informe',go1)+guRow('data-gu="print"',guMk('c14',ico('doc')),'Informe para tu médico','Para imprimir o guardar en PDF',go1):''));
+}
 function guTrendView(){
-const ds=guRange(GU.days),st=guStats(ds,GU.days),pd=guRange(GU.days,GU.days),pv=pd.length>=GU.days/2?guStats(pd):null;
-if(!st.n)return guSeg()+guCov()+guCal()+guBasalCard()+guInsCard();
-const pt=guPatterns(ds,st),tp=ds.length>=5?guTypical(ds):[];
-const nt=guPlanNights(GU.days),rp=pt.filter(p=>!nt||p.w!==72).slice(0,4);
-let h=guSeg()+guCov()+guZones(st,pv);
-if(rp.length)h+=_D('card','<h2 class="t">Lo que se repite</h2>'+rp.map(p=>guSay(p.c,p.t,p.s)).join(''));
-h+=guEpiCard(ds,st)+guDaysCard()+guBasalCard();
-if(tp.filter(Boolean).length>=48)h+=_D('card','<h2 class="t">Tu día típico</h2>'+guTypicalChart(tp)+'<ul class="gu-lg"><li><i class="md"></i>Lo más habitual</li><li><i class="p50"></i>La mitad de los días</li></ul>');
-h+=_D('card','<h2 class="t">Por horas</h2>'+guHours(st.blocks))+guCal()+guInsCard();
-return h+_D('card','<h2 class="t">Pregunta a tus datos</h2><form id="gu-qf" class="gu-qf"><input id="gu-q" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Tu pregunta" placeholder="Escribe tu pregunta">'+_b('btn btn-amber','','Preguntar','submit')+'</form><div class="gu-qs">'+GU_ASK.map(q=>_b('','data-gu-q="1"',q)).join('')+'</div>')+'<div class="gu-acts two">'+_b('btn btn-slate','data-gu="ai"','Informe con IA')+_b('btn btn-slate','data-gu="print"','Informe para tu médico')+'</div>';
+const T=guTrendData();if(!T.st.n)return guSeg()+guCov()+(guInsulin(guInsN())||guPlan()?.s.length?guMoreCard(false):'');
+return guSeg()+guCov()+_D('card',guTop())+'<div class="card" id="gu-tt">'+guTypCard()+'</div>'+guMoreCard(true);
 }
 // Informe en papel o PDF: solo se ve al imprimir.
 function guPrint(){
 if(!window.print)return toast('Este navegador no puede imprimir.');
 const n=GU.days,ds=guRange(n),st=guStats(ds,n),tp=ds.length>=5?guTypical(ds):[],x=guInsulin(n),td=localDate(),one=guMM()?1.80182:1,{lo,hi}=state.gluco,kv=(k,v)=>'<div><span>'+k+'</span><b data-no-tr="1">'+v+'</b></div>',pc=v=>fmt(v,1)+' %',nt='<td data-no-tr="1">';
 $('gu-print')?.remove();const o=document.createElement('section');o.id='gu-print';
-o.innerHTML='<h1>Informe de glucosa</h1><p data-no-tr="1">'+esc(activeProfileName())+' · '+niceDate(shift(td,1-n))+' – '+niceDate(td)+' '+td.slice(0,4)+' · '+guU()+'</p><div class="kv">'+kv('Días con lecturas',ds.length+'/'+n)+kv('Con datos',fmt(st.seen)+' %')+kv('Media',guV(st.mean))+kv('HbA1c estimada (GMI)',st.gmi?pc(st.gmi):'—')+kv('Variabilidad (CV)',pc(st.cv))+kv('Bajadas',st.lows)+'</div><h2>Tiempo en cada zona</h2><div class="kv">'+kv('Muy alto',pc(st.vhigh)+' · >'+guV(st.top))+(hi<st.top?kv('Alto',pc(st.high-st.vhigh)+' · '+guV(hi+one)+'–'+guV(st.top)):'')+kv('En rango',pc(st.ok)+' · '+guV(lo)+'–'+guV(hi))+kv('Bajo',pc(st.low-st.vlow)+' · '+guV(54)+'–'+guV(lo-one))+kv('Muy bajo',pc(st.vlow)+' · <'+guV(54))+'</div>'+(tp.filter(Boolean).length>=48?'<h2>Día típico</h2>'+guTypicalChart(tp,true)+'<p>Mediana, la mitad de los días y casi todos (5–95 %)</p>':'')+'<h2>Por horas</h2><table><tr><th>Hora</th>'+st.blocks.map(b=>'<th data-no-tr="1">'+String(b.from).padStart(2,'0')+'–'+String(b.from+3).padStart(2,'0')+'</th>').join('')+'</tr><tr><th>Media</th>'+st.blocks.map(b=>nt+(b.mean==null?'—':guV(b.mean))+'</td>').join('')+'</tr><tr><th>Bajadas</th>'+st.blocks.map(b=>nt+b.lows+'</td>').join('')+'</tr></table>'+(x?'<h2>Insulina</h2><div class="kv">'+(x.r?kv('Rápida al día',fmt(x.r,1)+' U')+kv('Días con rápida',x.nr+'/'+(n-1)):'')+(x.l?kv('Lenta al día',fmt(x.l,1)+' U')+kv('Días con lenta',x.nl+'/'+(n-1)):'')+'</div>':'')+(guPlan()?.s.length?'<p><span>Lenta según su pauta</span>: <span data-no-tr="1">'+guPlanName(guPlan())+' · '+'</span>'+guPlanTxt(guPlan())+' · <span>'+guPlanDays(guPlan())+'</span></p>':'')+'<h2>Día a día</h2><table><thead><tr>'+['Día','En rango','Media','Bajadas','Hidratos','Rápida','Lenta'].map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+ds.slice(-31).map(d=>{const s=guStats([d]),e=foodEntries(d),u=k=>{const a=guDoses(d,k);return a.length?(a.some(y=>y.a)?'≈ ':'')+fmt(_SUM(a,y=>y.u),1)+' U':'—';};return'<tr>'+[niceDate(d),fmt(s.ok)+' %',s.n?guV(s.mean):'—',s.lows,e.length?fmt(fastMacros(e).c)+' g':'—',u('r'),u('l')].map(v=>nt+v+'</td>').join('')+'</tr>';}).join('')+'</tbody></table>'+(ds.slice(-31).some(d=>guDoses(d,'l').some(y=>y.a))?'<p>≈ Lenta según la pauta que lleva la persona, sin confirmar ese día.</p>':'')+'<p>Generado con BioPeat a partir del sensor y de lo apuntado por la persona. No sustituye a los informes del fabricante.</p>';
+o.innerHTML='<h1>Informe de glucosa</h1><p data-no-tr="1">'+esc(activeProfileName())+' · '+niceDate(shift(td,1-n))+' – '+niceDate(td)+' '+td.slice(0,4)+' · '+guU()+'</p><div class="kv">'+kv('Días con lecturas',ds.length+'/'+n)+kv('Con datos',fmt(st.seen)+' %')+kv('Media',guV(st.mean))+kv('HbA1c estimada (GMI)',st.gmi?pc(st.gmi):'—')+kv('Variabilidad (CV)',pc(st.cv))+kv('Bajadas',st.lows)+'</div><h2>Tiempo en cada zona</h2><div class="kv">'+kv('Muy alto',pc(st.vhigh)+' · >'+guV(st.top))+(hi<st.top?kv('Alto',pc(st.high-st.vhigh)+' · '+guV(hi+one)+'–'+guV(st.top)):'')+kv('En rango',pc(st.ok)+' · '+guV(lo)+'–'+guV(hi))+kv('Bajo',pc(st.low-st.vlow)+' · '+guV(54)+'–'+guV(lo-one))+kv('Muy bajo',pc(st.vlow)+' · <'+guV(54))+'</div>'+(tp.filter(Boolean).length>=48?'<h2>Día típico</h2>'+guTypicalChart(tp,{all:true})+'<p>Mediana, la mitad de los días y casi todos (5–95 %)</p>':'')+'<h2>Por horas</h2><table><tr><th>Hora</th>'+st.blocks.map(b=>'<th data-no-tr="1">'+String(b.from).padStart(2,'0')+'–'+String(b.from+3).padStart(2,'0')+'</th>').join('')+'</tr><tr><th>Media</th>'+st.blocks.map(b=>nt+(b.mean==null?'—':guV(b.mean))+'</td>').join('')+'</tr><tr><th>Bajadas</th>'+st.blocks.map(b=>nt+b.lows+'</td>').join('')+'</tr></table>'+(x?'<h2>Insulina</h2><div class="kv">'+(x.r?kv('Rápida al día',fmt(x.r,1)+' U')+kv('Días con rápida',x.nr+'/'+(n-1)):'')+(x.l?kv('Lenta al día',fmt(x.l,1)+' U')+kv('Días con lenta',x.nl+'/'+(n-1)):'')+'</div>':'')+(guPlan()?.s.length?'<p><span>Lenta según su pauta</span>: <span data-no-tr="1">'+guPlanName(guPlan())+' · '+'</span>'+guPlanTxt(guPlan())+' · <span>'+guPlanDays(guPlan())+'</span></p>':'')+'<h2>Día a día</h2><table><thead><tr>'+['Día','En rango','Media','Bajadas','Hidratos','Rápida','Lenta'].map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+ds.slice(-31).map(d=>{const s=guStats([d]),e=foodEntries(d),u=k=>{const a=guDoses(d,k);return a.length?(a.some(y=>y.a)?'≈ ':'')+fmt(_SUM(a,y=>y.u),1)+' U':'—';};return'<tr>'+[niceDate(d),fmt(s.ok)+' %',s.n?guV(s.mean):'—',s.lows,e.length?fmt(fastMacros(e).c)+' g':'—',u('r'),u('l')].map(v=>nt+v+'</td>').join('')+'</tr>';}).join('')+'</tbody></table>'+(ds.slice(-31).some(d=>guDoses(d,'l').some(y=>y.a))?'<p>≈ Lenta según la pauta que lleva la persona, sin confirmar ese día.</p>':'')+'<p>Generado con BioPeat a partir del sensor y de lo apuntado por la persona. No sustituye a los informes del fabricante.</p>';
 document.body.append(o);_cl(document.body,'gu-pr',true);
 // El respiro deja que el traductor pase por el informe antes de imprimir.
 setTimeout(()=>window.print(),150);
 }
-function guSetTab(t){GU.tab=t;SCREENS.gluco.day=SCREENS.gluco.strip=t==='day';_cl(document.body,'gu-trend',t!=='day');syncHead();guRender();window.scrollTo({top:0,behavior:'instant'});}
+function guSetTab(t){if(t!==GU.tab)Object.assign(GU,{meal:'',dish:'',one:'',lead:'',more:false,sg:null,td:'',figs:false});GU.tab=t;SCREENS.gluco.day=SCREENS.gluco.strip=t==='day';_cl(document.body,'gu-trend',t!=='day');syncHead();guRender();window.scrollTo({top:0,behavior:'instant'});}
 function guRender(v){
 guFresh();
 if(!gluOn()||!$('gu-root'))return;
@@ -748,10 +803,10 @@ if(!state.gluco.ins)state.gluco=cleanGluco(state.gluco);
 guPaintToday();guPaintLog();
 if($('gu-set')&&!$('gu-set').querySelector('input[type=number]:focus'))_H('gu-set',guSetHTML());
 if(view!=='gluco'&&v!=='gluco')return;
-// No se repinta mientras se escribe la pregunta: se perdería.
-if(document.activeElement?.id==='gu-q')return;
 const any=_ok(state.gluco.d).length>0||state.gluco.ins.length>0||state.gluco.ev?.length>0||guPlans().length>0,tab=(k,t)=>_b('','data-gu-tab="'+k+'" aria-pressed="'+(GU.tab===k)+'"',t);
+const cx=$('gu-root').querySelector('.gu-ch')?.scrollLeft;
 $('gu-root').innerHTML=!any&&!guLink()?_D('card gu-hi','<i class="gu-ic">'+ico('drop')+'</i><h2 class="t">Conecta tu sensor</h2>'+_P('sub','FreeStyle Libre 2 o 3. Tarda dos minutos.')+_b('btn btn-amber full','data-gu="connect"','Conectar')+_b('btn ghost full','data-gu="set"','Otras formas')):'<div class="gu-hd"><div class="segmented tabs">'+tab('day','Día')+tab('meal','Comidas')+tab('trend','Tendencias')+'</div>'+_b('gu-gear','data-gu="set" aria-label="Ajustes de glucosa"',ico('gear'))+'</div>'+(GU.tab==='day'?guDayView():GU.tab==='meal'?guMealView():guTrendView());
+if(cx&&$('gu-root').querySelector('.gu-ch'))$('gu-root').querySelector('.gu-ch').scrollLeft=cx;
 invalidateScrollGeo();
 }
 /* ---- Ajustes de la zona ---- */
@@ -775,7 +830,7 @@ const ds=guRange(n),sp=guSpan(n).filter(d=>state.gluco.d[d]||guDoses(d).length);
 const st=guStats(ds),{lo,hi}=state.gluco,L=['','## 8. GLUCOSA E INSULINA (sensor continuo; diabetes)','- Todas las glucosas van en '+guU()+': escribe el informe en esa unidad.','- Rango objetivo: '+guV(lo)+'-'+guV(hi)+' '+guU()+'. Días con lecturas: '+ds.length+' de '+n+' (con 6 h o más: '+ds.filter(guFull).length+').',...(st.n?['- Media '+guV(st.mean)+' '+guU()+'. En rango '+fmt(st.ok)+' %, por debajo '+fmt(st.low)+' % (<'+guV(54)+': '+fmt(st.vlow,1)+' %), por encima '+fmt(st.high)+' % (>'+guV(st.top)+': '+fmt(st.vhigh)+' %). Variabilidad (CV) '+fmt(st.cv)+' %. Bajadas: '+st.lows+'.'+(st.gmi?' GMI '+fmt(st.gmi,1)+' %.':''),'- Por tramos de 3 h (media · bajadas que empiezan ahí): '+st.blocks.map(b=>String(b.from).padStart(2,'0')+'h '+(b.mean==null?'s/d':guV(b.mean))+' · '+b.lows).join(' | ')]:[])];
 const pd=guRange(n,n);if(pd.length>=n/2){const p=guStats(pd);L.push('- Periodo anterior igual de largo: en rango '+fmt(p.ok)+' %, media '+guV(p.mean)+', bajadas '+p.lows+'.');}
 const pt=guPatterns(ds,st);if(pt.length)L.push('- Patrones calculados por la app (asociaciones, no causas probadas; subidas en '+guU()+'):',...pt.map(p=>'  * '+p.t+': '+p.s));
-const dd=guDayDiffs(n);if(dd.length)L.push('- Días con más tiempo en rango (coincidencias, no causas): '+dd.map(x=>x.t+' '+fmt(x.a)+' % frente a '+fmt(x.z)+' %').join('; '));
+const dd=guDayDiffs(n).slice(0,3);if(dd.length)L.push('- Días con más tiempo en rango (coincidencias, no causas): '+dd.map(x=>x.t+' '+fmt(x.a)+' % frente a '+fmt(x.z)+' %').join('; '));
 const al=guOk(ds),fc=guFactors(al);if(fc.length)L.push('- Comparaciones dentro del mismo momento del día (subida media; número de comidas):',...fc.map(x=>'  * '+x.a+': '+guDf(x.f.a)+' ('+x.f.n1+'); '+x.z+': '+guDf(x.f.z)+' ('+x.f.n2+')'+(x.when?' [cambio a las 3 h, no pico]':'')));
 const iu=guInsulin(n);if(iu)L.push('- Insulina, U de media al día: '+[iu.r?'rápida '+fmt(iu.r,1)+' (solo los '+iu.nr+' días con rápida apuntada)':'',iu.l?'lenta '+fmt(iu.l,1)+' ('+iu.nl+' días)':''].filter(Boolean).join(', ')+'. Comidas de 20 g de hidratos o más sin rápida apuntada: '+iu.miss+'.');
 const bl=guPlans().filter(p=>p.s.length).slice(-4),ng=guPlanNights(n),bd=guBasalDiff();
@@ -815,35 +870,36 @@ finally{clearTimeout(tm);if(GU.ai===ctl){GU.ai=null;guPaintReport();}}
 /* ---- Eventos ---- */
 // Al pasar el dedo por un gráfico se lee la hora y el valor.
 function guScrub(e){
-const p=e.target.closest?.('[data-gu-plot]');if(!p)return;const r=p.getBoundingClientRect(),q=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),rd=p.parentElement.querySelector('.gu-read'),sc=p.querySelector('.sc'),typ=p.dataset.guPlot==='typ';
-if(p.dataset.guPlot==='none')return;
+const p=e.target.closest?.('[data-gu-plot]');if(!p)return;const r=p.getBoundingClientRect();if(p.dataset.guPlot==='days'){if(e.type==='pointerdown'){GU.px=[e.clientX,e.clientY];GU.drag=false;}else if(GU.px&&e.buttons&&Math.abs(e.clientX-GU.px[0])>10&&Math.abs(e.clientX-GU.px[0])>Math.abs(e.clientY-GU.px[1])){GU.drag=true;guPickDay(p,e.clientX);}return;}const q=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),rd=p.parentElement.querySelector('.gu-read'),sc=p.querySelector('.sc'),typ=p.dataset.guPlot==='typ';
 if(p.dataset.guPlot==='x'){const l=GU.xs.ds,i=Math.min(l.length-1,Math.floor(q*l.length));if(l[i]===GU.xd)return;GU.xd=l[i];for(const b of p.querySelectorAll('.gu-ib'))for(let j=0;j<b.children.length;j++)_cl(b.children[j],'on',j===i);$('gu-xr').innerHTML=guXRead();return;}
-if(p.dataset.guPlot==='meal'){const m=Math.round((q*210-30)/15)*15,v=GU.mc?.find(x=>x[0]===m);rd.textContent=v?(m<0?'−':'+')+Math.abs(m)+' min · '+guV(v[2])+' ('+guV(v[1])+'–'+guV(v[3])+')':'';p.querySelector('.sc').setAttribute('d',v?'M'+guN((m+30)/210*GU_W)+' 8V'+p.dataset.h:'');return;}
+if(p.dataset.guPlot==='meal'){const m=Math.round((q*210-30)/15)*15,v=GU.mc?.find(x=>x[0]===m);rd.textContent=v?(m<0?'−':'+')+Math.abs(m)+' min · '+guV(v[1]):'';p.querySelector('.sc').setAttribute('d',v?'M'+guN((m+30)/210*GU_W)+' 8V'+p.dataset.h:'');return;}
 const[d,a,b]=typ?['',0,1440]:p.dataset.guPlot.split('|'),m=Math.floor((Number(a)+q*(b-a))/15)*15;let t='';
-if(typ){if(!GU.typ||GU.typ.p!==p)GU.typ={p,v:guTypical(guRange(GU.days))};const v=GU.typ.v[Math.min(95,m/15)];if(v)t=guClock(m)+' · '+guV(v[2])+(LANG==='en'?' · usually ':' · lo normal, ')+guV(v[1])+'–'+guV(v[3]);}
+if(typ){const i=Math.min(95,m/15),v=guTrendData().tp?.[i],x=GU.td?guDay(GU.td)[i]:v?.[2];if(x)t=guClock(m)+' · '+guV(x)+(v?(LANG==='en'?' · usually ':' · lo normal, ')+guV(v[1])+'–'+guV(v[3]):'');}
 else{const v=guAt(d,Math.min(Number(b)-1,m));if(v)t=guClock(m)+' · '+guV(v)+' '+guU();}
 if(!typ&&rd.textContent!==t&&t&&$('gu-at')&&p.closest('.gu-hero')){GU.at=m;$('gu-at').innerHTML=guLive(Math.max(0,m));}
 rd.textContent=t;const x=guN((m+7-a)/(b-a)*GU_W);sc.setAttribute('d',t?'M'+x+' 8V'+p.dataset.h:'');
 }
 _ae(document,'pointerdown',guScrub,{passive:true});_ae(document,'pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)guScrub(e);},{passive:true});
 onClick(e=>{
-const m=_CL(e,'[data-gu-meal]'),md=_CL(e,'[data-gu-md]'),x=_CL(e,'[data-gu-dose]'),t=_CL(e,'[data-gu],[data-gu-days],[data-gu-zoom],[data-gu-mm],[data-gu-hour],[data-gu-x],[data-gu-cal],[data-gu-day],[data-gu-ev],[data-gu-evdel],[data-gu-epi],[data-gu-eps],[data-gu-food],[data-gu-q],[data-gu-pick],[data-gu-del],[data-gu-tab],[data-gu-pen],[data-gu-penk],[data-gu-unit]');
+const m=_CL(e,'[data-gu-meal]'),md=_CL(e,'[data-gu-md]'),x=_CL(e,'[data-gu-dose]'),t=_CL(e,'[data-gu],[data-gu-days],[data-gu-zoom],[data-gu-mm],[data-gu-dish],[data-gu-one],[data-gu-lead],[data-gu-sg],[data-gu-plot=days],[data-gu-x],[data-gu-day],[data-gu-ev],[data-gu-evdel],[data-gu-epi],[data-gu-eps],[data-gu-q],[data-gu-pick],[data-gu-del],[data-gu-tab],[data-gu-pen],[data-gu-penk],[data-gu-unit]');
 if(m)return guMealModal(date,Number(m.dataset.guMeal));
 if(md){const[d,i]=md.dataset.guMd.split('|');return guMealModal(d,Number(i));}
 if(x)return afterModal(()=>guDoseForm(x.dataset.guDose));
 if(!t)return;const c=t.dataset;
-if(c.guDays){GU.days=Number(c.guDays);GU.more=false;guRender();}
+if(c.guDays){GU.days=Number(c.guDays);GU.td='';GU.sg=null;guRender();}
+else if(c.guPlot){if(GU.drag)GU.drag=false;else guPickDay(t,e.clientX,true);}
+else if(c.guSg){GU.sg=Number(c.guSg);GU.td='';guTrendPaint();}
+else if(c.guDish){const k=guDishData().ds[c.guDish].k;Object.assign(GU,{dish:t.getAttribute('aria-expanded')==='true'?null:k,one:'',lead:''});guDishPaint('[data-gu-dish="'+c.guDish+'"]');}
+else if(c.guOne!=null){GU.one=c.guOne;guDishPaint('.gu-ch');}
+else if(c.guLead){GU.lead=GU.lead===c.guLead?'':c.guLead;guDishPaint('.gu-le');}
 else if(c.guX)guXModal(c.guX);
-else if(c.guCal){GU.cal=c.guCal;guRender();}
 else if(c.guZoom!=null){GU.zoom=!!c.guZoom;guRender();}
-else if(c.guMm!=null){GU.meal=c.guMm;GU.more=false;const x=$('gu-root').querySelector('.gu-ms').scrollLeft;guRender();const s=$('gu-root').querySelector('.gu-ms');if(s)s.scrollLeft=x;}
-else if(c.guHour){GU.hour=c.guHour;guRender();}
+else if(c.guMm){const s=()=>$('gu-root').querySelector('.gu-ms'),x=s().scrollLeft;Object.assign(GU,{meal:c.guMm,dish:'',one:'',lead:'',more:false});guRender();s().scrollLeft=x;}
 else if(c.guDay){if($('modal').open)$('modal').close();date=c.guDay;GU.tab='day';goDate(c.guDay);guSetTab('day');}
 else if(c.guEv)afterModal(()=>guEvForm(c.guEv));
 else if(c.guEvdel){change(()=>{state.gluco={...state.gluco,ev:state.gluco.ev.map(y=>y.id===c.guEvdel?{...y,off:true,m:Date.now()}:y)};},'Eliminado');$('modal').close();}
 else if(c.guEpi){const[d,m,h]=c.guEpi.split('|');afterModal(()=>guEpiModal(d,Number(m),!!h));}
-else if(c.guEps!=null)guEpiList(!!c.guEps);
-else if(c.guFood)afterModal(()=>guFoodModal(c.guFood));
+else if(c.guEps!=null)guEpiList(c.guEps);
 else if(c.guQ)guReportSheet(t.textContent);
 else if(c.guTab)guSetTab(c.guTab);
 else if(c.guUnit)change(()=>{state.gluco={...state.gluco,unit:c.guUnit,m:Date.now()};},'Guardado');
@@ -854,8 +910,11 @@ else if(c.guDel){const y=guDoseBy(c.guDel);if(y)change(()=>{const{a:_,...o}=y;st
 else if(c.gu==='connect')afterModal(guConnect);
 else if(c.gu==='dose')afterModal(()=>guDoseForm());
 else if(c.gu==='ev')guEvForm();
-else if(c.gu==='foods')guFoodList();
-else if(c.gu==='more'){GU.more=true;guRender();}
+else if(c.gu==='more'){GU.more=true;guDishPaint();}
+else if(c.gu==='figs'){GU.figs=!GU.figs;$('gu-root').querySelector('.gu-pc').parentElement.innerHTML=guTop();invalidateScrollGeo();}
+else if(c.gu==='typ'){GU.td='';guTrendPaint();}
+else if(c.gu==='ins')guInsSheet();
+else if(c.gu==='ask')guAskSheet();
 else if(c.gu==='hist')afterModal(guHistSheet);
 else if(c.gu==='print')guPrint();
 else if(c.gu==='doses')guDoseList();
