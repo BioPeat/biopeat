@@ -322,14 +322,14 @@ const t=new Date(n),x=localDate(t),m=t.getHours()*60+t.getMinutes();return x===d
 }
 const guIn=(meal,m,a=0,z=0)=>{const w=MEAL_HOURS[meal];return!w||(m>=w[0]*60-a&&m<=w[1]*60+z);};
 // Una cena apuntada de madrugada en su propia fecha (la del reloj): es lo primero de ese día, no lo último.
-const guDawn=(meal,m)=>meal==='Cena'&&m!=null&&m<300,guInX=(x,m,a,z)=>guIn(x.meal,x.dw?m+1440:m,a,z);
+const guDawn=(meal,m)=>(meal==='Cena'||meal==='Recena')&&m!=null&&m<300,guInX=(x,m,a,z)=>guIn(x.meal,x.dw?m+1440:m,a,z);
 // Tomas de un día en minutos desde sus 0:00 (se vacía en cada guRender). Sin hora puesta, vale la de cuando se apuntó si es normal para esa comida.
 // lg: cuándo se apuntó. auto: la hora la puso la app al apuntar, no la persona.
 function guEvents(d){
 if(GU.ev.has(d))return GU.ev.get(d);
 const g=new Map(),ev=[];for(const e of foodEntries(d)){const k=e.meal;if(!g.has(k))g.set(k,[]);g.get(k).push(e);}
 for(const[meal,es]of g){
-const tm=es.map(e=>e.time).filter(Boolean).sort()[0],lg=es.map(e=>guLog(e,d)),ok=m=>m!=null&&(guIn(meal,m)||guDawn(meal,m)),one=['Desayuno','Comida','Cena'].includes(meal);
+const tm=es.map(e=>e.time).filter(Boolean).sort()[0],lg=es.map(e=>guLog(e,d)),ok=m=>m!=null&&(guIn(meal,m)||guDawn(meal,m)),one=['Desayuno','Comida','Cena','Recena'].includes(meal);
 // La hora habitual obliga a repasar 30 días: solo si no se sabe de otra forma.
 // Una cena a las 00:30 que no se apuntó esa misma madrugada es la de la noche: sigue al día.
 const mn=(h,l)=>{const m=guMin(h);return guDawn(meal,m)&&!guDawn(meal,l)?m+1440:m;};
@@ -350,7 +350,7 @@ const f=x.lg[0],q=Math.min(...x.lg.map(l=>Math.abs(m-l)<=45?Math.abs(m-l)+(l-f)/
 return q<1e9?q:m<f&&f-m<=420?40+(f-m)/6:m>f&&m-f<=240?60+(m-f)/3:m<f&&Math.abs(m-x.t)<=120?70+Math.abs(m-x.t)/2:1e9;
 }
 // Toda comida con hidratos cuya hora no ha puesto la persona se coloca en su rápida (dz), en el orden del día y con el menor coste total.
-// Entra en medias y comparaciones (pen) si se apuntó a la vez que la dosis, si es la única dosis posible o, sin dosis, si es pequeña.
+// Entra en medias y comparaciones (pen) si se apuntó a la vez que la dosis, si es la única dosis posible o, sin dosis, si es pequeña o no queda libre ninguna que pueda ser suya.
 function guByPen(d,ev){
 const key=x=>MEAL_HOURS[x.meal]&&!x.dw?guMin(MEAL_HOURS[x.meal][2])+x.t/1e4:x.t,c=new Map(ev.map(x=>[x,fastMacros(x.es).c])),no=ev.filter(x=>!x.own&&(x.est||x.lg.length)&&c.get(x)>=10).sort((a,b)=>key(a)-key(b)),own1=ev.filter(x=>x.own||(!x.est&&!x.lg.length));
 const all=[...guDoses(d,'r').map(y=>guMin(y.at.slice(11))),...guDoses(shift(d,1),'r').map(y=>guMin(y.at.slice(11))+1440).filter(m=>m<1740)],ds=all.filter((m,i,a)=>(!i||m-a[i-1]>30)&&!own1.some(x=>Math.abs(x.t-m)<=60));
@@ -360,7 +360,7 @@ const put=new Map();for(let i=0,j=0;i<N&&j<M;){if(F[i][j]===w(i,j)+F[i+1][j+1])p
 // rv: otra comida sin dosis a la que esa le iría igual de bien. mt: apuntada de una vez con otra.
 const used=new Set(put.values()),rv=(x,m)=>no.some(y=>y!==x&&!put.has(y)&&guInX(y,m)&&guCost(y,m)<=guCost(x,m)),mt=x=>ev.some(y=>y!==x&&y.lg.some(l=>Math.abs(l-x.lg[0])<=5));
 for(const[x,m]of put){x.pen=x.lg.length?x.lg.some(l=>Math.abs(l-m)<=45)||(c.get(x)>=20&&guInX(x,m)&&!ds.some(k=>!used.has(k)&&guInX(x,k))&&!rv(x,m)):Math.abs(m-x.t)<=60&&!ds.some(k=>!used.has(k)&&Math.abs(k-x.t)<=60)&&!rv(x,m);x.last+=m-x.t;x.t=m;x.dz=x.est=true;}
-for(const x of ev)if(!x.own&&!x.dz&&x.lg.length){if(mt(x))x.est=true;else if(x.est&&x.lg.some(l=>guInX(x,l))&&(c.get(x)<20||!all.length))x.pen=true;}
+for(const x of ev)if(!x.own&&!x.dz&&x.lg.length){if(mt(x))x.est=true;else if(x.est&&x.lg.some(l=>guInX(x,l))&&(c.get(x)<20||!ds.some(k=>!used.has(k)&&guInX(x,k,60,60))))x.pen=true;}
 }
 function guMeals(d){
 if(GU.ml.has(d))return GU.ml.get(d);
@@ -853,8 +853,10 @@ const any=_ok(state.gluco.d).length>0||state.gluco.ins.length>0||state.gluco.ev?
 const cx=$('gu-root').querySelector('.gu-ch')?.scrollLeft;
 $('gu-root').innerHTML=!any&&!guLink()?_D('card gu-hi','<i class="gu-ic">'+ico('drop')+'</i><h2 class="t">Conecta tu sensor</h2>'+_P('sub','FreeStyle Libre 2 o 3. Tarda dos minutos.')+_b('btn btn-amber full','data-gu="connect"','Conectar')+_b('btn ghost full','data-gu="set"','Otras formas')):'<div class="gu-hd"><div class="segmented tabs">'+tab('day','Día')+tab('meal','Comidas')+tab('trend','Tendencias')+'</div>'+_b('gu-gear','data-gu="set" aria-label="Ajustes de glucosa"',ico('gear'))+'</div>'+(GU.tab==='day'?guDayView():GU.tab==='meal'?guMealView():guTrendView());
 if(cx&&$('gu-root').querySelector('.gu-ch'))$('gu-root').querySelector('.gu-ch').scrollLeft=cx;
-invalidateScrollGeo();
+guMsShow();invalidateScrollGeo();
 }
+// Con seis comidas la fila puede no caber: la elegida, siempre a la vista.
+function guMsShow(){const s=$('gu-root').querySelector('.gu-ms'),b=s?.querySelector('[aria-pressed=true]');if(!b||s.children.length<6)return;const r=s.getBoundingClientRect(),q=b.getBoundingClientRect();if(q.right>r.right)s.scrollLeft+=q.right-r.right+6;else if(q.left<r.left)s.scrollLeft-=r.left-q.left+6;}
 /* ---- Ajustes de la zona ---- */
 function guSetHTML(){
 const n1=v=>guMM()?(v/18.0182).toFixed(1):v,rg=(k,t,a,b)=>'<input type="number" inputmode="decimal" min="'+n1(a)+'" max="'+n1(b)+'" step="'+(guMM()?'0.1':'1')+'" data-gu-rng="'+k+'" aria-label="'+t+'" value="'+n1(state.gluco[k])+'">',l=guLink(),pens=_oe(state.gluco.pens||{}),row=(t,s,c)=>'<div class="gu-row"><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+c+'</div>';
@@ -940,7 +942,7 @@ else if(c.guOne!=null){GU.one=c.guOne;guDishPaint('.gu-ch');}
 else if(c.guLead){GU.lead=GU.lead===c.guLead?'':c.guLead;guDishPaint('.gu-le');}
 else if(c.guX)guXModal(c.guX);
 else if(c.guZoom!=null){GU.zoom=!!c.guZoom;guRender('tap');}
-else if(c.guMm){const s=()=>$('gu-root').querySelector('.gu-ms'),x=s().scrollLeft;Object.assign(GU,{meal:c.guMm,dish:'?',one:'',lead:'',more:false});guRender('tap');s().scrollLeft=x;}
+else if(c.guMm){const s=()=>$('gu-root').querySelector('.gu-ms'),x=s().scrollLeft;Object.assign(GU,{meal:c.guMm,dish:'?',one:'',lead:'',more:false});guRender('tap');s().scrollLeft=x;guMsShow();}
 else if(c.guDay){if($('modal').open)$('modal').close();date=c.guDay;GU.tab='day';goDate(c.guDay);guSetTab('day');}
 else if(c.guEv)afterModal(()=>guEvForm(c.guEv));
 else if(c.guEvdel){change(()=>{state.gluco={...state.gluco,ev:state.gluco.ev.map(y=>y.id===c.guEvdel?{...y,off:true,m:Date.now()}:y)};},'Eliminado');$('modal').close();}

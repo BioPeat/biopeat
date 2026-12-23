@@ -4,7 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
-   v118 · Claude · Glucosa: «Comidas» y «Tendencias» rehechas. Comidas es una lista de tus platos por momento (antes → máximo), que se abren en su sitio con su curva, cada vez que lo comiste y según cuándo te pones la rápida. Tendencias son tres tarjetas: el % con tus días en barras, tu día típico por tramos (o el día que toques encima) y, al tocar, mejores días, insulina, preguntas e informe. La hora de cada comida sale sola de cuándo la apuntaste y de tu dosis, y los nombres distintos de lo mismo cuentan como un solo plato. Sugerencias: llegan con móvil, pantalla y últimos fallos, esperan sin conexión y guardan el borrador.
+   v118 · Claude · Glucosa: «Comidas» y «Tendencias» rehechas. Comidas es una lista de tus platos por momento (antes → máximo), que se abren en su sitio con su curva, cada vez que lo comiste y según cuándo te pones la rápida. Tendencias son tres tarjetas: el % con tus días en barras, tu día típico por tramos (o el día que toques encima) y, al tocar, mejores días, insulina, preguntas e informe. La hora de cada comida sale sola de cuándo la apuntaste y de tu dosis, y los nombres distintos de lo mismo cuentan como un solo plato. Nueva comida «Recena» (antes de dormir) en toda la app. Sugerencias: llegan con móvil, pantalla y últimos fallos, esperan sin conexión y guardan el borrador.
    v117 · Claude · Glucosa que se entiende: glucosas reales (antes → máximo) en vez de subidas sueltas, frases en vez de cifras, «Tus mejores días» en lugar de «Cruza tus datos» y pauta de insulina lenta (cuál, cuánta, qué días y a qué hora) que entra en el diario, las tendencias y los informes.
    v116 · Claude · Traer el historial de LibreView vale para archivos de años enteros (antes, tope de 12 MB y 50.000 filas), dice qué está haciendo y qué falla, y los avisos ya no quedan tapados cuando hay una ventana abierta
    v115 · Claude · Glucosa unida a la app: «Comidas» usa todas las apuntadas (sin hora, la pone la dosis de la pluma), cada comida de Hoy enseña su efecto, la curva dice qué había en cada momento, tarjeta para cruzar dos datos cualesquiera, calendario con hidratos e insulina y aviso claro de los días sin lecturas con la forma de traer el historial. El logo ya no se arrastra: está siempre en su sitio
@@ -700,9 +700,10 @@ Desayuno:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 5v4M5 10l2 2M19 10l-2 2"/>',
 'Media mañana':'<path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 11h1.5a2 2 0 0 1 0 4H16M8 4v2M12 4v2"/>',
 Comida:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
 Merienda:'<path d="M12 8c-2-2-7-1.5-7 4 0 4 3 8 5 8 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-5.5-5-6-7-4zM12 8c0-2 1-4 3-4"/>',
-Cena:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>'
+Cena:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+Recena:'<path d="M3 18v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5M3 16h18M7 10V7h10v3"/>'
 };
-const MEAL_C={Desayuno:3,'Media mañana':6,Comida:1,Merienda:8,Cena:11};
+const MEAL_C={Desayuno:3,'Media mañana':6,Comida:1,Merienda:8,Cena:11,Recena:5};
 function mealMark(g){
 const p=MEAL_ICO[g]||'<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 0-3 2.5-3 5.5s1 4 3 4zM17 12v9"/>';
 return '<i class="mm" style="color:var(--c'+(MEAL_C[g]||9)+')"><svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg></i>';
@@ -892,7 +893,7 @@ if(hasData)$('bp-backup-txt').textContent=days===null?'Aún no has guardado ning
 }
 function syncDayComplete(){const c=!!day().complete;$('day-complete').textContent=c?'Día completo':'Marcar día completo';$('day-complete').setAttribute('aria-pressed',String(c));}
 function drawMeals(){
-const a=foodEntries(date),y=foodEntries(shift(date,-1)),groups=[...new Set(['Desayuno','Media mañana','Comida','Merienda','Cena',...a.map(e=>e.meal)])],total=fastMacros(a).kcal||0;
+const a=foodEntries(date),y=foodEntries(shift(date,-1)),groups=[...new Set(['Desayuno','Media mañana','Comida','Merienda','Cena','Recena',...a.map(e=>e.meal)])],total=fastMacros(a).kcal||0;
 const box=$('bp-meals');
 box.innerHTML=groups.map(g=>{
 const rows=a.filter(e=>e.meal===g),q=esc(g);
@@ -970,6 +971,8 @@ if(ready&&extraReady)scheduleSnapRefresh();
 let mealTouched=false;
 function mealByHour(h=new Date().getHours()){
 const f=foodEntries(date),has=m=>f.some(e=>e.meal===m);
+// De noche, con la cena apuntada hace más de una hora, lo siguiente es la recena. Pasadas las doce, la cena es la de ayer.
+if(h<5||h>=21){const c=foodEntries(h<5&&date===localDate()?shift(date,-1):date).filter(e=>e.meal==='Cena').map(e=>parseInt(e.id.slice(0,8),36)||0);if(has('Recena')||(c.length&&Date.now()-Math.max(...c)>36e5))return 'Recena';}
 if(h<5)return 'Cena';
 if(h>=10&&h<13&&has('Desayuno')&&!has('Comida'))return 'Media mañana';
 return h<11?'Desayuno':h<16?'Comida':h<20?'Merienda':'Cena';

@@ -1379,6 +1379,7 @@ main .gu-hi .t{justify-content:center;margin:0;font-size:var(--f4)}
 .gu-ms{margin:0 0 12px}
 .gu-ms button{flex:1 0 auto;padding:7px 5px}
 .gu-ms:has(:nth-child(5)) button{padding:7px 3px;font-size:var(--f1)}
+.gu-ms:has(:nth-child(6)) button{padding:7px 2px}
 .gu-di{border-top:1px solid var(--line)}
 .gu-di.on{margin:0 -8px;padding:0 8px 12px;border-color:transparent;border-radius:12px;background:var(--surf)}
 .gu-di.on+.gu-di{border-color:transparent}
