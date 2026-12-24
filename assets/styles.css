@@ -500,8 +500,12 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-ing-row b{display:block}
 .bp-ing-q{display:flex;gap:4px}
 .bp-ing-q input{padding:6px;min-height:38px}
-.bp-ing-add{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px}
-.bp-ing-add select,.bp-ing-add input{min-height:40px;font-size:var(--f2)}
+.bp-ing-row .btn,.bp-ing-add .btn,.bp-ing-list>.btn{margin:0}
+.bp-ing-p{min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left}
+.bp-ing-p b{white-space:normal}
+.bp-ing-p small{color:var(--gold-ink);font-size:var(--f1)}
+.bp-ing-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.bp-ing-add input{min-height:44px;font-size:var(--f3)}
 .bp-wiz-sum{margin:8px 0 0}
 .bp-supp-grid{display:grid;grid-template-columns:1fr;gap:7px;margin:8px 0}
 .bp-supp-card{display:flex;gap:6px;padding:9px 10px}
