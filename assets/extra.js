@@ -325,14 +325,28 @@ adoptFood(id);const f=id?state.foods[id]:{name:'',unit:'g',source:'',nutrients:{
 modal(id?(inc?'Completar alimento':'Editar alimento'):'Crear alimento','<form id="food-form" data-id="'+esc(id||'')+'" data-add="'+(ad?'1':'')+'" data-meal="'+esc(pd?.meal||'')+'">'+(inc?'<p class="notice">Esta ficha está incompleta. Rellena al menos kcal, proteína, hidratos y grasa por 100 '+esc(f.unit)+(pd?' y se añadirá a tu día al guardar.':'.')+'</p>':'')+'<div class="inline-form"><label class="wide">Nombre<input id="food-name" value="'+esc(f.name)+'" maxlength="180" required></label><label>Unidad<select id="food-unit"><option value="g"'+(f.unit==='g'?' selected':'')+'>Por 100 g</option><option value="ml"'+(f.unit==='ml'?' selected':'')+'>Por 100 ml</option></select></label><label>Peso de 1 unidad ('+esc(f.unit)+', opcional)<input id="food-piece" type="number" min="0.5" max="5000" step="any" placeholder="Ej.: 20" value="'+(f.piece>0?esc(f.piece):'')+'"></label><label class="wide">Fuente / etiqueta<input id="food-source" value="'+esc(id&&f.source&&!/^Pendiente/.test(f.source)?f.source:'Introducido manualmente por el usuario')+'" maxlength="1200" required></label>'+(ad?'<label>Cantidad a añadir<input id="new-food-amount" type="number" min="0.1" max="10000" step="any" value="'+esc(pd?.amount??100)+'" required></label>':'')+'</div><p class="section-note">Valores por 100 g/ml. Si indicas cuánto pesa 1 unidad (p. ej. 1 galleta = 20 g), al escribir «una …» la app la calcula sola. Deja vacío lo desconocido.</p><div class="fields-micro">'+nutrientFields(f.nutrients)+'</div>'+_b('btn btn-amber full','',ad?(id?'Guardar ficha y añadir al día':'Guardar y añadir al día'):'Guardar ficha','submit')+(id&&id.startsWith('custom_')&&!pd?_b('btn danger full','data-delete-food="'+esc(id)+'"','Eliminar este alimento')+'<p class="section-note">Los registros que ya lo usan conservan sus valores.</p>':'')+'</form>');
 }
 let foodsAll=false;
+const favName=f=>normalize(bareName(f.name||''))+'|'+f.unit;
+function pantryStar(f,on){
+const t=(on?'Quitar de':'Añadir a')+' favoritos: '+f.name;
+return _b('btn ghost star','data-pantry-fav="'+esc(f.id)+'" aria-label="'+esc(t)+'"',on?'★':'☆');
+}
+function togglePantryFav(id){
+const f=pantryList().find(x=>x.id===id);if(!f)return;
+const k=favName(f),on=(state.favorites22||[]).some(x=>favName(x)===k);
+const am=$('foods-list').querySelector('[data-pantry-amount="'+CSS.escape(id)+'"]').value;
+change(()=>{
+if(on)state.favorites22=state.favorites22.filter(x=>favName(x)!==k);
+else state.favorites22.unshift(quickTemplate(fromFood(id,am,$('meal-select').value)));
+},on?'Quitado de favoritos':'Guardado en favoritos');
+}
 function renderFoods(force=false){
 const all=pantryList(),ok=_ok4,miss=all.filter(f=>!ok(f.nutrients)).length;
 $('foods-count').textContent=all.length+(miss?' · '+miss+' incompletas':'');
 _qa('[data-foodsfilter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.foodsfilter===foodsFilter)));
 if(!force&&!$('foods-card')?.open){foodsDirty=true;return;}foodsDirty=false;
-const sts=usageStats(),nOf=new Map(all.map(f=>[f.id,normalize(f.name)])),use=id=>sts.get(id)||sts.get('n:'+nOf.get(id)),q=normalize(foodsQuery);
+const favs=new Set((state.favorites22||[]).map(favName)),sts=usageStats(),nOf=new Map(all.map(f=>[f.id,normalize(f.name)])),use=id=>sts.get(id)||sts.get('n:'+nOf.get(id)),q=normalize(foodsQuery);
 const fs=all.filter(f=>(foodsFilter!=='incomplete'||!ok(f.nutrients))&&(!q||foodMatches(f,q))).sort((a,b)=>(ok(b.nutrients)-ok(a.nutrients))||((use(b.id)?.count||0)-(use(a.id)?.count||0))||a.name.localeCompare(b.name,'es')),mx=foodsAll?fs.length:q?80:40;
-$('foods-list').innerHTML=fs.slice(0,mx).map(f=>{const id=esc(f.id),nm=esc(f.name),un=esc(f.unit),u=use(f.id)?.usual??(f.unit==='ml'?250:100);return ok(f.nutrients)?'<div class="pantry-row"><div><b>'+esc(bareName(f.name))+'</b><small>'+fmt(f.nutrients.kcal)+' kcal/100 '+un+'<br>'+fmt(f.nutrients.c)+' C · '+fmt(f.nutrients.p)+' P · '+fmt(f.nutrients.f)+' G</small></div><label class="pu"><input type="number" min="0.1" max="10000" step="any" value="'+u+'" data-pantry-amount="'+id+'" aria-label="Cantidad de '+nm+' en '+un+'"><i>'+un+'</i></label>'+_b('btn btn-sky','data-pantry-add="'+id+'" aria-label="Añadir '+nm+'"','+')+_b('btn ghost','data-edit-food="'+id+'" aria-label="Editar '+nm+'"',ico('pen'))+'</div>':'<div class="pantry-row incomplete"><div><b>'+nm+'</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div>'+_b('btn ghost small','data-edit-food="'+id+'"','Completar')+'</div>';}).join('')+(fs.length>mx?_b('btn ghost full','data-foods-more','Ver '+(fs.length-mx)+' más'):'')||'<p class="empty">Ningún alimento coincide.</p>';
+$('foods-list').innerHTML=fs.slice(0,mx).map(f=>{const id=esc(f.id),nm=esc(f.name),un=esc(f.unit),u=use(f.id)?.usual??(f.unit==='ml'?250:100);return ok(f.nutrients)?'<div class="pantry-row"><button class="pn" type="button" data-edit-food="'+id+'" aria-label="Editar '+nm+'"><b>'+esc(bareName(f.name))+'</b><small>'+fmt(f.nutrients.kcal)+' kcal/100 '+un+ico('pen')+'<br>'+fmt(f.nutrients.c)+' C · '+fmt(f.nutrients.p)+' P · '+fmt(f.nutrients.f)+' G</small></button><label class="pu"><input type="number" min="0.1" max="10000" step="any" value="'+u+'" data-pantry-amount="'+id+'" aria-label="Cantidad de '+nm+' en '+un+'"><i>'+un+'</i></label>'+_b('btn btn-sky','data-pantry-add="'+id+'" aria-label="Añadir '+nm+'"','+')+pantryStar(f,favs.has(favName(f)))+'</div>':'<div class="pantry-row incomplete"><div><b>'+nm+'</b><small><span class="badge badge-amber">Incompleta</span> sin macros</small></div>'+_b('btn ghost small','data-edit-food="'+id+'"','Completar')+'</div>';}).join('')+(fs.length>mx?_b('btn ghost full','data-foods-more','Ver '+(fs.length-mx)+' más'):'')||'<p class="empty">Ningún alimento coincide.</p>';
 }
 $('foods-card')?.addEventListener('toggle',()=>{if($('foods-card').open&&foodsDirty)renderFoods(true);});
 function sourceRows(k,list=effectiveEntries()){const by=new Map();for(const e of list){const v=entryValues(e)[k],n=bareName(e.name).replace(/ · [12]ª toma$/,'');if(v>0)by.set(n,(by.get(n)||0)+v);}return[...by].sort((a,b)=>b[1]-a[1]);}
@@ -2538,7 +2552,7 @@ const box=$('bp-chips');box.textContent='';
 const favs=state.favorites22||[],keys=new Set(favs.map(quickKey));
 favs.forEach(f=>box.append(quickChip(f,true)));recentFoods().filter(r=>!keys.has(quickKey(r))).slice(0,8).forEach(r=>box.append(quickChip(r,false)));
 if(!box.children.length){const p=document.createElement('p');p.className='bp-empty';p.textContent='Aquí saldrá lo que comes a menudo.';box.append(p);}
-$('chips-toggle').hidden=!box.querySelector('.bp-chip');
+$('chips-toggle').hidden=box.querySelectorAll('.bp-chip').length<4;
 }
 function syncAddTools(){$('bp-photo').classList.toggle('on',!$('photo-panel').hidden);$('bp-gemini').classList.toggle('on',!$('gemini-panel').hidden);$('bp-pantry').classList.toggle('on',!$('foods-card').parentElement.hidden);}
 $('bp-pantry').onclick=()=>setTab($('foods-card').parentElement.hidden?'add:despensa':'add:habitual');
@@ -2772,6 +2786,7 @@ $('food-new').onclick=()=>editFood();$('foods-q').oninput=e=>{foodsQuery=e.targe
 onClick(e=>{
 if(_CL(e,'[data-foods-more]')){foodsAll=true;renderFoods();}
 const pa=_CL(e,'[data-pantry-add]');if(pa)attempt(()=>{const id=pa.dataset.pantryAdd,am=$('foods-list').querySelector('[data-pantry-amount="'+CSS.escape(id)+'"]').value,ml=$('meal-select').value,en=fromFood(id,am,ml);addEntries([en],'Añadido a '+ml+': '+en.name+' · '+fmt(en.amount,1)+' '+en.unit);});
+const pf=_CL(e,'[data-pantry-fav]');if(pf)togglePantryFav(pf.dataset.pantryFav);
 const ff=_CL(e,'[data-foodsfilter]');if(ff){foodsFilter=ff.dataset.foodsfilter;renderFoods();}
 const del=_CL(e,'[data-delete-food]');if(del){const id=del.dataset.deleteFood,nm=state.foods[id]?.name||'';change(()=>{delete state.foods[id];},'Alimento eliminado: '+nm+'. Tus registros se conservan.');$('modal').close();}
 });
@@ -3340,4 +3355,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v131');
+extraLoaded('v132');

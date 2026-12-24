@@ -807,6 +807,24 @@ async def browser_checks(part):
             ok('La despensa recuerda todo lo comido y cada perfil ve lo suyo') if not mal else fail('La despensa olvida cosas: ' + ', '.join(mal))
             await ev("go('add')")
 
+            # 8a3. Favoritos: la estrella se ve sin desplegar nada y marca y desmarca, también en la despensa
+            r = await ev("""(async()=>{
+              const out={},n=()=>state.favorites22.length,w=()=>new Promise(f=>setTimeout(f,80));
+              go('add');setTab('add:habitual');state.favorites22=[];drawQuickFoods();await w();
+              const st=()=>document.querySelector('#bp-chips .star');
+              out.visible=$('bp-chips').classList.contains('compact-chips')&&st().getBoundingClientRect().width>=44;
+              st().click();await w();out.marca=n()===1&&!!document.querySelector('#bp-chips .fav');
+              st().click();await w();out.desmarca=n()===0;
+              setTab('add:despensa');$('foods-card').open=true;foodsQuery='';renderFoods(true);await w();
+              const id=document.querySelector('[data-pantry-fav]').dataset.pantryFav;
+              const p=()=>document.querySelector('[data-pantry-fav="'+CSS.escape(id)+'"]');
+              out.despensaVisible=p().getBoundingClientRect().width>=44;
+              p().click();await w();out.despensaMarca=n()===1&&p().textContent==='★';
+              p().click();await w();out.despensaDesmarca=n()===0&&p().textContent==='☆';
+              setTab('add:habitual');return out;})()""")
+            mal = [k for k, v in r.items() if not v]
+            ok('Los favoritos se marcan y desmarcan en lo habitual y en la despensa') if not mal else fail('Favoritos: ' + ', '.join(mal))
+
             # 8b. Controles flotantes al hacer scroll (logo y tema arriba)
             await ev("window.scrollTo(0, 700)")
             await pg.wait_for_timeout(150)
