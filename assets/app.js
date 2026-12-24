@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v134 · Claude · El vídeo de presentación de la web tiene música y efectos propios: suena al abrirlo a pantalla completa y, dentro de la página, con el botón «Activar sonido». La app no cambia.
    v133 · Lanzamiento · Sale BioPeat 1.1.3 para todo el mundo.
    v132 · Claude · Favoritos con la estrella siempre a la vista: en «Lo que más repites» (antes solo salía al pulsar «Ver todos») y en cada alimento de la despensa, para marcar y desmarcar. En la despensa se edita tocando el nombre.
    v131 · Claude · Ray Peat en dibujo en la web de inicio: acompaña el día, empuja la bola del calcio al arrastrarla y toca el botón de instalar. También sale en el vídeo de presentación. La app no cambia.
@@ -94,7 +95,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v133', APP_PUBLIC='1.1.3', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v134', APP_PUBLIC='1.1.3', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
