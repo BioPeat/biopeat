@@ -83,6 +83,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .trip-on .arc{opacity:1}
 .s5,.s6{color:#fff}
 
+/* Ray Peat en dibujo: en la colina, en la barra del calcio y junto al boton de instalar */
+ray-peat{display:block;pointer-events:none}
+.rp-hill{position:absolute;right:5vw;bottom:calc(19vh - 6px);width:104px;height:177px;transition:opacity .4s}
+.rng ray-peat{position:absolute;left:0;bottom:29px;width:72px;height:138px;margin-left:-68px;transform:translateX(0);z-index:1}
+.ib{display:flex;flex-wrap:wrap;align-items:center;margin-top:44px}.ib .cta{flex:1;width:auto}.ib ray-peat{flex:none;width:108px;height:187px;margin:-60px 0 -83px -16px;transform:scaleX(-1);z-index:1}.ib .alt{flex:0 0 calc(100% - 92px);margin:0;order:3}
+.ib .cta.toc{animation:toc .4s}@keyframes toc{40%{transform:scale(.97)}}
 .hero{position:absolute;top:0;left:0;right:0;z-index:4;will-change:transform,opacity}
 .bar{display:flex;align-items:center;justify-content:space-between;height:66px}
 .brand{display:flex;align-items:center;min-height:44px;font:800 22px/1 var(--disp);letter-spacing:-.02em;text-decoration:none}
@@ -223,7 +229,7 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .bal{display:flex;justify-content:space-between;align-items:baseline}
 .bal b{font:800 54px/1 var(--disp);letter-spacing:-.04em;transition:color .25s}
 .bal span{color:var(--mist)}
-.rng{position:relative;height:52px;margin-top:8px}
+.rng{position:relative;height:52px;margin-top:126px}
 .rng .z{position:absolute;left:0;right:0;top:20px;height:12px;border-radius:6px;background:linear-gradient(90deg,#33415f 0 47.5%,#8a9a2e 47.5% 60%,#1f9a68 60% 100%)}
 .rng i{position:absolute;top:7px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fffbe6,#ffd56b 30%,#e39a22 80%);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .rng input{position:absolute;top:0;left:0;width:100%;height:52px;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
@@ -277,7 +283,7 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .vows span span{display:block;margin-top:6px;max-width:30em}
 .rise{position:relative;height:150px}
 .rise .orb{position:absolute;left:50%;top:0;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fffbe6 0,#ffe08c 16%,#f8b638 46%,#d97f12 78%,#a85408 100%);box-shadow:0 0 90px 26px rgba(255,190,90,.6)}
-.inst{padding:34px 0 60px}
+.inst{padding:34px 0 84px}
 .os{display:flex;margin-top:24px;border-radius:26px;background:rgba(15,27,48,.1);padding:4px;max-width:440px}
 .os button{flex:1;min-height:46px;border-radius:23px;font-weight:700;font-size:16px}
 .os button[aria-selected="true"]{background:var(--ink);color:#fff}
@@ -312,6 +318,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 
 @media(max-width:359px){.phone{width:292px;margin-left:-146px}.cap h2{font-size:27px}.cap p{font-size:15px}.lead{font-size:17px}.tag{font-size:12px}.gap button{font-size:13px;padding:0 8px}.gap .r span b{font-size:14px}.gap .r span em{margin-left:4px;font-size:13px}}
 @media(max-height:760px) and (max-width:959px){.ab{display:none}}
+@media(max-height:779px) and (max-width:959px){.rp-hill{display:none}}
 @media(max-height:660px) and (max-width:959px){.new{display:none}.mac{display:none}.pns{margin-top:11px}.plate{height:200px}.caps{top:66px}.phone{top:196px}.stars{top:176px}.hint{display:none}.lead{font-size:16px;margin-top:10px}.go{margin-top:14px}}
 @media(min-width:600px){.go{justify-content:center}.acts{flex:none}.acts button{padding:0 30px}.mini{margin-left:28px}.cta{width:auto}.alt{display:inline-block;margin-left:20px}.dock .cta,.card .cta{width:100%}.fx{grid-template-columns:repeat(4,1fr)}.fx [aria-expanded="true"]{grid-column:span 2}.caps{text-align:center}.cap p{margin-left:auto;margin-right:auto}.hero{text-align:center}.hero .lead{margin-left:auto;margin-right:auto}.card{border-radius:30px;margin-bottom:24px}}
 @media(min-width:960px){
@@ -323,6 +330,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   .cap{top:50%;width:52%;margin-top:-130px}.cap p{margin:16px 0 0;font-size:21px;line-height:1.45;max-width:22em}.cap time{font-size:24px}
   .phone{left:auto;right:max(60px,calc((100vw - 1060px)/2));margin:0;top:calc(50vh - 266px);height:572px;width:336px}
   .hint{display:none}
+  .rp-hill{right:auto;left:52vw;width:118px;height:201px;bottom:calc(17.5vh - 6px)}
   .stars{left:46%;top:60px;bottom:40px}
   .more,.vows{padding-top:100px;padding-bottom:100px}
   .reel{padding:100px 0 30px}.reel .w{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-column-gap:70px}.film{grid-column:2;grid-row:1/3;align-self:center;margin-top:0;max-width:340px}.reel .hd{align-self:end}
@@ -330,6 +338,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   .demo{display:grid;grid-template-columns:1fr 1fr;grid-gap:70px;align-items:center;padding:52px 0}.demo h3{font-size:42px}.play{margin:0}
   .fx button{min-height:132px;padding:18px}.vows ul{display:grid;grid-template-columns:1fr 1fr;grid-gap:40px 60px}
   .dawn{background:linear-gradient(#0b1425 0,#33294f 20%,#a14f58 42%,#f39a58 54%,#ffd08a 66%,#fff0d2 82%,#fff8ea 100%)}
+  .ib .cta{flex:none}.ib .alt{text-align:left}
   .inst .w{display:grid;grid-template-columns:1fr 1fr;grid-gap:70px;align-items:center}
   .dlc{padding:110px 0 120px}.dlc .w{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-gap:0 70px}.dlc .try{grid-column:2;grid-row:1/3;align-self:center}.fits{margin-top:40px}.sw{margin-top:0}.cur{padding:24px 22px 20px}
   .faq{padding:80px 0}.legal{display:grid;grid-template-columns:1fr 1fr;grid-gap:50px}.legal div+div{margin:0}
@@ -347,6 +356,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 <section class="trip" id="trip"><div class="stage s0" id="stage">
   <div class="sky" id="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="sun" id="sun" aria-hidden="true"></div>
+  <div class="rp-hill" id="rp-hill" aria-hidden="true"><ray-peat id="rp-1" pose="saluda" cara="feliz" cuadro="-240 -905 540 920" aria-hidden="true"></ray-peat></div>
   <div class="hills" aria-hidden="true"><svg viewBox="0 0 1200 300" preserveAspectRatio="none"><path class="h1" d="M0 120C160 30 300 60 430 110S720 40 880 80s230 60 320 10v210H0z"/><path class="h2" d="M0 190c140-70 260-60 420-10s300 20 420-30 250-20 360 40v110H0z"/><path class="h3" d="M0 250c200-50 330-40 520-10s420 0 680-50v110H0z"/></svg></div>
   <nav class="arc" id="arc"><svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M8 54Q50 -14 92 54"/></svg></nav>
 
@@ -400,7 +410,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 <section class="reel" id="video"><div class="w">
   <div class="hd"><h2 class="rv"><span data-lang="es">Mírala en un minuto</span><span data-lang="en">See it in a minute</span></h2>
   <p class="sub"><span data-lang="es">Toca un momento para ir directo a él.</span><span data-lang="en">Tap a moment to jump right to it.</span></p></div>
-  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=121" width="720" height="1280" src="assets/web/demo-es.mp4?v=121"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
+  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=121" width="720" height="1280" src="assets/web/demo-es.mp4?v=131"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
   <div class="chap" id="chap"><button type="button" data-t="4.5" aria-pressed="false"><span data-lang="es">Escribir</span><span data-lang="en">Typing</span></button><button type="button" data-t="10.0" aria-pressed="false"><span data-lang="es">Foto</span><span data-lang="en">Photo</span></button><button type="button" data-t="18.9" aria-pressed="false"><span data-lang="es">25 nutrientes</span><span data-lang="en">25 nutrients</span></button><button type="button" data-t="23.2" aria-pressed="false"><span data-lang="es">Equilibrios</span><span data-lang="en">Balances</span></button><button type="button" data-t="27.2" aria-pressed="false"><span data-lang="es">Qué comer</span><span data-lang="en">What to eat</span></button><button type="button" data-t="33.7" aria-pressed="false"><span data-lang="es">Semana y mes</span><span data-lang="en">Week and month</span></button><button type="button" data-t="38.0" aria-pressed="false"><span data-lang="es">Gimnasio</span><span data-lang="en">Gym</span></button><button type="button" data-t="42.6" aria-pressed="false"><span data-lang="es">Tu IA</span><span data-lang="en">Your AI</span></button><button type="button" data-t="50.4" aria-pressed="false"><span data-lang="es">Extra: glucosa</span><span data-lang="en">Extra: glucose</span></button></div>
 </div></section>
 
@@ -409,7 +419,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <p class="sub rv"><span data-lang="es">Toca, arrastra y prueba. Así funciona por dentro.</span><span data-lang="en">Tap, drag and try. This is how it works inside.</span></p>
   <div class="live">
     <div class="demo rv"><div><h3><span data-lang="es">¿Más calcio que fósforo?</span><span data-lang="en">More calcium than phosphorus?</span></h3><p><span data-lang="es">Vigila cinco equilibrios inspirados en Ray Peat y te explica cómo llegar. Arrastra el calcio.</span><span data-lang="en">It tracks five balances inspired by Ray Peat and explains how to get there. Drag the calcium.</span></p></div>
-      <div class="play"><div class="bal num"><b id="bal"></b><span id="bal-m"></span></div><div class="rng"><div class="z"></div><input type="range" id="ca" min="0" max="2400" step="20" value="620"><i id="ca-h"></i></div><p class="say" id="bal-s" aria-live="polite"></p></div></div>
+      <div class="play"><div class="bal num"><b id="bal"></b><span id="bal-m"></span></div><div class="rng"><ray-peat id="rp-2" pose="encoge" cara="duda" cuadro="-240 -905 480 920" aria-hidden="true"></ray-peat><div class="z"></div><input type="range" id="ca" min="0" max="2400" step="20" value="620"><i id="ca-h"></i></div><p class="say" id="bal-s" aria-live="polite"></p></div></div>
     <div class="demo rv"><div><h3><span data-lang="es">¿Cómo va la semana?</span><span data-lang="en">How is the week going?</span></h3><p><span data-lang="es">Cada barra es un día y la línea es tu meta. Toca uno para abrirlo.</span><span data-lang="en">Each bar is a day and the line is your goal. Tap one to open it.</span></p></div>
       <div class="play"><div class="days" id="days"></div><p class="say num" id="days-s" aria-live="polite"></p></div></div>
     <div class="demo sup rv"><div><h3><span data-lang="es">Tus suplementos se suman solos</span><span data-lang="en">Your supplements add themselves</span></h3><p><span data-lang="es">Guarda tu pauta una vez. Toca una toma para ver qué aporta.</span><span data-lang="en">Save your routine once. Tap a dose to see what it adds.</span></p></div>
@@ -446,8 +456,9 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <h2 class="rv"><span data-lang="es">Empieza mañana con el desayuno</span><span data-lang="en">Start tomorrow with breakfast</span></h2>
   <div><div class="os" role="tablist"><button type="button" role="tab" data-os="ios">iPhone</button><button type="button" role="tab" data-os="android">Android</button><button type="button" role="tab" data-os="desktop"><span data-lang="es">Ordenador</span><span data-lang="en">Computer</span></button></div>
     <ol class="steps" id="os-steps"></ol>
-    <button type="button" class="cta" id="install-bottom" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
-    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a></div>
+    <div class="ib"><button type="button" class="cta" id="install-bottom" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
+    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a>
+    <ray-peat id="rp-3" pose="toca" cara="feliz" punta="312,-505" mira="1" cuadro="-200 -905 530 920" aria-hidden="true"></ray-peat></div></div>
 </div></section>
 </div>
 
@@ -462,7 +473,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   </div>
   <div class="legal">
     <div id="privacidad"><h3><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></h3><p><span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Si conectas un sensor de glucosa, las lecturas pasan por nuestro servidor sin guardarse, salvo que actives la recogida con la app cerrada, que las guarda cifradas. Sin cookies de rastreo ni venta de datos.</span><span data-lang="en">BioPeat stores your meals, metrics and workouts on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. If you connect a glucose sensor, readings pass through our server without being stored, unless you turn on collection with the app closed, which stores them encrypted. No tracking cookies and no data sales.</span></p></div>
-    <div id="aviso-legal"><h3><span data-lang="es">Aviso legal</span><span data-lang="en">Legal notice</span></h3><p><span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos y referencias son orientativos y no sustituyen el consejo de un profesional sanitario.</span><span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Its estimates and references are informational and do not replace professional medical advice.</span></p></div>
+    <div id="aviso-legal"><h3><span data-lang="es">Aviso legal</span><span data-lang="en">Legal notice</span></h3><p><span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos y referencias son orientativos y no sustituyen el consejo de un profesional sanitario. El dibujo animado de Ray Peat es una recreación: él no participó en la app.</span><span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Its estimates and references are informational and do not replace professional medical advice. The Ray Peat cartoon is a recreation: he took no part in the app.</span></p></div>
   </div>
 </div></section>
 </main>
@@ -601,6 +612,13 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   });
   if(!calm)setInterval(function(){if(S0.cur===6&&!S0.starred&&!D.hidden){var o=[14,12,4,0,2,22,16,7];S0.star=o[(o.indexOf(S0.star)+1)%8];stars();}},1900);
 
+  /* ---- Ray Peat en dibujo: el archivo (21 KB) se pide cuando la pagina ya esta lista ---- */
+  var RP=[['saluda','feliz'],['quieto','feliz'],['sujeta','chulo'],['senala','feliz'],['musculos','risa'],['piensa','duda'],['senala_arriba','feliz']];
+  function gesto(id,pose,cara,mira){var e=$(id);e.setAttribute('pose',pose);e.setAttribute('cara',cara);if(mira!=null)e.setAttribute('mira',mira);}
+  function peat(i){if(wide||!i)gesto('rp-1',RP[i][0],RP[i][1],i?.8:0);}
+  window.addEventListener('load',function(){setTimeout(function(){var s=D.createElement('script');s.src='assets/web/ray-peat.js?v=131';D.body.appendChild(s);},300);});
+  $('rp-3').addEventListener('toque',function(){var b=$('install-bottom');b.classList.remove('toc');void b.offsetWidth;b.classList.add('toc');});
+
   /* ---- Escenas ---- */
   var T=[],later=function(f,t){T.push(setTimeout(f,calm?0:t));};
   function finish(i){S0.done[i]=1;var p=D.querySelector('.pn[data-p="'+i+'"]');if(p)p.className='pn on done';sum();}
@@ -612,7 +630,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     D.querySelector('meta[name="theme-color"]').setAttribute('content',['#fff3dc','#cfe9f8','#a5d8f5','#7cc6f0','#fbd48a','#1f2350','#050a15'][i]);
     $('stars').className='stars'+(i===6?' on':'');
     all('.tabs span').forEach(function(s,n){s.className=(n===2?'plus':'')+(n===[0,2,2,2,1,0,0][i]?' on':'');});
-    sum();
+    peat(i);sum();
     if(!i&&wide){$('typed').textContent=L(TXT);finish(1);}
     if(i===1){var t=L(TXT),n=0;$('typed').textContent='';(function ty(){n+=calm?99:1;$('typed').textContent=t.slice(0,n);if(n<t.length)later(ty,34);else later(function(){finish(1);},260);})();}
     if(i===2||i===3){var p=D.querySelector('.pn[data-p="'+i+'"]');later(function(){p.className='pn on run';later(function(){finish(i);},i===2?800:350);},380);}
@@ -628,7 +646,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 
   /* ---- Scroll: solo lee scrollY; las medidas se guardan al cargar y al girar ---- */
   var vw=0,vh=0,top0=0,ptop=222,wide=false,tick=0,seg=1,orbY=0;
-  var sky=all('#sky i'),sun=$('sun'),ph=$('phone'),hero=$('hero'),orb=$('orb'),dock=$('mob-bar'),low=false;
+  var sky=all('#sky i'),sun=$('sun'),ph=$('phone'),hero=$('hero'),orb=$('orb'),dock=$('mob-bar'),rph=$('rp-hill'),low=false;
   function size(){var w=window.innerWidth,h=window.innerHeight;if(vw===w&&Math.abs(h-vh)<130&&vh){measure();return;}vw=w;vh=h;wide=w>=960;$('trip').style.height=(6.6*vh)+'px';$('stage').style.height=wide?'':Math.max(vh,560)+'px';measure();move();}
   function measure(){var y=window.pageYOffset;if(!wide){var room=vh-ph.offsetTop-88,tall=room>=512;ph.className='phone'+(tall?' tall':'');ph.style.height=tall?Math.min(620,room)+'px':'';}else{ph.className='phone tall';ph.style.height='';}top0=$('trip').getBoundingClientRect().top+y;seg=vh*.9;ptop=ph.offsetTop;orbY=orb.parentNode.getBoundingClientRect().top+y;}
   var ease=function(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
@@ -637,7 +655,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     tick=0;var y=window.pageYOffset,p=Math.max(0,Math.min(6,(y-top0)/seg)),i=Math.floor(p),f=p-i,n=Math.round(p);
     if(y<top0+vh*7){
       sky.forEach(function(s,k){s.style.opacity=k===i?1:k===i+1?ease((f-.2)/.6):0;});
-      hero.style.transform='translateY('+(-p*vh*.55)+'px)';hero.style.opacity=Math.max(0,1-p*2.1);hero.style.visibility=p>.5?'hidden':'visible';$('hint').style.opacity=Math.max(0,1-p*7);
+      hero.style.transform='translateY('+(-p*vh*.55)+'px)';hero.style.opacity=Math.max(0,1-p*2.1);hero.style.visibility=p>.5?'hidden':'visible';$('hint').style.opacity=Math.max(0,1-p*7);if(!wide){rph.style.transform='translateY('+(Math.min(1,p*2.4)*210).toFixed(0)+'px)';rph.style.visibility=p>.45?'hidden':'visible';}else rph.style.transform=rph.style.visibility='';
       var e=ease(p),a=arc(Math.min(1,Math.max(0,p-1)/4)),hx=wide?vw*.72:vw*.5,hy=wide?vh*.5:vh*.83,k=wide?2.2:1.5;
       var sx=hx+(a[0]-hx)*e,sy=hy+(a[1]-hy)*e,sc=k+(.2-k)*e,down=ease((p-5.05)/.8);
       sun.style.transform='translate('+sx.toFixed(1)+'px,'+(sy+down*vh*.2).toFixed(1)+'px) scale('+sc.toFixed(3)+')';sun.style.opacity=1-down;
@@ -657,11 +675,11 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   function bal(){
     var ca=+$('ca').value,r=ca/1200,t=r>=1.2?0:r>=.95?1:2;
     $('bal').textContent=r.toFixed(2).replace('.',es()?',':'.')+' : 1';$('bal').style.color=['#5ee0a4','#d3e36a','#f0c35a'][t];
-    $('bal-m').textContent=L(['Meta ≥ 1,2 : 1','Goal ≥ 1.2 : 1']);$('ca-h').style.left=(ca/24)+'%';
+    $('bal-m').textContent=L(['Meta ≥ 1,2 : 1','Goal ≥ 1.2 : 1']);$('ca-h').style.left=(ca/24)+'%';$('rp-2').style.left='max(68px,'+(ca/24)+'%)';if(!mueve)gesto('rp-2',['celebra','senala','encoge'][t],['risa','feliz','duda'][t],t===1?.6:0);
     var f=1440-ca;$('bal-s').textContent=t?(t===1?L(['Aceptable. ','Acceptable. ']):'')+L(['Faltan '+fmt(f)+' mg de calcio: prueba con leche o queso.','You need '+fmt(f)+' mg more calcium: try milk or cheese.']):L(['En tu zona: '+fmt(ca)+' mg de calcio y 1.200 de fósforo.','In your zone: '+fmt(ca)+' mg calcium and 1,200 phosphorus.']);
     $('ca').setAttribute('aria-label',L(['Calcio del día en miligramos','Calcium today in milligrams']));
   }
-  $('ca').addEventListener('input',bal);
+  var mueve=0,ca0=620;$('ca').addEventListener('input',function(){var v=+this.value;if(v!==ca0){clearTimeout(mueve);mueve=setTimeout(function(){mueve=0;bal();},260);$('rp-2').style.transform=v<ca0?'scaleX(-1)':'';gesto('rp-2','anda','feliz',1);ca0=v;}bal();});
   var DN=[['L','M','X','J','V','S','D'],['M','T','W','T','F','S','S']],DF=[['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']];
   var DV=[[2380,108],[2050,96],[2520,121],[2410,116],[1790,82],[2690,124],[2240,103]];
   function days(){
@@ -823,7 +841,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     face();
     reel=function(){
       var s='assets/web/demo-'+(es()?'es':'en');v.setAttribute('aria-label',L(['Vídeo de BioPeat en uso, sin sonido','BioPeat in use, silent video']));
-      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=121';v.src=s+'.mp4?v=121';now=-1;mark();if(seen&&!held)play();}
+      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=121';v.src=s+'.mp4?v=131';now=-1;mark();if(seen&&!held)play();}
       face();
     };
   })();

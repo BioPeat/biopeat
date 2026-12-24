@@ -36,7 +36,7 @@ ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png
            'tiktokyW0KYnBXq0JNMcgjYiC3ABTl98vuT74G.txt',
            'assets/styles.css', 'assets/data.js', 'assets/app.js', 'assets/extra.js', 'assets/gluco.js', 'assets/i18n-en.js',
            'assets/web/RedHatDisplay.woff2', 'assets/web/RedHatText.woff2',
-           'assets/web/demo-es.mp4', 'assets/web/demo-en.mp4', 'assets/web/demo-es.webp', 'assets/web/demo-en.webp', 'assets/web/mini.mp4', 'assets/web/mini.webp',
+           'assets/web/ray-peat.js', 'assets/web/demo-es.mp4', 'assets/web/demo-en.mp4', 'assets/web/demo-es.webp', 'assets/web/demo-en.webp', 'assets/web/mini.mp4', 'assets/web/mini.webp',
            'assets/pluma/biopeat-pluma.apk'}
 
 def static_checks():

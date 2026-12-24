@@ -1,9 +1,9 @@
 // BioPeat · service worker v14 (Cache-First en ?v=NN + SWR en HTML, precache mínimo de arranque).
-const CACHE = 'biopeat-v130';
+const CACHE = 'biopeat-v131';
 const PRECACHE = [
   './', 'index.html', 'manifest.json',
-  'assets/styles.css?v=130', 'assets/data.js?v=130',
-  'assets/app.js?v=130', 'assets/extra.js?v=130', 'assets/i18n-en.js?v=130', 'icon-192.png?v=130'
+  'assets/styles.css?v=131', 'assets/data.js?v=131',
+  'assets/app.js?v=131', 'assets/extra.js?v=131', 'assets/i18n-en.js?v=131', 'icon-192.png?v=131'
 ];
 self.addEventListener('install', e => {
   self.skipWaiting();
