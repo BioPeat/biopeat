@@ -1133,7 +1133,7 @@ const dk=date+'|'+LANG+'|'+view;
 if(_pillDateKey!==dk){
 _pillDateKey=dk;
 _pillDateToday=date===localDate();
-_pillDateTxt=(view==='today'&&!_pillDateToday?'':(LANG==='en'?trText(SCREENS[view].name):SCREENS[view].name)+' · ')+dfmt(new Date(date+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'});
+_pillDateTxt=(view==='today'&&!_pillDateToday?'':(LANG==='en'&&trText(SCREENS[view].name)||SCREENS[view].name)+' · ')+dfmt(new Date(date+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'});
 }
 const nextHidden=!SCREENS[view].day||(g.dateB-sy)>0;
 if(_scState.pillHidden!==nextHidden){pill.hidden=nextHidden;_scState.pillHidden=nextHidden;}

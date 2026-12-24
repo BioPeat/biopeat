@@ -93,6 +93,11 @@ def main():
         cambia('assets/extra.js', [(f"extraLoaded('v{v}')", f"extraLoaded('v{w}')")])
         cambia('index.html', [(f'?v={v}', f'?v={w}')])
         cambia('sw.js', [(f'?v={v}', f'?v={w}'), (f'biopeat-v{v}', f'biopeat-v{w}')])
+    if pub != nueva:
+        cambia('inicio.html', [(f'data-ver="1">{pub}<', f'data-ver="1">{nueva}<')])
+        w = (R / 'inicio.html').read_bytes().decode('utf-8')
+        w = w.replace('>Primera versión oficial<', '>Versión nueva<').replace('>First official release<', '>New version<')
+        (R / 'inicio.html').write_bytes(w.encode('utf-8'))
     for a in (['tools/sincronizar_version.py'], ['tools/mapa.py'], ['tools/security_check.py'], ['tests/smoke.py']):
         corre(*a)
     if git('status', '--porcelain', '--untracked-files=no'):

@@ -11,9 +11,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="BioPeat · Mira qué le falta a tu día">
 <meta property="og:description" content="Haz una foto o escríbelo. Calorías, macros y 25 vitaminas y minerales. Gratis y sin cuenta.">
-<meta property="og:image" content="https://biopeat.github.io/biopeat/icon-512.png">
-<link rel="icon" href="icon-192.png?v=95">
-<link rel="apple-touch-icon" href="icon-maskable-512.png?v=95">
+<meta property="og:image" content="https://biopeat.github.io/biopeat/assets/web/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://biopeat.github.io/biopeat/inicio.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png?v=121">
+<link rel="apple-touch-icon" href="icon-maskable-512.png?v=121">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="assets/web/RedHatDisplay.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -30,7 +34,7 @@
 <style>
 @font-face{font-family:'RH Display';src:url(assets/web/RedHatDisplay.woff2) format('woff2');font-weight:500 900;font-display:swap}
 @font-face{font-family:'RH Text';src:url(assets/web/RedHatText.woff2) format('woff2');font-weight:400 700;font-display:swap}
-:root{--night:#0b1425;--deep:#101c33;--card:#1a2742;--line:#2c3c5e;--gold:#f0c35a;--gold-hi:#ffe2a0;--amber:#c97a12;--ink:#0f1b30;--soft:#43506a;--mist:#b4c1d8;--ok:#5ee0a4;--gut:22px;
+:root{--night:#0b1425;--deep:#101c33;--card:#1a2742;--line:#2c3c5e;--gold:#f0c35a;--gold-hi:#ffe2a0;--amber:#c97a12;--ink:#0f1b30;--soft:#43506a;--mist:#b4c1d8;--ok:#5ee0a4;--gut:22px;--a-bg:#0a0f18;--a-card:#151c29;--a-line:#ffffff1c;--a-mut:#bcc3cd;--m-c:#6fa9e0;--m-p:#a79bee;--m-f:#5cc0c4;--s-lo:#f0935f;--s-md:#e6bf5f;--s-ok:#6cc68f;
   --disp:'RH Display',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--body:'RH Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--night)}
@@ -85,6 +89,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .brand img{width:38px;height:38px;border-radius:11px;margin-right:10px}
 .lang{width:48px;height:44px;font-weight:700;text-align:right}
 h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spacing:-.04em;margin-top:8px}
+.new{display:inline-flex;align-items:center;min-height:34px;margin:4px 0 6px;padding:0 14px 0 6px;border-radius:17px;background:rgba(255,255,255,.62);font-weight:700;font-size:15px}.new b{margin-right:9px;padding:5px 10px 6px;border-radius:12px;background:var(--ink);color:#fff;font:800 14px/1 var(--disp)}
 .lead{margin-top:14px;font-size:18px;line-height:1.42;max-width:31em}
 .go{margin-top:20px}
 .cta{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:58px;padding:0 30px;border-radius:29px;background:var(--ink);color:#fff;font:700 19px/1.1 var(--body);text-decoration:none;transition:transform .14s ease-out}
@@ -105,30 +110,31 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 
 /* Móvil vivo */
 .phone{position:absolute;left:50%;top:222px;width:318px;height:640px;margin-left:-159px;z-index:2;border-radius:46px;background:#05090f;padding:9px;color:#eef3fc;will-change:transform;box-shadow:0 0 0 2px #35425c,0 30px 60px -14px rgba(9,16,32,.6)}
-.scr{height:100%;border-radius:38px;background:linear-gradient(#16233d,#0d1729 60%);padding:16px 14px;overflow:hidden;font-size:14px;line-height:1.3}
-.en{padding:2px 4px 0}
+.scr{height:100%;border-radius:38px;background:var(--a-bg);padding:13px 13px;overflow:hidden;font-size:14px;line-height:1.3}
+.ab{display:flex;align-items:center;height:34px;margin:0 2px 9px;font:800 20px/1 var(--disp);letter-spacing:-.02em}.ab img{width:32px;height:32px;border-radius:9px;margin-right:9px}.ab small{margin-left:8px;font:500 12px/1 var(--body);letter-spacing:0;color:var(--a-mut)}
+.en{padding:11px 12px 12px;border:1px solid var(--a-line);border-radius:14px;background:var(--a-card)}
 .en .top{display:flex;justify-content:space-between;align-items:baseline}
 .en .k{font:800 34px/1 var(--disp);letter-spacing:-.03em}
-.en .g{color:var(--mist);font-size:14px}
-.track{position:relative;height:9px;margin-top:9px;border-radius:5px;background:#070d18;overflow:hidden}
-.track i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:5px;background:linear-gradient(90deg,#cf9432,#ffe2a0);transform:translateX(-100%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.mac{display:flex;margin-top:11px}
-.mac>div{flex:1;font-size:13px;color:var(--mist)}
-.mac b{display:block;color:#fff;font-size:16px}
-.mac .track{height:5px;margin:5px 12px 0 0}
-.mac>div:nth-child(1) i{background:#49bdf6}.mac>div:nth-child(2) i{background:#2fc58e}.mac>div:nth-child(3) i{background:#ffc02e}
-.pns{position:relative;margin-top:14px;height:300px}
+.en .g{color:var(--a-mut);font-size:14px}
+.track{position:relative;height:7px;margin-top:9px;border-radius:4px;background:#ffffff21;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:4px;background:var(--s-lo);transform:translateX(-100%);transition:transform .7s cubic-bezier(.2,.8,.2,1),background-color .4s}.track i.md{background:var(--s-md)}.track i.ok{background:var(--s-ok)}
+#b-k i{transform:scaleX(0);transform-origin:0 0;border-radius:0}#b-k i:nth-child(1){background:var(--m-c)}#b-k i:nth-child(2){background:var(--m-p)}#b-k i:nth-child(3){background:var(--m-f)}
+.mac{display:flex;margin:12px 0 0}
+.mac>div{flex:1;display:flex;align-items:center;font-size:11px;line-height:1.2;color:var(--a-mut)}.mac svg{flex:none;width:30px;height:30px;margin-right:6px;transform:rotate(-90deg)}.mac circle{fill:none;stroke:#ffffff21;stroke-width:3.4}.mac circle+circle{stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
+.mac b{display:block;color:#fff;font-size:15px}
+.mac>div:nth-child(1) circle+circle{stroke:var(--m-c)}.mac>div:nth-child(2) circle+circle{stroke:var(--m-p)}.mac>div:nth-child(3) circle+circle{stroke:var(--m-f)}
+.pns{position:relative;margin-top:10px;height:300px}
 .pn{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transform:translateY(22px) scale(.97);transition:opacity .25s,transform .4s,visibility 0s .25s}
 .pn.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s .12s,transform .5s cubic-bezier(.2,.8,.2,1) .12s}
-.box{background:var(--card);border-radius:20px;padding:13px 14px}
-.typed{min-height:62px;font-size:17px;line-height:1.35;background:#070d18;border-radius:16px;padding:9px 13px}
+.box{background:var(--a-card);border:1px solid var(--a-line);border-radius:14px;padding:12px 13px}
+.typed{min-height:60px;font-size:17px;line-height:1.35;background:#0e1420;border:1px solid var(--a-line);border-radius:14px;padding:8px 12px}
 .typed i{display:inline-block;width:2px;height:19px;background:var(--gold);vertical-align:-4px;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-.it{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:15px;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.it{display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:4px 2px;border-bottom:1px solid var(--a-line);font-size:15px;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 .it:last-child{border:0}.it b{font-weight:600}.it span{color:var(--mist)}
 .done .it{opacity:1;transform:none}.done .it:nth-child(2){transition-delay:.14s}
 .chips{display:flex;margin:9px -3px 0}
-.chips button{flex:1;margin:0 3px;min-height:44px;border-radius:14px;background:#26365a;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.chips button{flex:1;margin:0 3px;min-height:44px;border-radius:12px;background:#ffffff17;font-weight:600;font-size:14px;transition:background .2s,color .2s}
 .chips button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
 .code{position:relative;height:112px;border-radius:16px;background:#fff;overflow:hidden}
 .code svg{width:100%;height:100%}
@@ -137,7 +143,7 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 @keyframes ls{0%{transform:translateY(-46px)}50%{transform:translateY(46px)}100%{transform:translateY(0)}}
 .step{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
 .step .nm b{display:block;font-size:16px}.step .nm{color:var(--mist);opacity:0;transition:opacity .3s}.done .step .nm{opacity:1}
-.stp{display:flex;align-items:center;background:#26365a;border-radius:22px}
+.stp{display:flex;align-items:center;background:#ffffff17;border-radius:22px}
 .stp button{width:44px;height:44px;font:700 24px/1 var(--disp)}.stp b{min-width:20px;text-align:center;font-size:17px}
 .plate{position:relative;height:218px;border-radius:20px;overflow:hidden;background:#dfe8ee}
 .plate>svg{position:absolute;left:50%;top:50%;width:252px;height:252px;margin:-126px;max-width:none}
@@ -148,26 +154,26 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .t1{left:8px;top:8px}.t2{right:8px;top:34px}.t3{right:8px;bottom:12px}.t4{left:8px;bottom:34px}
 .flash{position:absolute;top:0;left:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none}
 .pn.run .flash{animation:fl .5s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
-.seg{display:flex;background:#070d18;border-radius:18px;padding:4px}
-.seg button{flex:1;min-height:44px;border-radius:14px;font-weight:700;font-size:15px;transition:background .2s,color .2s}
-.seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink)}
+.seg{display:flex;background:#00000052;border:1px solid var(--a-line);border-radius:14px;padding:3px}
+.seg button{flex:1;min-height:44px;border-radius:11px;color:var(--a-mut);font-weight:700;font-size:15px;transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:#ffffff24;color:#fff}
 .wk{display:flex;align-items:flex-end;height:92px;margin-top:10px}
 .wk button{flex:1;height:100%;display:flex;align-items:flex-end;padding:0 3px}
-.wk i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#3a4d78;transform-origin:bottom;transform:scaleY(0);transition:transform .6s cubic-bezier(.2,.9,.2,1),background .2s}
-.done .wk i{transform:none}.wk [aria-pressed="true"] i{background:var(--gold)}
+.wk i{display:block;width:100%;border-radius:3px;opacity:.5;background:linear-gradient(to top,#dd8c80 0 16%,#deb76f 0 34%,#699fd7 0 55%,#a68ee0 0 66%,#cf7f45 0 80%,#93bd68 0 92%,#5ab3cf 0);transform-origin:bottom;transform:scaleY(0);transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .2s}
+.done .wk i{transform:none}.wk [aria-pressed="true"] i{opacity:1}
 .note{margin-top:8px;color:var(--mist);font-size:14px;min-height:19px}
-.gap{padding:9px 0 10px;border-bottom:1px solid var(--line)}.gap:last-child{border:0;padding-bottom:0}.gap:first-child{padding-top:0}
+.gap{padding:9px 0 10px;border-bottom:1px solid var(--a-line)}.gap:last-child{border:0;padding-bottom:0}.gap:first-child{padding-top:0}
 .gap .r{display:flex;justify-content:space-between;align-items:center}
-.gap .r span b{font-size:15px}.gap .r span em{white-space:nowrap;font-style:normal;color:var(--gold);font-weight:700;margin-left:7px}
-.gap button{flex:none;min-height:44px;padding:0 13px;border-radius:14px;background:#26365a;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.gap .r span b{font-size:15px}.gap .r span em{white-space:nowrap;font-style:normal;color:var(--a-mut);font-weight:700;margin-left:7px}
+.gap button{flex:none;min-height:44px;padding:0 12px;border-radius:12px;background:#ffffff17;font-weight:600;font-size:14px;transition:background .2s,color .2s}
 .gap button[aria-pressed="true"]{background:var(--ok);color:#04261a}
 .gap .track{margin-top:6px;height:7px}
 
-.tabs{position:absolute;left:9px;right:9px;bottom:9px;height:62px;display:none;border-radius:20px 20px 38px 38px;background:#0a1424;border-top:1px solid var(--line);color:#7f90b0;font-size:12px;font-weight:600;padding:0 14px}
+.tabs{position:absolute;left:9px;right:9px;bottom:9px;height:62px;display:none;border-radius:31px;margin:0 8px 8px;background:linear-gradient(180deg,#26334d,#111a2b);border:1px solid #ffffff2b;color:#c3cede;font-size:11.500px;font-weight:600;padding:0 7px}
 .tabs span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:color .3s}
 .tabs svg{width:21px;height:21px;margin-bottom:3px}
-.tabs .plus svg{width:42px;height:42px;padding:9px;margin:-20px 0 2px;border-radius:50%;background:var(--gold);color:var(--ink);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
-.tabs .on{color:var(--gold)}.tabs .plus.on svg{transform:scale(1.16)}
+.tabs .plus svg{width:46px;height:46px;padding:10px;margin:0;border-radius:50%;background:var(--gold);color:var(--ink);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.tabs .on{color:#efd08a}.tabs .on:not(.plus){background:#ffffff1f;border-radius:26px;margin:4px 0}.tabs .plus.on svg{transform:scale(1.16)}
 .phone.tall .tabs{display:flex}
 
 /* Noche */
@@ -184,7 +190,7 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .mini:active{transform:scale(.96)}
 .mini video{display:block;width:100%;height:100%;object-fit:cover}
 .mini svg{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px}
-.dock{display:flex}.dv{position:relative;flex:none;width:52px;height:52px;margin-left:10px;border-radius:26px;overflow:hidden;background:#0d1729 url(assets/web/mini.webp?v=105) center/cover}
+.dock{display:flex}.dv{position:relative;flex:none;width:52px;height:52px;margin-left:10px;border-radius:26px;overflow:hidden;background:#0d1729 url(assets/web/mini.webp?v=121) center/cover}
 .dv svg{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px}
 .full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050a15;padding:10px 14px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));animation:up .24s cubic-bezier(.2,.8,.2,1)}
 .full .fv{position:relative;flex:1;min-height:0;width:100%}
@@ -242,6 +248,27 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .fx strong{font-weight:600}
 @keyframes in{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 
+/* Extra opcional: glucosa e insulina */
+.dlc{background:linear-gradient(#0b1425 0,#07211e 16%,#0a2b26 60%,#0b1425 100%);color:#fff;padding:64px 0 76px;--g:#5ee0a4;--gm:#b4d9ce}
+.dlc .badge{display:inline-block;padding:9px 15px 10px;border-radius:19px;background:#7fe3c4;color:#04211b;font:800 15px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.dlc h2{margin-top:16px}.dlc .sub{color:var(--gm);margin-top:14px;max-width:30em;font-size:18px}
+.sw{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;margin-top:26px;padding:0 16px;border-radius:18px;background:rgba(255,255,255,.08);font-weight:700;text-align:left}
+.sw i{position:relative;flex:none;width:58px;height:34px;margin-left:14px;border-radius:17px;background:rgba(255,255,255,.22);transition:background-color .25s}
+.sw i::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.sw[aria-checked="true"] i{background:var(--g)}.sw[aria-checked="true"] i::after{transform:translateX(24px)}
+.cur{margin-top:12px;padding:16px 14px 12px;border-radius:18px;background:rgba(4,14,13,.6)}
+.cur .say{display:flex;justify-content:space-between;align-items:flex-end;margin:0;min-height:58px;font-weight:400;color:var(--gm);font-size:15px;line-height:1.3}
+.cur .say b{display:block;font:800 21px/1.15 var(--disp);color:#fff}.cur .say strong{flex:none;margin-left:12px;font:800 30px/1 var(--disp);letter-spacing:-.03em;color:var(--g);white-space:nowrap}.cur .say em{font-style:normal;color:#8fb5aa}.cur .say .hi{color:#f09ab8}
+.cur svg{width:100%;height:auto;margin-top:8px;overflow:visible}
+.cur path{fill:none;stroke:var(--g);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 200;stroke-dashoffset:100;transition:stroke-dashoffset 1.9s cubic-bezier(.5,0,.2,1)}
+.cur .ups{stroke:#f09ab8}.cur line{stroke:rgba(255,255,255,.35);stroke-width:1.200;stroke-dasharray:3 4;opacity:0;transition:opacity .3s}
+.on .cur path{stroke-dashoffset:0}.on .cur line{opacity:1}
+.ml{display:flex;margin:8px -3px 0}.ml button{flex:1;min-width:0;min-height:48px;margin:0 3px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:600;font-size:14px;line-height:1.2;opacity:.35;transition:opacity .4s,background-color .2s,color .2s}
+.ml small{display:block;font-weight:400;font-size:13px;opacity:.8}.on .ml button{opacity:1}.on .ml [aria-pressed="true"]{background:#7fe3c4;color:#04211b}
+.fits{margin-top:34px}.fits h3{font-size:27px;margin-bottom:8px}.fits li{display:flex;align-items:center;min-height:74px;padding:11px 0;border-top:1px solid rgba(127,227,196,.2);font-weight:700;font-size:18px;line-height:1.25}
+.fits svg{flex:none;width:38px;height:38px;margin-right:15px;color:#7fe3c4}.fits small{display:block;margin-top:3px;font-weight:400;font-size:15.500px;line-height:1.35;color:var(--gm)}
+.fine{margin-top:18px;font-size:15px;line-height:1.45;color:#8fb5aa}
+
 /* Amanece otra vez */
 .dawn{position:relative;overflow:hidden;background:linear-gradient(#0b1425 0,#33294f 16%,#7d3f58 33%,#b85a55 40%,#f39a58 50%,#ffd08a 60%,#fff0d2 76%,#fff8ea 100%)}
 .vows{color:#fff;padding:54px 0 60px}
@@ -284,7 +311,8 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 .rv.in{opacity:1;transform:none}
 
 @media(max-width:359px){.phone{width:292px;margin-left:-146px}.cap h2{font-size:27px}.cap p{font-size:15px}.lead{font-size:17px}.tag{font-size:12px}.gap button{font-size:13px;padding:0 8px}.gap .r span b{font-size:14px}.gap .r span em{margin-left:4px;font-size:13px}}
-@media(max-height:660px) and (max-width:959px){.mac{display:none}.pns{margin-top:11px}.plate{height:200px}.caps{top:66px}.phone{top:196px}.stars{top:176px}.hint{display:none}.lead{font-size:16px;margin-top:10px}.go{margin-top:14px}}
+@media(max-height:760px) and (max-width:959px){.ab{display:none}}
+@media(max-height:660px) and (max-width:959px){.new{display:none}.mac{display:none}.pns{margin-top:11px}.plate{height:200px}.caps{top:66px}.phone{top:196px}.stars{top:176px}.hint{display:none}.lead{font-size:16px;margin-top:10px}.go{margin-top:14px}}
 @media(min-width:600px){.go{justify-content:center}.acts{flex:none}.acts button{padding:0 30px}.mini{margin-left:28px}.cta{width:auto}.alt{display:inline-block;margin-left:20px}.dock .cta,.card .cta{width:100%}.fx{grid-template-columns:repeat(4,1fr)}.fx [aria-expanded="true"]{grid-column:span 2}.caps{text-align:center}.cap p{margin-left:auto;margin-right:auto}.hero{text-align:center}.hero .lead{margin-left:auto;margin-right:auto}.card{border-radius:30px;margin-bottom:24px}}
 @media(min-width:960px){
   :root{--gut:48px}
@@ -298,11 +326,12 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   .stars{left:46%;top:60px;bottom:40px}
   .more,.vows{padding-top:100px;padding-bottom:100px}
   .reel{padding:100px 0 30px}.reel .w{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-column-gap:70px}.film{grid-column:2;grid-row:1/3;align-self:center;margin-top:0;max-width:340px}.reel .hd{align-self:end}
-  .chap{display:block;margin:26px 0 0}.chap button{display:block;margin:0;padding:0 22px;min-height:56px;border-radius:28px;border-color:transparent;font:800 27px/1.1 var(--disp);letter-spacing:-.02em;text-align:left;color:var(--mist)}.chap button:hover{color:#fff}.chap [aria-pressed="true"],.chap [aria-pressed="true"]:hover{color:var(--ink)}
+  .chap{display:block;margin:26px 0 0}.chap button{display:block;margin:0;padding:0 20px;min-height:48px;border-radius:24px;border-color:transparent;font:800 24px/1.1 var(--disp);letter-spacing:-.02em;text-align:left;color:var(--mist)}.chap button:hover{color:#fff}.chap [aria-pressed="true"],.chap [aria-pressed="true"]:hover{color:var(--ink)}
   .demo{display:grid;grid-template-columns:1fr 1fr;grid-gap:70px;align-items:center;padding:52px 0}.demo h3{font-size:42px}.play{margin:0}
   .fx button{min-height:132px;padding:18px}.vows ul{display:grid;grid-template-columns:1fr 1fr;grid-gap:40px 60px}
   .dawn{background:linear-gradient(#0b1425 0,#33294f 20%,#a14f58 42%,#f39a58 54%,#ffd08a 66%,#fff0d2 82%,#fff8ea 100%)}
   .inst .w{display:grid;grid-template-columns:1fr 1fr;grid-gap:70px;align-items:center}
+  .dlc{padding:110px 0 120px}.dlc .w{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-gap:0 70px}.dlc .try{grid-column:2;grid-row:1/3;align-self:center}.fits{margin-top:40px}.sw{margin-top:0}.cur{padding:24px 22px 20px}
   .faq{padding:80px 0}.legal{display:grid;grid-template-columns:1fr 1fr;grid-gap:50px}.legal div+div{margin:0}
   .dock{display:none}footer{padding-bottom:28px}footer .w{display:flex;justify-content:space-between;align-items:center}
   .sheet{align-items:center}.card{margin:0}
@@ -322,21 +351,23 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <nav class="arc" id="arc"><svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M8 54Q50 -14 92 54"/></svg></nav>
 
   <div class="hero" id="hero"><div class="w">
-    <div class="bar"><span class="brand"><img src="icon-192.png?v=105" alt="" width="38" height="38">BioPeat</span><button type="button" class="lang" id="lang-btn">EN</button></div>
+    <div class="bar"><span class="brand"><img src="icon-192.png?v=121" alt="" width="38" height="38">BioPeat</span><button type="button" class="lang" id="lang-btn">EN</button></div>
   </div><div class="w pitch">
+    <p class="new"><b data-ver="1">1.0</b><span data-lang="es">Primera versión oficial</span><span data-lang="en">First official release</span></p>
     <h1><span data-lang="es">Mira qué le falta a tu día</span><span data-lang="en">See what your day is missing</span></h1>
     <p class="lead"><span data-lang="es">Apunta lo que comes con una foto o una frase. BioPeat suma calorías, macros y 25 vitaminas y minerales, y te dice qué comer para completarlos.</span><span data-lang="en">Log what you eat with a photo or a sentence. BioPeat adds up calories, macros and 25 vitamins and minerals, and tells you what to eat to complete them.</span></p>
     <div class="go"><div class="acts"><button type="button" class="cta" id="install" data-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button>
-    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a></div><a class="mini" id="mini" href="#video" data-video aria-label="Ver el vídeo de 35 segundos"><video id="mini-v" muted loop playsinline webkit-playsinline preload="none" poster="assets/web/mini.webp?v=105" src="assets/web/mini.mp4?v=105" tabindex="-1" aria-hidden="true"></video><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
+    <a class="alt" href="./?empezar=1"><span data-lang="es">Usarla sin instalar</span><span data-lang="en">Use it without installing</span></a></div><a class="mini" id="mini" href="#video" data-video aria-label="Ver el vídeo de un minuto"><video id="mini-v" muted loop playsinline webkit-playsinline preload="none" poster="assets/web/mini.webp?v=121" src="assets/web/mini.mp4?v=121" tabindex="-1" aria-hidden="true"></video><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
   </div></div>
   <div class="hint" id="hint" aria-hidden="true"><span><span data-lang="es" style="padding:0">Baja y pasa un día con ella</span><span data-lang="en" style="padding:0">Scroll and spend a day with it</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></div>
 
   <div class="caps" id="caps"></div>
 
   <div class="phone" id="phone"><div class="scr">
+    <div class="ab" aria-hidden="true"><img src="icon-192.png?v=121" alt="" width="32" height="32"><span data-lang="es">Hoy</span><span data-lang="en">Today</span></div>
     <div class="en">
       <div class="top"><span class="k num" id="sim-kcal">0 kcal</span><span class="g num" id="goal"></span></div>
-      <div class="track"><i id="b-k"></i></div>
+      <div class="track" id="b-k"><i></i><i></i><i></i></div>
       <div class="mac num" id="mac"></div>
     </div>
     <div class="pns">
@@ -367,10 +398,10 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 </div></section>
 
 <section class="reel" id="video"><div class="w">
-  <div class="hd"><h2 class="rv"><span data-lang="es">Mírala en 35 segundos</span><span data-lang="en">See it in 35 seconds</span></h2>
+  <div class="hd"><h2 class="rv"><span data-lang="es">Mírala en un minuto</span><span data-lang="en">See it in a minute</span></h2>
   <p class="sub"><span data-lang="es">Toca un momento para ir directo a él.</span><span data-lang="en">Tap a moment to jump right to it.</span></p></div>
-  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=105" width="720" height="1280" src="assets/web/demo-es.mp4?v=105"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
-  <div class="chap" id="chap"><button type="button" data-t="2.3" aria-pressed="false"><span data-lang="es">Escribir</span><span data-lang="en">Typing</span></button><button type="button" data-t="8.7" aria-pressed="false"><span data-lang="es">Foto</span><span data-lang="en">Photo</span></button><button type="button" data-t="14.3" aria-pressed="false"><span data-lang="es">25 nutrientes</span><span data-lang="en">25 nutrients</span></button><button type="button" data-t="18.5" aria-pressed="false"><span data-lang="es">Qué comer</span><span data-lang="en">What to eat</span></button><button type="button" data-t="23.3" aria-pressed="false"><span data-lang="es">Semana</span><span data-lang="en">Week</span></button><button type="button" data-t="26.4" aria-pressed="false"><span data-lang="es">Entrenos</span><span data-lang="en">Workouts</span></button></div>
+  <div class="film"><video id="vid" controls muted loop playsinline webkit-playsinline preload="none" poster="assets/web/demo-es.webp?v=121" width="720" height="1280" src="assets/web/demo-es.mp4?v=121"></video><button type="button" id="vid-b" hidden><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><i id="vid-p"></i></div>
+  <div class="chap" id="chap"><button type="button" data-t="4.5" aria-pressed="false"><span data-lang="es">Escribir</span><span data-lang="en">Typing</span></button><button type="button" data-t="10.0" aria-pressed="false"><span data-lang="es">Foto</span><span data-lang="en">Photo</span></button><button type="button" data-t="18.9" aria-pressed="false"><span data-lang="es">25 nutrientes</span><span data-lang="en">25 nutrients</span></button><button type="button" data-t="23.2" aria-pressed="false"><span data-lang="es">Equilibrios</span><span data-lang="en">Balances</span></button><button type="button" data-t="27.2" aria-pressed="false"><span data-lang="es">Qué comer</span><span data-lang="en">What to eat</span></button><button type="button" data-t="33.7" aria-pressed="false"><span data-lang="es">Semana y mes</span><span data-lang="en">Week and month</span></button><button type="button" data-t="38.0" aria-pressed="false"><span data-lang="es">Gimnasio</span><span data-lang="en">Gym</span></button><button type="button" data-t="42.6" aria-pressed="false"><span data-lang="es">Tu IA</span><span data-lang="en">Your AI</span></button><button type="button" data-t="50.4" aria-pressed="false"><span data-lang="es">Extra: glucosa</span><span data-lang="en">Extra: glucose</span></button></div>
 </div></section>
 
 <section class="more" id="funciones"><div class="w">
@@ -387,6 +418,21 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   <div class="all"><h3 class="rv" style="font-size:32px"><span data-lang="es">Y todo esto también</span><span data-lang="en">And all of this too</span></h3>
   <p class="sub rv" style="margin-top:10px"><span data-lang="es">Toca una función para ver cómo se usa.</span><span data-lang="en">Tap a feature to see how to use it.</span></p>
   <div class="fx" id="fx"></div></div>
+</div></section>
+
+<section class="dlc" id="glucosa"><div class="w">
+  <div class="hd"><span class="badge"><span data-lang="es">DLC opcional</span><span data-lang="en">Optional DLC</span></span>
+  <h2 class="rv"><span data-lang="es">Glucosa e insulina</span><span data-lang="en">Glucose and insulin</span></h2>
+  <p class="sub rv"><span data-lang="es">Para quien tiene diabetes: tu sensor, tu pluma y lo que comes, en el mismo sitio. También es gratis, y no aparece hasta que la enciendes.</span><span data-lang="en">For people with diabetes: your sensor, your pen and what you eat, in one place. It’s free too, and it stays hidden until you turn it on.</span></p></div>
+  <div class="try" id="dlc"><button type="button" class="sw" id="dlc-sw" role="switch" aria-checked="false"><span><span data-lang="es">Encender glucosa e insulina</span><span data-lang="en">Turn on glucose and insulin</span></span><i></i></button>
+    <div class="cur"><p class="say num" id="dlc-say" aria-live="polite"></p><svg viewBox="0 0 320 132" id="dlc-c" aria-hidden="true"></svg><div class="ml num" id="dlc-ml"></div></div></div>
+  <div class="fits"><h3><span data-lang="es">Funciona con lo que ya usas</span><span data-lang="en">Works with what you already use</span></h3><ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><path d="M12 6.5a5.500 5.500 0 0 1 5.500 5.500"/></svg><span><span data-lang="es">FreeStyle Libre 2 y 3</span><span data-lang="en">FreeStyle Libre 2 and 3</span><small><span data-lang="es">Entras una vez con tu cuenta de LibreLinkUp y las lecturas llegan solas.</span><span data-lang="en">Sign in once with your LibreLinkUp account and readings arrive by themselves.</span></small></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.500-1L19 7.500 16.500 5 5 16.500zM14 7.500l2.500 2.500M4 20l1-3.500"/></svg><span><span data-lang="es">NovoPen 6 y NovoPen Echo Plus</span><span data-lang="en">NovoPen 6 and NovoPen Echo Plus</span><small><span data-lang="es">Acercas la pluma a un móvil Android y sus dosis pasan a la app. En iPhone, con el archivo de LibreView.</span><span data-lang="en">Hold the pen near an Android phone and its doses move into the app. On iPhone, use the LibreView file.</span></small></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 17v-3M12 17v-6M15 17v-4"/></svg><span><span data-lang="es">LibreView</span><span data-lang="en">LibreView</span><small><span data-lang="es">Trae años de historial con un solo archivo.</span><span data-lang="en">Bring in years of history with a single file.</span></small></span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><span data-lang="es">Cualquier otra insulina</span><span data-lang="en">Any other insulin</span><small><span data-lang="es">La apuntas a mano, rápida o lenta.</span><span data-lang="en">Log it by hand, rapid or long-acting.</span></small></span></li>
+    </ul>
+    <p class="fine"><span data-lang="es">BioPeat es independiente de Abbott y de Novo Nordisk, y no es un producto sanitario. No da alarmas: para eso y para decidir tus dosis, sigue con LibreLink y con tu médico.</span><span data-lang="en">BioPeat is independent from Abbott and Novo Nordisk, and it is not a medical device. It has no alarms: for those, and to decide your doses, keep using LibreLink and your doctor’s advice.</span></p></div>
 </div></section>
 
 <div class="dawn">
@@ -411,21 +457,22 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     <details><summary><span data-lang="es">¿Qué necesito para usar las fotos con IA?</span><span data-lang="en">What do I need for AI photos?</span></summary><p><span data-lang="es">Conectar tu propia IA una vez. Con Gemini puedes hacerlo con una clave gratuita de Google; también valen ChatGPT, Claude y otras. Si no quieres conectar nada, puedes escribir la comida o pegar la respuesta de tu chat de IA.</span><span data-lang="en">Connect your own AI once. With Gemini you can use a free Google key; ChatGPT, Claude and others work too. If you’d rather not connect anything, type your meal or paste the answer from your AI chat.</span></p></details>
     <details><summary><span data-lang="es">¿Funciona sin conexión?</span><span data-lang="en">Does it work offline?</span></summary><p><span data-lang="es">Sí. Puedes apuntar comidas y ver tus datos sin internet. Solo la IA y la copia en la nube lo necesitan.</span><span data-lang="en">Yes. You can log meals and see your data without internet. Only AI and cloud backup need it.</span></p></details>
     <details><summary><span data-lang="es">¿Tengo que seguir a Ray Peat?</span><span data-lang="en">Do I have to follow Ray Peat?</span></summary><p><span data-lang="es">No. Puedes poner tus propias metas y comparar tus nutrientes con las referencias oficiales de la UE o de EE. UU.</span><span data-lang="en">No. You can set your own goals and compare your nutrients with official EU or US references.</span></p></details>
+    <details><summary><span data-lang="es">No tengo diabetes. ¿Me saldrá la parte de glucosa?</span><span data-lang="en">I don’t have diabetes. Will I see the glucose part?</span></summary><p><span data-lang="es">No. Al empezar te lo pregunta una vez; si dices que no, no aparece en ningún sitio. Puedes encenderla o apagarla cuando quieras en Ajustes.</span><span data-lang="en">No. It asks you once at the start; if you say no, it doesn’t show up anywhere. You can turn it on or off anytime in Settings.</span></p></details>
     <details><summary><span data-lang="es">¿Puedo llevarme mis datos?</span><span data-lang="en">Can I take my data with me?</span></summary><p><span data-lang="es">Sí. Puedes guardar una copia en un archivo o pasarlos a otro dispositivo con un enlace privado.</span><span data-lang="en">Yes. You can save a backup file or move everything to another device with a private link.</span></p></details>
   </div>
   <div class="legal">
-    <div id="privacidad"><h3><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></h3><p><span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Sin cookies de rastreo ni venta de datos.</span><span data-lang="en">BioPeat stores your meals, metrics and workouts on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. No tracking cookies and no data sales.</span></p></div>
+    <div id="privacidad"><h3><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></h3><p><span data-lang="es">BioPeat guarda tus comidas, medidas y entrenamientos en tu dispositivo. Si activas la copia en la nube, el navegador cifra todo antes de subirlo con una clave que el servidor nunca ve. Si conectas un sensor de glucosa, las lecturas pasan por nuestro servidor sin guardarse, salvo que actives la recogida con la app cerrada, que las guarda cifradas. Sin cookies de rastreo ni venta de datos.</span><span data-lang="en">BioPeat stores your meals, metrics and workouts on your device. If you enable cloud backup, your browser encrypts everything before upload with a key the server never sees. If you connect a glucose sensor, readings pass through our server without being stored, unless you turn on collection with the app closed, which stores them encrypted. No tracking cookies and no data sales.</span></p></div>
     <div id="aviso-legal"><h3><span data-lang="es">Aviso legal</span><span data-lang="en">Legal notice</span></h3><p><span data-lang="es">BioPeat es un proyecto independiente sin relación con raypeat.com. Sus cálculos y referencias son orientativos y no sustituyen el consejo de un profesional sanitario.</span><span data-lang="en">BioPeat is an independent project unaffiliated with raypeat.com. Its estimates and references are informational and do not replace professional medical advice.</span></p></div>
   </div>
 </div></section>
 </main>
-<footer><div class="w"><span class="brand">BioPeat</span><nav>
+<footer><div class="w"><span class="brand">BioPeat&nbsp;<span data-ver="1">1.0</span></span><nav>
   <a href="./?empezar=1"><span data-lang="es">Abrir la app</span><span data-lang="en">Open the app</span></a>
   <a href="privacy.html"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a>
   <a href="terms.html"><span data-lang="es">Términos</span><span data-lang="en">Terms</span></a>
 </nav></div></footer>
 
-<div class="dock" id="mob-bar"><button type="button" class="cta" id="mob-install" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button><a class="dv" id="dock-v" href="#video" data-video aria-label="Ver el vídeo de 35 segundos"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
+<div class="dock" id="mob-bar"><button type="button" class="cta" id="mob-install" data-install><span data-lang="es">Instalar gratis</span><span data-lang="en">Install free</span></button><a class="dv" id="dock-v" href="#video" data-video aria-label="Ver el vídeo de un minuto"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f8b638"/><path d="M16 12v16l13-8z" fill="#0f1b30"/></svg></a></div>
 
 <div class="full" id="full" role="dialog" aria-modal="true" aria-label="Vídeo de BioPeat" hidden>
   <div class="fv"><video id="full-v" muted playsinline webkit-playsinline preload="none"></video><button type="button" class="tap" id="full-t"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#f8b638"/><path d="M34 25v34l27-17z" fill="#0f1b30"/></svg></button><button type="button" class="bye" id="full-x" aria-label="Cerrar">×</button></div>
@@ -482,13 +529,13 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     if(!window.requestAnimationFrame||calm)return;cancelAnimationFrame(raf);
     raf=requestAnimationFrame(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/600);el.textContent=fmt(a+(to-a)*(1-Math.pow(1-k,3)))+' kcal';if(k<1)raf=requestAnimationFrame(f);});
   }
-  var fill=function(el,p){el.style.transform='translateX('+(Math.min(100,p)-100)+'%)';};
+  var fill=function(el,p){el.className=p>=85?'ok':p>=60?'md':'';el.style.transform='translateX('+(Math.min(100,p)-100)+'%)';};
   function sum(){
     var v=[0,0,0,0],G=S0.train&&S0.cur>=4?[2770,127,417,66]:[2410,114,360,57],i;
     eaten().forEach(function(x){for(i=0;i<4;i++)v[i]+=F[x[0]].v[i]*x[1];});
-    count(v[0]);$('goal').textContent=L(['de ','of '])+fmt(G[0]);fill($('b-k'),v[0]/G[0]*100);
-    var o=[2,1,3],b=all('#mac b'),t=all('#mac i');
-    o.forEach(function(k,n){b[n].textContent=fmt(v[k])+' g';fill(t[n],v[k]/G[k]*100);});
+    count(v[0]);$('goal').textContent=L(['de ','of '])+fmt(G[0]);
+    var o=[2,1,3],b=all('#mac b'),t=all('#mac circle+circle'),s=all('#b-k i'),q=(v[2]*4+v[1]*4+v[3]*9)||1,x=0,w;
+    o.forEach(function(k,n){b[n].textContent=fmt(v[k])+' g';t[n].style.strokeDasharray=Math.min(100,v[k]/G[k]*100).toFixed(1)+' 100';w=v[k]*(k===3?9:4)/q*Math.min(1,v[0]/G[0]);s[n].style.transform='translateX('+(x*100).toFixed(2)+'%) scaleX('+w.toFixed(4)+')';x+=w;});
     gaps();stars();
   }
 
@@ -497,12 +544,12 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     ['8:00',['Escríbelo como lo dirías','Type it like you’d say it'],['Reconoce cada alimento y lo suma al momento. Prueba a añadir algo más.','It recognises each food and adds it instantly. Try adding something.']],
     ['11:00',['Escanea el envase','Scan the package'],['Apunta al código de barras y di cuántos has tomado.','Point at the barcode and say how many you had.']],
     ['14:00',['Hazle una foto al plato','Take a photo of it'],['La IA separa los alimentos y calcula los gramos. Toca uno para quitarlo.','AI separates the foods and estimates grams. Tap one to remove it.']],
-    ['18:00',['La meta se adapta','Your goal adapts'],['Si entrenas, sube. Y puedes traer tus series de Hevy, Strong, Fitbod o FitNotes.','Train and it goes up. Bring your sets from Hevy, Strong, Fitbod or FitNotes.']],
+    ['18:00',['La meta se adapta','Your goal adapts'],['Si entrenas, sube. Apunta tus series o tráelas de Hevy, Strong, Fitbod o FitNotes.','Train and it goes up. Log your sets or bring them from Hevy, Strong, Fitbod or FitNotes.']],
     ['21:00',['Te dice qué cenar','It picks your dinner'],['Ve qué nutrientes te faltan y toca un alimento para cubrirlos.','See which nutrients you’re missing and tap a food to cover them.']],
     ['23:00',['Tu día, encendido','Your day, lit up'],['Cada estrella es un nutriente. Cuanto más cubierto, más brilla. Toca una.','Each star is a nutrient. The more covered, the brighter. Tap one.']]];
   function drawStatic(){
     $('caps').innerHTML=C.map(function(c,i){return c?'<div class="cap" data-c="'+i+'"><time class="num">'+c[0]+'</time><h2>'+L(c[1])+'</h2><p>'+L(c[2])+'</p></div>':'';}).join('');
-    $('mac').innerHTML=[['Hidratos','Carbs'],['Proteína','Protein'],['Grasa','Fat']].map(function(x){return '<div><b>0 g</b>'+L(x)+'<div class="track"><i></i></div></div>';}).join('');
+    $('mac').innerHTML=[['Hidratos','Carbs'],['Proteína','Protein'],['Grasa','Fat']].map(function(x){return '<div><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155"/></svg><span><b>0 g</b>'+L(x)+'</span></div>';}).join('');
     $('got').innerHTML=[['Leche entera','Whole milk','250 ml'],['2 plátanos','2 bananas','240 g']].map(function(x,i){return '<div class="it"><b>'+x[es()?0:1]+'</b><span class="num">'+x[2]+' · '+fmt(F[i?'ban':'milk'].v[0])+' kcal</span></div>';}).join('');
     $('extras').innerHTML=[['oj','Zumo','Juice'],['egg','2 huevos','2 eggs'],['hon','Miel','Honey']].map(function(x){return '<button type="button" data-x="'+x[0]+'"'+(x[0]==='oj'?' id="sim-quick-add"':'')+' aria-pressed="'+!!S0.ex[x[0]]+'">+ '+x[es()?1:2]+'</button>';}).join('');
     var x=22,b='',w=[3,2,5,2,3,6,2,4,2,2,5,3,2,6,3,2,4,2,5,3,2,2,6,3,2,4,3,2];
@@ -510,7 +557,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     $('wk-t').textContent=L(['Series por semana','Sets per week']);
     $('typed').textContent=S0.cur===1&&S0.done[1]?L(TXT):'';
     all('.arc button').forEach(function(b){b.setAttribute('aria-label',C[b.getAttribute('data-go')][0]+' · '+L(C[b.getAttribute('data-go')][1]));});
-    $('tabs').innerHTML=[['<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>','Hoy','Today'],['<path d="M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1"/>','Registro','Log'],['<path d="M12 5v14M5 12h14"/>','Añadir','Add'],['<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>','Semana','Week'],['<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>','Más','More']].map(function(x,i){return '<span'+(i===2?' class="plus"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[0]+'</svg>'+x[es()?1:2]+'</span>';}).join('');
+    $('tabs').innerHTML=[['<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>','Hoy','Today'],['<path d="M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12"/>','Gimnasio','Gym'],['<path d="M12 5v14M5 12h14"/>','',''],['<path d="M5 20v-7M10 20V5M15 20v-9M20 20V9"/>','Progreso','Progress'],['<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>','Más','More']].map(function(x,i){return '<span'+(i===2?' class="plus"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[0]+'</svg>'+x[es()?1:2]+'</span>';}).join('');
     scan();plate();train();
   }
   var TXT=['250 ml de leche y 2 plátanos','250 ml of milk and 2 bananas'];
@@ -564,7 +611,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     all('.pn').forEach(function(c){c.className='pn'+(+c.getAttribute('data-p')===(i||1)?' on':'');});
     D.querySelector('meta[name="theme-color"]').setAttribute('content',['#fff3dc','#cfe9f8','#a5d8f5','#7cc6f0','#fbd48a','#1f2350','#050a15'][i]);
     $('stars').className='stars'+(i===6?' on':'');
-    all('.tabs span').forEach(function(s,n){s.className=(n===2?'plus':'')+(n===[0,2,2,2,4,3,3][i]?' on':'');});
+    all('.tabs span').forEach(function(s,n){s.className=(n===2?'plus':'')+(n===[0,2,2,2,1,0,0][i]?' on':'');});
     sum();
     if(!i&&wide){$('typed').textContent=L(TXT);finish(1);}
     if(i===1){var t=L(TXT),n=0;$('typed').textContent='';(function ty(){n+=calm?99:1;$('typed').textContent=t.slice(0,n);if(n<t.length)later(ty,34);else later(function(){finish(1);},260);})();}
@@ -630,16 +677,43 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   }
   $('sup').addEventListener('click',function(e){var b=up(e,this,'data-u');if(!b)return;var k=b.getAttribute('data-u');S0.sup[k]=S0.sup[k]?0:1;sup();});
   var X=[
-    ['<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3M7.5 14h9"/>','25 nutrientes','25 nutrients','Más → Nutrientes. Verás cada vitamina y mineral con su zona, y los que tu cuerpo guarda, con la media de 7 días.','More → Nutrients. See every vitamin and mineral with its zone, and the ones your body stores as a 7-day average.'],
-    ['<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>','UE o EE. UU.','EU or US','En Nutrientes, toca Comparar y mide tu día con tus metas o con las referencias oficiales de la UE o de EE. UU.','In Nutrients, tap Compare to check your day against your goals or official EU or US references.'],
-    ['<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>','Gimnasio','Gym','Exporta el CSV de tu app de entreno e impórtalo en Más → Gimnasio. Verás récords, fuerza estimada, series por músculo y constancia.','Export the CSV from your workout app and import it in More → Gym. See records, estimated strength, sets per muscle and consistency.'],
-    ['<path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/>','Mi despensa','My pantry','Lo que analizas una vez se guarda. La próxima vez, lo añades con un toque.','Anything you analyse is saved. Next time, add it with one tap.'],
-    ['<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v5M16.500 18.500h5"/>','Pregunta a tu IA','Ask your AI','Conecta Gemini, ChatGPT o Claude una vez y pregúntale por tus comidas desde el menú del logo.','Connect Gemini, ChatGPT or Claude once and ask about your meals from the logo menu.'],
-    ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','Varios perfiles','Several profiles','Toca el logo y crea un perfil para otra persona. Cada uno con sus metas y sus comidas.','Tap the logo and create a profile for someone else, with their own goals and meals.'],
-    ['<path d="M7 18a5 5 0 1 1 1-9.900A6 6 0 0 1 19.500 10 4 4 0 0 1 18 18zM12 12v6m0-6-2.500 2.500M12 12l2.500 2.500"/>','Copia cifrada','Encrypted backup','Actívala en Más → Ajustes. Guarda tu enlace personal y recupera todo en otro móvil.','Turn it on in More → Settings. Keep your personal link and restore everything on another phone.'],
+    ['<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3M7.5 14h9"/>','25 nutrientes','25 nutrients','Hoy → Micros. Cada vitamina y mineral con lo que llevas; los que tu cuerpo guarda, en frascos con la media de 7 días.','Today → Micros. Every vitamin and mineral with how much you have; the ones your body stores, in jars with a 7-day average.'],
+    ['<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>','UE o EE. UU.','EU or US','Hoy → Micros → Filtrar y comparar. Mide tu día con tus metas o con las referencias oficiales de la UE o de EE. UU.','Today → Micros → Filter and compare. Check your day against your goals or official EU or US references.'],
+    ['<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>','Gimnasio','Gym','Apunta tus series en Gimnasio o trae el archivo de tu app de entreno. Verás récords, fuerza estimada, series por músculo y constancia.','Log your sets in Gym or bring the file from your workout app. See records, estimated strength, sets per muscle and consistency.'],
+    ['<path d="M4 8h16v12H4zM4 8l2-4h12l2 4M10 12h4"/>','Mi despensa','My pantry','Lo que comes una vez se guarda. La próxima vez, lo añades con un toque desde + → Despensa.','What you eat once is saved. Next time, add it with one tap from + → Pantry.'],
+    ['<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16v5M16.500 18.500h5"/>','Pregunta a tu IA','Ask your AI','Conecta Gemini, ChatGPT o Claude una vez y pregúntale por tus comidas o tus entrenos desde Más.','Connect Gemini, ChatGPT or Claude once and ask about your meals or workouts from More.'],
+    ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','Varios perfiles','Several profiles','Más → Perfiles. Crea uno para otra persona, con sus metas y sus comidas.','More → Profiles. Create one for someone else, with their own goals and meals.'],
+    ['<path d="M7 18a5 5 0 1 1 1-9.900A6 6 0 0 1 19.500 10 4 4 0 0 1 18 18zM12 12v6m0-6-2.500 2.500M12 12l2.500 2.500"/>','Copia cifrada','Encrypted backup','Más → Copia. Guarda tu enlace personal y recupera todo en otro móvil.','More → Backup. Keep your personal link and restore everything on another phone.'],
     ['<path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 16a4 4 0 0 1 6 0M4 3l16 18"/>','Sin conexión','Works offline','Apunta comidas y mira tus datos sin internet. Solo la IA y la copia en la nube lo necesitan.','Log meals and see your data without internet. Only AI and cloud backup need it.']];
   function fx(){$('fx').innerHTML=X.map(function(x,i){return '<button type="button" data-f="'+i+'" aria-expanded="'+(S0.fx===i)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[0]+'</svg><span><strong>'+x[es()?1:2]+'</strong><p>'+x[es()?3:4]+'</p></span></button>';}).join('');}
   $('fx').addEventListener('click',function(e){var b=up(e,this,'data-f');if(!b)return;var i=+b.getAttribute('data-f');S0.fx=S0.fx===i?-1:i;all('button',this).forEach(function(x,n){x.setAttribute('aria-expanded',String(S0.fx===n));});measure();});
+
+  var dlc;
+  /* ---- Extra de glucosa: se enciende solo al verlo y cada comida ensena de donde venia y hasta donde subio ---- */
+  (function(){
+    var G=[112,110,109,112,116,122,126,121,152,168,141,120,112,110,150,196,214,182,146,122,112,134,158,140,118,112,150,206,238,201,160,134,122],A=70,B=180;
+    var ML=[['Desayuno','Breakfast','8:20',62,6,7],['Comida','Lunch','14:10',81,7.5,13],['Merienda','Snack','17:40',48,4.5,20],['Cena','Dinner','21:10',72,7,25]],on=0,sel=3,mine=0;
+    var X=function(i){return i*10;},Y=function(v){return 122-(v-60)/190*118;},n=function(x){return x.toFixed(1);};
+    /* las comidas caen en su hora: 33 puntos entre las 6 y las 24, uno cada 34 minutos */
+    function d(){var s='M0 '+n(Y(G[0]));for(var i=0;i<G.length-1;i++){var p=G[Math.max(0,i-1)],a=G[i],b=G[i+1],q=G[Math.min(G.length-1,i+2)];s+='C'+n(X(i)+3.3)+' '+n(Y(a+(b-p)/6))+' '+n(X(i)+6.7)+' '+n(Y(b-(q-a)/6))+' '+X(i+1)+' '+n(Y(b));}return s;}
+    function top(m){var i=m[5],v=G[i],k;for(k=i;k<Math.min(i+5,G.length);k++)v=Math.max(v,G[k]);return v;}
+    function draw(){
+      var p=d(),h=n(Y(B)),l=n(Y(A));
+      $('dlc-c').innerHTML='<defs><clipPath id="cA"><rect x="-4" y="-20" width="330" height="'+(20+ +h)+'"/></clipPath><clipPath id="cB"><rect x="-4" y="'+h+'" width="330" height="140"/></clipPath></defs><rect x="0" y="'+h+'" width="320" height="'+n(l-h)+'" rx="4" fill="#5ee0a4" fill-opacity=".1"/><line id="dlc-l" x1="0" x2="0" y1="0" y2="124"/><path pathLength="100" clip-path="url(#cB)" d="'+p+'"/><path class="ups" pathLength="100" clip-path="url(#cA)" d="'+p+'"/>';
+      $('dlc-ml').innerHTML=ML.map(function(m,i){return '<button type="button" data-m="'+i+'">'+m[es()?0:1]+'<small>'+m[2]+'</small></button>';}).join('');
+      show();
+    }
+    function show(){
+      var m=ML[sel],t=top(m);$('dlc').className='try'+(on?' on':'');$('dlc-sw').setAttribute('aria-checked',String(!!on));
+      all('#dlc-ml button').forEach(function(b,i){b.setAttribute('aria-pressed',String(!!on&&i===sel));});
+      $('dlc-l').setAttribute('x1',X(m[5]));$('dlc-l').setAttribute('x2',X(m[5]));
+      $('dlc-say').innerHTML=on?'<span><b>'+m[es()?0:1]+'</b>'+m[3]+L([' g de hidratos · ',' g carbs · '])+(es()?String(m[4]).replace('.',','):m[4])+' U</span><strong>'+G[m[5]]+' <em>→</em> <span class="'+(t>B?'hi':'')+'">'+t+'</span></strong>':'<span>'+L(['Apagada. Así, nadie la ve en la app.','Off. This way nobody sees it in the app.'])+'</span>';
+    }
+    $('dlc-sw').addEventListener('click',function(){mine=1;on=on?0:1;show();});
+    $('dlc-ml').addEventListener('click',function(e){var b=up(e,this,'data-m');if(!b)return;mine=1;on=1;sel=+b.getAttribute('data-m');show();});
+    if('IntersectionObserver' in window&&!calm){var o=new IntersectionObserver(function(e){if(!e[e.length-1].isIntersecting)return;o.disconnect();setTimeout(function(){if(!mine){on=1;show();}},900);},{threshold:.6});o.observe($('dlc-sw'));}else on=1;
+    dlc=draw;
+  })();
 
   /* ---- Navegador ---- */
   var ua=navigator.userAgent||'';
@@ -746,7 +820,7 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
     face();
     reel=function(){
       var s='assets/web/demo-'+(es()?'es':'en');v.setAttribute('aria-label',L(['Vídeo de BioPeat en uso, sin sonido','BioPeat in use, silent video']));
-      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=105';v.src=s+'.mp4?v=105';now=-1;mark();if(seen&&!held)play();}
+      if(v.getAttribute('src').indexOf(s+'.')<0){v.poster=s+'.webp?v=121';v.src=s+'.mp4?v=121';now=-1;mark();if(seen&&!held)play();}
       face();
     };
   })();
@@ -787,9 +861,9 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
   /* ---- Idioma ---- */
   function paint(){
     D.title=L(['BioPeat · Mira qué le falta a tu día','BioPeat · See what your day is missing']);
-    $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));$('sh-x').setAttribute('aria-label',L(['Cerrar','Close']));$('full-x').setAttribute('aria-label',L(['Cerrar','Close']));[$('mini'),$('dock-v')].forEach(function(a){a.setAttribute('aria-label',L(['Ver el vídeo de 35 segundos','Watch the 35-second video']));});$('full').setAttribute('aria-label',L(['Vídeo de BioPeat','BioPeat video']));
+    $('lang-btn').textContent=es()?'EN':'ES';$('lang-btn').setAttribute('aria-label',L(['Ver en inglés','View in Spanish']));$('sh-x').setAttribute('aria-label',L(['Cerrar','Close']));$('full-x').setAttribute('aria-label',L(['Cerrar','Close']));[$('mini'),$('dock-v')].forEach(function(a){a.setAttribute('aria-label',L(['Ver el vídeo de un minuto','Watch the one-minute video']));});$('full').setAttribute('aria-label',L(['Vídeo de BioPeat','BioPeat video']));
     $('inapp-txt').textContent=iOS?L(['Para instalarla, ábrela en Safari.','To install it, open it in Safari.']):L(['Para instalarla, ábrela en Chrome.','To install it, open it in Chrome.']);
-    drawStatic();enter(S0.cur);bal();days();sup(1);fx();drawOS();label();reel();measure();
+    drawStatic();enter(S0.cur);bal();days();sup(1);fx();dlc();drawOS();label();reel();measure();
   }
   $('lang-btn').addEventListener('click',function(){H.lang=es()?'en':'es';try{localStorage.setItem('bp_lang',H.lang);}catch(e){}paint();});
   drawStars();size();paint();
