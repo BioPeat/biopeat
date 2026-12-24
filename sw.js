@@ -1,13 +1,26 @@
-// BioPeat · service worker v14 (Cache-First en ?v=NN + SWR en HTML, precache mínimo de arranque).
-const CACHE = 'biopeat-v135';
+// BioPeat · service worker v15 (Cache-First en ?v=NN + SWR en HTML, precache mínimo de arranque y rutas directas a la copia).
+const CACHE = 'biopeat-v136';
 const PRECACHE = [
   './', 'index.html', 'manifest.json',
-  'assets/styles.css?v=135', 'assets/data.js?v=135',
-  'assets/app.js?v=135', 'assets/extra.js?v=135', 'assets/i18n-en.js?v=135', 'icon-192.png?v=135'
+  'assets/styles.css?v=136', 'assets/data.js?v=136',
+  'assets/app.js?v=136', 'assets/extra.js?v=136', 'assets/i18n-en.js?v=136', 'icon-192.png?v=136'
 ];
+// Lo de PRECACHE sale de la copia local sin esperar a que arranque este archivo (en el móvil, lo más lento al abrir).
+// Si falta algo, el navegador va a la red. Donde no existe addRoutes, sigue valiendo el «fetch» de abajo.
+function directRoutes(e) {
+  try {
+    const rules = PRECACHE.map(u => {
+      const x = new URL(u, self.registration.scope);
+      return { condition: { urlPattern: new URLPattern({ pathname: x.pathname, search: x.search.slice(1), baseURL: x.origin }), requestMethod: 'GET' }, source: { cacheName: CACHE } };
+    });
+    return Promise.resolve(e.addRoutes(rules)).catch(() => {});
+  } catch (err) { return Promise.resolve(); }
+}
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(PRECACHE.map(u => c.add(u)))));
+  // El HTML, siempre recién bajado: ya no se revisa en cada apertura.
+  const get = u => new Request(u, { cache: u.includes('?v=') ? 'default' : 'reload' });
+  e.waitUntil(Promise.all([directRoutes(e), caches.open(CACHE).then(c => Promise.allSettled(PRECACHE.map(u => c.add(get(u)))))]));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

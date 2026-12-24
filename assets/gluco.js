@@ -854,7 +854,8 @@ if(!gluOn()||!$('gu-root'))return;
 if(!state.gluco.ins)state.gluco=cleanGluco(state.gluco);
 if(v!=='tap'){guPaintToday();guPaintLog();}
 if($('gu-set')&&!$('gu-set').querySelector('input[type=number]:focus'))_H('gu-set',guSetHTML());
-if(view!=='gluco'&&!v)return;
+if(view!=='gluco'&&!v){GU.pAt=0;return;}
+GU.pAt=Date.now();
 const any=_ok(state.gluco.d).length>0||state.gluco.ins.length>0||state.gluco.ev?.length>0||guPlans().length>0,tab=(k,t)=>_b('','data-gu-tab="'+k+'" aria-pressed="'+(GU.tab===k)+'"',t);
 $('gu-root').innerHTML=!any&&!guLink()?_D('card gu-hi','<i class="gu-ic">'+ico('drop')+'</i><h2 class="t">Conecta tu sensor</h2>'+_P('sub','FreeStyle Libre 2 o 3. Tarda dos minutos.')+_b('btn btn-amber full','data-gu="connect"','Conectar')+_b('btn ghost full','data-gu="set"','Otras formas')):'<div class="gu-hd"><div class="segmented tabs">'+tab('day','Día')+tab('meal','Comidas')+tab('trend','Tendencias')+'</div>'+_b('gu-gear','data-gu="set" aria-label="Ajustes de glucosa"',ico('gear'))+'</div>'+(GU.tab==='day'?guDayView():GU.tab==='meal'?guMealView():guTrendView());
 invalidateScrollGeo();

@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v136 · Claude · Arranque mucho más rápido: «Hoy» sale ya dibujado de la última vez (bp_snap), los datos solo se escriben si han cambiado y una sola vez, la copia en la nube no se descifra si no hay nada nuevo, cambiar de día ya no guarda y el móvil lee la app de su copia local sin esperar.
    v135 · Lanzamiento · Sale BioPeat 1.1.4 para todo el mundo.
    v134 · Claude · El vídeo de presentación de la web tiene música y efectos propios: suena al abrirlo a pantalla completa y, dentro de la página, con el botón «Activar sonido». La app no cambia.
    v133 · Lanzamiento · Sale BioPeat 1.1.3 para todo el mundo.
@@ -96,7 +97,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v135', APP_PUBLIC='1.1.4', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v136', APP_PUBLIC='1.1.4', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -448,10 +449,12 @@ const uri='data:image/svg+xml,'+encodeURIComponent(svg);
 document.querySelectorAll('link[rel="icon"]').forEach(l=>l.href=uri);
 }
 const PROFILES_KEY='biopeat_profiles_v1';
+// Lo último que se sabe escrito en localStorage, para no volver a escribir lo mismo (fitsLocal).
+const lastLocal={};
 let profilesMem=null,profEditingId='',profDeletingId='',drawerChatHistory=[],drawerChatCtl=null;
 function ensureProfilesStore(){
 let st=profilesMem;
-if(!st)try{const raw=localStorage.getItem(PROFILES_KEY);if(raw)st=JSON.parse(raw);}catch(e){}
+if(!st)try{const raw=localStorage.getItem(PROFILES_KEY);if(raw){st=JSON.parse(raw);lastLocal.profiles=raw;}}catch(e){}
 const def=id=>({id,name:'Mi perfil',updated:Date.now(),data:ready?storableState():clone(state)});
 if(!st||typeof st!=='object'||!st.items||typeof st.items!=='object')st={activeId:'p1',order:['p1'],items:{p1:def('p1')}};
 if(!Array.isArray(st.order)||!st.order.length)st.order=Object.keys(st.items);
@@ -519,7 +522,8 @@ return null;
 }
 async function openDB(){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>{settled=true;reject(Error('Almacenamiento bloqueado'));},1500);try{const req=indexedDB.open('biopeat_v10',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>{if(settled){req.result.close();return;}settled=true;clearTimeout(timer);resolve(req.result);};req.onerror=()=>{settled=true;clearTimeout(timer);reject(req.error);};req.onblocked=()=>{settled=true;clearTimeout(timer);reject(Error('Almacenamiento bloqueado'));};}catch(e){clearTimeout(timer);settled=true;reject(e);}});}
 function fastLoadLocal(raw){
-const o=stripProto(JSON.parse(raw));
+// Quitar claves peligrosas recorre todo el historial: solo si aparece alguna (o si el texto trae escapes que la escondan).
+const j=JSON.parse(raw),o=/__proto__|"constructor"|"prototype"|\\u00[5-7]/.test(raw)?stripProto(j):j;
 if(o?.version===10&&Number(o.appRevision)===APP_REVISION&&o.days&&typeof o.days==='object'&&o.profile&&o.foods&&typeof o.foods==='object'&&o.targets){
 const p=o.profile;
 o.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??4.5,.1,100),cap:number(p.cap??1.2,.1,5),sex:p.sex==='female'?'female':'male'};
@@ -918,11 +922,6 @@ if(!rows.length)return '<div class="bp-meal empty"><button type="button" data-me
 const n=fastMacros(rows),parts=[['c',4],['p',4],['f',9]].map(([k,x])=>'<b style="flex:'+(n[k]||0)*x+';background:var(--m-'+k+')"></b>').join('');
 return '<button class="bp-meal" type="button" data-meal-card="'+q+'">'+mealMark(g)+'<b>'+q+'</b><i class="bp-track"><i style="width:'+Math.min(100,total?100*n.kcal/total:0)+'%">'+parts+'</i></i><strong>'+fmt(n.kcal)+' <small>kcal</small></strong></button>';
 }).join('');
-box.querySelectorAll('[data-meal-card]').forEach(b=>b.onclick=()=>{go('log');const el=$('full-log').querySelector('[data-group="'+CSS.escape(b.dataset.mealCard)+'"]');if(el)reveal(el,{block:'center'});});
-box.querySelectorAll('[data-yesterday]').forEach(b=>b.onclick=()=>{
-const g=b.dataset.yesterday,rows=foodEntries(shift(date,-1)).filter(e=>e.meal===g).map(e=>{const c=clone(e);delete c.id;c.auto=c.confirmed=false;return c;});
-addEntries(rows,g+' copiada de ayer');
-});
 }
 function copyGoals(s,o){
 const clean=g=>{try{return cleanDayGoals(g)||{p:null,f:null};}catch(e){return {p:null,f:null};}};
@@ -939,8 +938,16 @@ for(const [dt,d] of Object.entries(state.days)){const untouched=d.autoEnabled!==
 return out;
 }
 const lazyDirty={weekly:true,gym:true,micros:false,log:false,supps:false,settings:false,foods:false,presets:false};
-let _rSig={},_foodsRef=null,_daysRef=null;
+let _rSig={},_foodsRef=null,_daysRef=null,_paintAt=0;
 function resetRenderSigs(){_rSig={};}
+// Al abrir, index.html ya ha puesto el dibujo de la última vez (saveSnap). Si nada ha cambiado, no se repite.
+function useSnap(hSig,tSig){
+const p=window.__snap;window.__snap=null;
+if(!p||LANG!=='es'||p.u!==state.updated||p.r!==new Date().getHours()||p.hs!==hSig||p.ts!==tSig)return;
+_rSig.header=hSig;_rSig.today=tSig;
+$('date').value=date;if($('bp-prof-pill'))$('bp-prof-pill').textContent=activeProfileName();
+syncThemeUI();syncLogoTheme();renderBio();
+}
 function render(){
 rollCache=new Map();usageCache=new Map();invalidateCalcCaches();invalidateScrollGeo();lastStateSnap=null;dayTotalsCache=totals();
 const isFirst=!_rSig.init,dirtyRoots=[];
@@ -951,6 +958,8 @@ const profSig=[LANG,activeProfileName(),getSex(),pf.weight,pf.height,pf.age,pf.p
 const daySig=[date,LANG,d.entries.length,al.kcal.toFixed(1),al.p.toFixed(1),al.c.toFixed(1),al.f.toFixed(1),al.ca.toFixed(1),al.fe.toFixed(2),al.mg.toFixed(1),al.vitA.toFixed(1),al.vitC.toFixed(1),al.vitD.toFixed(2),t.supp.kcal.toFixed(1),JSON.stringify(d.macroGoals||null),JSON.stringify(d.ratioGoals17||null),JSON.stringify(d.bio||null),d.dayType||'',d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal+':'+(e.time||'')).join(',')].join('|');
 if(_daysRef!==state.days){_daysRef=state.days;_rSig.header='';}
 const hSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal+'|'+(d.dayType||''),tSig=daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text;
+_paintAt=performance.now();
+if(isFirst)useSnap(hSig,tSig);
 if(_rSig.header!==hSig){_rSig.header=hSig;renderHeader();dirtyRoots.push(document.querySelector('.header-bar'));}
 else if(_rSig.today!==tSig)paintDayRing();
 if(_rSig.today!==tSig){_rSig.today=tSig;renderToday();drawMeals();dirtyRoots.push($('view-today'));}

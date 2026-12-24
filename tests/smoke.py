@@ -689,6 +689,26 @@ async def browser_checks(part):
             await pg.wait_for_selector("body[data-ready='true']")
             idb_rec = await ev("({days:Object.keys(state.days).length, lsRestored:!!localStorage.getItem(STORE)})")
             ok('Recuperación desde espejo IndexedDB si localStorage se borra') if idb_rec['days'] >= 3 and idb_rec['lsRestored'] else fail('IDB recovery falló: ' + str(idb_rec))
+            # v136: arranque con el dibujo guardado, textos compuestos iguales a los normales y nada que descifrar si no hay novedades
+            r = await ev("""async(k)=>{
+              const w=ms=>new Promise(r=>setTimeout(r,ms)),a=[];prefs.set(CLOUD_OFF_KEY,'0');syncSet(SYNC_KEY_STORE,k);
+              const b=buildCloudBundle(),x=bundleTexts(b);a.push(x.full===JSON.stringify(b),await sha256Hex(x.hash)===await bundleHash(b));
+              save();const st=ensureProfilesStore();a.push(st.items[st.activeId].data===lastSaved?.o&&profilesText(st)===JSON.stringify(st));
+              flushDeferredSave();a.push(JSON.parse(localStorage.getItem(PROFILES_KEY)).items[st.activeId].data.updated===state.updated);
+              const s=localStorage.getItem(STORE);localStorage.removeItem(STORE);save(true);a.push(localStorage.getItem(STORE)===s);
+              localStorage.setItem(STORE,'{}');dispatchEvent(new StorageEvent('storage',{key:STORE}));save(true);a.push(localStorage.getItem(STORE)===s);
+              a.push(await cloudPush({force:true}));const dec=decryptVaultPayload;const p=await cloudPull(k,{apply:true});a.push(p.same===true);
+              syncSet(SYNC_IV_KEY,'otro');a.push((await cloudPull(k,{apply:true})).same!==true);await w(50);a.push((await cloudPull(k,{apply:true})).same===true);
+              return a;}""", sync_key)
+            ok('Guardado y nube: textos idénticos, sin escrituras perdidas y sin descifrar lo ya visto') if all(r) else fail('Guardado y nube v136: ' + str(r))
+            await ev("async()=>{go('today');goDate(localDate());addEntries([fromFood('huevos',110,'Desayuno')],'x');await new Promise(r=>setTimeout(r,900));flushQueuedSave(true);saveSnap();}")
+            await pg.add_init_script("window.__usado=0;document.addEventListener('DOMContentLoaded',()=>{window.__usado=+!!document.querySelector('#energy-card')&&+(window.__snap===null)});")
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']"); await pg.wait_for_timeout(400)
+            HOY = "$('view-today').innerText+$('week-days').innerText+$('screen-title').innerText+$('screen-sub').innerText"
+            r = await ev("(()=>{const f=()=>" + HOY + ",a=f(),v=window.__usado;resetRenderSigs();render();const b=f();document.querySelector('[data-meal-card=Desayuno]').click();return [v,a===b,a.length>200,view];})()")
+            ok('Al abrir sale «Hoy» ya dibujado, igual que recién calculado y con sus botones') if r[1] and r[2] and r[3] == 'log' else fail('Dibujo guardado: ' + str(r))
+            r = await ev("async()=>{go('today');const g=()=>localStorage.getItem('bp_snap');await new Promise(r=>setTimeout(r,500));saveSnap();const a=!!g();goDate(shift(localDate(),-1));await new Promise(r=>setTimeout(r,500));saveSnap();const b=!g();goDate(localDate());return [a,b]}")
+            ok('El dibujo guardado solo vale para hoy') if r == [True, True] else fail('Dibujo de otro día: ' + str(r))
             await load(FIXTURE.read_text(encoding='utf-8'))
             await ev(f"goDate('{DAY}')")
             await ev("$('bio-temp').value='98.6';$('bio-temp').dispatchEvent(new Event('change'));$('bio-temp').value='36.8';$('bio-temp').dispatchEvent(new Event('change'));$('bio-pulse').value='78';$('bio-pulse').dispatchEvent(new Event('change'));$('bio-energy').value='4';$('bio-energy').dispatchEvent(new Event('change'));flushDeferredSave()")
