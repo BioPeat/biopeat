@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v125 · Lanzamiento · Sale BioPeat 1.1 para todo el mundo.
    v124 · Claude · Proteínas en polvo con los valores exactos de su etiqueta (HSN), también la whey de siempre: calorías, macros, saturadas, azúcares y sodio, y calcio en la caseína. Lo que la etiqueta no declara ya no se rellena con estimaciones.
    v123 · Claude · Añadir: desayuno y batido se editan desde su propia tarjeta (ingredientes, cantidades y momento) y sus botones ocupan todo el ancho. El batido deja elegir la proteína en polvo: whey, aislado de whey, aislado de proteína de leche (recomendación Peat), caseína, colágeno o ninguna.
    v122 · Claude · En los días pasados, el título de la pantalla ya no sale cortado: la fecha va debajo. Ajustes de glucosa separa el nombre de la insulina lenta de sus unidades y «Escanear código de barras» lleva un icono de línea.
@@ -85,7 +86,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v124', APP_PUBLIC='1.0', APP_REVISION=29, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v125', APP_PUBLIC='1.1', APP_REVISION=29, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
