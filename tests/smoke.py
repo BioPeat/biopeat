@@ -607,6 +607,8 @@ async def browser_checks(part):
             await ev("$('modal-close').click()"); await pg.wait_for_timeout(120)
             await ev("(()=>{[...$('modal').querySelectorAll('button')].slice(0,6).forEach(x=>{try{x.click()}catch(e){}})})()"); await pg.wait_for_timeout(250)
             ok('Tocar el asistente ya cerrado no hace nada') if await ev("typeof $==='function'&&!$('modal').open") else fail('Tras cerrar el asistente, sus botones siguen actuando')
+            r = await ev(PRESET123)
+            ok('Desayuno y batido: se editan en su tarjeta, botones a todo el ancho y tipos de proteína') if r == [True, True, 'Editar desayuno', 300, True, 6, 'Recomendación Peat', 'milk_protein', 'Aislado de proteína de leche', 18, True, 25, 'milk_protein', True, False, True] else fail('Desayuno y batido: ' + str(r))
             n_foods = await ev("Object.keys(state.foods).length"); n_plan = await ev("state.plan.filter(p=>p.enabled).length")
             await ev("wizOpen({mode:'new'})"); await ev("$('wiz-name').value='Laura';document.querySelector('[data-wiz-sex=female]').click()"); await ev(WIZ_TO + "('[data-wiz-start=peat]').click()")
             await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
@@ -1184,6 +1186,16 @@ const v=()=>D.map(d=>state.days[d].entries.map(e=>e.meal[0]+(e.time?'':'-')).joi
 q('[data-rc=ver]').click();q('.rc-l input').click();q('[data-rc=ok]').click();a.push(v());undo();a.push(!!$('rc-ask'));
 prefs.del('bp_ask_recena');rcSeen=null;askRecena();q('[data-rc=no]').click();rcSeen=null;askRecena();a.push(!!$('rc-ask'),v());
 prefs.del('bp_ask_recena');state=keep;undoStack=[];render();return a})()"""
+PRESET123 = """(async()=>{const keep=state,a=[],q=s=>document.querySelector(s),w=()=>new Promise(r=>setTimeout(r,180)),W0=$('whey').value;state=clone(state);
+state.v54={...profV(),breakfast:{...profV().breakfast,enabled:true},shake:{...profV().shake,enabled:true,useWhey:true,items:[{id:'leche_entera',amount:200}]}};go('add');render();await w();
+for(const k of ['breakfast','shake']){const b=q('[data-preset='+k+']'),c=b.closest('.card'),s=getComputedStyle(c);a.push(Math.abs(b.offsetWidth-(c.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))<2);}
+const pl=_js([state.plan,state.profile]);q('[data-preset-edit=breakfast]').click();a.push($('modal-title').textContent);const i=q('[data-wiz-amt="breakfast|0"]');i.value=300;q('[data-wiz-save]').click();await w();
+a.push(profV().breakfast.items[0].amount,_js([state.plan,state.profile])===pl);
+$('whey').value=20;q('[data-prot-open]').click();a.push(document.querySelectorAll('[data-prot]').length,q('[data-prot=milk_protein] .pill').textContent);q('[data-prot=milk_protein]').click();await w();
+const e=recipe('shake').at(-1);a.push(e.foodId,$('prot-name').textContent,Math.round(entryValues(e).p),!!state.foods.milk_protein);
+q('[data-preset-edit=shake]').click();$('wiz-s-whey').value=25;q('[data-wiz-save]').click();await w();a.push(Number($('whey').value),migrate(clone(state)).v54.shake.prot);
+q('[data-prot-open]').click();q('[data-prot=no]').click();await w();a.push(recipe('shake').length===1,profV().shake.useWhey,$('whey').hidden);
+state=keep;undoStack=[];$('whey').value=W0;go('today');render();return a})()"""
 BOLUS120 = """(async()=>{const keep=state,kn=guLink,a=[],w=t=>new Promise(r=>setTimeout(r,t)),td=localDate(),B={r:10,s:40,t:110,rm:{Cena:8}};state=clone(state);
 const pc=[0,75,180,299,300,-9].map(m=>Math.round(guIobPc(m)*100));let down=true;for(let m=1;m<=300;m++)if(guIobPc(m)>guIobPc(m-1)+1e-9)down=false;a.push(pc.join(),down);
 const c=(...x)=>guDoseCalc(...x,B).u;a.push([c(80,186,'Comida',1),c(80,186,'Comida',9),c(80,100,'Comida',5),c(80,110,'Cena',0),c(0,71,'Comida',0),c(4.9,110,'Comida',0),c(60,110,'Comida',0)].join());

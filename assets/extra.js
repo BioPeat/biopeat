@@ -74,7 +74,7 @@ const t=totals().all,lg=dayGoal();$('log-kcal').textContent=fmt(t.kcal);$('log-g
 $('log-macros').innerHTML=[['c',t.c,'hidratos'],['p',t.p,'proteína'],['f',t.fc,'grasa']].map(x=>'<span><i style="background:var(--m-'+x[0]+')"></i>'+_mTag(x)+'</span>').join('');
 $('clear-foods').hidden=!food.length;renderMealChart();if(window.guPaintLog)guPaintLog();
 }
-function fromFood(id,a,m){adoptFood(id);const f=state.foods[id];if(!f)throw Error('Alimento no encontrado.');if(f.legacy)throw Error('Ficha ambigua: crea el alimento concreto con su etiqueta.');return cleanEntry({id:uid(),kind:'food',foodId:id,name:f.name,amount:number(a,.1,10000),basis:f.basis,unit:f.unit,nutrients:f.nutrients,meal:m,source:f.source});}
+function fromFood(id,a,m){adoptFood(id);const f=state.foods[id]||PROT_FOOD[id];if(!f)throw Error('Alimento no encontrado.');if(f.legacy)throw Error('Ficha ambigua: crea el alimento concreto con su etiqueta.');return cleanEntry({id:uid(),kind:'food',foodId:id,name:f.name,amount:number(a,.1,10000),basis:f.basis,unit:f.unit,nutrients:f.nutrients,meal:m,source:f.source});}
 function pantryId(n){return'ai_'+normalize(n).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60);}
 const LABEL_SRC=/^(?:Etiqueta Open Food Facts|USDA\/BEDCA)/;
 function foodFromEntry(e,pc=null){
@@ -143,18 +143,55 @@ lastAddSignature=sig;lastAddTime=nw;
 const cl=es.map(cleanEntry),y=shift(d,-1),yd=state.days[y],mk=cl.some(_fe)&&!(state.days[d]?.entries||[]).some(_fe)&&!!yd&&!yd.complete&&yd.entries.some(_fe);
 change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
 }
+// Proteína en polvo del batido: tipos, y fichas (por 100 g) de los que no vienen en la despensa.
+const PROT_SRC='Media aproximada de fichas de fabricante, por 100 g. Corrígela con tu etiqueta en Mi despensa.';
+const PROT_FOOD=Object.fromEntries([
+['whey_isolate','Aislado de whey',{kcal:386,p:93,c:1.2,f:1,pufa:.04,satFat:.65,monoFat:.3,ca:600,phos:320,mg:60,k:480,na:180}],
+['milk_protein','Aislado de proteína de leche',{kcal:380,p:90,c:1.5,f:1.5,pufa:.05,satFat:1,monoFat:.4,ca:1950,phos:1319,mg:83,k:180,na:62}],
+['casein','Caseína micelar',{kcal:354,p:85,c:1,f:1.2,pufa:.04,satFat:.8,monoFat:.3,ca:1950,phos:1319,mg:83,k:180,na:62}]
+].map(([id,name,nutrients])=>[id,{id,name,unit:'g',basis:100,piece:null,nutrients,keywords:[normalize(name)],source:PROT_SRC,legacy:false}]));
+const PROT_INFO={whey:['Whey','La más usada: suero de leche concentrado.'],whey_isolate:['Aislado de whey','Suero casi sin lactosa ni grasa.'],
+milk_protein:['Aislado de proteína de leche','Caseína y suero juntos, como en la leche.'],casein:['Caseína micelar','Se digiere despacio y espesa el batido.'],
+gelatina:['Colágeno o gelatina','Mucha glicina. Sola no es una proteína completa.']};
+const shakeProt=c=>PROT_INFO[c.prot]?c.prot:'whey';
+function openProt(){
+const c=profV().shake,on=c.useWhey!==false,cur=on?shakeProt(c):'';
+modal('Proteína en polvo','<div class="wz-opts">'+PROT_IDS.map(id=>wizOpt('data-prot="'+id+'"',cur===id,PROT_INFO[id][0]+(id==='milk_protein'?' <em class="pill">Recomendación Peat</em>':''),PROT_INFO[id][1])).join('')
++wizOpt('data-prot="no"',!on,'Ninguna')+'</div>');
+}
+function setProt(id){
+const c=profV().shake,no=id==='no',g=Number($('whey').value)||c.defaultWhey||20;
+$('modal').close();$('whey').value=no?0:g;
+change(()=>{if(PROT_FOOD[id]&&!state.foods[id])state.foods[id]=cleanFood(id,PROT_FOOD[id]);
+state.v54={...profV(),shake:{...c,useWhey:!no,defaultWhey:no?0:g,...(no?{}:{prot:id})}};},no?'Batido sin proteína en polvo':'Proteína del batido cambiada');
+}
+// Editar solo el desayuno o el batido: usa las piezas del asistente, pero guarda únicamente esa receta.
+function editPreset(k){
+wizOpen({mode:'edit',step:'comidas',only:k});
+}
+function savePreset(){
+wizSync();const k=wiz.only,c=cleanPreset(wiz[k],NEW_V54[k]),s=k==='shake';
+if(c.enabled&&!c.items.length)throw Error('Añade algún ingrediente.');
+wiz=null;$('modal').close();if(s)$('whey').value=c.defaultWhey;
+change(()=>{state.v54={...profV(),[k]:c};},s?'Batido guardado':'Desayuno guardado');
+}
+onClick(e=>{
+const ed=_CL(e,'[data-preset-edit]'),p=_CL(e,'[data-prot]');
+if(ed)editPreset(ed.dataset.presetEdit);else if(_CL(e,'[data-prot-open]'))openProt();else if(p)attempt(()=>setProt(p.dataset.prot));
+});
 function recipe(k){
 const c=k==='breakfast'?profV().breakfast:profV().shake;
 if(!c.enabled||!c.items.length)throw Error(k==='breakfast'?'No tienes desayuno habitual: configúralo en tu perfil.':'No tienes batido habitual: configúralo en tu perfil.');
 const rs=c.items.filter(i=>state.foods[i.id]).map(i=>[i.id,i.amount]);
-if(k==='shake'&&c.useWhey!==false){const w=Number($('whey').value);if(w>0&&state.foods.whey)rs.push(['whey',w]);}
+if(k==='shake'&&c.useWhey!==false){const w=Number($('whey').value);if(w>0)rs.push([shakeProt(c),w]);}
 return rs.map(([id,g])=>fromFood(id,g,c.meal||(k==='breakfast'?'Desayuno':'Merienda')));
 }
 function presetSum(a){return'<strong>'+fmt(a.kcal)+' <small>kcal</small></strong>'+[['c',a.c,'hidratos'],['p',a.p,'proteína'],['f',a.f,'grasa']].map(x=>'<span><i style="background:var(--m-'+x[0]+')"></i>'+_mTag(x)+'</span>').join('');}
 function renderPresetInfo(){
 for(const[k,ar,inf]of[['breakfast','breakfast-area','breakfast-info'],['shake','shake-area','shake-info']]){
 const c=profV()[k],bx=$(ar);bx.hidden=!c.enabled;if(!c.enabled)continue;
-bx.querySelector('h3').textContent=c.title;bx.querySelector('.ps-d').textContent=presetDesc(c,k==='shake');if(k==='shake')bx.querySelector('.ps-w').hidden=c.useWhey===false;
+bx.querySelector('h3').textContent=c.title;bx.querySelector('.ps-d').textContent=presetDesc(c,false);
+if(k==='shake'){const on=c.useWhey!==false;$('whey').hidden=$('whey-label').hidden=!on;_T('prot-name',on?PROT_INFO[shakeProt(c)][0]:'Añadir proteína en polvo');}
 try{$(inf).innerHTML=presetSum(fastMacros(recipe(k)));}catch(e){$(inf).textContent='Completa las fichas de los ingredientes.';}
 }
 $('preset-empty').hidden=profV().breakfast.enabled||profV().shake.enabled;$('whey-label').textContent=$('whey').value+' g';
@@ -1685,11 +1722,11 @@ addEntries([e],'Extra añadido: '+fmt(dose,3)+' '+p.unit);
 function shakePreview(){
 $('whey').style.setProperty('--p',$('whey').value/40*100+'%');
 try{
-const now=totals().all.p,g=dayGoal().p,sh=recipe('shake'),add=fastMacros(sh).p,we=sh.find(e=>e.foodId==='whey'),wp=we?entryValues(we).p:0,af=now+add,pc=v=>g>0?fmt(v/g*100)+'%':'—',w=v=>g>0?Math.min(100,v/g*100)+'%':'0%';
+const now=totals().all.p,g=dayGoal().p,sh=recipe('shake'),add=fastMacros(sh).p,we=profV().shake.useWhey!==false&&Number($('whey').value)>0?sh.at(-1):null,wp=we?entryValues(we).p:0,af=now+add,pc=v=>g>0?fmt(v/g*100)+'%':'—',w=v=>g>0?Math.min(100,v/g*100)+'%':'0%';
 _T('shake-before',pc(now));_T('shake-after',pc(af));$('shake-nowbar').style.width=w(now);$('shake-afterbar').style.width=w(af);
 _T('shake-grams',fmt(now,1)+' → '+fmt(af,1)+' g / '+fmt(g,1)+' g');
 _T('shake-advice',!(g>0)?'Define una meta para comparar.':af>=g?'Con este batido llegas a tu meta.':'Después te faltarían '+fmt(g-af,1)+' g.');
-_T('shake-contribution','Este batido suma '+fmt(add,1)+' g de proteína: '+fmt(add-wp,1)+' g de la base y '+fmt(wp,1)+' g de la whey.');
+_T('shake-contribution','Este batido suma '+fmt(add,1)+' g de proteína: '+fmt(add-wp,1)+' g de la base y '+fmt(wp,1)+' g de la proteína en polvo.');
 }catch(e){_T('shake-advice','Completa las fichas de los ingredientes.');}
 }
 function renderPresets(){renderPresetInfo();shakePreview();renderExtra();}
@@ -2760,7 +2797,7 @@ function sexLabel(){return isFemale()?'♀ Mujer':'♂ Hombre';}
 const NEW_PROFILE_MICRO={male:{mg:400,fe:14,zn:11,colina:550,mn:2.3,vitA:1500,vitD:50},female:{mg:400,fe:18,zn:8,colina:425,mn:1.8,vitA:1500,vitD:50}};
 function femaleWhy(k){if(!isFemale())return '';const t={pufa:'«From PMS to Menopause» dedica un capítulo a los aceites insaturados: Peat los describe como tóxicos y estrogénicos.',c:'«Nutrition for Women»: el hígado fabrica la mayor parte de la T3 solo si tiene glucosa; Peat proponía comer a menudo y tomar sorbos de zumo de naranja a lo largo del día.',ca:'Peat («From PMS to Menopause»): el calcio de la leche frena la PTH y protege el hueso; lo prefería a los estrógenos.',ad:'Peat («Nutrition for Women»): la vitamina A es una de las sustancias que se oponen al estrógeno.'}[k];return t?'<p class="rd-p rd-fem"><b>♀ En mujer:</b> '+esc(t)+'</p>':'';}
 function upgradeTo26(s,o){if((Number(o.appRevision)||0)>=26||!o.v54?.useDiegoPlan)return;const w=s.profile.weight/77.5,r=x=>Math.round(x*w),mg=s.macroGoals||{},use=g=>g&&g.p!=null&&g.f!=null;if(!(s.targetMode==='split'?use(mg.split?.workout)||use(mg.split?.rest):use(mg.all))){s.targetMode='split';s.macroGoals={all:mg.all||{p:null,f:null},split:{workout:{p:r(145),f:r(75)},rest:{p:r(130),f:r(65)}}};}s.v54.goalType='prometabolic';}
-function presetDesc(cfg,shake){const p=(cfg?.items||[]).map(it=>{const f=state.foods[it.id];return f?fmt(it.amount,1)+' '+f.unit+' '+bareName(f.name):null;}).filter(Boolean);return p.length?p.join(' · ')+(shake&&cfg.useWhey!==false?' + whey a tu gusto.':'.'):'Sin ingredientes.';}
+function presetDesc(cfg,shake){const p=(cfg?.items||[]).map(it=>{const f=state.foods[it.id];return f?fmt(it.amount,1)+' '+f.unit+' '+bareName(f.name):null;}).filter(Boolean);return p.length?p.join(' · ')+(shake&&cfg.useWhey!==false?' + '+PROT_INFO[shakeProt(cfg)][0]+' en polvo, a tu gusto.':'.'):'Sin ingredientes.';}
 function profileDescription(){const p=state.profile,v=profV();return activeProfileName()+' ('+(isFemale()?'mujer':'hombre')+', '+p.age+' años, '+fmt(p.weight,1)+' kg, '+fmt(p.height)+' cm; objetivo: '+GOAL_TYPES[v.goalType].name.replace(/^\S+\s/,'')+'; entrena '+v.dayTypes.filter(t=>t!=='rest').length+' días por semana)';}
 // Asistente: una pregunta por pantalla. «comidas» y «suple» se abren desde «inicio» al crear, y son pestañas al editar.
 const WIZ_NAMES={tu:'Tú',meta:'Objetivo',semana:'Semana',comidas:'Comidas',suple:'Suplementos',diab:'Diabetes'};
@@ -2770,11 +2807,12 @@ function wizCatalog(){return SUPP_CATALOG.map(clone);}
 function wizOpen(opts={}){
 const mode=opts.mode||'edit',fresh=mode==='new',blank=fresh||mode==='first',v=blank?NEW_V54:profV(),p=state.profile,sex=opts.sex||getSex();
 if(mode==='first')pingAnalytics({event:'onboardstart'});
-wiz={mode,step:WIZ_FLOW[mode].includes(opts.step)?opts.step:WIZ_FLOW[mode][0],diab:!blank&&gluOn(),old:false,profId:opts.profId||ensureProfilesStore().activeId,unit:'metric',name:blank?'':activeProfileName(),sex,weight:blank?(sex==='female'?60:75):p.weight,height:blank?(sex==='female'?165:178):p.height,age:blank?25:p.age,start:'clean',goalType:v.goalType,dayTypes:[...v.dayTypes],pufa:fresh?4:(p.pufa??4),cap:fresh?1.2:(p.cap??1.2),cp:fresh?3:(state.ratioGoals17?.cp??3),breakfast:clone(v.breakfast),shake:clone(v.shake),plan:blank?[]:state.plan.map(x=>({...clone(x),_d0:x.dose})),aiNotes:fresh?'':(state.aiNotes||''),scroll:0};
+wiz={mode,only:opts.only||'',step:WIZ_FLOW[mode].includes(opts.step)?opts.step:WIZ_FLOW[mode][0],diab:!blank&&gluOn(),old:false,profId:opts.profId||ensureProfilesStore().activeId,unit:'metric',name:blank?'':activeProfileName(),sex,weight:blank?(sex==='female'?60:75):p.weight,height:blank?(sex==='female'?165:178):p.height,age:blank?25:p.age,start:'clean',goalType:v.goalType,dayTypes:[...v.dayTypes],pufa:fresh?4:(p.pufa??4),cap:fresh?1.2:(p.cap??1.2),cp:fresh?3:(state.ratioGoals17?.cp??3),breakfast:clone(v.breakfast),shake:clone(v.shake),plan:blank?[]:state.plan.map(x=>({...clone(x),_d0:x.dose})),aiNotes:fresh?'':(state.aiNotes||''),scroll:0};
+if(wiz.only==='shake'&&wiz.shake.useWhey!==false)wiz.shake.defaultWhey=Number($('whey').value)||0;
 wiz.orig=mode==='edit'?_js({g:wiz.goalType,d:wiz.dayTypes,s:wiz.sex}):'';
 toggleLeftDrawer(false);_cl($('modal'),'wz',true);_cl($('modal'),'wz-new',mode!=='edit');modal(wizTitle(),'<div id="bp-wiz">'+wizHTML()+'</div>');
 }
-function wizTitle(){return wiz.mode==='new'?'Nuevo perfil':wiz.mode==='first'?'Bienvenido a BioPeat':'Tu plan';}
+function wizTitle(){return wiz.only?(wiz.only==='shake'?'Editar batido':'Editar desayuno'):wiz.mode==='new'?'Nuevo perfil':wiz.mode==='first'?'Bienvenido a BioPeat':'Tu plan';}
 function wizPaint(same=true){const box=$('bp-wiz'),dlg=$('modal');if(!wiz||!box||!dlg.open)return;const y=dlg.scrollTop;box.innerHTML=wizHTML();decimalInputs(box);$('modal-title').textContent=wizTitle();dlg.scrollTop=same?y:0;const tb=box.querySelector('.wz-tabs [aria-selected=true]');if(tb)tb.parentElement.scrollLeft=tb.offsetLeft-80;}
 function wizSync(){
 if(!wiz)return;
@@ -2783,18 +2821,18 @@ if($('wiz-name'))wiz.name=val('wiz-name').trim().slice(0,40);
 if(wiz.unit==='imp'){if(_q('#wiz-weight')){const lb=num('wiz-weight',55,660,0);if(lb>0)wiz.weight=Math.round(lb/2.20462*10)/10;}if(_q('#wiz-ht-ft')){const ft=num('wiz-ht-ft',3,8,0),inc=num('wiz-ht-in',0,11.99,0);if(ft>0)wiz.height=Math.min(240,Math.max(100,Math.round((ft*12+inc)*2.54)));}}
 else{wiz.weight=num('wiz-weight',25,300,wiz.weight);wiz.height=num('wiz-height',100,240,wiz.height);}
 wiz.age=num('wiz-age',14,100,wiz.age);wiz.pufa=num('wiz-pufa',.5,50,wiz.pufa);wiz.cap=num('wiz-cap',.5,5,wiz.cap);wiz.cp=num('wiz-cp',1,8,wiz.cp);
-if($('wiz-s-meal'))wiz.shake.meal=val('wiz-s-meal');if($('wiz-s-whey'))wiz.shake.defaultWhey=num('wiz-s-whey',0,60,wiz.shake.defaultWhey);if($('wiz-notes'))wiz.aiNotes=val('wiz-notes').trim().slice(0,2000);
+if($('wiz-s-meal'))wiz.shake.meal=val('wiz-s-meal');if($('wiz-s-whey')){const g=num('wiz-s-whey',0,60,wiz.shake.defaultWhey);if(g>0&&g!==wiz.shake.defaultWhey)wiz.shake.useWhey=true;wiz.shake.defaultWhey=g;}if($('wiz-notes'))wiz.aiNotes=val('wiz-notes').trim().slice(0,2000);
 _qa('#bp-wiz [data-wiz-amt]').forEach(el=>{const[k,i]=el.dataset.wizAmt.split('|'),it=wiz[k].items[Number(i)],x=Number(String(el.value).replace(',','.'));if(it&&x>0&&x<=10000)it.amount=x;});
 _qa('#bp-wiz [data-wiz-dose]').forEach(el=>{const it=wiz.plan[Number(el.dataset.wizDose)],x=Number(String(el.value).replace(',','.'));if(it&&x>0&&x<=1e6)it.dose=x;});
 _qa('#bp-wiz [data-wiz-slot]').forEach(el=>{const it=wiz.plan[Number(el.dataset.wizSlot)];if(it)it.slot=el.value;});
 }
 function wizFoodOptions(){return _ov(state.foods).filter(f=>!f.legacy&&['kcal','p','c','f'].every(k=>own(f.nutrients,k))).sort((a,b)=>a.name.localeCompare(b.name,'es')).map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('');}
-function wizPresetSummary(cfg,whey){const rows=(cfg.items||[]).filter(it=>state.foods[it.id]&&!state.foods[it.id].legacy).map(it=>{try{return fromFood(it.id,it.amount,'Desayuno');}catch(e){return null;}}).filter(Boolean);if(whey>0&&state.foods.whey)rows.push(fromFood('whey',whey,'Merienda'));return rows.length?summary(rows):'Añade algún ingrediente.';}
+function wizPresetSummary(cfg,whey){const rows=(cfg.items||[]).filter(it=>state.foods[it.id]&&!state.foods[it.id].legacy).map(it=>{try{return fromFood(it.id,it.amount,'Desayuno');}catch(e){return null;}}).filter(Boolean);if(whey>0&&cfg.useWhey!==false)rows.push(fromFood(shakeProt(cfg),whey,'Merienda'));return rows.length?summary(rows):'Añade algún ingrediente.';}
 function wizPresetHTML(kind){
 const c=wiz[kind],isS=kind==='shake',on=c.enabled;
 const rows=c.items.map((it,i)=>{const f=state.foods[it.id];return f?'<div class="bp-ing-row"><span><b>'+esc(bareName(f.name))+'</b></span><label class="bp-ing-q"><input type="number" inputmode="decimal" min="1" max="10000" step="any" value="'+it.amount+'" data-wiz-amt="'+kind+'|'+i+'" aria-label="Cantidad de '+esc(f.name)+'"><small>'+esc(f.unit)+'</small></label><button type="button" class="btn ghost small" data-wiz-del="'+kind+'|'+i+'" aria-label="Quitar '+esc(f.name)+'">×</button></div>':'';}).join('');
 const tpl='<div class="bp-wiz-chips"><span>Ideas Peat:</span>'+(isS?[['s_gel','Leche + gelatina + miel + zumo'],['s_fruit','Leche + plátano + miel']]:[['dairy','Leche + zumo + plátano'],['eggs','Huevos + zumo + queso + miel']]).map(([k,t])=>'<button type="button" class="wz-chip" data-wiz-tpl="'+k+'">'+t+'</button>').join('')+'</div>';
-const extra=isS?'<div class="inline-form"><label>Momento<select id="wiz-s-meal">'+MEALS.slice(0,6).map(m=>'<option'+(c.meal===m?' selected':'')+'>'+m+'</option>').join('')+'</select></label><label>Whey por defecto (g)<input type="number" id="wiz-s-whey" min="0" max="60" step="1" value="'+(c.defaultWhey||0)+'"></label></div>':'';
+const extra=isS?'<div class="inline-form"><label>Momento<select id="wiz-s-meal">'+MEALS.slice(0,6).map(m=>'<option'+(c.meal===m?' selected':'')+'>'+m+'</option>').join('')+'</select></label><label>Proteína en polvo (g)<input type="number" id="wiz-s-whey" min="0" max="60" step="1" value="'+(c.defaultWhey||0)+'"></label></div>':'';
 return '<div class="bp-wiz-box"><div class="bp-wiz-row"><h3>'+(isS?'Batido habitual':'Desayuno habitual')+'</h3><button type="button" class="bp-switch'+(on?' on':'')+'" data-wiz-toggle="'+kind+'" role="switch" aria-checked="'+on+'"><i></i>'+(on?'Sí':'No')+'</button></div>'+(on?tpl+extra+'<div class="bp-ing-list">'+(rows||'<p class="empty">Añade al menos un ingrediente.</p>')+'</div><div class="bp-ing-add"><select id="wiz-add-'+kind+'" aria-label="Ingrediente">'+wizFoodOptions()+'</select><input type="number" id="wiz-addq-'+kind+'" value="150" min="1" max="10000" step="any" aria-label="Cantidad"><button type="button" class="btn btn-emerald small" data-wiz-add="'+kind+'">+ Añadir</button></div><p class="bp-wiz-sum">'+esc(wizPresetSummary(c,isS?c.defaultWhey:0))+'</p>':'')+'</div>';
 }
 function wizPreview(){
@@ -2850,6 +2888,7 @@ return wizLiveHTML()+'<ul class="wz-sum">'+li('ring',esc(GOAL_TYPES[w.goalType].
 }};
 const WIZ_HEAD={tu:['Sobre ti','Para calcular tus calorías y tus metas.'],meta:['¿Qué buscas?','Ajusta tus calorías y tu proteína.'],semana:['¿Qué días entrenas?','Toca un día para cambiarlo.'],diab:['¿Tienes diabetes?','Si dices que no, no verás nada de esto.'],inicio:['¿Cómo quieres empezar?',''],comidas:['Lo que tomas casi siempre','Lo añadirás con un toque.'],suple:['Tus suplementos','Solo los que tomas de verdad: se suman solos cada día.'],listo:['Tus metas','']};
 function wizHTML(){
+if(wiz.only)return'<div class="wz-body">'+wizPresetHTML(wiz.only)+'</div><div class="wz-foot">'+_b('btn btn-amber full','data-wiz-save="1"','Guardar')+'</div>';
 const w=wiz,s=w.step,F=WIZ_FLOW[w.mode],i=F.indexOf(s),side=i<0,ed=w.mode==='edit',h=WIZ_HEAD[s],pc=Math.round((side?F.indexOf('inicio'):i)/(F.length-1)*100);
 const top=ed?'<div class="wz-tabs" role="tablist">'+F.map(k=>_b('','role="tab" aria-selected="'+(k===s)+'" data-wiz-goto="'+k+'"',WIZ_NAMES[k])).join('')+'</div>':s==='hola'?'':'<div class="wz-top">'+(i>0||side?_b('','data-wiz-nav="-1" aria-label="Atrás"','‹'):'<span></span>')+'<div class="wz-bar" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div>'+_b('','data-modal-cancel="1" aria-label="Cerrar"','×')+'</div>';
 const go1=ed?_b('btn btn-amber full','data-wiz-save="1"','Guardar'):side?_b('btn btn-amber full','data-wiz-goto="inicio"','Hecho'):s==='listo'?_b('btn btn-amber full','data-wiz-save="1"',w.mode==='new'?'Crear perfil':'Empezar a usar BioPeat'):_b('btn btn-amber full','data-wiz-nav="1"',s==='hola'?'Empezar':'Siguiente');
@@ -2919,7 +2958,7 @@ if(d.wizGoto){if(WIZ_BODY[d.wizGoto])wiz.step=d.wizGoto;same=false;}
 else if(d.wizNav){const F=WIZ_FLOW[wiz.mode],i=F.indexOf(wiz.step);wiz.step=i<0?'inicio':F[Math.max(0,Math.min(F.length-1,i+Number(d.wizNav)))];same=false;}
 else if(d.wizDiab)wiz.diab=d.wizDiab==='1';
 else if(d.wizOld)wiz.old=true;
-else if(d.wizSave)return attempt(wizCommit);
+else if(d.wizSave)return attempt(wiz.only?savePreset:wizCommit);
 else if(d.wizCloud)return attempt(()=>{$('modal').close();openCloudLinkModal();});
 else if(d.wizUnit)wiz.unit=d.wizUnit==='imp'?'imp':'metric';
 else if(d.wizSched){const m={'0':[0,0,0,0,0,0,0],'3':[1,0,1,0,1,0,0],'4':[1,1,0,1,1,0,0],'5':[1,1,1,0,1,1,0]}[d.wizSched];if(m)wiz.dayTypes=m.map(x=>x?'gym':'rest');}
@@ -3205,4 +3244,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v122');
+extraLoaded('v123');

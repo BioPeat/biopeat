@@ -1169,7 +1169,11 @@ main .mt button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 4px}
 main .ps-add{grid-row:1/span 3;grid-column:2;width:48px;padding:0;border:0;color:#14213a}
 .pr h3{margin:0 0 4px;font-size:var(--f3);font-weight:700}
 .pr p{margin:0;color:var(--text-muted)}
-.pr .btn{margin-top:14px;min-height:50px;font-size:var(--f3)}
+.pr .btn{width:100%;margin-top:14px;min-height:50px;font-size:var(--f3)}
+.pr .between{flex-wrap:nowrap}
+.pr .lnk{flex:none;margin:-10px 0}
+.pr .ps-w .lnk{flex:0 1 auto;text-align:left}
+.wz-opt .pill{display:inline-block;margin:2px 0;color:var(--ok);font-style:normal;font-weight:500}
 .pr .pr-k{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:12px}
 .pr-k strong{width:100%;font-size:var(--f4);color:var(--text-main)}
 .pr-k small{font-size:var(--f2);font-weight:500;color:var(--text-muted)}
