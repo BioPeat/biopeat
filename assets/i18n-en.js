@@ -21,7 +21,7 @@ window.I18N_EN={
 "Se digiere despacio y espesa el batido.":"Digests slowly and thickens the shake.",
 "Colágeno o gelatina":"Collagen or gelatin",
 "Mucha glicina. Sola no es una proteína completa.":"High in glycine. Not a complete protein on its own.",
-"Etiqueta de HSN, por # g: solo lo que declara la marca. Si usas otra, corrígelo en Mi despensa.":"HSN label, per # g: only what the brand states. If you use another one, correct it in My pantry.",
+"Por # g. Calorías, macros y sodio: etiqueta de HSN. Minerales y vitaminas: análisis del mismo ingrediente. Si usas otra, corrígelo en Mi despensa.":"Per # g. Calories, macros and sodium: HSN label. Minerals and vitamins: analysis of the same ingredient. If you use another one, correct it in My pantry.",
 "Dura unas # h":"Lasts about # h",
 "Dura hasta # h":"Lasts up to # h",
 "Dura de # a # h":"Lasts # to # h",

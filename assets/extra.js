@@ -2685,10 +2685,18 @@ const w=s.foods.whey?.nutrients;
 if(w&&w.kcal===380&&w.p===80&&w.c===6&&w.f===4&&w.ca===450)s.foods.whey=clone(FOODS.whey);
 for(const id of _ok(PROT_FOOD))if(/^Media aproximada/.test(s.foods[id]?.source||''))s.foods[id]=cleanFood(id,PROT_FOOD[id]);
 }
+// v126: las proteínas en polvo ganan sus minerales y la caseína cambia de etiqueta (también en lo apuntado). Lo corregido a mano no se toca.
+function upgradeTo30(s,o){
+if((Number(o.appRevision)||0)>=30)return;
+const cas={kcal:394,p:93,c:1.2,f:2.1,satFat:1.3,sugars:1.2,na:80,ca:2550},was=(n,ref)=>!!n&&own(n,'kcal')&&_ok(n).every(k=>n[k]===ref[k]);
+for(const id of _ok(LABEL_N)){const f=s.foods[id];if(f&&was(f.nutrients,id==='casein'?cas:LABEL_N[id]))s.foods[id]=cleanFood(id,FOODS[id]||PROT_FOOD[id]);}
+for(const d of _ov(s.days))for(const e of d.entries||[])
+if(e.foodId==='casein'&&e.basis===100&&was(e.nutrients,cas)){e.nutrients=cleanNutrients(LABEL_N.casein);e.source=LABEL_SRC_HSN;}
+}
 function upgradeTo28(s,o){s.gluco=cleanGluco(o&&o.gluco);}
 function migrate(o){
 const s=migrateBase(o);[upgradeTo11,upgradeTo12,upgradeTo16,upgradeTo17,upgradeTo18,upgradeTo19,upgradeTo20,copyGoals,upgradeTo23,upgradeTo25].forEach(fn=>fn(s,o));
-s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);return s;
+s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);return s;
 }
 
 function flushLazy(force=''){
@@ -3247,4 +3255,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v125');
+extraLoaded('v126');
