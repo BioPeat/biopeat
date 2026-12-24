@@ -609,6 +609,8 @@ async def browser_checks(part):
             ok('Tocar el asistente ya cerrado no hace nada') if await ev("typeof $==='function'&&!$('modal').open") else fail('Tras cerrar el asistente, sus botones siguen actuando')
             r = await ev(PRESET123)
             ok('Desayuno y batido: se editan en su tarjeta, botones a todo el ancho y tipos de proteína') if r == [True, True, 'Editar desayuno', 300, True, 6, 'Recomendación Peat', 'milk_protein', 'Aislado de proteína de leche', 18, True, 25, 'milk_protein', True, False, True] else fail('Desayuno y batido: ' + str(r))
+            r = await ev(ETIQUETA124)
+            ok('Proteínas en polvo: valores de la etiqueta, sin rellenar, y se corrige la whey guardada solo si no se tocó') if r == [381, 90, False, False, 2550, 408, 82, 390, 381, 99, 380] else fail('Etiquetas de proteínas: ' + str(r))
             n_foods = await ev("Object.keys(state.foods).length"); n_plan = await ev("state.plan.filter(p=>p.enabled).length")
             await ev("wizOpen({mode:'new'})"); await ev("$('wiz-name').value='Laura';document.querySelector('[data-wiz-sex=female]').click()"); await ev(WIZ_TO + "('[data-wiz-start=peat]').click()")
             await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
@@ -1186,6 +1188,10 @@ const v=()=>D.map(d=>state.days[d].entries.map(e=>e.meal[0]+(e.time?'':'-')).joi
 q('[data-rc=ver]').click();q('.rc-l input').click();q('[data-rc=ok]').click();a.push(v());undo();a.push(!!$('rc-ask'));
 prefs.del('bp_ask_recena');rcSeen=null;askRecena();q('[data-rc=no]').click();rcSeen=null;askRecena();a.push(!!$('rc-ask'),v());
 prefs.del('bp_ask_recena');state=keep;undoStack=[];render();return a})()"""
+ETIQUETA124 = """(()=>{const v=(id)=>entryValues(fromFood(id,100,'Merienda')),m=v('milk_protein'),o=clone(state),old={kcal:380,p:80,c:6,f:4,ca:450};o.appRevision=28;
+o.foods.whey={...FOODS.whey,nutrients:old};o.foods.milk_protein={...PROT_FOOD.milk_protein,source:'Media aproximada de fichas',nutrients:{kcal:380,p:90,c:1.5,f:1.5}};const s=migrate(clone(o));
+const t=clone(o);t.foods.whey.nutrients={...old,kcal:390};t.foods.milk_protein={...o.foods.milk_protein,source:'Mi etiqueta',nutrients:{kcal:99,p:9,c:1,f:1}};const u=migrate(t);const x=clone(o);x.appRevision=29;
+return [m.kcal,m.p,'ca' in m,'vitA' in m,v('casein').ca,s.foods.whey.nutrients.kcal,s.foods.whey.nutrients.p,u.foods.whey.nutrients.kcal,s.foods.milk_protein.nutrients.kcal,u.foods.milk_protein.nutrients.kcal,migrate(x).foods.whey.nutrients.kcal]})()"""
 PRESET123 = """(async()=>{const keep=state,a=[],q=s=>document.querySelector(s),w=()=>new Promise(r=>setTimeout(r,180)),W0=$('whey').value;state=clone(state);
 state.v54={...profV(),breakfast:{...profV().breakfast,enabled:true},shake:{...profV().shake,enabled:true,useWhey:true,items:[{id:'leche_entera',amount:200}]}};go('add');render();await w();
 for(const k of ['breakfast','shake']){const b=q('[data-preset='+k+']'),c=b.closest('.card'),s=getComputedStyle(c);a.push(Math.abs(b.offsetWidth-(c.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))<2);}

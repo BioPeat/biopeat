@@ -144,12 +144,8 @@ const cl=es.map(cleanEntry),y=shift(d,-1),yd=state.days[y],mk=cl.some(_fe)&&!(st
 change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
 }
 // Proteína en polvo del batido: tipos, y fichas (por 100 g) de los que no vienen en la despensa.
-const PROT_SRC='Media aproximada de fichas de fabricante, por 100 g. Corrígela con tu etiqueta en Mi despensa.';
-const PROT_FOOD=Object.fromEntries([
-['whey_isolate','Aislado de whey',{kcal:386,p:93,c:1.2,f:1,pufa:.04,satFat:.65,monoFat:.3,ca:600,phos:320,mg:60,k:480,na:180}],
-['milk_protein','Aislado de proteína de leche',{kcal:380,p:90,c:1.5,f:1.5,pufa:.05,satFat:1,monoFat:.4,ca:1950,phos:1319,mg:83,k:180,na:62}],
-['casein','Caseína micelar',{kcal:354,p:85,c:1,f:1.2,pufa:.04,satFat:.8,monoFat:.3,ca:1950,phos:1319,mg:83,k:180,na:62}]
-].map(([id,name,nutrients])=>[id,{id,name,unit:'g',basis:100,piece:null,nutrients,keywords:[normalize(name)],source:PROT_SRC,legacy:false}]));
+const PROT_FOOD=Object.fromEntries([['whey_isolate','Aislado de whey'],['milk_protein','Aislado de proteína de leche'],['casein','Caseína micelar']]
+.map(([id,name])=>[id,{id,name,unit:'g',basis:100,piece:null,nutrients:LABEL_N[id],keywords:[normalize(name)],source:LABEL_SRC_HSN,legacy:false}]));
 const PROT_INFO={whey:['Whey','La más usada: suero de leche concentrado.'],whey_isolate:['Aislado de whey','Suero casi sin lactosa ni grasa.'],
 milk_protein:['Aislado de proteína de leche','Caseína y suero juntos, como en la leche.'],casein:['Caseína micelar','Se digiere despacio y espesa el batido.'],
 gelatina:['Colágeno o gelatina','Mucha glicina. Sola no es una proteína completa.']};
@@ -2682,10 +2678,17 @@ history.replaceState(null,'',location.pathname+location.search);return h==='#bp-
 async function openPen(c){
 await loadGluco();if(gluOn())go('gluco');afterModal(()=>attempt(()=>c==='setup'?guPenSheet():guPenIn(c)));
 }
+// v124: las proteínas en polvo pasan de valores estimados a los de su etiqueta. Si alguien corrigió la suya, no se toca.
+function upgradeTo29(s,o){
+if((Number(o.appRevision)||0)>=29)return;
+const w=s.foods.whey?.nutrients;
+if(w&&w.kcal===380&&w.p===80&&w.c===6&&w.f===4&&w.ca===450)s.foods.whey=clone(FOODS.whey);
+for(const id of _ok(PROT_FOOD))if(/^Media aproximada/.test(s.foods[id]?.source||''))s.foods[id]=cleanFood(id,PROT_FOOD[id]);
+}
 function upgradeTo28(s,o){s.gluco=cleanGluco(o&&o.gluco);}
 function migrate(o){
 const s=migrateBase(o);[upgradeTo11,upgradeTo12,upgradeTo16,upgradeTo17,upgradeTo18,upgradeTo19,upgradeTo20,copyGoals,upgradeTo23,upgradeTo25].forEach(fn=>fn(s,o));
-s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);return s;
+s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);return s;
 }
 
 function flushLazy(force=''){
@@ -3244,4 +3247,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v123');
+extraLoaded('v124');
