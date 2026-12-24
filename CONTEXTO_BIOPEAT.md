@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v134** (revisión de datos 32)
+**Versión actual: v135** (revisión de datos 32)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v134)
+## 6. Qué hace la app (v135)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v135 · Lanzamiento:** Sale BioPeat 1.1.4 para todo el mundo.
 - **v134 · Claude:** El vídeo de presentación de la web tiene música y efectos propios: suena al abrirlo a pantalla completa y, dentro de la página, con el botón «Activar sonido». La app no cambia.
 - **v133 · Lanzamiento:** Sale BioPeat 1.1.3 para todo el mundo.
 - **v132 · Claude:** Favoritos con la estrella siempre a la vista: en «Lo que más repites» (antes solo salía al pulsar «Ver todos») y en cada alimento de la despensa, para marcar y desmarcar. En la despensa se edita tocando el nombre.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v130 · Lanzamiento:** Sale BioPeat 1.1.2 para todo el mundo.
 - **v129 · Claude:** Proteínas en polvo sin huecos: lo que nadie publica medido (selenio y B12 de la caseína, vitaminas B, colina, PUFA) se estima desde datos de la leche, y el selenio del aislado de leche pasa al de leche europea. También en lo ya apuntado.
 - **v128 · Claude:** Editar desayuno y batido: los ingredientes se añaden escribiendo («200 ml de leche»), sin la lista de toda la despensa, y la proteína en polvo se elige y se cambia ahí mismo, también en el desayuno. Las dos whey y la caseína ganan zinc, yodo y, las whey, selenio, cobre y vitaminas de análisis reales.
-- **v127 · Lanzamiento:** Sale BioPeat 1.1.1 para todo el mundo.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).
