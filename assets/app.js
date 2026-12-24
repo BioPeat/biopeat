@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v137 · Claude · Los datos ya no se guardan por duplicado: con un solo perfil, la lista de perfiles no lleva otra copia de lo que ya está en el guardado principal. Ocupa la mitad y abre antes.
    v136 · Claude · Arranque mucho más rápido: «Hoy» sale ya dibujado de la última vez (bp_snap), los datos solo se escriben si han cambiado y una sola vez, la copia en la nube no se descifra si no hay nada nuevo, cambiar de día ya no guarda y el móvil lee la app de su copia local sin esperar.
    v135 · Lanzamiento · Sale BioPeat 1.1.4 para todo el mundo.
    v134 · Claude · El vídeo de presentación de la web tiene música y efectos propios: suena al abrirlo a pantalla completa y, dentro de la página, con el botón «Activar sonido». La app no cambia.
@@ -97,7 +98,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v136', APP_PUBLIC='1.1.4', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v137', APP_PUBLIC='1.1.4', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -464,6 +465,9 @@ st.items[fid]||=def(fid);
 if(!st.order.includes(fid))st.order.push(fid);
 st.activeId=fid;
 }
+// Con un solo perfil, sus datos no van aquí al guardar (soloText): son los del estado.
+const cu=st.items[st.activeId];
+if(ready&&cu&&!cu.data)cu.data=storableState();
 return profilesMem=st;
 }
 function _profMeta(){

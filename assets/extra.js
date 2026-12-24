@@ -535,7 +535,13 @@ const p=_js({...st,items:{...st.items,[id]:{...cu,data:HOLE}}}).split(HOLE_Q);
 return p.length===2?p[0]+lastSaved.raw+p[1]:_js(st);
 }
 function resetProfileSessionUI(){if(window.guReset)guReset();drawerChatCtl?.abort();aiController?.abort();gymController?.abort();drawerChatHistory=[];renderDrawerChat();coachAI={date:'',text:'',meal:'',busy:false};const g=$('gym-ai-output');if(g){g.textContent='';delete g.dataset.generated;}_st($('meal-ai-status'),'');}
-function saveProfilesStore(st){profilesMem=st;const raw=profilesText(st);if(storeLocked)return raw;if(fitsLocal('profiles',PROFILES_KEY,raw)){prefs.set('bp_prof_meta',raw.length+'|'+st.activeId+'|'+(st.items[st.activeId]?.name||'Mi perfil'));return raw;}prefs.del('bp_prof_meta');keepBig('profiles',PROFILES_KEY,raw,()=>{if(!quotaWarned){quotaWarned=true;toast('El almacenamiento local está casi lleno: guarda una copia JSON por seguridad.');}});return raw;}
+// Con un solo perfil, sus datos ya están en STORE: aquí se guarda sin ellos. Si hay varios, o no consta que estén escritos, va todo.
+function soloText(st){
+const id=st.activeId,cu=st.items[id],held=lastLocal.current===lastSaved?.raw||bigParts.has('current');
+if(!lastSaved||cu?.data!==lastSaved.o||!held||_ok(st.items).length!==1||!['local','idb'].includes(storageMode))return'';
+return _js({...st,items:{[id]:{...cu,data:undefined}}});
+}
+function saveProfilesStore(st){profilesMem=st;const raw=soloText(st)||profilesText(st);if(storeLocked)return raw;if(fitsLocal('profiles',PROFILES_KEY,raw)){prefs.set('bp_prof_meta',raw.length+'|'+st.activeId+'|'+(st.items[st.activeId]?.name||'Mi perfil'));return raw;}prefs.del('bp_prof_meta');keepBig('profiles',PROFILES_KEY,raw,()=>{if(!quotaWarned){quotaWarned=true;toast('El almacenamiento local está casi lleno: guarda una copia JSON por seguridad.');}});return raw;}
 function syncCurrentProfileToStore(sn=null,im=true){if(!ready)return;const st=ensureProfilesStore(),cu=st.items[st.activeId];if(!cu)return;try{cu.data=sn?(typeof sn==='string'?_jp(sn):sn):storableState();cu.updated=state.updated||Date.now();if(im)saveProfilesStore(st);else profilesMem=st;}catch(e){}}
 function renderProfilesList(){
 const le=$('bp-prof-list');if(!le)return;syncCurrentProfileToStore();
@@ -3417,4 +3423,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v136');
+extraLoaded('v137');

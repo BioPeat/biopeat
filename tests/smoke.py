@@ -694,7 +694,7 @@ async def browser_checks(part):
               const w=ms=>new Promise(r=>setTimeout(r,ms)),a=[];prefs.set(CLOUD_OFF_KEY,'0');syncSet(SYNC_KEY_STORE,k);
               const b=buildCloudBundle(),x=bundleTexts(b);a.push(x.full===JSON.stringify(b),await sha256Hex(x.hash)===await bundleHash(b));
               save();const st=ensureProfilesStore();a.push(st.items[st.activeId].data===lastSaved?.o&&profilesText(st)===JSON.stringify(st));
-              flushDeferredSave();a.push(JSON.parse(localStorage.getItem(PROFILES_KEY)).items[st.activeId].data.updated===state.updated);
+              flushDeferredSave();const pj=()=>JSON.parse(localStorage.getItem(PROFILES_KEY));a.push(!pj().items[st.activeId].data);
               const s=localStorage.getItem(STORE);localStorage.removeItem(STORE);save(true);a.push(localStorage.getItem(STORE)===s);
               localStorage.setItem(STORE,'{}');dispatchEvent(new StorageEvent('storage',{key:STORE}));save(true);a.push(localStorage.getItem(STORE)===s);
               a.push(await cloudPush({force:true}));const dec=decryptVaultPayload;const p=await cloudPull(k,{apply:true});a.push(p.same===true);
@@ -704,6 +704,16 @@ async def browser_checks(part):
             await ev("async()=>{go('today');goDate(localDate());addEntries([fromFood('huevos',110,'Desayuno')],'x');await new Promise(r=>setTimeout(r,900));flushQueuedSave(true);saveSnap();}")
             await pg.add_init_script("window.__usado=0;document.addEventListener('DOMContentLoaded',()=>{window.__usado=+!!document.querySelector('#energy-card')&&+(window.__snap===null)});")
             await pg.reload(); await pg.wait_for_selector("body[data-ready='true']"); await pg.wait_for_timeout(400)
+            # v137: con un solo perfil no hay copia doble; al crear, cambiar y borrar perfiles no se pierde ni se mezcla nada
+            PJ = "const pj=()=>JSON.parse(localStorage.getItem(PROFILES_KEY)),n=s=>Object.values(s?.days||{}).flatMap(d=>d.entries).filter(e=>e.kind==='food').length,fl=()=>{flushQueuedSave(true);flushDeferredSave();};"
+            antes = await ev("(()=>{" + PJ + "save();fl();return [n(state),!pj().items[pj().activeId].data,n(ensureProfilesStore().items[ensureProfilesStore().activeId].data),n(buildCloudBundle().store.items[ensureProfilesStore().activeId].data)]})()")
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']")
+            r = await ev("(()=>{" + PJ + "const a=[n(state)],st=ensureProfilesStore(),p=st.activeId;a.push(n(st.items[p].data));st.items.b2={id:'b2',name:'B',updated:1,data:defaults()};st.order.push('b2');saveProfilesStore(st);a.push(n(pj().items[p].data));switchProfile('b2');a.push(n(pj().items[p].data),n(state));fl();a.push(n(pj().items[p].data),!!pj().items.b2.data);window.__p0=p;return a})()")
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']")
+            r2 = await ev("(()=>{" + PJ + "const st=ensureProfilesStore(),p=st.order.find(x=>x!=='b2'),a=[st.activeId,n(state)];switchProfile(p);fl();a.push(n(state));deleteProfileById('b2');save();fl();a.push(!pj().items[p].data,Object.keys(pj().items).length);return a})()")
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']")
+            N = antes[0]; r3 = await ev("(()=>{" + PJ + "return n(state)})()")
+            ok('Un solo perfil sin copia doble, y varios perfiles sin perder ni mezclar datos') if N > 3 and antes == [N, True, N, N] and r == [N, N, N, N, 0, N, True] and r2 == ['b2', 0, N, True, 1] and r3 == N else fail(f'Copia única: {antes} {r} {r2} {r3}')
             HOY = "$('view-today').innerText+$('week-days').innerText+$('screen-title').innerText+$('screen-sub').innerText"
             r = await ev("(()=>{const f=()=>" + HOY + ",a=f(),v=window.__usado;resetRenderSigs();render();const b=f();document.querySelector('[data-meal-card=Desayuno]').click();return [v,a===b,a.length>200,view];})()")
             ok('Al abrir sale «Hoy» ya dibujado, igual que recién calculado y con sus botones') if r[1] and r[2] and r[3] == 'log' else fail('Dibujo guardado: ' + str(r))
