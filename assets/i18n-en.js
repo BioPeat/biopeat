@@ -28,7 +28,7 @@ window.I18N_EN={
 "Buscando…":"Searching…",
 "Escribe qué quieres añadir.":"Type what you want to add.",
 "La IA ha tardado demasiado. Prueba otra vez.":"The AI took too long. Try again.",
-"Por # g. Calorías, macros y sodio: etiqueta de HSN. Minerales y vitaminas: análisis del mismo ingrediente. Si usas otra, corrígelo en Mi despensa.":"Per # g. Calories, macros and sodium: HSN label. Minerals and vitamins: analysis of the same ingredient. If you use another one, correct it in My pantry.",
+"Por # g. Calorías, macros y sodio: etiqueta de HSN. Minerales y vitaminas: análisis del mismo ingrediente o, si no hay, estimación. Si usas otra, corrígelo en Mi despensa.":"Per # g. Calories, macros and sodium: HSN label. Minerals and vitamins: analysis of the same ingredient or, failing that, an estimate. If you use another one, correct it in My pantry.",
 "Dura unas # h":"Lasts about # h",
 "Dura hasta # h":"Lasts up to # h",
 "Dura de # a # h":"Lasts # to # h",

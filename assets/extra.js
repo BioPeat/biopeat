@@ -2701,10 +2701,19 @@ const n=s.foods[id]?.nutrients;
 if(n&&own(n,'kcal')&&_ok(n).every(k=>n[k]===LABEL_N[id][k]))s.foods[id]=cleanFood(id,FOODS[id]||PROT_FOOD[id]);
 }
 }
+// v129: proteínas en polvo sin huecos, en la despensa y en lo apuntado. Si un solo valor se corrigió a mano, no se toca.
+function upgradeTo32(s,o){
+if((Number(o.appRevision)||0)>=32)return;
+const was={whey:{b1:.1,b2:.17,b3:0,b5:.06,b6:.11,vitA:9,vitE:0},whey_isolate:{vitA:9},milk_protein:{se:95.2}};
+const same=(id,n)=>!!n&&own(n,'kcal')&&_ok(n).every(k=>n[k]===LABEL_N[id][k]||(own(was,id)&&n[k]===was[id][k]));
+for(const id of _ok(LABEL_N))if(same(id,s.foods[id]?.nutrients))s.foods[id]=cleanFood(id,FOODS[id]||PROT_FOOD[id]);
+for(const d of _ov(s.days))for(const e of d.entries||[])
+if(own(LABEL_N,e.foodId)&&e.basis===100&&same(e.foodId,e.nutrients)){e.nutrients=cleanNutrients(LABEL_N[e.foodId]);e.source=LABEL_SRC_HSN;}
+}
 function upgradeTo28(s,o){s.gluco=cleanGluco(o&&o.gluco);}
 function migrate(o){
 const s=migrateBase(o);[upgradeTo11,upgradeTo12,upgradeTo16,upgradeTo17,upgradeTo18,upgradeTo19,upgradeTo20,copyGoals,upgradeTo23,upgradeTo25].forEach(fn=>fn(s,o));
-s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);return s;
+s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);upgradeTo32(s,o);return s;
 }
 
 function flushLazy(force=''){
@@ -3331,4 +3340,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v128');
+extraLoaded('v129');

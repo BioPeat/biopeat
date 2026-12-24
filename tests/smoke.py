@@ -613,6 +613,8 @@ async def browser_checks(part):
             ok('Proteínas en polvo: etiqueta y minerales medidos, y se corrige la whey guardada solo si no se tocó') if r == [381, 90, 2053, 12, 2050, 408, 82, 390, 381, 99, 380] else fail('Etiquetas de proteínas: ' + str(r))
             r = await ev(INGRED128)
             ok('Editar desayuno y batido: ingredientes escribiendo, sin lista de la despensa, y proteína en los dos') if r == [True, 'leche_entera 200,platano 240', 'miel 20', True, 3, 'ai_yogur_de_coco 125', False, 5, 'Aislado de proteína de leche', True, 'milk_protein 20', True, True, 67, True] else fail('Editor de desayuno y batido: ' + str(r))
+            r = await ev(ESTIMA129)
+            ok('Proteínas en polvo: sin huecos en ningún micronutriente, y lo apuntado se pone al día salvo lo corregido') if r == ['', 36, 36, 28, 50, 95.2] else fail('Huecos de proteínas: ' + str(r))
             r = await ev(MINERALES126)
             ok('Proteínas en polvo: calcio y fósforo siempre juntos, también en lo apuntado antes, sin tocar lo corregido a mano') if r == [True, 1278, 2050, 1323, 381, 900, 1323, 2050, 1323, 450, 378, 2053, 95, True] else fail('Minerales de proteínas: ' + str(r))
             n_foods = await ev("Object.keys(state.foods).length"); n_plan = await ev("state.plan.filter(p=>p.enabled).length")
@@ -1196,6 +1198,11 @@ ETIQUETA124 = """(()=>{const v=(id)=>entryValues(fromFood(id,100,'Merienda')),m=
 o.foods.whey={...FOODS.whey,nutrients:old};o.foods.milk_protein={...PROT_FOOD.milk_protein,source:'Media aproximada de fichas',nutrients:{kcal:380,p:90,c:1.5,f:1.5}};const s=migrate(clone(o));
 const t=clone(o);t.foods.whey.nutrients={...old,kcal:390};t.foods.milk_protein={...o.foods.milk_protein,source:'Mi etiqueta',nutrients:{kcal:99,p:9,c:1,f:1}};const u=migrate(t);const x=clone(o);x.appRevision=29;
 return [m.kcal,m.p,m.ca,m.vitA,v('casein').ca,s.foods.whey.nutrients.kcal,s.foods.whey.nutrients.p,u.foods.whey.nutrients.kcal,s.foods.milk_protein.nutrients.kcal,u.foods.milk_protein.nutrients.kcal,migrate(x).foods.whey.nutrients.kcal]})()"""
+ESTIMA129 = """(()=>{const o=clone(state),D='2026-12-20',m={kcal:381,p:90,c:1.5,f:1.5,satFat:1,sugars:1.5,na:56,ca:2053,phos:1278,mg:97.8,k:272,fe:1,zn:10.7,se:95.2,b12:9.57,vitA:12};o.appRevision=30;
+const E=(foodId,nutrients)=>({...cleanEntry({...fromFood('whey',100,'Merienda'),nutrients}),foodId});
+o.foods.milk_protein={...PROT_FOOD.milk_protein,nutrients:m};o.days[D]={entries:[E('milk_protein',m),E('casein',{kcal:381,p:90,c:1.5,f:1.5}),E('casein',{kcal:381,p:90,c:1.5,f:1.5,se:50}),E('milk_protein',{...m,zn:3})]};
+const s=migrate(o),v=s.days[D].entries.map(entryValues),gap=Object.entries(LABEL_N).flatMap(([id,n])=>[...MICRO.map(x=>x.k),'pufa','monoFat'].filter(k=>!(n[k]>=0)).map(k=>id+'.'+k));
+return [gap.join(),s.foods.milk_protein.nutrients.se,v[0].se,v[1].se,v[2].se,v[3].se]})()"""
 INGRED128 = """(async()=>{const keep=state,a=[],q=s=>document.querySelector(s),w=(t=150)=>new Promise(r=>setTimeout(r,t)),key=$('gemini-key').value,md=$('ai-mode').value,ask=requestAI;state=clone(state);
 state.v54={...profV(),breakfast:{...profV().breakfast,enabled:true,useWhey:true,defaultWhey:0,items:[]},shake:{...profV().shake,enabled:true}};const it=()=>wiz.breakfast.items.map(i=>i.id+' '+i.amount);
 const add=async t=>{$('wiz-add-breakfast').value=t;q('[data-wiz-add=breakfast]').click();await w();};delete state.foods.ai_yogur_de_coco;
@@ -1204,7 +1211,7 @@ $('ai-mode').value='direct';$('gemini-key').value='';await add('qwzx raro');a.pu
 $('gemini-key').value='prueba';requestAI=async()=>_js({items:[{name:'Yogur de coco',grams:125,src:'custom',kcal:150,p:4,c:12,f:9}]});await add('125 g de yogur de coco');requestAI=ask;a.push(it().at(-1),!!state.foods.ai_yogur_de_coco);
 q('[data-wiz-prot="breakfast|open"]').click();a.push(document.querySelectorAll('#bp-wiz .wz-opts button').length);q('[data-wiz-prot="breakfast|milk_protein"]').click();a.push(q('.bp-ing-p b').textContent);
 const pl=_js(state.plan);q('[data-wiz-save]').click();await w();a.push(!!state.foods.ai_yogur_de_coco&&!!state.foods.milk_protein);const e=recipe('breakfast').at(-1);a.push(e.foodId+' '+e.amount,q('#breakfast-area .ps-d').textContent.includes('20 g Aislado de proteína de leche'),pl===_js(state.plan));
-const o=clone(state);o.appRevision=30;o.foods.whey.nutrients={kcal:408,p:82,c:5.8,f:6.4,satFat:4.4,sugars:5.8,na:228,ca:412,phos:378,mg:73,k:485,fe:1,vitD:.2};a.push(migrate(o).foods.whey.nutrients.se,LABEL_N.casein.zn===7&&!('b12' in LABEL_N.casein));
+const o=clone(state);o.appRevision=30;o.foods.whey.nutrients={kcal:408,p:82,c:5.8,f:6.4,satFat:4.4,sugars:5.8,na:228,ca:412,phos:378,mg:73,k:485,fe:1,vitD:.2};a.push(migrate(o).foods.whey.nutrients.se,LABEL_N.casein.zn===7&&LABEL_N.casein.b12===6);
 $('gemini-key').value=key;$('ai-mode').value=md;state=keep;undoStack=[];render();return a})()"""
 MINERALES126 = """(()=>{const o=clone(state),D='2026-12-20',cas={kcal:394,p:93,c:1.2,f:2.1,satFat:1.3,sugars:1.2,na:80,ca:2550},mil={kcal:381,p:90,c:1.5,f:1.5,satFat:1,sugars:1.5,na:56};o.appRevision=29;
 const E=(foodId,nutrients)=>({...cleanEntry({...fromFood('whey',100,'Merienda'),nutrients}),foodId});

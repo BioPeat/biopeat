@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v129 · Claude · Proteínas en polvo sin huecos: lo que nadie publica medido (selenio y B12 de la caseína, vitaminas B, colina, PUFA) se estima desde datos de la leche, y el selenio del aislado de leche pasa al de leche europea. También en lo ya apuntado.
    v128 · Claude · Editar desayuno y batido: los ingredientes se añaden escribiendo («200 ml de leche»), sin la lista de toda la despensa, y la proteína en polvo se elige y se cambia ahí mismo, también en el desayuno. Las dos whey y la caseína ganan zinc, yodo y, las whey, selenio, cobre y vitaminas de análisis reales.
    v127 · Lanzamiento · Sale BioPeat 1.1.1 para todo el mundo.
    v126 · Claude · Proteínas en polvo con sus minerales: calcio, fósforo, magnesio y potasio de análisis del mismo ingrediente (y zinc, selenio y B12 en el aislado de leche). Ya no suman 0 ni tuercen el equilibrio calcio y fósforo, tampoco en las tomas ya apuntadas.
@@ -89,7 +90,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v128', APP_PUBLIC='1.1.1', APP_REVISION=31, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v129', APP_PUBLIC='1.1.1', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
