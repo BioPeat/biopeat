@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v121** (revisión de datos 28)
+**Versión actual: v122** (revisión de datos 28)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v121)
+## 6. Qué hace la app (v122)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v122 · Claude:** En los días pasados, el título de la pantalla ya no sale cortado: la fecha va debajo. Ajustes de glucosa separa el nombre de la insulina lenta de sus unidades y «Escanear código de barras» lleva un icono de línea.
 - **v121 · Claude:** BioPeat 1.0: el número que ve la gente pasa a ser el de lanzamiento (1.0) en Ajustes y en el título; el interno (vNN) queda al lado para localizar fallos. En inglés, la etiqueta flotante de Micros ya no dice «null» y los alimentos de una comida de Glucosa salen traducidos.
 - **v120 · Claude:** Glucosa: «Comidas» pasa a ser un botón y un gráfico. «¿Cuánta insulina me pongo?» estima la dosis de lo que vas a comer con tus propias pautas, tu glucosa y la insulina que queda, con la cuenta a la vista y cómo acabaron otras veces parecidas. El gráfico dice en qué momento del día te falta o te sobra. Se retiran los platos.
 - **v119 · Claude:** Recena también para lo de antes: si hay noches con algo apuntado bastante después de la cena, Hoy ofrece pasarlas a Recena; se ve la lista, se quita lo que no toque y se puede deshacer.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v117 · Claude:** Glucosa que se entiende: glucosas reales (antes → máximo) en vez de subidas sueltas, frases en vez de cifras, «Tus mejores días» en lugar de «Cruza tus datos» y pauta de insulina lenta (cuál, cuánta, qué días y a qué hora) que entra en el diario, las tendencias y los informes.
 - **v116 · Claude:** Traer el historial de LibreView vale para archivos de años enteros (antes, tope de 12 MB y 50.000 filas), dice qué está haciendo y qué falla, y los avisos ya no quedan tapados cuando hay una ventana abierta
 - **v115 · Claude:** Glucosa unida a la app: «Comidas» usa todas las apuntadas (sin hora, la pone la dosis de la pluma), cada comida de Hoy enseña su efecto, la curva dice qué había en cada momento, tarjeta para cruzar dos datos cualesquiera, calendario con hidratos e insulina y aviso claro de los días sin lecturas con la forma de traer el historial. El logo ya no se arrastra: está siempre en su sitio
-- **v114 · Claude:** bienvenida rehecha paso a paso con la pregunta de diabetes, y glucosa ampliada: diario del día, curva tras comer, qué cambia tu subida, cada alimento, bajadas y subidas con lo que había antes, insulina, ejercicio y notas, preguntas a la IA e informe para el médico
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

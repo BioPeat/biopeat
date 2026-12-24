@@ -248,11 +248,12 @@ if(navigator.onLine===false)return null;const ctl=new AbortController(),sp=()=>c
 try{const r=await fetch(url,{signal:ctl.signal,credentials:'omit'});return r.ok?await r.json():null;}catch(e){return null;}finally{clearTimeout(tm);sig?.removeEventListener('abort',sp);}
 }
 const _OFF_F='&fields=code,product_name,product_name_es,product_name_en,brands,serving_quantity,nutriments';
+const offScan=()=>$('bp-off').querySelector('svg').outerHTML;
 async function lookupOFFBarcode(code,sig,ms=3200){const d=await _offGet(_OFF_URL+'/api/v2/product/'+encodeURIComponent(code)+'.json?'+_OFF_F.slice(1),sig,ms);return!d?.product||d.status===0?null:_offItem(d.product,code);}
 async function searchOFF(q,sig,ms=4500){const h=LANG==='en'?_OFF_URL:'https://es.openfoodfacts.org',d=await _offGet(h+'/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=8'+_OFF_F,sig,ms);return(d?.products||[]).map(p=>_offItem(p)).filter(Boolean);}
 function openProductSearch(){
 const cs=typeof BarcodeDetector==='function'&&!!navigator.mediaDevices?.getUserMedia;
-modal('Buscar producto (etiquetas reales)','<form id="off-form" class="off-form"><label class="subtext">Nombre, marca o código de barras<input id="off-q" type="search" placeholder="Ej.: Yogur griego o 8480000..." autocomplete="off"></label><div class="off-row"><label class="subtext">Cantidad (g / ml)<input id="off-grams" type="number" min="1" max="10000" step="any" value="100"></label>'+_b('btn btn-amber','','Buscar','submit')+'</div>'+(cs?_b('btn btn-sky small','id="off-scan-btn"','📷 Escanear código de barras')+'<video id="off-video" class="bp-scan-video" hidden playsinline muted></video>':'')+'<p class="section-note" id="off-status" role="status">Consulta directa a Open Food Facts (gratis, sin clave) y completa micros faltantes con referencias USDA/BEDCA.</p><div id="off-results" class="off-results"></div></form>');
+modal('Buscar producto (etiquetas reales)','<form id="off-form" class="off-form"><label class="subtext">Nombre, marca o código de barras<input id="off-q" type="search" placeholder="Ej.: Yogur griego o 8480000..." autocomplete="off"></label><div class="off-row"><label class="subtext">Cantidad (g / ml)<input id="off-grams" type="number" min="1" max="10000" step="any" value="100"></label>'+_b('btn btn-amber','','Buscar','submit')+'</div>'+(cs?_b('btn btn-sky small','id="off-scan-btn"',offScan()+'Escanear código de barras')+'<video id="off-video" class="bp-scan-video" hidden playsinline muted></video>':'')+'<p class="section-note" id="off-status" role="status">Consulta directa a Open Food Facts (gratis, sin clave) y completa micros faltantes con referencias USDA/BEDCA.</p><div id="off-results" class="off-results"></div></form>');
 let busy=false,str=null,tm=null;
 const stop=()=>{if(tm){clearInterval(tm);tm=null;}if(str){str.getTracks().forEach(t=>t.stop());str=null;}const v=$('off-video');if(v){v.srcObject=null;v.hidden=true;}};
 $('modal').addEventListener('close',stop,{once:true});
@@ -273,8 +274,8 @@ if(it.piece)en.piece=it.piece;addEntries([en],'Producto añadido: '+it.name,date
 }finally{busy=false;}
 };
 if($('off-scan-btn'))$('off-scan-btn').onclick=async()=>{
-const sb=$('off-scan-btn');if(str){stop();sb.textContent='📷 Escanear código de barras';return;}
-try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('off-video');v.srcObject=str;v.hidden=false;await v.play();sb.textContent='✕ Cerrar cámara';const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});tm=setInterval(async()=>{try{if(!v.videoWidth)return;const bs=await det.detect(v);if(bs?.[0]?.rawValue){$('off-q').value=bs[0].rawValue;stop();sb.textContent='📷 Escanear código de barras';run();}}catch(e){}},350);}catch(e){stop();toast('No se pudo abrir la cámara.');}
+const sb=$('off-scan-btn');if(str){stop();sb.innerHTML=offScan()+'Escanear código de barras';return;}
+try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('off-video');v.srcObject=str;v.hidden=false;await v.play();sb.textContent='✕ Cerrar cámara';const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});tm=setInterval(async()=>{try{if(!v.videoWidth)return;const bs=await det.detect(v);if(bs?.[0]?.rawValue){$('off-q').value=bs[0].rawValue;stop();sb.innerHTML=offScan()+'Escanear código de barras';run();}}catch(e){}},350);}catch(e){stop();toast('No se pudo abrir la cámara.');}
 };
 $('off-form').onsubmit=e=>{e.preventDefault();run();};
 }
@@ -3204,4 +3205,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v121');
+extraLoaded('v122');

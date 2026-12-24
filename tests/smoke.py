@@ -818,7 +818,8 @@ async def browser_checks(part):
               const f=(n,x)=>g.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==='touchend'?[]:[t(x)],changedTouches:[t(x)]}));
               f('touchstart',b.left+20);f('touchmove',b.left+b.width*.45);f('touchmove',b.left+b.width*.7);f('touchend',b.left+b.width*.7);await w(60);
               if(vis()!=='weekly')out.deslizar=vis();if(!$('bp-drawer').hidden)out.menu=1;
-              const d=date;go('log');$('prev-date').click();if(date!==shift(d,-7)||$('go-today').hidden)out.semana=date;goDate(d);
+              const d=date;go('log');$('prev-date').click();if(date!==shift(d,-7)||$('go-today').hidden)out.semana=date;
+              for(const v of ['log','today'])for(let i=1;i<8;i++){go(v);goDate(shift(d,-i));const h=$('screen-title');if(h.scrollWidth>h.clientWidth)out.titulo=h.textContent;}goDate(d);go('log');
               if(document.querySelectorAll('#week-days .ds-day').length!==7)out.dias=1;
               go('add');return out;})()""")
             ok('Pantallas: una cada vez, recuerdan la altura y la barra se desliza') if not r else fail(f'Pantallas: {r}')

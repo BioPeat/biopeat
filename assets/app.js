@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v122 · Claude · En los días pasados, el título de la pantalla ya no sale cortado: la fecha va debajo. Ajustes de glucosa separa el nombre de la insulina lenta de sus unidades y «Escanear código de barras» lleva un icono de línea.
    v121 · Claude · BioPeat 1.0: el número que ve la gente pasa a ser el de lanzamiento (1.0) en Ajustes y en el título; el interno (vNN) queda al lado para localizar fallos. En inglés, la etiqueta flotante de Micros ya no dice «null» y los alimentos de una comida de Glucosa salen traducidos.
    v120 · Claude · Glucosa: «Comidas» pasa a ser un botón y un gráfico. «¿Cuánta insulina me pongo?» estima la dosis de lo que vas a comer con tus propias pautas, tu glucosa y la insulina que queda, con la cuenta a la vista y cómo acabaron otras veces parecidas. El gráfico dice en qué momento del día te falta o te sobra. Se retiran los platos.
    v119 · Claude · Recena también para lo de antes: si hay noches con algo apuntado bastante después de la cena, Hoy ofrece pasarlas a Recena; se ve la lista, se quita lo que no toque y se puede deshacer.
@@ -82,7 +83,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v121', APP_PUBLIC='1.0', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v122', APP_PUBLIC='1.0', APP_REVISION=28, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
