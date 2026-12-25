@@ -114,8 +114,16 @@ let [i,f='']=String(r).split('.');
 if(i.length>(en?3:4))i=i.replace(/\B(?=(\d{3})+$)/g,en?',':'.');
 return (v<0?'-':'')+i+(f?(en?'.':',')+f:'');
 }
-const _DTF=new Map();
-function dfmt(d,o){const k=LANG+JSON.stringify(o);let f=_DTF.get(k);if(!f)_DTF.set(k,f=new Intl.DateTimeFormat(LOC(),o));return f.format(d);}
+const _DTF=new Map(),_DTF_RES=new Map();
+function dfmt(d,o){
+const ok=o?(o.weekday||"")+"|"+(o.day||"")+"|"+(o.month||"")+"|"+(o.year||"")+"|"+(o.hour||"")+"|"+(o.minute||""):"";
+const k=LANG+"|"+ok,t=d instanceof Date?d.getTime():+d,rk=k+"|"+t;
+const hit=_DTF_RES.get(rk);if(hit!==undefined)return hit;
+let f=_DTF.get(k);if(!f)_DTF.set(k,f=new Intl.DateTimeFormat(LOC(),o));
+const res=f.format(d);
+if(_DTF_RES.size>2000)_DTF_RES.clear();
+_DTF_RES.set(rk,res);return res;
+}
 function number(v,min=0,max=1e6){
 if(v===''||v===null||v===undefined||typeof v==='boolean')throw Error('Introduce una cantidad válida.');
 const n=typeof v==='number'?v:Number(String(v).replace(',','.'));
@@ -272,15 +280,17 @@ const INF_REF=[
 [/zanahoria|ensalada|verdura|calabacin|pimiento|tomate|gazpacho|crema/,'zanahoria']
 ];
 const SAVOURY_RE=/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/;
+const _INF_CACHE=new WeakMap();
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
+const hit=_INF_CACHE.get(e);if(hit&&hit.nut===e.nutrients&&hit.fid===e.foodId&&hit.b===e.basis&&hit.nm===e.name&&hit.nt===e.note)return hit.res;
 const lb=own(LABEL_N,e.foodId),n={...e.nutrients},scale=(e.basis||100)/100,base=lb?{basis:100,nutrients:LABEL_N[e.foodId]}:FOODS[e.foodId];
 if(base?.nutrients){
 const bs=(e.basis||100)/(base.basis||100);
 for(const [k,v] of Object.entries(base.nutrients))
 if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
 }
-if(lb)return n;
+if(lb){_INF_CACHE.set(e,{nut:e.nutrients,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});return n;}
 const txt=foodText(e);
 let ref=null;
 if(!base){
@@ -298,6 +308,7 @@ if(!own(n,'pufa'))n.pufa=Number(pu.toFixed(4));
 if(!own(n,'satFat'))n.satFat=Number((rem*sh[0]/sm).toFixed(4));
 if(!own(n,'monoFat'))n.monoFat=Number((rem*sh[1]/sm).toFixed(4));
 }
+_INF_CACHE.set(e,{nut:e.nutrients,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});
 return n;
 }
 let dayTotalsCache=null,dayRowCache=new Map(),goalsCache=new Map(),monthStatsCache=new Map(),rollWinCache=new Map(),lastStateSnap=null,snapPending=false;

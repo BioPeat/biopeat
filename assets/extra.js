@@ -34,11 +34,19 @@ if(!p||!Array.isArray(p.days))throw Error('Pauta inválida.');
 const v=p.value??p.nutrient;
 return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:String(p.name||'Suplemento').slice(0,160),dose:p.dose==null?null:number(p.dose,.001,1e6),unit:['g','mg','µg','UI','cápsulas','gotas'].includes(p.unit)?p.unit:'mg',slot:String(p.slot||'Otro').slice(0,80),key:MICRO.some(m=>m.k===p.key)?p.key:'',value:v==null?null:number(v),days:[...new Set(p.days.map(d=>{const n=number(d,0,6);if(!Number.isInteger(n))throw Error('Día de pauta inválido.');return n;}))],kind:['supp','medicine','glycine','creatine'].includes(p.kind)?p.kind:'supp',enabled:p.enabled!==false,note:String(p.note||'').slice(0,1500)};
 }
-function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=fastClone(state);}catch(e){lastStateSnap=null;}});}
+function cloneStateLite(s){
+const out={},days=s.days||{};
+for(const k of Object.keys(s))if(k!=='days')out[k]=fastClone(s[k]);
+const dOut={...days},td=localDate();
+if(dOut[date])dOut[date]=fastClone(dOut[date]);
+if(td!==date&&dOut[td])dOut[td]=fastClone(dOut[td]);
+out.days=dOut;return out;
+}
+function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=cloneStateLite(state);}catch(e){lastStateSnap=null;}});}
 function whenIdle(fn){if(window.requestIdleCallback)requestIdleCallback(()=>fn(),{timeout:1500});else setTimeout(fn,250);}
 const fastClone=x=>typeof structuredClone==='function'?structuredClone(x):clone(x);
 function change(fn,msg='Guardado'){
-const bf=lastStateSnap||fastClone(state);lastStateSnap=null;
+const bf=lastStateSnap||cloneStateLite(state);lastStateSnap=null;
 try{invalidateCalcCaches();fn();undoStack.push(bf);if(undoStack.length>20)undoStack.shift();queueSave();render();scheduleSnapRefresh();toast(msg,true);return true;}catch(e){invalidateCalcCaches();state=bf;scheduleSnapRefresh();toast(e.message,false);return false;}
 }
 let saveQueued=false;
@@ -1164,8 +1172,11 @@ const same=v===view;
 showScreen(v,slid);
 if(focus==='photo'){openPhoto();return;}
 if(focus==='shake'){reveal($('shake-area'));return;}
+const targetY=same?0:(focus==='keep'?screenY[v]||0:0);
+if((window.scrollY||0)!==targetY){
 if(same)window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
-else window.scrollTo({top:focus==='keep'?screenY[v]||0:0,behavior:'instant'});
+else window.scrollTo({top:targetY,behavior:'instant'});
+}
 queueScrollFrame();
 if(!same)prepareLazy();
 }
@@ -1227,7 +1238,13 @@ let _pillDateKey='',_pillDateTxt='',_pillDateToday=true;
 function syncDatePill(geo){
 const{pill,dateCard}=scRefs();
 if(!pill||!dateCard)return;
-const sy=window.scrollY||0,g=geo||getScrollGeo();
+const sy=window.scrollY||0;
+if(sy===0&&!geo&&!_scGeo){
+if(_scState.pillHidden!==true){pill.hidden=true;_scState.pillHidden=true;}
+if(_scState.atTop!==true){_scState.atTop=true;const{mb,tt,hbar}=scRefs();tt.hidden=true;_cl(document.body,'bp-scrolled',false);if(hbar)_cl(hbar,'bp-menu-floating',false);if(mb)_cl(mb,'scrolled',false);}
+return;
+}
+const g=geo||getScrollGeo();
 const dk=date+'|'+LANG+'|'+view,nextHidden=!SCREENS[view].day||(g.dateB-sy)>0;
 if(_pillDateKey!==dk&&!nextHidden){
 _pillDateKey=dk;
