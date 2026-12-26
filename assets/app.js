@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v142 · Lanzamiento · Sale BioPeat 1.1.7 para todo el mundo.
    v141 · Antigravity y Claude · La app responde antes a cada cambio con historiales largos: la copia de «Deshacer» se hace en una fracción del tiempo, y una prueba nueva comprueba cada tipo de cambio.
    v140 · Lanzamiento · Sale BioPeat 1.1.6 para todo el mundo.
    v139 · Inglés · Vídeo de presentación en inglés natural en la web de inicio; al buscar productos la grasa sale como F y no como G, y el yogur griego natural se traduce entero.
@@ -102,7 +103,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v141', APP_PUBLIC='1.1.6', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v142', APP_PUBLIC='1.1.7', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
