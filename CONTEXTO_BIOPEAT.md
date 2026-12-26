@@ -122,7 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
-- **v141 · Antigravity:** Arranque y cambios de pantalla más rápidos con historiales largos: caché de fechas y nutrientes inferidos, clonado ligero al editar y menos recalculos de diseño al navegar.
+- **v141 · Antigravity y Claude:** La app responde antes a cada cambio con historiales largos: la copia de «Deshacer» se hace en una fracción del tiempo, y una prueba nueva comprueba cada tipo de cambio.
 - **v140 · Lanzamiento:** Sale BioPeat 1.1.6 para todo el mundo.
 - **v139 · Inglés:** Vídeo de presentación en inglés natural en la web de inicio; al buscar productos la grasa sale como F y no como G, y el yogur griego natural se traduce entero.
 - **v138 · Lanzamiento:** Sale BioPeat 1.1.5 para todo el mundo.
