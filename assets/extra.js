@@ -37,16 +37,17 @@ return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:St
 function cloneStateLite(s){
 const out={},days=s.days||{};
 for(const k of Object.keys(s))if(k!=='days')out[k]=fastClone(s[k]);
-const dOut={...days},td=localDate();
+const dOut={...days},td=localDate(),yd=shift(date,-1);
 if(dOut[date])dOut[date]=fastClone(dOut[date]);
 if(td!==date&&dOut[td])dOut[td]=fastClone(dOut[td]);
+if(yd!==date&&yd!==td&&dOut[yd])dOut[yd]=fastClone(dOut[yd]);
 out.days=dOut;return out;
 }
 function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=cloneStateLite(state);}catch(e){lastStateSnap=null;}});}
 function whenIdle(fn){if(window.requestIdleCallback)requestIdleCallback(()=>fn(),{timeout:1500});else setTimeout(fn,250);}
 const fastClone=x=>typeof structuredClone==='function'?structuredClone(x):clone(x);
-function change(fn,msg='Guardado'){
-const bf=lastStateSnap||cloneStateLite(state);lastStateSnap=null;
+function change(fn,msg='Guardado',full=false){
+const bf=full?fastClone(state):(lastStateSnap||cloneStateLite(state));lastStateSnap=null;
 try{invalidateCalcCaches();fn();undoStack.push(bf);if(undoStack.length>20)undoStack.shift();queueSave();render();scheduleSnapRefresh();toast(msg,true);return true;}catch(e){invalidateCalcCaches();state=bf;scheduleSnapRefresh();toast(e.message,false);return false;}
 }
 let saveQueued=false;
@@ -150,7 +151,7 @@ const sig=d+'|'+_js(es.map(e=>[e.kind,e.name,e.amount,e.meal,e.dose])),nw=Date.n
 if(sig===lastAddSignature&&nw-lastAddTime<900){toast('Se ha evitado un doble toque.');return;}
 lastAddSignature=sig;lastAddTime=nw;
 const cl=es.map(cleanEntry),y=shift(d,-1),yd=state.days[y],mk=cl.some(_fe)&&!(state.days[d]?.entries||[]).some(_fe)&&!!yd&&!yd.complete&&yd.entries.some(_fe);
-change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
+change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''),d!==date);
 }
 // Proteína en polvo del batido: tipos, y fichas (por 100 g) de los que no vienen en la despensa.
 const PROT_FOOD=Object.fromEntries([['whey_isolate','Aislado de whey'],['milk_protein','Aislado de proteína de leche'],['casein','Caseína micelar']]
@@ -1140,10 +1141,10 @@ invalidateScrollGeo();
 
 const screenY={};
 const calmMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function showScreen(v,slid){
+function showScreen(v,slid,curY){
 if(v===view)return;
 const dir=SWIPE.indexOf(v)>SWIPE.indexOf(view)?1:-1;
-screenY[view]=window.scrollY||0;
+screenY[view]=curY??(window.scrollY||0);
 view=v;
 const _ve=viewEl(v);
 _ve.classList.add('warm');
@@ -1166,14 +1167,15 @@ el.scrollIntoView({block:'start',behavior:calmMotion()?'instant':'smooth',...opt
 }
 function go(v,focus,slid){
 if(!SCREENS[v])return;
+const curY=window.scrollY||0;
 flushLazy(v);
 if(v==='settings')$('settings-details').open=true;
 const same=v===view;
-showScreen(v,slid);
+showScreen(v,slid,curY);
 if(focus==='photo'){openPhoto();return;}
 if(focus==='shake'){reveal($('shake-area'));return;}
 const targetY=same?0:(focus==='keep'?screenY[v]||0:0);
-if((window.scrollY||0)!==targetY){
+if(curY!==targetY){
 if(same)window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
 else window.scrollTo({top:targetY,behavior:'instant'});
 }
@@ -2729,7 +2731,7 @@ change(()=>{for(const x of l){
 const ids=new Set(x.es.map(e=>e.id)),es=state.days[x.d].entries,ts=new Set(es.filter(e=>e.meal==='Cena'&&!ids.has(e.id)).map(e=>e.time));
 // La hora copiada de la cena ya no vale: sin ella cuenta la de cuando se apuntó.
 for(const e of es)if(ids.has(e.id)){e.meal='Recena';if(ts.has(e.time))delete e.time;}
-}},l.length+' noches pasadas a Recena');
+}},l.length+' noches pasadas a Recena',true);
 if(l.length<all.length)prefs.set('bp_ask_recena','1');
 $('rc-ask')?.remove();
 }
@@ -3440,4 +3442,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v140');
+extraLoaded('v141');

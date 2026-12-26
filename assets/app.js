@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v141 · Antigravity · Arranque y cambios de pantalla más rápidos con historiales largos: caché de fechas y nutrientes inferidos, clonado ligero al editar y menos recalculos de diseño al navegar.
    v140 · Lanzamiento · Sale BioPeat 1.1.6 para todo el mundo.
    v139 · Inglés · Vídeo de presentación en inglés natural en la web de inicio; al buscar productos la grasa sale como F y no como G, y el yogur griego natural se traduce entero.
    v138 · Lanzamiento · Sale BioPeat 1.1.5 para todo el mundo.
@@ -101,7 +102,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v140', APP_PUBLIC='1.1.6', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v141', APP_PUBLIC='1.1.6', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -280,17 +281,17 @@ const INF_REF=[
 [/zanahoria|ensalada|verdura|calabacin|pimiento|tomate|gazpacho|crema/,'zanahoria']
 ];
 const SAVOURY_RE=/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/;
-const _INF_CACHE=new WeakMap();
+let _INF_CACHE=new WeakMap();
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
-const hit=_INF_CACHE.get(e);if(hit&&hit.nut===e.nutrients&&hit.fid===e.foodId&&hit.b===e.basis&&hit.nm===e.name&&hit.nt===e.note)return hit.res;
+const hit=_INF_CACHE.get(e),en=e.nutrients;if(hit&&hit.nut===en&&hit.k===en?.kcal&&hit.p===en?.p&&hit.c===en?.c&&hit.f===en?.f&&hit.fid===e.foodId&&hit.b===e.basis&&hit.nm===e.name&&hit.nt===e.note)return hit.res;
 const lb=own(LABEL_N,e.foodId),n={...e.nutrients},scale=(e.basis||100)/100,base=lb?{basis:100,nutrients:LABEL_N[e.foodId]}:FOODS[e.foodId];
 if(base?.nutrients){
 const bs=(e.basis||100)/(base.basis||100);
 for(const [k,v] of Object.entries(base.nutrients))
 if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
 }
-if(lb){_INF_CACHE.set(e,{nut:e.nutrients,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});return n;}
+if(lb){_INF_CACHE.set(e,{nut:en,k:en?.kcal,p:en?.p,c:en?.c,f:en?.f,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});return n;}
 const txt=foodText(e);
 let ref=null;
 if(!base){
@@ -308,11 +309,11 @@ if(!own(n,'pufa'))n.pufa=Number(pu.toFixed(4));
 if(!own(n,'satFat'))n.satFat=Number((rem*sh[0]/sm).toFixed(4));
 if(!own(n,'monoFat'))n.monoFat=Number((rem*sh[1]/sm).toFixed(4));
 }
-_INF_CACHE.set(e,{nut:e.nutrients,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});
+_INF_CACHE.set(e,{nut:en,k:en?.kcal,p:en?.p,c:en?.c,f:en?.f,fid:e.foodId,b:e.basis,nm:e.name,nt:e.note,res:n});
 return n;
 }
 let dayTotalsCache=null,dayRowCache=new Map(),goalsCache=new Map(),monthStatsCache=new Map(),rollWinCache=new Map(),lastStateSnap=null,snapPending=false;
-function invalidateCalcCaches(){dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
+function invalidateCalcCaches(){_INF_CACHE=new WeakMap();dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
 function totals(entries){
 if(!entries&&dayTotalsCache)return dayTotalsCache;
 const list=entries||effectiveEntries();
