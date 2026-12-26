@@ -143,7 +143,7 @@ const c=guLink();guSetLink(k,o.fail?{...c,tried:l.tried,err:o.fail.code||'libre'
 const add=d=>{const a=guMerge(d,o.readings||[]),b=guMerge(a.d,p?.list||[],true);return{d:b.d,n:a.n+b.n};},{d,n}=add(state.gluco.d);
 if(!state.gluco.unit&&o.mmol!=null){state.gluco={...state.gluco,unit:o.mmol?'mmol':'mg'};lastStateSnap=null;guKeep();}
 // También en los pasos de «Deshacer»: si no, al deshacer una comida se perderían estas lecturas.
-if(n){state.gluco={...state.gluco,d};for(const s of undoStack)if(s.gluco?.d)s.gluco={...s.gluco,d:add(s.gluco.d).d};lastStateSnap=null;guKeep();}
+if(n){state.gluco={...state.gluco,d};for(const s of undoStack){const g=s.g&&JSON.parse(s.g);if(g?.d)s.g=JSON.stringify({...g,d:add(g.d).d});}lastStateSnap=null;guKeep();}
 // El servidor borra lo ya recogido cuando se confirma, y solo se confirma lo que ya está guardado aquí.
 if(p){guSetLink(k,{...guLink(),pulled:p.more?0:Date.now()});if(p.ack)setTimeout(()=>{if(same()&&guLink().keep?.s===l.keep.s&&!storeLocked&&['local','idb'].includes(storageMode))guSetLink(k,{...guLink(),ack:p.ack});},4000);if(p.renew&&!o.fail&&guLink().keep)await guKeepOn().catch(()=>{});}
 if(o.fail)throw o.fail;

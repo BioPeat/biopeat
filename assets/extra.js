@@ -34,26 +34,20 @@ if(!p||!Array.isArray(p.days))throw Error('Pauta inválida.');
 const v=p.value??p.nutrient;
 return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:String(p.name||'Suplemento').slice(0,160),dose:p.dose==null?null:number(p.dose,.001,1e6),unit:['g','mg','µg','UI','cápsulas','gotas'].includes(p.unit)?p.unit:'mg',slot:String(p.slot||'Otro').slice(0,80),key:MICRO.some(m=>m.k===p.key)?p.key:'',value:v==null?null:number(v),days:[...new Set(p.days.map(d=>{const n=number(d,0,6);if(!Number.isInteger(n))throw Error('Día de pauta inválido.');return n;}))],kind:['supp','medicine','glycine','creatine'].includes(p.kind)?p.kind:'supp',enabled:p.enabled!==false,note:String(p.note||'').slice(0,1500)};
 }
-function cloneStateLite(s){
-const out={},days=s.days||{};
-for(const k of Object.keys(s))if(k!=='days')out[k]=fastClone(s[k]);
-const dOut={...days},td=localDate(),yd=shift(date,-1);
-if(dOut[date])dOut[date]=fastClone(dOut[date]);
-if(td!==date&&dOut[td])dOut[td]=fastClone(dOut[td]);
-if(yd!==date&&yd!==td&&dOut[yd])dOut[yd]=fastClone(dOut[yd]);
-out.days=dOut;return out;
-}
-function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=cloneStateLite(state);}catch(e){lastStateSnap=null;}});}
+// Copia para «Deshacer», en texto: no comparte nada con los datos vivos y cuesta mucho menos que clonarlos.
+// La glucosa va aparte (g) porque las lecturas nuevas del sensor también entran en las copias (gluco.js).
+function takeSnap(){const{gluco,...r}=state;return{t:_js(r),g:_js(gluco)};}
+function fromSnap(s){const o=_jp(s.t);if(s.g)o.gluco=_jp(s.g);return o;}
+function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=takeSnap();}catch(e){lastStateSnap=null;}});}
 function whenIdle(fn){if(window.requestIdleCallback)requestIdleCallback(()=>fn(),{timeout:1500});else setTimeout(fn,250);}
-const fastClone=x=>typeof structuredClone==='function'?structuredClone(x):clone(x);
-function change(fn,msg='Guardado',full=false){
-const bf=full?fastClone(state):(lastStateSnap||cloneStateLite(state));lastStateSnap=null;
-try{invalidateCalcCaches();fn();undoStack.push(bf);if(undoStack.length>20)undoStack.shift();queueSave();render();scheduleSnapRefresh();toast(msg,true);return true;}catch(e){invalidateCalcCaches();state=bf;scheduleSnapRefresh();toast(e.message,false);return false;}
+function change(fn,msg='Guardado'){
+const bf=lastStateSnap||takeSnap();lastStateSnap=null;
+try{invalidateCalcCaches();fn();undoStack.push(bf);if(undoStack.length>20)undoStack.shift();queueSave();render();scheduleSnapRefresh();toast(msg,true);return true;}catch(e){invalidateCalcCaches();state=fromSnap(bf);scheduleSnapRefresh();toast(e.message,false);return false;}
 }
 let saveQueued=false;
 function queueSave(idle=false){if(saveQueued)return;saveQueued=true;if(idle&&window.requestIdleCallback)requestIdleCallback(()=>flushQueuedSave(),{timeout:2500});else if(idle)setTimeout(flushQueuedSave,1200);else afterPaint(flushQueuedSave);}
 function flushQueuedSave(h=false){if(!ready){saveQueued=false;return;}if(saveQueued){saveQueued=false;save();}if(h)flushDeferredSave();}
-function undo(){if(!undoStack.length)return;dayTotalsCache=null;state=undoStack.pop();save();render();toast('Cambio deshecho',false);}
+function undo(){if(!undoStack.length)return;dayTotalsCache=null;state=fromSnap(undoStack.pop());save();render();toast('Cambio deshecho',false);}
 function onClick(fn){CLICK_HANDLERS.push(fn);}
 function attempt(fn){const ko=e=>{noteErr(e);toast(e.message);};try{const p=fn();if(p&&typeof p.catch==='function')p.catch(ko);}catch(e){ko(e);}}
 let modalStack=[],modalHist=0,skipPops=0,modalPopClosing=false;
@@ -151,7 +145,7 @@ const sig=d+'|'+_js(es.map(e=>[e.kind,e.name,e.amount,e.meal,e.dose])),nw=Date.n
 if(sig===lastAddSignature&&nw-lastAddTime<900){toast('Se ha evitado un doble toque.');return;}
 lastAddSignature=sig;lastAddTime=nw;
 const cl=es.map(cleanEntry),y=shift(d,-1),yd=state.days[y],mk=cl.some(_fe)&&!(state.days[d]?.entries||[]).some(_fe)&&!!yd&&!yd.complete&&yd.entries.some(_fe);
-change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''),d!==date);
+change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
 }
 // Proteína en polvo del batido: tipos, y fichas (por 100 g) de los que no vienen en la despensa.
 const PROT_FOOD=Object.fromEntries([['whey_isolate','Aislado de whey'],['milk_protein','Aislado de proteína de leche'],['casein','Caseína micelar']]
@@ -1141,10 +1135,10 @@ invalidateScrollGeo();
 
 const screenY={};
 const calmMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function showScreen(v,slid,curY){
+function showScreen(v,slid){
 if(v===view)return;
 const dir=SWIPE.indexOf(v)>SWIPE.indexOf(view)?1:-1;
-screenY[view]=curY??(window.scrollY||0);
+screenY[view]=window.scrollY||0;
 view=v;
 const _ve=viewEl(v);
 _ve.classList.add('warm');
@@ -1167,18 +1161,14 @@ el.scrollIntoView({block:'start',behavior:calmMotion()?'instant':'smooth',...opt
 }
 function go(v,focus,slid){
 if(!SCREENS[v])return;
-const curY=window.scrollY||0;
 flushLazy(v);
 if(v==='settings')$('settings-details').open=true;
 const same=v===view;
-showScreen(v,slid,curY);
+showScreen(v,slid);
 if(focus==='photo'){openPhoto();return;}
 if(focus==='shake'){reveal($('shake-area'));return;}
-const targetY=same?0:(focus==='keep'?screenY[v]||0:0);
-if(curY!==targetY){
 if(same)window.scrollTo({top:0,behavior:calmMotion()?'instant':'smooth'});
-else window.scrollTo({top:targetY,behavior:'instant'});
-}
+else window.scrollTo({top:focus==='keep'?screenY[v]||0:0,behavior:'instant'});
 queueScrollFrame();
 if(!same)prepareLazy();
 }
@@ -1240,13 +1230,7 @@ let _pillDateKey='',_pillDateTxt='',_pillDateToday=true;
 function syncDatePill(geo){
 const{pill,dateCard}=scRefs();
 if(!pill||!dateCard)return;
-const sy=window.scrollY||0;
-if(sy===0&&!geo&&!_scGeo){
-if(_scState.pillHidden!==true){pill.hidden=true;_scState.pillHidden=true;}
-if(_scState.atTop!==true){_scState.atTop=true;const{mb,tt,hbar}=scRefs();tt.hidden=true;_cl(document.body,'bp-scrolled',false);if(hbar)_cl(hbar,'bp-menu-floating',false);if(mb)_cl(mb,'scrolled',false);}
-return;
-}
-const g=geo||getScrollGeo();
+const sy=window.scrollY||0,g=geo||getScrollGeo();
 const dk=date+'|'+LANG+'|'+view,nextHidden=!SCREENS[view].day||(g.dateB-sy)>0;
 if(_pillDateKey!==dk&&!nextHidden){
 _pillDateKey=dk;
@@ -2731,7 +2715,7 @@ change(()=>{for(const x of l){
 const ids=new Set(x.es.map(e=>e.id)),es=state.days[x.d].entries,ts=new Set(es.filter(e=>e.meal==='Cena'&&!ids.has(e.id)).map(e=>e.time));
 // La hora copiada de la cena ya no vale: sin ella cuenta la de cuando se apuntó.
 for(const e of es)if(ids.has(e.id)){e.meal='Recena';if(ts.has(e.time))delete e.time;}
-}},l.length+' noches pasadas a Recena',true);
+}},l.length+' noches pasadas a Recena');
 if(l.length<all.length)prefs.set('bp_ask_recena','1');
 $('rc-ask')?.remove();
 }

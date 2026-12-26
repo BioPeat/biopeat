@@ -1010,6 +1010,25 @@ async def browser_checks(part):
                 ok(f'Si falta un archivo avisa y no toca los datos guardados ({nm})') if same else fail(f'Sin extra.js se han modificado los datos ({nm})')
                 await c2.close()
 
+        if part == 'deshacer':
+            print('11. Deshacer: cada tipo de cambio vuelve al estado exacto de antes')
+            await load(FIXTURE.read_text(encoding='utf-8'))
+            await ev("state.gluco={...cleanGluco(state.gluco),on:true};render();loadGluco()")
+            await pg.wait_for_function("()=>!!window.guRender")
+            r = await ev(DESHACER)
+            bad = [x for x in r['uno'] if x[1] != 'ok']
+            ok(f"Deshacer {len(r['uno'])} tipos de cambio, uno a uno") if len(r['uno']) >= 45 and not bad else fail(f"Deshacer uno a uno ({len(r['uno'])}): {bad}")
+            ok(f"Deshacer cambios encadenados en días distintos ({r['pila'][0]})") if r['pila'][0] >= 45 and not r['pila'][1] else fail(f"Deshacer encadenado: {r['pila']}")
+            ok('Un cambio que falla a medias no deja rastro') if r['fallo'] == [True, True] else fail(f"Cambio fallido: {r['fallo']}")
+            ok('Las copias de Deshacer no comparten nada con los datos vivos') if not r['alias'] else fail(f"Comparten datos: {r['alias'][:5]}")
+            check_errs('deshacer')
+            r = await ev(CACHES)
+            ok('Fechas y nutrientes recordados: siguen a la edición, la despensa, el idioma y la medianoche') if r == [True] * len(r) else fail(f'Datos recordados sin actualizar: {r}')
+            await ev("goDate(localDate());go('today')"); await pg.wait_for_timeout(300)
+            r = await ev(PANTALLAS)
+            ok('Cada pantalla abre arriba y «Hoy» recuerda dónde estaba') if r == [] else fail(f'Desplazamiento al cambiar de pantalla: {r}')
+            check_errs('recordados y pantallas')
+
         if part == 'gluco':
             print('10. Glucosa e insulina')
             await load(FIXTURE.read_text(encoding='utf-8')); await ev(f"goDate('{DAY}')")
@@ -1188,9 +1207,84 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
         await b.close()
 
 # Bloques independientes: cada uno carga sus propios datos en su propio navegador.
-PARTS = ['base', 'gluco', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
+PARTS = ['base', 'gluco', 'deshacer', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
          '7-today+add', '7-log+settings', '7-micros', '7-supplements+week', '7-exercise']
 
+# Cada cambio de la app, por su botón o su función real. b(datos): pulsa un botón con esos data-*.
+DESHACER = """(async()=>{const q=s=>document.querySelector(s),w=t=>new Promise(r=>setTimeout(r,t)),D=['2026-10-12','2026-10-13','2026-10-14','2026-10-09'],Y=D[2];
+const b=(d,id)=>{const x=document.createElement('button');const o=id&&document.getElementById(id);Object.assign(x.dataset,d);if(id){o?.removeAttribute('id');x.id=id;}document.body.append(x);x.click();x.remove();if(o)o.id=id;};
+const J=()=>JSON.stringify(Object.fromEntries(Object.entries({...state,updated:0}).sort((a,b)=>a[0]<b[0]?-1:1))),sub=f=>$(f).requestSubmit(),fd=()=>day().entries.find(e=>e.kind==='food'),sp=()=>day().entries.find(e=>e.kind!=='food'&&e.dose);
+const add=(d,n)=>{lastAddTime=0;addEntries([cleanEntry({id:uid(),kind:'food',name:n,amount:100,basis:100,unit:'g',nutrients:{kcal:100,p:5,c:10,f:4},meal:'Cena'})],'x',d);};
+const gl=()=>state.gluco,G=[],plan=()=>cleanPlan({id:'pz',name:'Zinc',dose:10,unit:'mg',slot:'Comida',key:'zn',value:10,days:[0,1,2,3,4,5,6],kind:'supp'});
+state.favorites22=[];state.legacy={viejo:[clone(fd()||state.days['2026-10-14'].entries.find(e=>e.kind==='food'))]};
+for(const k of ['2026-10-20','2026-10-21','2026-11-02'])state.days[k]={entries:[],autoEnabled:true,complete:false,macroGoals:{p:100,f:50}};
+for(const k of ['2026-10-12','2026-10-13','2026-10-09']){const x=ensureDay(k);if(!x.entries.some(e=>e.kind==='food'))x.entries.push({...fromRef('platano',100,'Comida')});}
+for(const k in state.days)if(!state.days[k].entries.some(e=>e.kind!=='food'&&e.dose))state.days[k].entries.push(planEntry(plan()));
+// Tres noches con algo apuntado mucho después de la cena.
+const at=(d,h,m,n)=>({...fromRef('platano',50,'Cena'),name:n,id:new Date(d+'T'+h+':00').getTime().toString(36)+'abc'+n,time:h});
+for(const d of ['2026-10-05','2026-10-06','2026-10-07'])state.days[d]={entries:[at(d,'20:30',0,'uno'),at(d,'23:40',0,'dos')],autoEnabled:true,complete:true};
+render();
+const ops=[
+['añadir hoy',()=>add(date,'Uno '+date)],['añadir en otro día',()=>add('2026-10-10','Dos')],['añadir en un día futuro',()=>add('2026-10-21','Tres')],['añadir dos días seguidos',()=>{add('2026-10-20','A');add('2026-10-21','B');}],
+['ayer completo solo',()=>{state.days[shift(date,1)]=snapshotDay({entries:[],autoEnabled:true,complete:false});state.days[date].complete=false;render();const p=J();add(shift(date,1),'Cierra');return p;}],
+['desayuno',()=>{state.v54.breakfast.enabled=true;render();const p=J();lastAddTime=0;b({preset:'breakfast'});return p;}],
+['cantidad comida',()=>b({step:'+',stepId:fd().id})],['cantidad suplemento',()=>b({step:'+',stepId:sp().id})],['quitar',()=>b({remove:fd().id})],
+['confirmar toma',()=>{sp().confirmed=false;render();const p=J();b({confirm:sp().id});return p;}],['no cuenta hoy',()=>b({suppSkip:sp().id})],['vuelve a contar',()=>{state.plan.push(plan());render();const p=J();b({suppBack:'pz'});return p;}],
+['hora de la comida',()=>{openMealTime(fd().meal,[fd().id]);$('meal-time').value='11:11';sub('meal-time-form');}],
+['editar registro',()=>{b({editEntry:fd().id});const f=$('modal-body').querySelector('form');f.querySelector('input[type=number]').value=77;f.requestSubmit();}],
+['vaciar comidas',()=>b({},'clear-foods-confirm')],['asignar antiguos',()=>b({legacy:'viejo'})],['día completo',()=>$('day-complete').click()],
+['entreno o descanso',()=>setDayType(dayTrain(date)?'rest':'gym')],['marcadores',()=>{$('bio-temp').value='36.'+(3+D.indexOf(date));$('bio-temp').dispatchEvent(new Event('change'));}],
+['metas del día',()=>{$('target-kcal').value=2222;$('target-p').value=111;$('target-f').value=66;sub('macro-target-form');}],
+['quitar metas',()=>{day().macroGoals={p:99,f:55};render();const p=J();$('target-reset').click();return p;}],
+['metas generales',()=>{editTargets();$('target-mode').value='all';$('target-mode').onchange();const f=$('targets-form');f.m_all_p.value=133;f.m_all_f.value=71;sub('targets-form');}],
+['plan Peat',()=>{for(const k of ['2026-10-20','2026-11-02'])state.days[k].macroGoals={p:100,f:50};render();const p=J();$('btn-prometabolic').click();return p;}],
+['perfil',()=>{go('settings');$('weight').value=81;sub('profile-form');}],['notas',()=>{$('ai-notes').value='nota '+date;sub('ai-notes-form');}],
+['rango',()=>{$('compare-low').value=81;$('compare-high').value=119;sub('compare-form');}],['sexo',()=>b({setSex:getSex()==='female'?'male':'female'})],
+['ajustes de la IA',()=>applyAIConfig(JSON.stringify({profile:{weight:66},microTargets:{zn:21},plan:[plan()],ratioGoals:{cp:2},macroGoals:{all:{p:101,f:61}},context:'x'}))],
+['pauta nueva',()=>{change(()=>{state.plan.push(plan());});}],['quitar de la pauta',()=>{state.plan.push(plan());render();const p=J();b({deletePlan:'pz'});return p;}],
+['borrar ficha',()=>b({deleteFood:'platano'})],['peso por unidad',()=>{promptUnitWeight('leche_entera',2,'Comida');lastAddTime=0;$('unit-w-val').value=33;sub('unit-w-form');return 2;}],
+['proteína',()=>setProt(profV().shake.prot==='casein'?'whey_isolate':'casein')],['receta',()=>{const c=clone(profV().shake);editPreset('shake');wiz.shake=c;q('#modal').querySelectorAll('input[type=number]').forEach(i=>i.value=Number(i.value)+7);wiz.shake.enabled=!c.enabled;savePreset();}],
+['favorito',()=>{go('add');quickChip(fd(),false).querySelector('.star').click();}],['quitar favorito',()=>{const t=quickTemplate(fd());state.favorites22=[t];render();const p=J();quickChip(t,true).querySelector('.star').click();return p;}],
+['entreno a mano',()=>{openGymLog();GL.title='Prueba';GL.date='2026-10-13';GL.ex=[{n:'Press',time:false,sets:[{w:'50',r:'8',s:''}]}];glSave();}],
+['editar entreno',()=>change(()=>{state.workouts18[0].sets[0].reps=99;})],['borrar entreno',()=>b({deleteworkout:state.workouts18[0].id})],['importar entrenos',()=>change(()=>{state.workouts18.push({...clone(state.workouts18[0]),id:'imp'+uid()});})],
+['recena',()=>{recenaSheet();moveRecena();}],['asistente',()=>{wizOpen({mode:'edit'});wiz.weight=91;wiz.plan=[plan()];wizCommit();}],
+['dosis',()=>{guDoseForm();$('gu-u').value=4;$('gu-t').value='08:05';sub('gu-dose');}],['borrar dosis',()=>{state.gluco={...gl(),ins:[{id:'d1',at:date+'T09:00',u:5,k:'r',m:1}]};render();const p=J();b({guDel:'d1'});return p;}],
+['nota de glucosa',()=>{guEvForm();$('gu-et').value='Andar';$('gu-eh').value='07:00';sub('gu-evf');}],['lenta',()=>guBasalPut({from:'2026-10-01',t:'otra',s:[['08:00',20+D.indexOf(date)]]},'x')],
+['pluma',()=>{state.gluco={...gl(),pens:{ab:{k:'r',at:1,m:1}},ins:[{id:'npab1',at:date+'T09:00',u:5,k:'r',m:1}]};render();const p=J();guPenKind('ab','l');return p;}],
+['unidad',()=>b({guUnit:gl().unit==='mmol'?'mg':'mmol'})],['lecturas en su sitio',()=>change(()=>{state.gluco.d[date]='2s'.repeat(96);state.gluco.ins.push({id:uid(),at:date+'T10:00',u:1,k:'r',m:1});})],
+['activar glucosa',()=>b({},'gluco-toggle')],['restaurar copia',()=>{const n=clone(state);n.profile.weight=55;n.days={'2026-10-01':{entries:[],autoEnabled:true,complete:true}};pendingImport=n;b({},'import-ok');}],
+['todos los días a la vez',()=>change(()=>{for(const d of Object.values(state.days)){d.complete=!d.complete;for(const e of d.entries){e.meal='Cena';e.nutrients.kcal=1;}}})],
+['copiar entre días',()=>change(()=>{state.days['2026-10-11']=state.days[date];state.days['2026-10-11'].entries.push(...state.days[date].entries.map(e=>({...e,id:uid()})));})],
+];
+const objs=(x,s=new Set())=>{if(x&&typeof x==='object'&&!s.has(x)){s.add(x);for(const k in x)objs(x[k],s);}return s;};
+const live=()=>{const o=objs(state);return undoStack.some(u=>[...objs(u)].some(x=>o.has(x)));};
+const start=JSON.stringify(state),reset=async()=>{undoStack=[];state=JSON.parse(start);date=Y;render();await w(5);},out={uno:[],pila:[0,[]],alias:[],fallo:[]};
+// Uno a uno: cada cambio, en un día distinto, y Deshacer tantas veces como cambios haya hecho.
+for(let i=0;i<ops.length;i++){const[n,f]=ops[i];await reset();if($('modal').open)$('modal').close();goDate(D[i%4]);if(i%2)await w(60);
+let p=J();try{const r=await f();if(typeof r==='string')p=r;}catch(e){out.uno.push([n,'error: '+e.message]);continue;}
+if(!undoStack.length||J()===p){out.uno.push([n,'no cambia nada']);continue;}
+if(live())out.alias.push(n);const k=undoStack.length;for(let j=0;j<k;j++)undo();out.uno.push([n,J()===p?'ok':'distinto']);if($('modal').open)$('modal').close();}
+// Encadenados: varios seguidos, cada uno en un día, y se deshacen uno a uno.
+for(let i=0;i<ops.length;i+=6){await reset();const st=[];
+for(let j=i;j<Math.min(i+6,ops.length);j++){if($('modal').open)$('modal').close();date=D[j%4];ensureDay();render();if(!day().entries.some(e=>e.kind==='food')||!sp())day().entries.push(fromRef('platano',90,'Comida'),planEntry(plan()));
+render();if(j%2)await w(40);let p=J(),k=undoStack.length;try{const r=await ops[j][1]();if(typeof r==='string')p=r;}catch(e){}if(undoStack.length>k){st.push([ops[j][0],p,k]);out.pila[0]++;}}
+if(live())out.alias.push('pila '+i);
+while(st.length){const[n,p,k]=st.pop();while(undoStack.length>k)undo();const dt=JSON.parse(p),nw=JSON.parse(J());for(const d in nw.days)if(!dt.days[d]&&!nw.days[d].entries.some(e=>!e.auto))delete nw.days[d];
+for(const d in dt.days)if(!nw.days[d]&&!dt.days[d].entries.some(e=>!e.auto))delete dt.days[d];const so=x=>JSON.stringify(Object.entries(x.days).sort())+JSON.stringify({...x,days:0});if(so(dt)!==so(nw))out.pila[1].push(n);}}
+await reset();await w(60);{const p=J();change(()=>{state.days['2026-10-20'].complete=true;day().entries.length=0;state.profile.weight=1;throw Error('a propósito');});out.fallo=[J()===p,!undoStack.length];}
+await reset();if($('modal').open)$('modal').close();await w(100);return out})()"""
+CACHES = """(()=>{const a=[],e=cleanEntry({...fromRef('leche_entera',200,'Comida'),id:uid()}),k=()=>JSON.stringify(entryValues(e)),fresh=()=>JSON.stringify(entryValues(clone(e)));
+for(const f of [()=>{e.amount=333;},()=>{e.nutrients.kcal=77;},()=>{e.nutrients.ca=999;},()=>{e.nutrients={...e.nutrients,mg:55};},()=>{e.name='Ternera guisada';},()=>{delete e.nutrients.ca;},()=>{e.foodId='platano';},()=>{e.basis=50;},()=>{e.kind='supp';}]){k();f();invalidateCalcCaches();a.push(k()===fresh());}
+// La ficha editada en la despensa no cambia lo ya apuntado, y lo editado a mano se ve al momento.
+goDate('2026-10-14');const x=day().entries.find(y=>y.kind==='food'),v=()=>totals().all.ca;v();change(()=>{x.nutrients.ca=5000;});a.push(Math.abs(v()-totals(clone(effectiveEntries())).all.ca)<1e-9&&v()>5000*x.amount/x.basis-1);undo();a.push(v()<5000*x.amount/x.basis);
+const at=new Date('2026-10-14T12:00:00'),o={weekday:'long',day:'numeric',month:'short'},L=LANG,es=dfmt(at,o);LANG='en';const en=dfmt(at,o);LANG=L;a.push(es===new Intl.DateTimeFormat('es-ES',o).format(at),en===new Intl.DateTimeFormat('en-GB',o).format(at),dfmt(at,o)===es);
+a.push(dfmt(at,{weekday:'narrow'})!==dfmt(at,{weekday:'long'}),dfmt(at,{month:'short',year:undefined})===new Intl.DateTimeFormat('es-ES',{month:'short'}).format(at));
+// Medianoche: el mismo día pasa de «Hoy» a «Ayer».
+go('today');goDate(localDate());const t=$('screen-title').textContent,R=Date;const N=R.now()+864e5;Date=class extends R{constructor(...z){z.length?super(...z):super(N);}static now(){return N;}};render();const t2=$('screen-title').textContent;Date=R;render();a.push(t==='Hoy',t2==='Ayer',$('screen-title').textContent==='Hoy');return a})()"""
+PANTALLAS = """(async()=>{const bad=[],f=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,30)))),y=()=>Math.round(scrollY);
+for(const v of ['log','micros','supplements','exercise','add','week','settings','today']){go(v);await f();if(y())bad.push(v+' no abre arriba');scrollTo(0,300);await f();const s=y();if(s>90&&$('bp-top-theme').hidden)bad.push(v+': cabecera');go(v);await f();if(y())bad.push(v+' al repetir no sube');scrollTo(0,250);await f();}
+go('today');await f();scrollTo(0,240);await f();const m=y();go('log');await f();if(y())bad.push('log tras bajar');if(document.body.classList.contains('bp-scrolled')||!$('date-pill').hidden)bad.push('cabecera flotante arriba');
+go('today','keep');await f();if(y()!==m)bad.push('no recuerda '+m+' '+y());go('week');await f();go('today');await f();if(y())bad.push('volver sin recordar');return bad})()"""
 EV114 = """(async()=>{const w=()=>new Promise(r=>setTimeout(r,60)),k=state.gluco,a=[],add=(kind,t,h,m)=>{guEvForm();document.querySelector('[name=gu-ek][value='+kind+']').checked=true;$('gu-et').value=t;$('gu-eh').value=h;$('gu-em').value=m;$('gu-evf').requestSubmit();};
 state.gluco={...k,ev:[]};goDate('2026-10-13');add('e','Andar','10:00',45);await w();add('n','Dormi mal <img src=x>','07:30',0);await w();a.push(state.gluco.ev.length);const e=guMoves('2026-10-13').find(x=>x.n==='Andar');a.push(e?.n,e?.min);guSetTab('day');a.push(!$('gu-root').querySelector('img')&&$('gu-root').innerText.includes('<img'));
 const id=state.gluco.ev.find(x=>x.k==='n').id,old=clone(state.gluco);old.ev.forEach(x=>x.m=1);document.querySelector('[data-gu-ev="'+id+'"]').click();await w();document.querySelector('[data-gu-evdel]').click();await w();a.push(state.gluco.ev.filter(x=>!x.off).length);
