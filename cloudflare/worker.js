@@ -114,18 +114,32 @@ function getFallbackSalt() {
   return ephemeralSalt;
 }
 
-async function checkRateLimit(env, scope, ip, limit, windowSec = 3600) {
+async function rateLimitStmt(env, scope, ip, windowSec = 3600) {
   const nowSec = Math.floor(Date.now() / 1000);
   const slot = Math.floor(nowSec / windowSec);
   const salt = env.SALT_SECRET || getFallbackSalt();
   const bucket = await sha256Hex(`${salt}:rl:${scope}:${slot}:${ip}`);
   const expiresAt = (slot + 1) * windowSec + 300;
-  const row = await env.DB.prepare(
+  const stmt = env.DB.prepare(
     'INSERT INTO rate_limits (bucket, hits, expires_at) VALUES (?, 1, ?) ' +
     'ON CONFLICT(bucket) DO UPDATE SET hits = hits + 1 RETURNING hits'
-  ).bind(bucket, expiresAt).first();
+  ).bind(bucket, expiresAt);
+  return { stmt, bucket };
+}
+
+async function checkRateLimit(env, scope, ip, limit, windowSec = 3600) {
+  const row = await (await rateLimitStmt(env, scope, ip, windowSec)).stmt.first();
   return (row?.hits || 0) <= limit;
 }
+
+// Lo que lee cada método de la bóveda, en el mismo viaje que el límite de peticiones (y solo si no se ha superado).
+// PUT no trae el texto cifrado guardado: solo hace falta si hay conflicto.
+const VAULT_LIMIT = 90;
+const VAULT_READ = {
+  GET: 'SELECT auth_hash, iv, ciphertext, compressed, rev, updated_at FROM vaults WHERE vault_id = ? AND (SELECT hits FROM rate_limits WHERE bucket = ?) <= ?',
+  PUT: 'SELECT auth_hash, rev FROM vaults WHERE vault_id = ? AND (SELECT hits FROM rate_limits WHERE bucket = ?) <= ?',
+  DELETE: 'SELECT auth_hash FROM vaults WHERE vault_id = ? AND (SELECT hits FROM rate_limits WHERE bucket = ?) <= ?'
+};
 
 async function cleanupOldRows(env) {
   const nowSec = Math.floor(Date.now() / 1000);
@@ -499,10 +513,11 @@ async function libreLogin(email, password) {
 
 // Lecturas de una persona. full: añade el cuaderno de escaneos (unas dos semanas).
 async function libreRead({ token, account, region, person }, full) {
+  const lp = full ? libreFetch(region, `/llu/connections/${person}/logbook`, { token, account }).catch(() => null) : null;
   const g = await libreFetch(region, `/llu/connections/${person}/graph`, { token, account });
   const error = libreError(g);
   if (error) return { error };
-  const l = full ? await libreFetch(region, `/llu/connections/${person}/logbook`, { token, account }).catch(() => null) : null;
+  const l = await lp;
   const now = g.data.data?.connection?.glucoseMeasurement, cur = libreReading(now);
   const list = [...(l?.data?.status === 0 && Array.isArray(l.data.data) ? l.data.data : []), ...(g.data.data?.graphData || []), now];
   const fresh = g.data.ticket?.token, start = Number(g.data.data?.connection?.sensor?.a);
@@ -607,11 +622,14 @@ async function handleKeep(path, b, env, ip, origin) {
     return jsonResp({ ok: true }, 200, origin);
   }
   if (!(await checkRateLimit(env, 'libre-pull', ip, 120, 3600))) return jsonResp({ error: 'wait' }, 429, origin);
-  const row = await env.DB.prepare('UPDATE libre_keep SET seen_at = ? WHERE id = ? RETURNING err').bind(now, id).first();
-  if (!row) return jsonResp({ error: 'gone' }, 404, origin);
   const ack = Math.max(0, Math.floor(Number(b.ack)) || 0);
-  if (ack) await env.DB.prepare('DELETE FROM libre_batches WHERE id = ? AND n <= ?').bind(id, ack).run();
-  const res = await env.DB.prepare('SELECT n, body FROM libre_batches WHERE id = ? AND n > ? ORDER BY n LIMIT ?').bind(id, ack, KEEP_PULL).all();
+  const out = await env.DB.batch([
+    env.DB.prepare('UPDATE libre_keep SET seen_at = ? WHERE id = ? RETURNING err').bind(now, id),
+    env.DB.prepare('SELECT n, body FROM libre_batches WHERE id = ? AND n > ? ORDER BY n LIMIT ?').bind(id, ack, KEEP_PULL),
+    ...(ack ? [env.DB.prepare('DELETE FROM libre_batches WHERE id = ? AND n <= ? AND EXISTS (SELECT 1 FROM libre_keep WHERE id = ?)').bind(id, ack, id)] : [])
+  ]);
+  const row = out[0].results?.[0], res = out[1];
+  if (!row) return jsonResp({ error: 'gone' }, 404, origin);
   return jsonResp({ err: row.err, batches: (res.results || []).map(x => ({ n: x.n, ...JSON.parse(x.body) })) }, 200, origin);
 }
 
@@ -669,17 +687,22 @@ export default {
     if (vaultMatch) {
       const vaultId = vaultMatch[1];
       if (!VAULT_ID_RE.test(vaultId)) return jsonResp({ error: 'Invalid vault id' }, 400, origin);
-      const okRate = await checkRateLimit(env, 'vault', ip, 90, 3600);
-      if (!okRate) return jsonResp({ error: 'Too many requests' }, 429, origin);
       const authHeader = cleanStr(request.headers.get('x-biopeat-auth'), 128);
-      if (!/^[a-f0-9]{64}$/.test(authHeader)) return jsonResp({ error: 'Missing auth token' }, 401, origin);
+      const okAuth = /^[a-f0-9]{64}$/.test(authHeader);
+      const readSql = okAuth && env.SALT_SECRET ? VAULT_READ[request.method] : null;
+      const rl = await rateLimitStmt(env, 'vault', ip, 3600);
+      const [firstRes, parsed] = await Promise.all([
+        env.DB.batch(readSql ? [rl.stmt, env.DB.prepare(readSql).bind(vaultId, rl.bucket, VAULT_LIMIT)] : [rl.stmt]),
+        readSql && request.method === 'PUT' ? readLimitedJson(request, MAX_VAULT_BODY) : null
+      ]);
+      if ((firstRes[0].results?.[0]?.hits || 0) > VAULT_LIMIT) return jsonResp({ error: 'Too many requests' }, 429, origin);
+      if (!okAuth) return jsonResp({ error: 'Missing auth token' }, 401, origin);
       if (!env.SALT_SECRET) return jsonResp({ error: 'Server configuration error' }, 500, origin);
       const authHash = await sha256Hex(env.SALT_SECRET + ':vault:' + authHeader);
+      const existing = firstRes[1]?.results?.[0] || null;
 
       if (request.method === 'GET') {
-        const row = await env.DB.prepare(
-          'SELECT auth_hash, iv, ciphertext, compressed, rev, updated_at FROM vaults WHERE vault_id = ?'
-        ).bind(vaultId).first();
+        const row = existing;
         if (!row) return jsonResp({ error: 'Not found' }, 404, origin);
         if (!(await timingSafeStrEqual(row.auth_hash, authHash))) return jsonResp({ error: 'Forbidden' }, 403, origin);
         return jsonResp({
@@ -692,7 +715,6 @@ export default {
       }
 
       if (request.method === 'PUT') {
-        const parsed = await readLimitedJson(request, MAX_VAULT_BODY);
         if (parsed.error) return jsonResp({ error: parsed.error }, parsed.status, origin);
         const body = parsed.data || {};
         const iv = String(body.iv || '');
@@ -704,9 +726,6 @@ export default {
           return jsonResp({ error: 'Invalid encrypted payload' }, 400, origin);
         }
         const now = Date.now();
-        const existing = await env.DB.prepare(
-          'SELECT auth_hash, iv, ciphertext, compressed, rev, updated_at FROM vaults WHERE vault_id = ?'
-        ).bind(vaultId).first();
 
         if (!existing) {
           try {
@@ -737,13 +756,18 @@ export default {
           return jsonResp({ error: 'Forbidden' }, 403, origin);
         }
         if (baseRev === null || !Number.isSafeInteger(baseRev) || baseRev < 0 || existing.rev !== baseRev) {
+          const cur = await env.DB.prepare(
+            'SELECT auth_hash, iv, ciphertext, compressed, rev, updated_at FROM vaults WHERE vault_id = ?'
+          ).bind(vaultId).first();
+          if (!cur) return jsonResp({ error: 'Not found' }, 404, origin); // borrada justo ahora desde otro dispositivo
+          if (!(await timingSafeStrEqual(cur.auth_hash, authHash))) return jsonResp({ error: 'Forbidden' }, 403, origin);
           return jsonResp({
             conflict: true,
-            rev: existing.rev,
-            iv: existing.iv,
-            ciphertext: existing.ciphertext,
-            compressed: !!existing.compressed,
-            updated_at: existing.updated_at
+            rev: cur.rev,
+            iv: cur.iv,
+            ciphertext: cur.ciphertext,
+            compressed: !!cur.compressed,
+            updated_at: cur.updated_at
           }, 409, origin);
         }
         const nextRev = existing.rev + 1;
@@ -769,7 +793,6 @@ export default {
       }
 
       if (request.method === 'DELETE') {
-        const existing = await env.DB.prepare('SELECT auth_hash FROM vaults WHERE vault_id = ?').bind(vaultId).first();
         if (!existing) return jsonResp({ ok: true }, 200, origin);
         if (!(await timingSafeStrEqual(existing.auth_hash, authHash))) return jsonResp({ error: 'Forbidden' }, 403, origin);
         await env.DB.prepare('DELETE FROM vaults WHERE vault_id = ?').bind(vaultId).run();
@@ -815,10 +838,11 @@ export default {
 
     // Cookie-less, IP-free aggregate analytics ping
     if (url.pathname === '/api/ping' && request.method === 'POST') {
-      const okRate = await checkRateLimit(env, 'ping', ip, 180, 3600);
-      if (!okRate) return new Response(null, { status: 204, headers: baseHeaders(origin) });
+      // La app no usa la respuesta (siempre 204): se contesta ya y se apunta después.
       const parsed = await readLimitedJson(request, MAX_PING_BODY);
-      if (parsed.error) return new Response(null, { status: 204, headers: baseHeaders(origin) });
+      ctx.waitUntil((async () => {
+      const okRate = await checkRateLimit(env, 'ping', ip, 180, 3600);
+      if (!okRate || parsed.error) return;
       const b = parsed.data || {};
       const day = new Date().toISOString().slice(0, 10);
       const surface = b.surface === 'landing' ? 'landing' : 'app';
@@ -858,8 +882,9 @@ export default {
       await env.DB.batch(stmts);
       if (Date.now() - lastCleanupAt > 1800000) {
         lastCleanupAt = Date.now();
-        ctx.waitUntil(cleanupOldRows(env).catch(() => {}));
+        await cleanupOldRows(env).catch(() => {});
       }
+      })().catch(e => console.error('ping', String(e?.message || e))));
       return new Response(null, { status: 204, headers: baseHeaders(origin) });
     }
 
@@ -888,15 +913,15 @@ export default {
         const d7 = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
         const dFrom = new Date(Date.now() - (daysNum - 1) * 86400000).toISOString().slice(0, 10);
 
-        const [uniqToday, uniq7, uniqP, dailyVis, metricRows, vaultsAgg, fbAgg] = await Promise.all([
-          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day = ?').bind(today).first(),
-          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day >= ?').bind(d7).first(),
-          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day >= ?').bind(dFrom).first(),
-          env.DB.prepare('SELECT day, COUNT(DISTINCT visitor_hash) AS visitors FROM active_visitors_daily WHERE day >= ? GROUP BY day ORDER BY day ASC').bind(dFrom).all(),
-          env.DB.prepare('SELECT day, metric, count FROM analytics_daily WHERE day >= ?').bind(dFrom).all(),
-          env.DB.prepare('SELECT COUNT(*) AS cnt, COALESCE(AVG(size_bytes), 0) AS avg_bytes FROM vaults').first(),
-          env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_cnt FROM feedback").first()
-        ]);
+        const [uniqToday, uniq7, uniqP, dailyVis, metricRows, vaultsAgg, fbAgg] = (await env.DB.batch([
+          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day = ?').bind(today),
+          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day >= ?').bind(d7),
+          env.DB.prepare('SELECT COUNT(DISTINCT visitor_hash) AS n FROM active_visitors_daily WHERE day >= ?').bind(dFrom),
+          env.DB.prepare('SELECT day, COUNT(DISTINCT visitor_hash) AS visitors FROM active_visitors_daily WHERE day >= ? GROUP BY day ORDER BY day ASC').bind(dFrom),
+          env.DB.prepare('SELECT day, metric, count FROM analytics_daily WHERE day >= ?').bind(dFrom),
+          env.DB.prepare('SELECT COUNT(*) AS cnt, COALESCE(AVG(size_bytes), 0) AS avg_bytes FROM vaults'),
+          env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_cnt FROM feedback")
+        ])).map((r, i) => i === 3 || i === 4 ? r : r.results?.[0]);
 
         const dayMap = new Map();
         for (const r of (dailyVis.results || [])) dayMap.set(r.day, { day: r.day, visitors: r.visitors, views: 0 });
