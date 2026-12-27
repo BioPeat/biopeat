@@ -1369,7 +1369,8 @@ const s=migrate(clone(o)),v=s.days[D].entries.map(entryValues),t=clone(o);t.food
 return [Object.values(LABEL_N).every(n=>n.ca>0&&n.phos>0),v[0].phos,v[1].ca,v[1].phos,v[1].kcal,v[2].ca,v[2].phos,s.foods.casein.nutrients.ca,s.foods.casein.nutrients.phos,v[3].ca,v[3].phos,s.foods.milk_protein.nutrients.ca,u.foods.milk_protein.nutrients.p,!('ca' in u.foods.milk_protein.nutrients)]})()"""
 TEXTOS143 = """(()=>{const k=s=>s.trim().replace(/\\d+(?:[.,]\\d+)*/g,'#'),T=Object.values(OPT_BASE||OPT).concat(Object.values(OPT_FEMALE)).map(o=>o.ref).filter(Boolean),t=totals();
 for(const x of ['ca','pufa','c','ad','zncu'])T.push(ratioInfo(x,t).why);T.push(...SUPP_CATALOG.map(s=>s.why));const V=new Set(Object.values(I18N_EN));
-T.push(...[...document.querySelectorAll('.peat26 p,.peat26 b,.peat26 a')].map(x=>x.textContent));return T.filter(s=>!I18N_EN[k(s)]&&!V.has(k(s))).map(s=>s.slice(0,60))})()"""
+const Q=r=>[...r.querySelectorAll('.peat26 p,.peat26 b,.peat26 a')].concat(...[...r.querySelectorAll('template')].map(x=>Q(x.content))),F=Q(document).map(x=>x.textContent);
+if(F.length<20)return['No encuentro las fuentes'];T.push(...F);return T.filter(s=>!I18N_EN[k(s)]&&!V.has(k(s))).map(s=>s.slice(0,60))})()"""
 # v143. Todo sobre una copia de los datos: cada cuenta esperada está hecha a mano.
 PEAT143 = """(()=>{const keep=state,a=[],near=(x,y)=>Math.abs(x-y)<1e-6,D='2026-12-20',N=(id,n)=>cleanEntry({...fromRef(id,100,'Comida'),id:uid(),...(n?{nutrients:{...refNutrients(id),...n}}:{})});state=clone(state);
 // v144: la zona A:D deja dentro lo de Dinkov (3 a 5) y las cantidades oficiales de cada sexo.
