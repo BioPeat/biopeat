@@ -638,7 +638,7 @@ A('','### Medias de los 5 equilibrios del día en el periodo',
 '1. Calcio : Fósforo -> '+_rStr(sA.ca,sA.phos,2)+' (media Ca '+fmt(sA.ca/dn)+' mg vs P '+fmt(sA.phos/dn)+' mg · meta >= '+fmt(sG.cap/dn,2)+' : 1)',
 '2. PUFA (grasas poliinsaturadas) -> '+fmt(sA.pufa/dn,2)+' g/día (límite máximo <= '+fmt(sG.pufa/dn,1)+' g/día)',
 '3. Hidratos : Proteína -> '+_rStr(sA.c,sA.p,2)+' (meta >= '+fmt(cpG,1)+' : 1)',
-'4. Vitamina A : Vitamina D (en UI) -> '+(_adR(sA.vitA,sA.vitD)?_adR(sA.vitA,sA.vitD)+' : 1':'sin datos')+' (zona buena '+AD_Z.join(' a ')+' : 1 · orientación de Dinkov, sin contar el sol)',
+'4. Vitamina A : Vitamina D (en UI) -> '+(_adR(sA.vitA,sA.vitD)?_adR(sA.vitA,sA.vitD)+' : 1':'sin datos')+' (zona buena '+AD_Z.join(' a ')+' : 1 · Dinkov usa de 3 a 5 y Peat no fijaba ninguna; sin contar el sol)',
 '5. Zinc : Cobre -> '+_rStr(sA.zn,sA.cu,1)+' (zona buena '+ZC_Z.join(' a ')+' : 1 · media Zn '+fmt(sA.zn/dn,1)+' mg vs Cu '+fmt(sA.cu/dn,2)+' mg)',
 '','## 5. LOS 25 MICRONUTRIENTES (MEDIA DEL PERIODO Y DEPÓSITOS DE 7 DÍAS)');
 for(const m of MICRO){
@@ -3449,4 +3449,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v143');
+extraLoaded('v144');

@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v144 · Claude · Donde Peat y Dinkov no coinciden (vitaminas A y D, K, E y proteína), la app dice qué defendía cada uno, qué muestran los estudios y a quién sigue. Las zonas y las metas no cambian.
    v143 · Claude · Revisión a fondo de macros, micros y equilibrios con las entrevistas, artículos y correos de Ray Peat: el caroteno ya no cuenta como vitamina A, zinc y cobre se miran por semana y con una zona más amplia, A y D de 2 a 5, tope de yodo de 500 µg, dosis de zinc y vitamina E más bajas, leche sin vitamina D añadida, ostras corregidas y cada meta dice de dónde sale de verdad.
    v142 · Lanzamiento · Sale BioPeat 1.1.7 para todo el mundo.
    v141 · Antigravity y Claude · La app responde antes a cada cambio con historiales largos: la copia de «Deshacer» se hace en una fracción del tiempo, y una prueba nueva comprueba cada tipo de cambio.
@@ -104,7 +105,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v143', APP_PUBLIC='1.1.7', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v144', APP_PUBLIC='1.1.7', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -782,8 +783,9 @@ if(key==='ad'){
 const w=adBalance(t,dt||date),A7=n=>(n===a?w.vitA*w.days:n.vitA||0)*3.33,D7=n=>(n===a?w.vitD*w.days:n.vitD||0)*40,[z0,z1]=AD_Z;
 const v=w.vitD>0&&w.vitA>0?A7(a)/D7(a):null,hi=v!=null&&v>z1,lo=v!=null&&v<z0,ok=v!=null&&!hi&&!lo;
 const say=v==null?'Faltan datos de vitamina A o D.':ok?'Bien: la A y la D están equilibradas (media de 7 días).':(hi?'Mucha':'Poca')+' vitamina A para la D que llevas en tu media de 7 días.';
-const why='Es una orientación de Dinkov y su comunidad. Peat no creía en una proporción fija: decía que la necesidad de cada una cambia por su lado. '
-+'Se guardan en el cuerpo, así que cuenta la media de 7 días. El sol no se apunta: si lo tomas, te falta menos D de la que sale aquí.';
+const why='Con mucha vitamina A y poca D, la D hace menos efecto. Dinkov usa de 3 a 5 de A por cada 1 de D, y las cantidades oficiales caen ahí. '
++'Peat no creía en una proporción fija, y no hay estudios que fijen una: por eso esta zona es más ancha. '
++'Cuenta la media de 7 días. El sol no se apunta: si lo tomas, te falta menos D de la que sale aquí.';
 const fix=hi?{num:D7,den:A7,target:1/z1,prefer:['huevos','leche_entera']}:lo?{num:A7,den:D7,target:z0,prefer:['higado','mantequilla_real','huevos','leche_entera']}:null;
 const tips=hi?['Más D: sol o tu D3 de la pauta.','Si comes hígado, salta el retinol ese día.']:lo?['Hígado una vez por semana, mantequilla o huevos aportan A.']:['Tu media semanal de comidas y pauta ya lo mantiene en zona.'];
 const det='Media 7 d: A '+fmt(w.vitA)+' µg RAE · D '+fmt(w.vitD,1)+' µg · Hoy: A '+fmt(a.vitA)+' µg · D '+fmt(a.vitD,1)+' µg';

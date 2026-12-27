@@ -1368,9 +1368,12 @@ o.days[D]={entries:[E('milk_protein',mil),E('casein',cas),E('casein',{...cas,p:8
 const s=migrate(clone(o)),v=s.days[D].entries.map(entryValues),t=clone(o);t.foods.milk_protein.nutrients={...mil,p:95};const u=migrate(t);
 return [Object.values(LABEL_N).every(n=>n.ca>0&&n.phos>0),v[0].phos,v[1].ca,v[1].phos,v[1].kcal,v[2].ca,v[2].phos,s.foods.casein.nutrients.ca,s.foods.casein.nutrients.phos,v[3].ca,v[3].phos,s.foods.milk_protein.nutrients.ca,u.foods.milk_protein.nutrients.p,!('ca' in u.foods.milk_protein.nutrients)]})()"""
 TEXTOS143 = """(()=>{const k=s=>s.trim().replace(/\\d+(?:[.,]\\d+)*/g,'#'),T=Object.values(OPT_BASE||OPT).concat(Object.values(OPT_FEMALE)).map(o=>o.ref).filter(Boolean),t=totals();
-for(const x of ['ca','pufa','c','ad','zncu'])T.push(ratioInfo(x,t).why);T.push(...SUPP_CATALOG.map(s=>s.why));return T.filter(s=>!I18N_EN[k(s)]).map(s=>s.slice(0,60))})()"""
+for(const x of ['ca','pufa','c','ad','zncu'])T.push(ratioInfo(x,t).why);T.push(...SUPP_CATALOG.map(s=>s.why));const V=new Set(Object.values(I18N_EN));
+T.push(...[...document.querySelectorAll('.peat26 p,.peat26 b,.peat26 a')].map(x=>x.textContent));return T.filter(s=>!I18N_EN[k(s)]&&!V.has(k(s))).map(s=>s.slice(0,60))})()"""
 # v143. Todo sobre una copia de los datos: cada cuenta esperada está hecha a mano.
 PEAT143 = """(()=>{const keep=state,a=[],near=(x,y)=>Math.abs(x-y)<1e-6,D='2026-12-20',N=(id,n)=>cleanEntry({...fromRef(id,100,'Comida'),id:uid(),...(n?{nutrients:{...refNutrients(id),...n}}:{})});state=clone(state);
+// v144: la zona A:D deja dentro lo de Dinkov (3 a 5) y las cantidades oficiales de cada sexo.
+const oad=Object.values(REF_TABLE).flatMap(r=>[r.male,r.female]).map(r=>r.vitA*3.33/(r.vitD*40));a.push(oad.length===4&&oad.every(x=>x>=AD_Z[0]&&x<=AD_Z[1]),AD_Z[0]<=3&&AD_Z[1]>=5);
 const run=()=>{invalidateCalcCaches();rollCache.clear();},ia=(name,vitA)=>entryValues(cleanEntry({id:uid(),kind:'food',name,meal:'Cena',amount:100,basis:100,unit:'g',nutrients:{kcal:50,p:1,c:9,f:1,vitA}}));
 const z=N('zanahoria'),v=entryValues(z);a.push(v.vitA===0&&v.carot===835,z.nutrients.vitA===835&&editValues(z).vitA===835,ia('Crema de calabaza',300).vitA===0,ia('Cosa rara',300).vitA===300,ia('Filete de hígado',300).vitA>290);
 // Platos mezclados: con huevo o leche cuenta entero; carne con verdura, solo lo de la carne; un retinol 0 heredado del pan no vale.
