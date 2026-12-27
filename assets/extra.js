@@ -13,8 +13,8 @@ function fromRef(id,a,m,nt='',sr=''){const r=REF_MAP.get(id);if(!r)throw Error('
 function optInfo(k,g){
 const g0=g!=null&&g>0?g:null;
 if(refMode&&MICRO.some(m=>m.k===k))return{kind:'min',lo:null,hi:null,goal:g0,src:refMode,nogap:false,ref:'Referencia oficial de '+REF_NAMES[refMode]+' para adultos ('+(isFemale()?'mujer':'hombre')+'). Es una cifra de salud pública para no quedarse corto, no un óptimo de Peat. Tus metas no cambian.'};
-const o=OPT[k]||{kind:'min',src:'tuya'};
-return{kind:o.kind,lo:o.lo==='goal'?g0:(o.lo??null),hi:o.hi==='goal'?g0:(o.hi??null),goal:g0,src:o.src||'tuya',nogap:!!o.nogap,ref:o.ref||'Sin cifra de Peat ni de Dinkov: se usa tu meta personal.'};
+const o=OPT[k]||{kind:'min',src:'of'},m=_MC(k),P=NEW_PROFILE_MICRO,own1=m&&g0&&![m.target,P.male[k],P.female[k]].includes(g0);
+return{kind:o.kind,lo:o.lo==='goal'?g0:(o.lo??null),hi:o.hi==='goal'?g0:(o.hi??null),goal:g0,src:own1&&(o.kind==='min'||o.lo==='goal')?'tuya':o.src,nogap:!!o.nogap,ref:o.ref||'Sin cifra de Peat ni de Dinkov. La meta parte de la cifra oficial.'};
 }
 function optState(k,v,g){
 const z=optInfo(k,g);if(z.kind==='ref')return'ref';if(v==null||!isFinite(v))return'none';
@@ -207,7 +207,7 @@ if(own(n,'sugars')&&own(n,'c')&&n.sugars>n.c)n.sugars=n.c;
 if(own(n,'retinol')&&own(n,'vitA')&&n.retinol>n.vitA)n.vitA=n.retinol;
 if(_ok4(n)){const e=4*n.p+4*n.c+9*n.f;if(e>15&&Math.abs(n.kcal-e)/Math.max(n.kcal,e)>.22&&!(n.fiber>8)&&!(n.kcal>e&&isAlcohol(nm||fb))){n.kcal=Math.round(e);nt.push('kcal ajustadas por coherencia 4P+4C+9G');}}
 const rid=fb&&(REF_MAP.has(fb)?fb:findRef(fb,false)?.id);
-if(rid){const rn=refNutrients(rid),sc=g/100,fs=own(n,'f')&&own(rn,'f')?(rn.f>0?n.f/rn.f:0):sc;for(const k of REF_COLS)if(!own(n,k)&&own(rn,k))n[k]=Number((rn[k]*(/Fat|pufa/.test(k)?fs:sc)).toFixed(4));}
+if(rid){const rn=refNutrients(rid),sc=g/100,fs=own(n,'f')&&own(rn,'f')?(rn.f>0?n.f/rn.f:0):sc;for(const k of REF_COLS)if(!own(n,k)&&own(rn,k)&&!(k==='retinol'&&own(o,'vitA')))n[k]=Number((rn[k]*(/Fat|pufa/.test(k)?fs:sc)).toFixed(4));}
 return{nutrients:cleanNutrients(n,true),notes:nt};
 }
 function parseBIO(raw,m=$('meal-select').value){
@@ -317,12 +317,17 @@ try{str=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environmen
 $('off-form').onsubmit=e=>{e.preventDefault();run();};
 }
 function nutrientFields(n){return[...EXTRA,...MICRO.map(m=>[m.k,m.name,m.unit])].map(([k,nm,u])=>'<label>'+nm+' ('+u+')<input type="number" name="n_'+k+'" min="0" max="1000000" step="any" value="'+(n[k]??'')+'" placeholder="Desconocido"></label>').join('');}
-function readNutrients(fm){const fd=new FormData(fm),n={};for(const k of KEYS){const v=fd.get('n_'+k);if(v!==null&&v!=='')n[k]=number(v);}return cleanNutrients(n);}
+// Al editar se ve y se guarda la vitamina A entera de la ficha: el caroteno solo se aparta al calcular.
+function editValues(e){const v=entryValues(e);if(v.carot){v.vitA+=v.carot;delete v.carot;}return v;}
+function readNutrients(fm){const fd=new FormData(fm),n={};for(const k of KEYS){const v=fd.get('n_'+k);if(v!==null&&v!=='')n[k]=number(v);}
+// Si se corrige a mano la vitamina A y no el retinol, el retinol de antes ya no vale.
+const ch=k=>{const i=fm.querySelector('[name="n_'+k+'"]');return !!i&&(fm.id==='entry-form'?!!i.dataset.touched:i.value!==i.defaultValue);};
+if(ch('vitA')&&!ch('retinol'))delete n.retinol;return cleanNutrients(n);}
 function editEntry(id){
 const e=day().entries.find(x=>x.id===id);if(!e)return;const isF=_fe(e),orig=isF?e.amount:(e.dose??1);
-modal('Editar registro','<form id="entry-form" data-id="'+esc(id)+'"><div class="inline-form"><label class="wide">Nombre<input id="entry-name" value="'+esc(e.name)+'" maxlength="180" required></label><label>Momento<select id="entry-meal">'+[...new Set([...(isF?MEALS:SUPP_SLOTS),e.meal])].map(m=>'<option'+(m===e.meal?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+(isF?'<label class="only-gluco">Hora<input id="entry-time" type="time" value="'+(e.time||'')+'"></label>':'')+'<label>Cantidad ('+esc(isF?e.unit:e.doseUnit)+')<input id="entry-amount" type="number" min="0.001" max="1000000" step="any" value="'+orig+'" required></label></div>'+(e.auto?'<label class="pill-toggle" style="margin:12px 0"><input type="checkbox" id="entry-confirmed"'+(e.confirmed?' checked':'')+'>Marcar como tomada</label>':'')+'<details><summary>Editar macros y micros de la ración actual</summary><p class="section-note">Valores de la cantidad que aparece arriba. Si cambias la cantidad, los valores se escalan automáticamente. Un campo vacío significa desconocido.</p><div class="fields-micro" id="entry-nutrients">'+nutrientFields(entryValues(e))+'</div></details><p class="section-note">'+esc(e.source)+'</p>'+_b('btn btn-amber full','','Guardar cambios','submit')+'</form>');
+modal('Editar registro','<form id="entry-form" data-id="'+esc(id)+'"><div class="inline-form"><label class="wide">Nombre<input id="entry-name" value="'+esc(e.name)+'" maxlength="180" required></label><label>Momento<select id="entry-meal">'+[...new Set([...(isF?MEALS:SUPP_SLOTS),e.meal])].map(m=>'<option'+(m===e.meal?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>'+(isF?'<label class="only-gluco">Hora<input id="entry-time" type="time" value="'+(e.time||'')+'"></label>':'')+'<label>Cantidad ('+esc(isF?e.unit:e.doseUnit)+')<input id="entry-amount" type="number" min="0.001" max="1000000" step="any" value="'+orig+'" required></label></div>'+(e.auto?'<label class="pill-toggle" style="margin:12px 0"><input type="checkbox" id="entry-confirmed"'+(e.confirmed?' checked':'')+'>Marcar como tomada</label>':'')+'<details><summary>Editar macros y micros de la ración actual</summary><p class="section-note">Valores de la cantidad que aparece arriba. Si cambias la cantidad, los valores se escalan automáticamente. Un campo vacío significa desconocido.</p><div class="fields-micro" id="entry-nutrients">'+nutrientFields(editValues(e))+'</div></details><p class="section-note">'+esc(e.source)+'</p>'+_b('btn btn-amber full','','Guardar cambios','submit')+'</form>');
 $('entry-nutrients').addEventListener('input',ev=>{if(ev.target.name)ev.target.dataset.touched='1';});
-$('entry-amount').addEventListener('input',()=>{try{const r=number($('entry-amount').value,.001,1e6)/orig,vs=entryValues(e);for(const k of KEYS){const i=$('entry-form').querySelector('[name="n_'+k+'"]');if(i&&own(vs,k)&&!i.dataset.touched)i.value=Number((vs[k]*r).toFixed(8));}}catch(err){}});
+$('entry-amount').addEventListener('input',()=>{try{const r=number($('entry-amount').value,.001,1e6)/orig,vs=editValues(e);for(const k of KEYS){const i=$('entry-form').querySelector('[name="n_'+k+'"]');if(i&&own(vs,k)&&!i.dataset.touched)i.value=Number((vs[k]*r).toFixed(8));}}catch(err){}});
 }
 function editFood(id,pd=null){
 adoptFood(id);const f=id?state.foods[id]:{name:'',unit:'g',source:'',nutrients:{}},ad=!id||!!pd,inc=id&&!_ok4(f.nutrients);
@@ -633,8 +638,8 @@ A('','### Medias de los 5 equilibrios del día en el periodo',
 '1. Calcio : Fósforo -> '+_rStr(sA.ca,sA.phos,2)+' (media Ca '+fmt(sA.ca/dn)+' mg vs P '+fmt(sA.phos/dn)+' mg · meta >= '+fmt(sG.cap/dn,2)+' : 1)',
 '2. PUFA (grasas poliinsaturadas) -> '+fmt(sA.pufa/dn,2)+' g/día (límite máximo <= '+fmt(sG.pufa/dn,1)+' g/día)',
 '3. Hidratos : Proteína -> '+_rStr(sA.c,sA.p,2)+' (meta >= '+fmt(cpG,1)+' : 1)',
-'4. Vitamina A : Vitamina D (en UI) -> '+(_adR(sA.vitA,sA.vitD)?_adR(sA.vitA,sA.vitD)+' : 1':'sin datos')+' (zona ideal 2 a 4 : 1)',
-'5. Zinc : Cobre -> '+_rStr(sA.zn,sA.cu,1)+' (zona ideal 8 a 12 : 1 · media Zn '+fmt(sA.zn/dn,1)+' mg vs Cu '+fmt(sA.cu/dn,2)+' mg)',
+'4. Vitamina A : Vitamina D (en UI) -> '+(_adR(sA.vitA,sA.vitD)?_adR(sA.vitA,sA.vitD)+' : 1':'sin datos')+' (zona buena '+AD_Z.join(' a ')+' : 1 · orientación de Dinkov, sin contar el sol)',
+'5. Zinc : Cobre -> '+_rStr(sA.zn,sA.cu,1)+' (zona buena '+ZC_Z.join(' a ')+' : 1 · media Zn '+fmt(sA.zn/dn,1)+' mg vs Cu '+fmt(sA.cu/dn,2)+' mg)',
 '','## 5. LOS 25 MICRONUTRIENTES (MEDIA DEL PERIODO Y DEPÓSITOS DE 7 DÍAS)');
 for(const m of MICRO){
 let tm=0,fm=0,sm=0;for(const dt of av){const ef=effectiveEntries(state.days[dt]||ensureDay(dt)),t=totals(ef);if(m.k==='b1'&&bu){const b=benfotiamineTotals(ef).total;tm+=b;sm+=b;}else{tm+=t.all[m.k]||0;sm+=t.supp[m.k]||0;}fm+=t.food[m.k]||0;}
@@ -644,10 +649,10 @@ A(m.k==='b1'&&bu?'- B1 (Benfotiamina pauta + Tiamina comida): benfotiamina '+fmt
 A('','## 6. HISTORIAL DETALLADO DÍA A DÍA ('+dts.length+' DÍAS)');
 if(!dts.length)A('No hay días activos registrados en este rango.');
 else for(const dt of dts){
-const d=state.days[dt],wd=weekday(dt),ef=effectiveEntries(d),t=totals(ef),fd=fatData(ef,true),g=goalsFor(dt),hf=d.entries.some(_fe),ad=adBalance(t,dt),adv=_adR(ad.vitA,ad.vitD),db=cleanBio(d.bio);
+const d=state.days[dt],wd=weekday(dt),ef=effectiveEntries(d),t=totals(ef),fd=fatData(ef,true),g=goalsFor(dt),hf=d.entries.some(_fe),ad=adBalance(t,dt),zc=weekMean(['zn','cu'],t,dt),adv=_adR(ad.vitA,ad.vitD),db=cleanBio(d.bio);
 A('','### '+dt+' · '+DAYS[wd]+' ('+dayActivity(dt)+') · '+(d.complete?'Día marcado COMPLETO':hf?'Día con comidas (sin marcar completo)':'Solo pauta / suplementos'),
 '- Macros: '+fmt(t.all.kcal)+' / '+fmt(g.kcal)+' kcal ('+_pct(t.all.kcal,g.kcal)+')'+mP(t.all,g)+' | G total '+_g1(t.all.f)+' (computable '+fmt(t.all.fc,1)+' / '+_g1(g.f)+': sat '+_g1(fd.values.satFat)+', mono '+_g1(fd.values.monoFat)+', PUFA '+fmt(t.all.pufa,2)+' g) | Glicina '+_g1(t.all.glycine)+' | Creatina '+_g1(t.all.creatine),
-'- Equilibrios del día: Ca:P '+_r2(t.all.ca,t.all.phos,2)+' (Ca '+fmt(t.all.ca)+' / P '+fmt(t.all.phos)+' mg) | PUFA '+fmt(t.all.pufa,2)+'/'+_g1(g.pufa)+' | C:P '+_r2(t.all.c,t.all.p,2)+' | A:D '+(adv?adv+' (7d)':'s/d')+' | Zn:Cu '+_r2(t.all.zn,t.all.cu,1));
+'- Equilibrios del día: Ca:P '+_r2(t.all.ca,t.all.phos,2)+' (Ca '+fmt(t.all.ca)+' / P '+fmt(t.all.phos)+' mg) | PUFA '+fmt(t.all.pufa,2)+'/'+_g1(g.pufa)+' | C:P '+_r2(t.all.c,t.all.p,2)+' | A:D '+(adv?adv+' (7d)':'s/d')+' | Zn:Cu '+_r2(zc.zn,zc.cu,1)+' (7d)');
 if(db)A('- Bioenergética (opcional):'+_bioTxt(db,' | '));
 const fs=ef.filter(_fe);
 if(fs.length){const bm={};for(const e of fs)(bm[e.meal]||=[]).push(e);for(const[mn,ms]of _oe(bm)){const mt=totals(ms).all;A('  * ['+mn+' · '+fmt(mt.kcal)+' kcal | P '+fmt(mt.p,1)+'g | C '+fmt(mt.c,1)+'g | G '+fmt(mt.f,1)+'g]: '+ms.map(e=>{const ev=entryValues(e);return e.name+' ('+fmt(e.amount,1)+' '+e.unit+': '+fmt(ev.kcal)+' kcal, P '+fmt(ev.p,1)+', C '+fmt(ev.c,1)+', G '+fmt(ev.f,1)+', PUFA '+fmt(ev.pufa||0,2)+'g'+(e.note?' ['+e.note+']':'')+')';}).join(' + '));}}
@@ -689,8 +694,8 @@ L.push('PERFIL: '+profileDescription()+' · TMB '+fmt(bmr())+' kcal · PUFA ≤ 
 if(state.aiNotes)L.push('NOTAS: '+state.aiNotes.replace(/\n+/g,' | ').slice(0,800));if(state.context)L.push('CONTEXTO: '+state.context.replace(/\n+/g,' | ').slice(0,500));
 L.push('PAUTA ('+ap.length+'): '+(ap.length?ap.map(pl=>pl.name+' '+(pl.dose??'')+' '+pl.unit+' ['+pl.slot+']').join('; '):'ninguna'));
 const dl=(dt,full)=>{
-const d=state.days[dt];if(!d)return dt+': sin registro';const ef=effectiveEntries(d),t=totals(ef),g=goalsFor(dt),fs=ef.filter(_fe),ad=adBalance(t,dt),db=cleanBio(d.bio);
-return dt+' ('+DAYS[weekday(dt)].slice(0,3)+(d.complete?' ✓':'')+'): '+fmt(t.all.kcal)+'/'+fmt(g.kcal)+' kcal | P '+fmt(t.all.p,1)+'/'+fmt(g.p,1)+' | C '+fmt(t.all.c,1)+'/'+fmt(g.c,1)+' | G '+fmt(t.all.fc,1)+'/'+fmt(g.f,1)+' (real '+fmt(t.all.f,1)+', PUFA '+fmt(t.all.pufa,1)+'g) | Ca:P '+_r2(t.all.ca,t.all.phos,2,'—')+' C:P '+_r2(t.all.c,t.all.p,1,'—')+' A:D(7d) '+(_adR(ad.vitA,ad.vitD)?fmt((ad.vitA*3.33)/(ad.vitD*40),1):'—')+' Zn:Cu '+_r2(t.all.zn,t.all.cu,1,'—')+(db?' | Bio'+(db.temp!=null?' '+fmt(db.temp,1)+'°C':'')+(db.pulse!=null?' '+db.pulse+'lpm':'')+(db.energy!=null?' E'+db.energy+'/5':''):'')+(full&&fs.length?'\n  Comidas: '+fs.map(e=>e.meal+': '+e.name+' '+fmt(e.amount,1)+e.unit).join(' · '):'');
+const d=state.days[dt];if(!d)return dt+': sin registro';const ef=effectiveEntries(d),t=totals(ef),g=goalsFor(dt),fs=ef.filter(_fe),ad=adBalance(t,dt),zc=weekMean(['zn','cu'],t,dt),db=cleanBio(d.bio);
+return dt+' ('+DAYS[weekday(dt)].slice(0,3)+(d.complete?' ✓':'')+'): '+fmt(t.all.kcal)+'/'+fmt(g.kcal)+' kcal | P '+fmt(t.all.p,1)+'/'+fmt(g.p,1)+' | C '+fmt(t.all.c,1)+'/'+fmt(g.c,1)+' | G '+fmt(t.all.fc,1)+'/'+fmt(g.f,1)+' (real '+fmt(t.all.f,1)+', PUFA '+fmt(t.all.pufa,1)+'g) | Ca:P '+_r2(t.all.ca,t.all.phos,2,'—')+' C:P '+_r2(t.all.c,t.all.p,1,'—')+' A:D(7d) '+(_adR(ad.vitA,ad.vitD)?fmt((ad.vitA*3.33)/(ad.vitD*40),1):'—')+' Zn:Cu(7d) '+_r2(zc.zn,zc.cu,1,'—')+(db?' | Bio'+(db.temp!=null?' '+fmt(db.temp,1)+'°C':'')+(db.pulse!=null?' '+db.pulse+'lpm':'')+(db.energy!=null?' E'+db.energy+'/5':''):'')+(full&&fs.length?'\n  Comidas: '+fs.map(e=>e.meal+': '+e.name+' '+fmt(e.amount,1)+e.unit).join(' · '):'');
 };
 const ads=_ok(state.days||{}).filter(_isDt).sort().reverse(),fds=[...new Set([date,td,...ads.slice(0,7)])].sort().reverse(),old=ads.filter(d=>!fds.includes(d)).slice(0,14);
 L.push('\nDÍAS RECIENTES (detalle):',...fds.map(d=>'- '+dl(d,true)));
@@ -1457,8 +1462,8 @@ const t=totals(),d=day(),g=dayGoal(),ml=_M(),ref={cap:d.ratioGoals17?.cap??state
 const lows=MICRO.filter(m=>!DEPOSIT.has(m.k)&&!(m.k==='b1'&&benfoUser())&&state.targets[m.k]&&t.known[m.k]&&t.all[m.k]/state.targets[m.k]<.6).map(m=>m.name+' '+fmt(t.all[m.k]/state.targets[m.k]*100)+'%').slice(0,6);
 const deps=MICRO.filter(m=>DEPOSIT.has(m.k)&&!LIMIT.has(m.k)&&state.targets[m.k]).map(m=>({m,r:rollingMicro(m.k)})).filter(x=>x.r.known&&x.r.value/state.targets[x.m.k]<.7).map(x=>x.m.name+' (depósito '+fmt(x.r.value/state.targets[x.m.k]*100)+'%)').slice(0,4);
 const hab=[...usageStats(45).values()].sort((a,b)=>b.count-a.count).slice(0,15).map(x=>x.entry.name+' ~'+fmt(x.usual,1)+' '+x.entry.unit+' ('+x.count+'×, sobre todo en '+_oe(x.meals).sort((a,b)=>b[1]-a[1])[0][0]+')');
-const adS=ad.vitD>0&&ad.vitA>0?fmt((ad.vitA*3.33)/(ad.vitD*40),1)+':1':'—',znS=t.all.cu>0?fmt(t.all.zn/t.all.cu,1)+':1':'—';
-return 'Eres el asistente de nutrición de '+profileDescription()+'.'+(isFemale()?' Ten en cuenta lo que Peat escribió para mujeres («Nutrition for Women», «From PMS to Menopause»): al menos 80 g de proteína, comidas frecuentes con hidratos fáciles y sin restringir la sal.':'')+' Su enfoque se inspira en Ray Peat: prioriza leche, queso, zumo de naranja, fruta madura, miel o azúcar, patata, arroz, huevos, marisco, gelatina y carne con caldo; evita aceites vegetales y PUFA. Ahora son las '+new Date().toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})+' y el próximo momento es: '+ml+'.\nHoy lleva: '+fmt(t.all.kcal)+'/'+fmt(g.kcal)+' kcal, '+fmt(t.all.p)+'/'+fmt(g.p)+' g proteína, '+fmt(t.all.c)+'/'+fmt(g.c)+' g hidratos, '+fmt(t.all.fc,1)+'/'+fmt(g.f)+' g grasa computable ('+fmt(t.all.f,1)+' g totales). Equilibrios: Ca:P '+(t.all.phos>0?fmt(t.all.ca/t.all.phos,2):'—')+' (meta ≥ '+fmt(ref.cap,2)+'), PUFA '+fmt(t.all.pufa,1)+'/'+fmt(ref.pufa,1)+' g, A:D (7d) '+adS+', Zn:Cu '+znS+'.\n'+(lows.length?'Micros diarios bajos hoy: '+lows.join(', ')+'.\n':'')+(deps.length?'Depósitos semanales bajos: '+deps.join(', ')+'.\n':'')+'Lo que suele comer: '+(hab.join('; ')||'sin historial aún')+'.\n'+(state.aiNotes?'Sus notas: '+state.aiNotes.slice(0,800)+'\n':'')+'Propón UNA comida concreta y sencilla para '+ml.toLowerCase()+', con cantidades en g o ml, usando preferentemente lo que suele comer. Ajusta las cantidades a lo que le falta sin pasarse de energía. Después, en una línea, cómo quedarían sus macros. Máximo 4 líneas, texto plano, sin saludos ni avisos.';
+const adS=ad.vitD>0&&ad.vitA>0?fmt((ad.vitA*3.33)/(ad.vitD*40),1)+':1':'—',zc=weekMean(['zn','cu'],t,date),znS=zc.cu>0?fmt(zc.zn/zc.cu,1)+':1':'—';
+return 'Eres el asistente de nutrición de '+profileDescription()+'.'+(isFemale()?' Ten en cuenta lo que Peat escribió para mujeres («Nutrition for Women», «From PMS to Menopause»): al menos 80 g de proteína, comidas frecuentes con hidratos fáciles y sin restringir la sal.':'')+' Su enfoque se inspira en Ray Peat: prioriza leche, queso, zumo de naranja, fruta madura, miel o azúcar, patata, arroz, huevos, marisco, gelatina y carne con caldo; evita aceites vegetales y PUFA. Ahora son las '+new Date().toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})+' y el próximo momento es: '+ml+'.\nHoy lleva: '+fmt(t.all.kcal)+'/'+fmt(g.kcal)+' kcal, '+fmt(t.all.p)+'/'+fmt(g.p)+' g proteína, '+fmt(t.all.c)+'/'+fmt(g.c)+' g hidratos, '+fmt(t.all.fc,1)+'/'+fmt(g.f)+' g grasa computable ('+fmt(t.all.f,1)+' g totales). Equilibrios: Ca:P '+(t.all.phos>0?fmt(t.all.ca/t.all.phos,2):'—')+' (meta ≥ '+fmt(ref.cap,2)+'), PUFA '+fmt(t.all.pufa,1)+'/'+fmt(ref.pufa,1)+' g, A:D (7d) '+adS+', Zn:Cu (7d) '+znS+'.\n'+(lows.length?'Micros diarios bajos hoy: '+lows.join(', ')+'.\n':'')+(deps.length?'Depósitos semanales bajos: '+deps.join(', ')+'.\n':'')+'Lo que suele comer: '+(hab.join('; ')||'sin historial aún')+'.\n'+(state.aiNotes?'Sus notas: '+state.aiNotes.slice(0,800)+'\n':'')+'Propón UNA comida concreta y sencilla para '+ml.toLowerCase()+', con cantidades en g o ml, usando preferentemente lo que suele comer. Ajusta las cantidades a lo que le falta sin pasarse de energía. Después, en una línea, cómo quedarían sus macros. Máximo 4 líneas, texto plano, sin saludos ni avisos.';
 }
 function setDayType(t){
 const tr=t==='gym',pl=isTrainDay(weekday(date)),lb=tr?'Día de entreno':'Día de descanso';
@@ -1476,7 +1481,8 @@ const t=totals(),isM=['kcal','p','c','f'].includes(k),g=isM?dayGoal()[k]:k==='pu
 head.className='detail-progress';
 let h='<strong>'+(pct==null?'Sin objetivo':fmt(pct)+'%')+'</strong>'+(rem!=null?'<span class="remain-big'+(rem<0?' over':'')+'">'+(rem>=0?'Te quedan '+fmt(rem,1)+u0:'Te has pasado '+fmt(-rem,1)+u0)+'</span>':'')+'<span>'+fmt(cv,cv<100?1:0)+' '+esc(m.unit)+(g?' / '+fmt(g,g<100?1:0)+' '+esc(m.unit):'')+'</span>'+pn('Comida '+fmt(t.food[k],2)+' · Pauta/tomas '+fmt(t.supp[k],2)+(t.planned[k]?' · '+fmt(t.planned[k],2)+' previstos':'')+'. '+(t.missing[k]?'Datos parciales. ':'')+(k==='pufa'||LIMIT.has(k)?'Es un límite máximo: lo ideal es quedarse por debajo.':'Superar el 100 % no significa mejorar el metabolismo.'));
 if(k==='f'&&SAT_W<1)h+=pn('<b>Cómo cuenta tu grasa:</b> llevas '+fmt(t.all.f,1)+' g en total, de ellas '+fmt(t.all.satFat,1)+' g saturadas. Para tu meta de grasa la saturada cuenta ×'+fmt(SAT_W,1)+', así que cuentan '+fmt(t.all.fc,1)+' g. Los kcal sí cuentan todo. Es una regla tuya: la grasa saturada de leche, mantequilla o coco es la que mejor encaja con Peat; la que se vigila es el PUFA.');
-if(k==='p'){const gG=_SUM(effectiveEntries().filter(e=>(e.kind==='food'&&/gelatina?|colageno|collagen|caldo|broth/i.test(normalize(e.name)))||e.planId==='s_gel'),e=>e.kind==='food'?(entryValues(e).p||0):(Number(e.dose)||0)*.85),yG=t.all.glycine||0,pt=(t.all.p||0)+yG;h+=pn('<b>Balance gelatina / músculo (Peat):</b> hoy llevas unos '+fmt(gG+yG,1)+' g entre gelatina/caldo ('+fmt(gG,1)+' g) y glicina libre ('+fmt(yG,1)+' g), aprox. '+fmt(pt>0?(gG+yG)/pt*100:0)+'% de tu proteína+glicina. Peat proponía equilibrar carnes musculares con ~25–30 % de gelatina o caldo por su aporte de glicina.');}
+if(k==='p'){const gG=_SUM(effectiveEntries().filter(e=>(e.kind==='food'&&/gelatina?|colageno|collagen|caldo|broth/i.test(normalize(e.name)))||e.planId==='s_gel'),e=>e.kind==='food'?(entryValues(e).p||0):(Number(e.dose)||0)*.85),yG=t.all.glycine||0,pt=(t.all.p||0)+yG;h+=pn('<b>Balance gelatina / músculo (Peat):</b> hoy llevas unos '+fmt(gG+yG,1)+' g entre gelatina/caldo ('+fmt(gG,1)+' g) y glicina libre ('+fmt(yG,1)+' g), aprox. '+fmt(pt>0?(gG+yG)/pt*100:0)+'% de tu proteína+glicina. Peat aconsejaba tomar 5–10 g de gelatina con la carne: en un animal entero, cerca de la mitad de la proteína es colágeno.');}
+if(k==='vitA'&&t.all.carot>0)h+=pn('Hoy llevas además '+fmt(t.all.carot)+' µg en forma de caroteno (verduras y fruta). No se cuentan: Peat lo evitaba porque frena la tiroides, y convertirlo en vitamina A depende de tener buena tiroides y B12.');
 if(isD){const r=rollingMicro(k),rg=state.targets[k];h+=pn('<b>Depósito de 7 días: '+(rg?fmt(r.value/rg*100)+'%':'—')+'</b> · '+fmt(r.value*7,2)+' de '+(rg?fmt(rg*7,2):'—')+' '+mm.unit+' en los últimos 7 días'+(r.open?' cerrados (hasta ayer)':'')+'. Se llena con lo que tomas y cada día sale el más antiguo, así que si dejas de tomarlo baja. '+(r.unlogged?r.unlogged+' días sin registro cuentan como 0.':'Los 7 días tienen registro.')+(r.open?' Hoy aún no cuenta: '+(r.todayValue>0?'lleva '+fmt(r.todayValue,2)+' '+mm.unit+' y suma ('+fmt(r.todayValue/7,2)+' de media) ':'suma ')+'cuando marques el día como completo o empieces mañana.':''));}
 head.innerHTML=h;
 if(isD){const r=rollingMicro(k);head.querySelector('strong').textContent=g?fmt(r.value/g*100)+'%':fmt(r.value,1);head.querySelector('strong+span').innerHTML='<span>Media de 7 días</span> · '+fmt(r.value,r.value<100?1:0)+(g?' / '+fmt(g,1):'')+' '+esc(m.unit);head.insertAdjacentHTML('beforeend',tankDaysHTML(r,g));}
@@ -1505,9 +1511,10 @@ const st0=state.days[dt],res={open,slots,todayT:open&&dayActive(st0)?pick(st0):n
 rollWinCache.set(wk,res);return res;
 }
 function rollingMicro(k,dt=date){
-const ck=dt+'|'+k;if(rollCache.has(ck))return rollCache.get(ck);
+// La referencia oficial sí cuenta el caroteno: solo se suma al comparar con ella.
+const car=refMode&&k==='vitA',ck=dt+'|'+k+(car?'|of':'');if(rollCache.has(ck))return rollCache.get(ck);
 const w=rollingWindow(dt);let food=0,supp=0,planned=0,missing=0,logged=0;const days=[];
-for(const sl of w.slots){if(!sl.t){days.push({dt:sl.dt,value:null});continue;}const t=sl.t;logged++;food+=t.food[k];supp+=t.supp[k];planned+=t.planned[k];if(t.missing[k])missing++;days.push({dt:sl.dt,value:t.all[k]});}
+for(const sl of w.slots){if(!sl.t){days.push({dt:sl.dt,value:null});continue;}const t=sl.t,cr=car?t.food.carot:0;logged++;food+=t.food[k]+cr;supp+=t.supp[k];planned+=t.planned[k];if(t.missing[k])missing++;days.push({dt:sl.dt,value:t.all[k]+cr});}
 const r={value:(food+supp)/7,food:food/7,supp:supp/7,planned:planned/7,logged,foodDays:logged,unlogged:7-logged,missing,days,known:logged>0,open:w.open,todayValue:w.todayT?w.todayT.all[k]:0};
 rollCache.set(ck,r);return r;
 }
@@ -1520,12 +1527,14 @@ function metric(m,t=totals()){
 if(m.k==='b1'&&benfoUser()){const b=benfotiamineTotals();return{value:b.total,food:0,supp:b.total,known:b.rows.length>0,partial:false,goal:day().microTargets17?.b1??state.targets.b1,name:'B1 / benfotiamina',unit:'mg benfotiamina',planned:b.planned,kind:'daily'};}
 return{...microStat(m,t),name:m.name,unit:m.unit};
 }
+// Vitamina A de una ficha de la despensa, sin el caroteno.
+const foodA=f=>onlyRetinol({...f.nutrients},normalize(f.name)).vitA||0;
 function ratioFixes(info,t=totals()){
 const s=info.solver;if(!s)return[];
 const N=s.num(t.all),Dn=s.den(t.all),out=[];
 for(const f of _ov(state.foods)){
 if(f.legacy||!['kcal','p','c','f'].every(k=>own(f.nutrients,k)))continue;
-const n=s.num(f.nutrients)/f.basis,d=s.den(f.nutrients)/f.basis,den=n-s.target*d;if(!(den>0))continue;
+const fn=info.key==='ad'?{...f.nutrients,vitA:foodA(f)}:f.nutrients,n=s.num(fn)/f.basis,d=s.den(fn)/f.basis,den=n-s.target*d;if(!(den>0))continue;
 let x=(s.target*Dn-N)/den;if(!(x>0))continue;
 const step=f.unit==='ml'?25:5,cap=f.nutrients.kcal>300?120:f.unit==='ml'?750:500,pr=s.prefer.includes(f.id);let partial=false;
 x=Math.ceil(x/step)*step;
@@ -1571,16 +1580,14 @@ if(i.v==null)return 'Apunta comidas para verlo.';
 if(k==='pufa')return i.ok?'Te quedan '+fmt(i.zone[1]-i.v,1)+' g hasta tu máximo.':'Te has pasado '+fmt(i.v-i.zone[1],1)+' g de tu máximo.';
 if(i.ok)return {ca:'Tienes suficiente calcio para tu fósforo.',c:'Tienes suficientes hidratos para tu proteína.',ad:'La A y la D van a la par.',zncu:'El zinc y el cobre van a la par.'}[k];
 const other={ca:'el fósforo que llevas',c:'la proteína que llevas',ad:hi?'la vitamina A':'la vitamina D',zncu:hi?'el zinc que llevas':'el cobre que llevas'}[k];
-return 'Faltan '+ratioAmt(i,t)+(k==='ad'?' al día':'')+' para compensar '+other+'.';
+return 'Faltan '+ratioAmt(i,t)+(i.wk?' al día':'')+' para compensar '+other+'.';
 }
 const inZone=(i,v)=>({...i,v,ok:v!=null&&v>=i.zone[0]&&(v<=i.zone[1]||i.key==='ca'||i.key==='c')});
 function ratioWeek(k){
 const L=dayLetters(),ds=[6,5,4,3,2,1,0].map(n=>{
 const dt=shift(date,-n),es=state.days[dt]?effectiveEntries(state.days[dt]):[];
 if(!es.some(_fe))return {dt,tone:'none'};
-const t=totals(es);let i=ratioInfo(k,t);
-if(k==='ad'){const x=adBalance(t,dt);i=inZone(i,x.vitA>0&&x.vitD>0?x.vitA*3.33/(x.vitD*40):null);}
-return {dt,tone:ratioTone(i)};
+return {dt,tone:ratioTone(ratioInfo(k,totals(es),dt))};
 }),on=ds.filter(d=>d.tone!=='none');
 if(on.length<2)return '';
 const say={ok:['✓','bien'],near:['≈','casi'],warn:['!','fuera'],none:['','sin datos']};
@@ -1598,8 +1605,8 @@ if(k==='zncu'){
 const cur=hasZncuSupp(),c=zncuSuppCfg(),nm=cur?cur.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||c.name:c.name;
 if(cur||zncuHelps(t,c))eat+=_D('row rz-s',_b('btn btn-slate','data-zncu-supp="1"',cur?'✓ '+esc(nm)+' añadido hoy (tocar para quitar)':'+ Añadir 1 '+esc(c.unit)+' de '+esc(nm))+_b('btn ghost','data-zncu-cfg="1" aria-label="Configurar suplemento de zinc"',ico('gear')));
 }
-if(k==='pufa'&&!i.ok&&i.v!=null)eat=_P('rd-p',esc(i.tips[0]));
-const html=tabs+ratioHero(i,tone,ratioLine(i,t))+(eat?_MK(k,'Qué comer'+(fx.length?'<small>'+esc(_M())+'</small>':''))+_D('rd-fixes',eat):'')
+if(!i.ok&&i.v!=null&&(k==='pufa'||!eat))eat=_P('rd-p',esc(i.tips[0]));
+const html=tabs+ratioHero(i,tone,ratioLine(i,t))+(eat?_MK(k,(k==='ad'&&!fx.length?'Cómo corregirlo':'Qué comer')+(fx.length?'<small>'+esc(_M())+'</small>':''))+_D('rd-fixes',eat):'')
 +ratioWeek(k)+_DT('¿Por qué importa?',_P('rd-p',esc(i.why))+femaleWhy(k));
 // Al cambiar de equilibrio (o al sumar zinc) se repinta la misma ventana, sin apilar otra.
 const cur=$('modal').open&&document.querySelector('#modal-body>.rx');
@@ -2052,7 +2059,7 @@ const kn=s.included.map(r=>({r,v:metricValue(r,k)})).filter(x=>x.v.known),val=_S
 return{key:k,value:val,known:kn.length,goal,pct:kn.length&&goal?val/goal*100:null,food:_SUM(kn,x=>x.v.food),supp:_SUM(kn,x=>x.v.supp),planned:_SUM(kn,x=>x.v.planned),partial:kn.some(x=>x.v.partial)||kn.length<s.included.length||s.included.length<s.denominator.length,days:s.included.length,reference:s.denominator.some(r=>goalsFor(r.dt).reference)};
 }
 const pctText=a=>a.pct==null?'—':fmt(a.pct)+'%';
-function weekRatios(s){const t=totals(s.included.flatMap(r=>r.entries)),n=s.included.length||1;return['ca','pufa','c','zncu'].map(k=>{const i=ratioInfo(k,t);if(k==='pufa'&&i.v!=null){i.v/=n;i.ok=i.v<=i.zone[1];i.label=fmt(i.v,1)+' g al día';}return{k,i,tone:ratioTone(i)};});}
+function weekRatios(s){const t=totals(s.included.flatMap(r=>r.entries)),n=s.included.length||1;return['ca','pufa','c','zncu'].map(k=>{const i=ratioInfo(k,t,null);if(k==='pufa'&&i.v!=null){i.v/=n;i.ok=i.v<=i.zone[1];i.label=fmt(i.v,1)+' g al día';}return{k,i,tone:ratioTone(i)};});}
 function renderWeekRatios(s){_H('week-ratios',!s.included.length?_P('empty','Aún no hay comidas esta semana.'):weekRatios(s).map(({k,i,tone})=>_b('rg one '+tone,'data-weekratio="'+k+'"','<span class="rg-h"><em>'+({ok:'✓',near:'≈',warn:'!',none:'·'}[tone])+'</em><b>'+esc(tone==='warn'||tone==='near'?ratioHead(i):i.name)+'</b><strong>'+esc(i.label)+'</strong></span>'+(tone==='warn'||tone==='near'?'<span class="rg-f">'+esc(i.name)+' · meta '+esc(ratioZones(i).goal)+'</span>':''))).join(''));}
 function weekRatioDetail(k){
 const{i,tone}=weekRatios(weekSummary()).find(x=>x.k===k),nm=x=>_MC(x)?.name||MACROS.find(y=>y[0]===x)?.[1]||'PUFA';
@@ -2777,10 +2784,25 @@ for(const id of _ok(LABEL_N))if(same(id,s.foods[id]?.nutrients))s.foods[id]=clea
 for(const d of _ov(s.days))for(const e of d.entries||[])
 if(own(LABEL_N,e.foodId)&&e.basis===100&&same(e.foodId,e.nutrients)){e.nutrients=cleanNutrients(LABEL_N[e.foodId]);e.source=LABEL_SRC_HSN;}
 }
+// v143: la leche llevaba la vitamina D añadida de EE. UU. y las ostras mezclaban dos especies. Solo cambia el valor que puso la app, no lo corregido a mano.
+const OLD33={leche_entera:{vitD:1.2},leche_semi:{vitD:1.1},leche_desnatada:{vitD:1.1},kefir:{vitD:.8},
+ostras:{satFat:.65,monoFat:.3,vitA:50,retinol:50,vitD:8,vitC:4,b1:.1,b2:.17,b6:.06,ca:59,na:211,zn:39.3,mn:.37}};
+function upgradeTo33(s,o){
+if((Number(o.appRevision)||0)>=33)return;
+const L=_oe(OLD33).map(([id,was])=>[was,refNutrients(id)]);
+const fix=e=>{
+const n=e?.nutrients,sc=e?.basis/100,eq=(a,b)=>Math.abs(a-b*sc)<=b*sc*.01+1e-6;if(!n||!(sc>0)||!own(n,'kcal'))return;
+const hit=L.find(([was,r])=>['kcal','p','c','f'].every(k=>eq(n[k],r[k]))&&_ok(was).some(k=>eq(n[k],was[k])));
+if(hit)e.nutrients=Object.fromEntries(_oe(n).map(([k,v])=>[k,own(hit[0],k)&&eq(v,hit[0][k])?Number((hit[1][k]*sc).toFixed(6)):v]));
+};
+for(const f of _ov(s.foods))fix(f);
+s.favorites22=s.favorites22.map(f=>{const c={...f};fix(c);return c;});
+for(const d of _ov(s.days))for(const e of d.entries||[])if(e.kind==='food')fix(e);
+}
 function upgradeTo28(s,o){s.gluco=cleanGluco(o&&o.gluco);}
 function migrate(o){
 const s=migrateBase(o);[upgradeTo11,upgradeTo12,upgradeTo16,upgradeTo17,upgradeTo18,upgradeTo19,upgradeTo20,copyGoals,upgradeTo23,upgradeTo25].forEach(fn=>fn(s,o));
-s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);upgradeTo32(s,o);return s;
+s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);upgradeTo32(s,o);upgradeTo33(s,o);return s;
 }
 
 function flushLazy(force=''){
@@ -2878,7 +2900,7 @@ function gapQty(f,x){const u=GAP_UNIT[f.id];if(u){const n=Math.round(x/u[0]);if(
 const GAP_GUARD=_ok(OPT).filter(k=>MICRO.some(m=>m.k===k)&&(OPT[k].kind==='band'||OPT[k].kind==='max'));
 function gapFoods(key,gap,ctx){
 const out=[],avgBy=ctx?.avgBy||{},nd=Math.max(1,ctx?.days||1),guard=GAP_GUARD.filter(k=>k!==key);
-for(const f of _ov(state.foods)){if(f.legacy||GAP_SKIP.has(f.id)||!own(f.nutrients,key)||!(f.nutrients[key]>0)||!own(f.nutrients,'kcal'))continue;const per=f.nutrients[key]/f.basis,u=GAP_UNIT[f.id];let x=gap/per;if(!(x>0))continue;const step=f.unit==='ml'?25:5;x=u?Math.max(u[0],Math.ceil(x/u[0])*u[0]):Math.max(step,Math.ceil(x/step)*step);const cap=f.nutrients.kcal>300?60:f.unit==='ml'?750:f.id==='higado'?100:300;let cover=100;if(x>cap){x=u?u[0]*2:f.unit==='ml'?500:f.nutrients.kcal>300?40:f.id==='higado'?50:200;cover=Math.round(per*x/gap*100);if(cover<15)continue;}const r=x/f.basis;if(guard.some(k=>own(f.nutrients,k)&&(avgBy[k]||0)+f.nutrients[k]*r/nd>(optInfo(k,state.targets[k]).hi||Infinity)))continue;const pref=GAP_PREFER.indexOf(f.id);out.push({f,x,cover,kcal:f.nutrients.kcal*r,pref:pref<0?99:pref});}
+for(const f of _ov(state.foods)){if(f.legacy||GAP_SKIP.has(f.id)||!own(f.nutrients,key)||!(f.nutrients[key]>0)||!own(f.nutrients,'kcal'))continue;const per=(key==='vitA'?foodA(f):f.nutrients[key])/f.basis,u=GAP_UNIT[f.id];let x=gap/per;if(!(x>0&&x<1e9))continue;const step=f.unit==='ml'?25:5;x=u?Math.max(u[0],Math.ceil(x/u[0])*u[0]):Math.max(step,Math.ceil(x/step)*step);const cap=f.nutrients.kcal>300?60:f.unit==='ml'?750:f.id==='higado'?100:300;let cover=100;if(x>cap){x=u?u[0]*2:f.unit==='ml'?500:f.nutrients.kcal>300?40:f.id==='higado'?50:200;cover=Math.round(per*x/gap*100);if(cover<15)continue;}const r=x/f.basis;if(guard.some(k=>own(f.nutrients,k)&&(avgBy[k]||0)+(k==='vitA'?foodA(f):f.nutrients[k])*r/nd>(optInfo(k,state.targets[k]).hi||Infinity)))continue;const pref=GAP_PREFER.indexOf(f.id);out.push({f,x,cover,kcal:f.nutrients.kcal*r,pref:pref<0?99:pref});}
 return out.sort((a,b)=>(a.cover<100)-(b.cover<100)||(a.pref===99)-(b.pref===99)||b.cover/b.kcal-a.cover/a.kcal||a.kcal-b.kcal).slice(0,3);
 }
 function weekSources(key,sum){const m=new Map();for(const r of sum.included)for(const e of r.entries){const v=entryValues(e)[key];if(v>0)m.set(e.name,(m.get(e.name)||0)+v);}return[...m].sort((a,b)=>b[1]-a[1]).slice(0,3);}
@@ -3161,23 +3183,23 @@ $('modal').addEventListener('close',()=>{if($('modal').open)return;wiz?.ctl?.abo
 const ALL_DAYS=[0,1,2,3,4,5,6];
 const SUPP_CATALOG=[
 [0,'s_d3','Vitamina D3',2000,'UI','Desayuno','vitD',50,0,'Peat y Dinkov la consideran básica si no tomas mucho sol (2.000 UI = 50 µg).'],
-[0,'s_k2','Vitamina K2 (MK-4)',1,'mg','Desayuno','vitK',1000,0,'Acompaña a la vitamina D. Dinkov: más o menos 1 mg de K por cada aspirina.'],
+[0,'s_k2','Vitamina K2 (MK-4)',1,'mg','Desayuno','vitK',1000,0,'Acompaña a la vitamina D. A Peat le valían la K1 y la K2; Dinkov prefiere la MK-4. Más o menos 1 mg por cada aspirina.'],
 [0,'s_a','Vitamina A (retinol)',5000,'UI','Desayuno','vitA',1500,0,'Peat: la tiroides y las hormonas protectoras la necesitan. Si esa semana comes hígado, sáltala.'],
-[0,'s_e','Vitamina E',100,'UI','Comida','vitE',67,0,'Peat: protege frente a las grasas PUFA y se opone al estrógeno (100 UI natural ≈ 67 mg).'],
+[0,'s_e','Vitamina E',50,'UI','Comida','vitE',33,0,'Peat: protege frente al PUFA y se opone al estrógeno. A diario aconsejaba no pasar de 50 UI (≈ 33 mg de la natural).'],
 [0,'s_mg','Magnesio',200,'mg','Cena','mg',200,0,'Peat y Dinkov: unos 400 mg al día en total. Pon los mg de magnesio elemental de tu etiqueta.'],
 [0,'s_ca','Calcio (cáscara de huevo)',500,'mg','Cena','ca',500,0,'Peat lo usaba cuando faltan lácteos, para tener más calcio que fósforo.'],
 [0,'s_gly','Glicina',5,'g','Antes de dormir','',null,'glycine','Peat: equilibra la proteína de la carne y ayuda a dormir.'],
 [0,'s_gel','Gelatina o colágeno',10,'g','Merienda','',null,0,'Peat: la gelatina aporta glicina y equilibra la carne muscular. Es proteína: si la añades como comida, cuenta en tus macros.'],
-[0,'s_b1','Tiamina (B1)',100,'mg','Comida','b1',100,0,'Peat y Dinkov: clave para oxidar glucosa en la mitocondria y frenar el lactato.'],
-[0,'s_b2','Riboflavina (B2)',10,'mg','Comida','b2',10,0,'Dinkov: apoya la cadena respiratoria mitocondrial; no exceder sin necesidad (tiñe la orina).'],
+[0,'s_b1','Tiamina (B1)',100,'mg','Comida','b1',100,0,'Peat y Dinkov: ayuda a quemar la glucosa y frena el lactato. Peat decía que 10 o 20 mg suelen bastar.'],
+[0,'s_b2','Riboflavina (B2)',10,'mg','Comida','b2',10,0,'Dinkov: apoya la energía de la célula. Peat avisaba de que en pastillas puede dar migraña. Tiñe la orina.'],
 [0,'s_b3','Niacinamida (B3)',100,'mg','Comida','b3',100,0,'Peat y Dinkov: frena la lipólisis excesiva y sube el NAD+ celular.'],
-[0,'s_b7','Biotina (B7)',300,'µg','Comida','b7',300,0,'Dinkov la combina con B1/B3 para metabolizar hidratos sin acumular lactato.'],
+[0,'s_b7','Biotina (B7)',300,'µg','Comida','b7',300,0,'Dinkov la combina con B1 y B3 para usar bien los hidratos. Peat no pasaba de 1 mg al día.'],
 [0,'s_tau','Taurina',500,'mg','Comida','',null,0,'Peat y Dinkov: protege el hígado, la bilis y estabiliza el calcio intracelular junto al magnesio.'],
-[0,'s_se','Selenio',100,'µg','Comida','se',100,0,'Peat: 100 µg es una cantidad segura; ayuda a activar la hormona tiroidea.'],
+[0,'s_se','Selenio',100,'µg','Comida','se',100,0,'Ayuda a activar la hormona tiroidea. Peat prefería sacarlo del marisco, una o dos veces por semana.'],
 [0,'s_asp','Aspirina',325,'mg','Merienda','',null,'medicine','Peat y Dinkov la usaban como antiinflamatorio. Solo si ya la tomas y te la ha indicado tu médico.'],
 [1,'s_c','Vitamina C',500,'mg','Desayuno','vitC',500,0,'Muy habitual. Peat prefería sacarla de la fruta y el zumo de naranja.'],
 [1,'s_b12','Vitamina B12',500,'µg','Desayuno','b12',500,0,'Habitual si comes poca carne, huevos o leche.'],
-[1,'s_zn','Zinc',15,'mg','Cena','zn',15,0,'Habitual. Peat lo citaba frente al exceso de cobre o de estrógeno.'],
+[1,'s_zn','Zinc',10,'mg','Cena','zn',10,0,'Habitual. Peat no veía seguro pasar de 10 mg al día ni tomarlo mucho tiempo: mejor de carne, ostras, huevos y leche.'],
 [1,'s_cre','Creatina',5,'g','Merienda','',null,'creatine','No es de Peat, pero es habitual si entrenas fuerza.'],
 [1,'s_multi','Multivitamínico',1,'cápsulas','Desayuno','',null,0,'Muy habitual. Peat no los recomendaba: muchos llevan hierro y aditivos. Si lo tomas, añade a mano lo que aporta según la etiqueta.'],
 [1,'s_o3','Omega-3 (aceite de pescado)',1,'g','Comida','',null,0,'Muy habitual, pero Peat lo desaconsejaba: es grasa poliinsaturada (PUFA) y se oxida con facilidad.'],
@@ -3415,6 +3437,7 @@ const L=[
 '- Todas las cifras son INGESTAS registradas por el usuario (comida + pauta de suplementos), no análisis de sangre. Un dato que falta NO es 0: puede faltar en la ficha del alimento.',
 '- Unidades: kcal; proteína, hidratos, grasa, PUFA en g; vitamina A en µg RAE (1 µg ≈ 3,33 UI); vitamina D en µg (1 µg = 40 UI); el resto en mg o µg según se indique.',
 '- Grasa: para la meta de gramos de grasa, la saturada cuenta ×'+fmt(SAT_W,1)+' (es la que mejor encaja con Peat); las kcal siempre cuentan toda la grasa. La glicina libre suma 4 kcal/g pero no cuenta como proteína.',
+'- Vitamina A: solo cuenta el retinol (hígado, leche, mantequilla, huevos). El caroteno de verduras y fruta no se suma, siguiendo a Peat.',
 '- Depósitos: '+MICRO.filter(m=>DEPOSIT.has(m.k)).map(m=>m.name).join(', ')+' se valoran con la media de 7 días (el cuerpo los almacena); el resto, con lo del día.',
 '','### Los 5 equilibrios que vigila la app (meta y por qué)',
 ...['ca','pufa','c','ad','zncu'].map(k=>{const i=ratioInfo(k,t),z=ratioZones(i);return '- '+i.name+': meta '+z.goal+' ('+i.goal+'). Zona «aceptable» cercana a la meta: '+z.near.map(([a,b])=>fmt(a,2)+'–'+fmt(b,2)).join(' y ')+'. Por qué: '+i.why;}),
@@ -3426,4 +3449,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v142');
+extraLoaded('v143');

@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v143 · Claude · Revisión a fondo de macros, micros y equilibrios con las entrevistas, artículos y correos de Ray Peat: el caroteno ya no cuenta como vitamina A, zinc y cobre se miran por semana y con una zona más amplia, A y D de 2 a 5, tope de yodo de 500 µg, dosis de zinc y vitamina E más bajas, leche sin vitamina D añadida, ostras corregidas y cada meta dice de dónde sale de verdad.
    v142 · Lanzamiento · Sale BioPeat 1.1.7 para todo el mundo.
    v141 · Antigravity y Claude · La app responde antes a cada cambio con historiales largos: la copia de «Deshacer» se hace en una fracción del tiempo, y una prueba nueva comprueba cada tipo de cambio.
    v140 · Lanzamiento · Sale BioPeat 1.1.6 para todo el mundo.
@@ -103,7 +104,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v142', APP_PUBLIC='1.1.7', APP_REVISION=32, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v143', APP_PUBLIC='1.1.7', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -274,15 +275,39 @@ const INF_REF=[
 [/zanahoria|ensalada|verdura|calabacin|pimiento|tomate|gazpacho|crema/,'zanahoria']
 ];
 const SAVOURY_RE=/ternera|vaca|buey|carne|hamburguesa|burger|solomillo|entrecot|albondiga|cordero|pollo|pavo|cerdo|lomo|jamon|bacon|pescado|merluza|bacalao|salmon|atun|gamba|marisco|pulpo|calamar|huevo|tortilla|revuelto|patata|arroz|paella|pasta|macarron|espagueti|lenteja|garbanzo|alubia|guiso|estofado|sopa|caldo|ensalada|verdura|pizza|lasana|bocadillo|tostada/;
+// Peat no contaba el caroteno como vitamina A: del total solo queda el retinol y el resto va aparte (`carot`). Lo guardado no cambia.
+const VEG_A=new RegExp('zanahoria|calaba[cz]|boniato|batata|espinaca|acelga|lechuga|brocoli|pimiento|pimenton|esparrago|guisante|judias? verde'
++'|\\b(?:kale|berza|col|coles|repollo|lombarda|grelos?|nabizas?|puerros?|apio|perejil|cilantro|albahaca|rucula|canonigos|escarola|endivias?)\\b'
++'|tomate|ketchup|pisto\\b|gazpacho|salmorejo|verdura|ensalada|alcachofa|\\bmaiz\\b|naranja|mandarina|pomelo|sandia|melon|mango|melocoton|nectarina'
++'|albaricoque|papaya|platano|\\bcaquis?\\b|nispero|ciruela|maracuya|guayaba|cereza|\\bkiwis?\\b|\\bpina\\b|\\buvas?\\b|fruta|pistacho|\\bzumo'
++'|spinach|pumpkin|squash|broccoli|lettuce|tomato|sweet potato|parsley|\\bpeppers?\\b|\\borange|\\bpeach|apricot|\\bplums?\\b|\\bfruit');
+const RET_A=new RegExp('leche|queso|parmes|parmigiano|mozzarella|ricotta|requeson|burrata|yogur|kefir|cuajada|natillas|\\bflan\\b|\\bnata\\b|bechamel|\\bcream\\b'
++'|batido|\\bshake\\b|mantequilla|\\bghee\\b|huevo|\\byemas?\\b|tortilla|revuelto|higado|\\bpate\\b|foie|helado|pizza|lasana|atun|salmon|anguila|caballa|sardina');
+// Un plato que mezcla verdura con huevo, leche o hígado cuenta entero: no se sabe cuánto es de cada uno. `ref` es el alimento que más se le parece.
+function onlyRetinol(n,txt,ref,scale=1){
+const a=n.vitA;if(!(a>0))return n;
+let r=a;
+if(n.retinol>0)r=Math.min(a,n.retinol);
+else{
+const ani=RET_A.test(txt),rr=ref?.retinol;
+// Un 0 guardado en algo con leche o huevo venía de otro alimento parecido (el pan de una tostada con mantequilla): no vale.
+if(own(n,'retinol')&&!ani)r=0;
+else if(VEG_A.test(txt))r=ani?a:Math.min(a,(rr||0)*scale);
+else if(ref?.vitA>0&&rr!=null&&(rr>0||!ani))r=Math.min(a,a*rr/ref.vitA);
+}
+if(r<a){n.vitA=r;n.carot=a-r;}
+return n;
+}
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
 const lb=own(LABEL_N,e.foodId),n={...e.nutrients},scale=(e.basis||100)/100,base=lb?{basis:100,nutrients:LABEL_N[e.foodId]}:FOODS[e.foodId];
 if(base?.nutrients){
 const bs=(e.basis||100)/(base.basis||100);
 for(const [k,v] of Object.entries(base.nutrients))
-if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
+if(k==='retinol'&&own(e.nutrients,'vitA'))continue;
+else if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
 }
-if(lb)return n;
+if(lb)return onlyRetinol(n,'',base.nutrients,scale);
 const txt=foodText(e);
 let ref=null;
 if(!base){
@@ -300,7 +325,7 @@ if(!own(n,'pufa'))n.pufa=Number(pu.toFixed(4));
 if(!own(n,'satFat'))n.satFat=Number((rem*sh[0]/sm).toFixed(4));
 if(!own(n,'monoFat'))n.monoFat=Number((rem*sh[1]/sm).toFixed(4));
 }
-return n;
+return onlyRetinol(n,txt,ref||base?.nutrients,scale);
 }
 let dayTotalsCache=null,dayRowCache=new Map(),goalsCache=new Map(),monthStatsCache=new Map(),rollWinCache=new Map(),lastStateSnap=null,snapPending=false;
 function invalidateCalcCaches(){dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
@@ -744,18 +769,39 @@ function ratioRefs(){
 const rg=day().ratioGoals17,bc=state.ratioGoals17?.cp??3;
 return [rg?.cap??state.profile.cap??1.2,rg?.pufa??state.profile.pufa??4,profV().goalType==='recomp'?Math.min(bc,2.2):bc];
 }
-function ratioInfo(key,t=totals()){
+// Zonas buenas de A:D y zinc:cobre: los textos y los informes las leen de aquí.
+const AD_Z=[2,5],ZC_Z=[5,15];
+// `dt`: día en el que acaba la semana de A:D y zinc:cobre; con null, zinc:cobre sale de los totales que se le pasan.
+function ratioInfo(key,t=totals(),dt=date){
 const [capRef,pufaRef,cpRef]=ratioRefs(),a=t.all,d=v=>v==null?'Sin datos':fmt(v,2)+' : 1',mk=(v,ok,max,zone,goal,say,why,solver,tips,parts,detail,label)=>({key,name:RATIO_NAMES[key],v,label,ok,min:0,max,zone,goal,say,why,solver,tips,parts,detail});
 if(key==='ca'){const v=a.phos>0&&t.known.ca?a.ca/a.phos:null,ok=v!=null&&v>=capRef,mx=Math.max(2,capRef*1.6);return mk(v,ok,mx,[capRef,mx],'Meta: '+fmt(capRef,2)+' de calcio por cada 1 de fósforo, o más',v==null?'Faltan datos de calcio o fósforo.':ok?'Bien: comes más calcio que fósforo.':'Te falta calcio: por cada 1 mg de fósforo llevas '+fmt(v,2)+' mg de calcio.','Peat insistía en tomar al menos tanto calcio como fósforo. Cuando sobra fósforo (carne, huevos, cereales) y falta calcio, sube la PTH, una hormona que saca calcio del hueso y favorece la inflamación y el estrés.',ok?null:{num:n=>n.ca||0,den:n=>n.phos||0,target:capRef,prefer:['leche_entera','parmigiano','zumo_naranja']},['Leche y queso son la forma más fácil: tienen más calcio que fósforo.','La carne y los huevos bajan el ratio; acompáñalos de leche o queso.','Cuando la comida no llega, Peat usaba calcio de cáscara de huevo en polvo.'],['ca','phos'],'Calcio '+fmt(a.ca)+' mg · fósforo '+fmt(a.phos)+' mg',d(v));}
 if(key==='pufa'){const v=t.known.pufa?a.pufa:null,ok=v!=null&&v<=pufaRef;return mk(v,ok,pufaRef*2,[0,pufaRef],'Máximo '+fmt(pufaRef,1)+' g (menos es mejor)',v==null?'Faltan datos de grasa.':ok?'Bien: te quedan '+fmt(pufaRef-v,1)+' g hasta tu límite.':'Te has pasado '+fmt(v-pufaRef,1)+' g de tu límite.','Peat: las grasas poliinsaturadas (aceites de semillas, frutos secos, pollo y cerdo de pienso, pescado azul) se oxidan con facilidad y frenan la tiroides y el gasto de energía. No es una meta a llenar: es un máximo.',null,ok?['Sigue cocinando con mantequilla o aceite de coco.','Leche, queso, fruta, zumo, patata, arroz y carne magra casi no suman PUFA.']:['El resto del día: evita aceites vegetales, frutos secos, mayonesa y fritos.','Elige leche, queso, fruta, zumo, patata, arroz o ternera magra.'],['pufa'],'Límite del día '+fmt(pufaRef,1)+' g',v==null?'Sin datos':fmt(v,1)+' g');}
-if(key==='c'){const v=a.p>0?a.c/a.p:null,ok=v!=null&&v>=cpRef,mx=Math.max(6,cpRef*2);return mk(v,ok,mx,[cpRef,mx],'Meta: '+fmt(cpRef,1)+' g de hidratos por g de proteína',v==null?'Aún no hay proteína registrada.':ok?'Bien: '+fmt(v,1)+' g de hidratos por cada g de proteína.':v>=2?'Casi en tu meta ('+fmt(v,1)+' : 1): un rango de 2–3 : 1 ya frena el cortisol.':'Te faltan unos '+fmt(Math.max(0,cpRef*a.p-a.c))+' g de hidratos para llegar a '+fmt(cpRef,1)+' : 1.','Peat: si faltan hidratos, el cuerpo quema proteína como combustible y sube el cortisol (hormona del estrés). En su comunidad se suele buscar 2–3 g de azúcar de fruta, zumo o miel por g de proteína (3 : 1 en días activos) para que la tiroides convierta mejor T4 en T3.',ok?null:{num:n=>n.c||0,den:n=>n.p||0,target:cpRef,prefer:['zumo_naranja','miel','platano','azucar_blanco','patata','arroz']},['Zumo de naranja, fruta madura y miel suben el ratio sin añadir proteína.','Si una comida lleva mucha carne, súmale patata, arroz o zumo.'],['c','p'],'Hidratos '+fmt(a.c)+' g · proteína '+fmt(a.p)+' g',v==null?'Sin datos':fmt(v,1)+' : 1');}
-if(key==='ad'){const ad=adBalance(t,date),A7=n=>(n===a?ad.vitA:n.vitA||0)*3.33,D7=n=>(n===a?ad.vitD:n.vitD||0)*40,v=ad.vitD>0&&ad.vitA>0?A7(a)/D7(a):null,hi=v!=null&&v>4,lo=v!=null&&v<2,ok=v!=null&&!hi&&!lo;return mk(v,ok,8,[2,4],'Zona buena: entre 2 y 4 de A por cada 1 de D (en UI · media 7 d)',v==null?'Faltan datos de vitamina A o D.':ok?'Bien: la A y la D están equilibradas (media de 7 días).':hi?'Mucha vitamina A para la D que llevas en tu media de 7 días.':'Poca vitamina A para la D que llevas en tu media de 7 días.','La vitamina A y la D son vitaminas de depósito (se acumulan y no se agotan en un día) y se regulan entre sí: mucha de una sin la otra bloquea su efecto, y el exceso de A puede frenar la tiroides. Por eso este equilibrio usa tu media diaria de 7 días (comidas + pauta semanal, contando los días que suplementas y los que descansas) en UI: A (µg × 3,33) frente a D (µg × 40).',hi?{num:D7,den:A7,target:1/4,prefer:['huevos','leche_entera']}:lo?{num:A7,den:D7,target:2,prefer:['mantequilla_real','huevos','zanahoria']}:null,hi?['Más D: sol o tu D3 de la pauta.','Si comes hígado, salta el retinol ese día.']:lo?['Mantequilla, huevos o hígado una vez por semana aportan A.']:['Tu media semanal de comidas y pauta de A y D3 ya lo mantiene en zona.'],['vitA','vitD'],'Media 7 d: A '+fmt(ad.vitA)+' µg RAE · D '+fmt(ad.vitD,1)+' µg · Hoy: A '+fmt(a.vitA)+' µg · D '+fmt(a.vitD,1)+' µg',v==null?'Sin datos':fmt(v,1)+' : 1');}
-const zn=a.zn||0,cu=a.cu||0,v=cu>0?zn/cu:null,hi=v!=null&&v>12,lo=v!=null&&v<8,ok=v!=null&&!hi&&!lo;
-return mk(v,ok,20,[8,12],'Zona buena: entre 8 y 12 de zinc por cada 1 de cobre',v==null?'Faltan datos de zinc o cobre.':ok?'Bien: zinc y cobre equilibrados.':hi?'Mucho zinc para el cobre que llevas: te falta cobre.':'Poco zinc para el cobre que llevas.','Zinc y cobre compiten al absorberse. Peat daba mucha importancia al cobre: hace funcionar la enzima con la que la mitocondria usa el oxígeno. Lo ideal es unas 10 veces más zinc que cobre.',hi?{num:n=>n.cu||0,den:n=>n.zn||0,target:1/12,prefer:['higado','gambas','merluza']}:lo?{num:n=>n.zn||0,den:n=>n.cu||0,target:8,prefer:['ternera','parmigiano','huevos']}:null,hi?['Cobre: hígado (una ración pequeña a la semana), marisco o cacao.']:lo?['Zinc: carne roja, queso u ostras.']:['Sigue alternando carne roja con algo de marisco o hígado.'],['zn','cu'],'Zinc '+fmt(zn,1)+' mg · cobre '+fmt(cu,2)+' mg',v==null?'Sin datos':fmt(v,1)+' : 1');
+if(key==='c'){const v=a.p>0?a.c/a.p:null,ok=v!=null&&v>=cpRef,mx=Math.max(6,cpRef*2);return mk(v,ok,mx,[cpRef,mx],'Meta: '+fmt(cpRef,1)+' g de hidratos por g de proteína',v==null?'Aún no hay proteína registrada.':ok?'Bien: '+fmt(v,1)+' g de hidratos por cada g de proteína.':v>=2?'Casi en tu meta ('+fmt(v,1)+' : 1): un rango de 2–3 : 1 ya frena el cortisol.':'Te faltan unos '+fmt(Math.max(0,cpRef*a.p-a.c))+' g de hidratos para llegar a '+fmt(cpRef,1)+' : 1.','Peat: si faltan hidratos, el cuerpo quema proteína como combustible y sube el cortisol (hormona del estrés). Aconsejaba 2–3 g de hidratos por cada g de proteína, sobre todo de fruta, zumo, leche y miel, para que la tiroides convierta mejor T4 en T3.',ok?null:{num:n=>n.c||0,den:n=>n.p||0,target:cpRef,prefer:['zumo_naranja','miel','platano','azucar_blanco','patata','arroz']},['Zumo de naranja, fruta madura y miel suben el ratio sin añadir proteína.','Si una comida lleva mucha carne, súmale patata, arroz o zumo.'],['c','p'],'Hidratos '+fmt(a.c)+' g · proteína '+fmt(a.p)+' g',v==null?'Sin datos':fmt(v,1)+' : 1');}
+// Lo que falta se calcula sobre la semana entera (media × días): así las cantidades propuestas sirven para hoy.
+if(key==='ad'){
+const w=adBalance(t,dt||date),A7=n=>(n===a?w.vitA*w.days:n.vitA||0)*3.33,D7=n=>(n===a?w.vitD*w.days:n.vitD||0)*40,[z0,z1]=AD_Z;
+const v=w.vitD>0&&w.vitA>0?A7(a)/D7(a):null,hi=v!=null&&v>z1,lo=v!=null&&v<z0,ok=v!=null&&!hi&&!lo;
+const say=v==null?'Faltan datos de vitamina A o D.':ok?'Bien: la A y la D están equilibradas (media de 7 días).':(hi?'Mucha':'Poca')+' vitamina A para la D que llevas en tu media de 7 días.';
+const why='Es una orientación de Dinkov y su comunidad. Peat no creía en una proporción fija: decía que la necesidad de cada una cambia por su lado. '
++'Se guardan en el cuerpo, así que cuenta la media de 7 días. El sol no se apunta: si lo tomas, te falta menos D de la que sale aquí.';
+const fix=hi?{num:D7,den:A7,target:1/z1,prefer:['huevos','leche_entera']}:lo?{num:A7,den:D7,target:z0,prefer:['higado','mantequilla_real','huevos','leche_entera']}:null;
+const tips=hi?['Más D: sol o tu D3 de la pauta.','Si comes hígado, salta el retinol ese día.']:lo?['Hígado una vez por semana, mantequilla o huevos aportan A.']:['Tu media semanal de comidas y pauta ya lo mantiene en zona.'];
+const det='Media 7 d: A '+fmt(w.vitA)+' µg RAE · D '+fmt(w.vitD,1)+' µg · Hoy: A '+fmt(a.vitA)+' µg · D '+fmt(a.vitD,1)+' µg';
+return {...mk(v,ok,10,AD_Z,'Zona buena: entre '+z0+' y '+z1+' de A por cada 1 de D (en UI · media 7 d)',say,why,fix,tips,['vitA','vitD'],det,v==null?'Sin datos':fmt(v,1)+' : 1'),wk:w};
+}
+const w=dt?weekMean(['zn','cu'],t,dt):{zn:a.zn||0,cu:a.cu||0,days:1},Z=n=>n===a?w.zn*w.days:n.zn||0,C=n=>n===a?w.cu*w.days:n.cu||0,[z0,z1]=ZC_Z;
+const v=w.cu>0?w.zn/w.cu:null,hi=v!=null&&v>z1,lo=v!=null&&v<z0,ok=v!=null&&!hi&&!lo;
+const say=v==null?'Faltan datos de zinc o cobre.':ok?'Bien: zinc y cobre equilibrados.':hi?'Mucho zinc para el cobre que llevas: te falta cobre.':'Poco zinc para el cobre que llevas.';
+const why='Zinc y cobre compiten al absorberse: mucho zinc suelto baja el cobre, que Peat cuidaba porque hace funcionar la enzima con la que la célula usa el oxígeno. '
++'Ni Peat ni Dinkov dieron una proporción: esta zona, amplia, sale de las cantidades oficiales de cada uno. Cuenta la media de 7 días.';
+const fix=hi?{num:C,den:Z,target:1/z1,prefer:['higado','gambas','merluza']}:lo?{num:Z,den:C,target:z0,prefer:['ternera','parmigiano','huevos']}:null;
+const tips=hi?['Cobre: hígado (una ración pequeña a la semana), marisco o cacao.']:lo?['Zinc: carne roja, queso u ostras.']:['Sigue alternando carne roja con algo de marisco o hígado.'];
+return {...mk(v,ok,30,ZC_Z,'Zona buena: entre '+z0+' y '+z1+' de zinc por cada 1 de cobre',say,why,fix,tips,['zn','cu'],
+'Zinc '+fmt(w.zn,1)+' mg · cobre '+fmt(w.cu,2)+' mg',v==null?'Sin datos':fmt(v,1)+' : 1'),wk:w};
 }
 function ratioZones(i){
 const [a,b]=i.zone;
-return i.key==='ca'?{near:[[Math.min(.95,a*.85),a]],goal:'≥ '+fmt(a,2)+' : 1'}:i.key==='pufa'?{near:[[b,b*1.25]],goal:'≤ '+fmt(b,1)+' g'}:i.key==='c'?{near:[[Math.min(2,a*.8),a]],goal:'≥ '+fmt(a,1)+' : 1'}:i.key==='ad'?{near:[[1.6,2],[4,5]],goal:'2–4 : 1'}:{near:[[6.5,8],[12,15]],goal:'8–12 : 1'};
+return i.key==='ca'?{near:[[Math.min(.95,a*.85),a]],goal:'≥ '+fmt(a,2)+' : 1'}:i.key==='pufa'?{near:[[b,b*1.25]],goal:'≤ '+fmt(b,1)+' g'}:i.key==='c'?{near:[[Math.min(2,a*.8),a]],goal:'≥ '+fmt(a,1)+' : 1'}:{near:i.key==='ad'?[[1.6,a],[b,6.5]]:[[3.5,a],[b,20]],goal:a+'–'+b+' : 1'};
 }
 const ratioTone=i=>i.v==null?'none':i.ok?'ok':ratioZones(i).near.some(([a,b])=>i.v>=a&&i.v<=b)?'near':'warn';
 const NEAR_HEAD={ca:'Calcio aceptable, casi en la meta',pufa:'Un poco por encima de tu límite',c:'Hidratos casi suficientes',ad:'A y D casi equilibradas',zncu:'Zinc y cobre casi equilibrados'};
@@ -765,59 +811,66 @@ if(i.v==null)return R('none','Sin datos','Añade comidas para ver qué te falta.
 if(i.key==='ca')return i.ok?R('ok','Calcio suficiente','Llevas '+fmt(a.ca)+' mg de calcio frente a '+fmt(a.phos)+' mg de fósforo.'):R('low','Te falta CALCIO','Llevas '+fmt(a.ca)+' mg de calcio y '+fmt(a.phos)+' mg de fósforo. Faltan unos '+fmt(Math.max(0,capRef*a.phos-a.ca))+' mg de calcio; el fósforo no hace falta bajarlo.');
 if(i.key==='pufa')return i.ok?R('ok','Dentro de tu límite','Llevas '+fmt(a.pufa,1)+' g de PUFA; te quedan '+fmt(Math.max(0,pufaRef-a.pufa),1)+' g.'):R('high','Te SOBRA PUFA','Llevas '+fmt(a.pufa,1)+' g: '+fmt(a.pufa-pufaRef,1)+' g por encima de tu máximo. No sumes más hoy.');
 if(i.key==='c')return i.ok?R('ok','Hidratos suficientes','Llevas '+fmt(a.c)+' g de hidratos para '+fmt(a.p)+' g de proteína.'):R('low','Te faltan HIDRATOS','Llevas '+fmt(a.c)+' g de hidratos y '+fmt(a.p)+' g de proteína. Faltan unos '+fmt(Math.max(0,cpRef*a.p-a.c))+' g de hidratos; la proteína no hace falta bajarla.');
+const [z0,z1]=i.zone,w=i.wk,hi=i.v>z1;
 if(i.key==='ad'){
-const ad=adBalance(t,date),A=ad.vitA*3.33,D=ad.vitD*40,base='Media 7 d: '+fmt(A)+' UI de A y '+fmt(D)+' UI de D al día (hoy '+fmt((a.vitA||0)*3.33)+' y '+fmt((a.vitD||0)*40)+' UI). ';
-return i.ok?R('ok','A y D equilibradas',base.trim()):i.v>4?R('low','Te falta VITAMINA D',base+'Faltan unas '+fmt(Math.max(0,A/4-D))+' UI de D (o quitar unas '+fmt(Math.max(0,A-4*D))+' UI de A) para llegar a 4 : 1.'):R('low','Te falta VITAMINA A',base+'Faltan unas '+fmt(Math.max(0,2*D-A))+' UI de A (o quitar unas '+fmt(Math.max(0,D-A/2))+' UI de D) para llegar a 2 : 1.');
+const A=w.vitA*3.33,D=w.vitD*40,base='Media 7 d: '+fmt(A)+' UI de A y '+fmt(D)+' UI de D al día (hoy '+fmt((a.vitA||0)*3.33)+' y '+fmt((a.vitD||0)*40)+' UI). ';
+return i.ok?R('ok','A y D equilibradas',base.trim()):hi?R('low','Te falta VITAMINA D',base+'Faltan unas '+fmt(A/z1-D)+' UI de D para llegar a '+z1+' : 1.')
+:R('low','Te falta VITAMINA A',base+'Faltan unas '+fmt(z0*D-A)+' UI de A para llegar a '+z0+' : 1.');
 }
-const zn=a.zn||0,cu=a.cu||0,base='Llevas '+fmt(zn,1)+' mg de zinc y '+fmt(cu,2)+' mg de cobre. ';
-return i.ok?R('ok','Zinc y cobre equilibrados',base.trim()):i.v>12?R('low','Te falta COBRE',base+'Faltan unos '+fmt(Math.max(0,zn/12-cu),2)+' mg de cobre para llegar a 12 : 1.'):R('low','Te falta ZINC',base+'Faltan unos '+fmt(Math.max(0,8*cu-zn),1)+' mg de zinc para llegar a 8 : 1.');
+const base='Media 7 d: '+fmt(w.zn,1)+' mg de zinc y '+fmt(w.cu,2)+' mg de cobre al día. ';
+return i.ok?R('ok','Zinc y cobre equilibrados',base.trim()):hi?R('low','Te falta COBRE',base+'Faltan unos '+fmt(w.zn/z1-w.cu,2)+' mg de cobre para llegar a '+z1+' : 1.')
+:R('low','Te falta ZINC',base+'Faltan unos '+fmt(z0*w.cu-w.zn,1)+' mg de zinc para llegar a '+z0+' : 1.');
 }
 function ratioNeed(i,t=totals()){
 const n=ratioNeedBase(i,t);
 return ratioTone(i)==='near'?{...n,kind:'near',head:NEAR_HEAD[i.key]||n.head}:n;
 }
-function adBalance(t=totals(),dt=date){
-const ck=t===dayTotalsCache?'ad|'+dt:'';
+// Lo que suma un día en los nutrientes que se miran por semana: comida, y tomas sueltas fuera de la pauta.
+function dayDepot(dt){
+const ck='pd|'+dt,hit=rollWinCache.get(ck);if(hit)return hit;
+const o={eat:false,any:false,food:{},extra:{}};
+for(const e of state.days[dt]?.entries||[]){
+const f=e.kind==='food';if(!f&&e.auto)continue;
+o.any=true;
+const n=f?inferredNutrients(e):e.nutrients,r=e.amount/e.basis,to=f?o.food:o.extra;
+if(f)o.eat=true;
+for(const k of ['vitA','vitD','zn','cu'])if(n[k])to[k]=(to[k]||0)+n[k]*r;
+}
+rollWinCache.set(ck,o);return o;
+}
+// Media de 7 días: comida de los días apuntados, pauta semanal (con sus descansos) y tomas sueltas.
+function weekMean(keys,t=totals(),dt=date){
+const ck=t===dayTotalsCache?'wk|'+keys+'|'+dt:'';
 if(ck&&rollCache.has(ck))return rollCache.get(ck);
-const d=state.days[dt]||day(),wd=weekday(dt),plans=(d.autoEnabled===false?[]:(state.plan||[])).filter(p=>p.enabled&&p.dose!=null);
-let hasA=false,hasD=false,planA=0,planD=0,autoA=0,autoD=0;
-for(const p of plans){
-const pe=planEntry(p),pA=pe.nutrients.vitA||0,pD=pe.nutrients.vitD||0;
-if(!pA&&!pD)continue;
-const cur=(d.entries||[]).find(e=>e.auto&&e.planId===p.id),cv=cur?entryValues(cur):null,inDay=(p.days||[]).includes(wd);
-const other=(p.days||[]).filter(x=>x!==wd).length;
-if(pA>0){hasA=true;const ta=inDay?(cv?cv.vitA||0:0):(cur&&cur.confirmed?cv.vitA||0:0);if(cur)autoA+=cv.vitA||0;planA+=(ta+pA*other)/7;}
-if(pD>0){hasD=true;const td=inDay?(cv?cv.vitD||0:0):(cur&&cur.confirmed?cv.vitD||0:0);if(cur)autoD+=cv.vitD||0;planD+=(td+pD*other)/7;}
+const d=state.days[dt]||day(),wd=weekday(dt),plans=(d.autoEnabled===false?[]:(state.plan||[])).filter(p=>p.enabled&&p.dose!=null).map(p=>[p,planEntry(p).nutrients]);
+const past=[1,2,3,4,5,6].map(i=>dayDepot(shift(dt,-i))),n0=past.filter(p=>p.eat).length;
+const today=(t.food.kcal||0)>0||keys.some(k=>t.food[k]>0)||(d.entries||[]).some(e=>e.kind==='food'),days=n0+(today||!n0?1:0),out={days};
+const seen=Math.max(days,past.filter(p=>p.any).length+(today||(d.entries||[]).some(e=>!e.auto)?1:0));
+for(const k of keys){
+let plan=0,auto=0;
+for(const [p,n] of plans){
+const v=n[k]||0;if(!(v>0))continue;
+const cur=(d.entries||[]).find(e=>e.auto&&e.planId===p.id),cv=cur?entryValues(cur)[k]||0:0,on=(p.days||[]).includes(wd);
+auto+=cv;plan+=((on||cur?.confirmed?cv:0)+v*(p.days||[]).filter(x=>x!==wd).length)/7;
 }
-const exTodayA=Math.max(0,(t.supp.vitA||0)-autoA),exTodayD=Math.max(0,(t.supp.vitD||0)-autoD);
-let exPastA=0,exPastD=0,fA=0,fD=0,fDays=0;
-for(let i=1;i<=6;i++){
-const st=state.days[shift(dt,-i)];
-if(!st||!Array.isArray(st.entries))continue;
-const foods=st.entries.filter(e=>e.kind==='food');
-if(foods.length){for(const e of foods){const r=e.amount/e.basis,n=own(e.nutrients,'vitA')&&own(e.nutrients,'vitD')?e.nutrients:inferredNutrients(e);if(n.vitA)fA+=n.vitA*r;if(n.vitD)fD+=n.vitD*r;}fDays++;}
-for(const e of st.entries)if(!e.auto&&e.kind!=='food'){const ev=entryValues(e);exPastA+=ev.vitA||0;exPastD+=ev.vitD||0;}
+const extra=Math.max(0,(t.supp[k]||0)-auto)+past.reduce((s,p)=>s+(p.extra[k]||0),0);
+out[k]=plan+extra/seen+(past.reduce((s,p)=>s+(p.food[k]||0),0)+(t.food[k]||0))/days;
 }
-const hasFoodToday=(t.food.kcal||0)>0||(t.food.vitA||0)>0||(t.food.vitD||0)>0||(d.entries||[]).some(e=>e.kind==='food');
-if(hasFoodToday||!fDays){fA+=t.food.vitA||0;fD+=t.food.vitD||0;fDays++;}
-const foodA=fDays?fA/fDays:0,foodD=fDays?fD/fDays:0;
-const suppA=hasA?planA+(exTodayA+exPastA)/7:(exPastA>0?(exTodayA+exPastA)/7:(t.supp.vitA||0));
-const suppD=hasD?planD+(exTodayD+exPastD)/7:(exPastD>0?(exTodayD+exPastD)/7:(t.supp.vitD||0));
-const out={vitA:foodA+suppA,vitD:foodD+suppD,foodA,foodD,suppA,suppD,fDays};
 if(ck)rollCache.set(ck,out);
 return out;
 }
+const adBalance=(t=totals(),dt=date)=>weekMean(['vitA','vitD'],t,dt);
 function zncuSuppKey(){return 'bp_zncu_supp_'+activeProfileId();}
 function zncuSuppCfg(){
 const cl=s=>String(s||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
 try{const raw=prefs.get(zncuSuppKey())||prefs.get('bp_zncu_supp'),o=raw&&JSON.parse(raw);if(o?.name&&+o.zn>0)return {name:String(o.name).slice(0,80),zn:+o.zn,cu:Math.max(0,+o.cu||0),unit:String(o.unit||'cápsula').slice(0,24)};}catch(e){}
 const pl=(state.plan||[]).find(p=>p.key==='zn'||/\bzinc\b/i.test(p.name||''));
-if(pl)return {name:cl(pl.name)||'Zinc',zn:+(pl.value||pl.dose)||15,cu:0,unit:pl.unit==='mg'?'toma':pl.unit||'cápsula'};
+if(pl)return {name:cl(pl.name)||'Zinc',zn:+(pl.value||pl.dose)||10,cu:0,unit:pl.unit==='mg'?'toma':pl.unit||'cápsula'};
 for(const d of Object.values(state.days||{})){
 const ex=(d.entries||[]).find(e=>e.kind==='supp'&&(e.foodId==='supp_zncu_quick'||e.foodId==='supp_zncu_hsn'||(!e.auto&&e.nutrients?.zn>0)));
-if(ex){const ev=entryValues(ex);return {name:cl(ex.name)||'Suplemento de zinc',zn:+ev.zn||15,cu:Math.max(0,+ev.cu||0),unit:ex.doseUnit||'cápsula'};}
+if(ex){const ev=entryValues(ex);return {name:cl(ex.name)||'Suplemento de zinc',zn:+ev.zn||10,cu:Math.max(0,+ev.cu||0),unit:ex.doseUnit||'cápsula'};}
 }
-return {name:'Suplemento de zinc',zn:15,cu:0,unit:'cápsula'};
+return {name:'Suplemento de zinc',zn:10,cu:0,unit:'cápsula'};
 }
 function zncuDoseLabel(zn,cu){
 return fmt(zn,1)+' mg Zn'+(cu>0?' + '+fmt(cu,2)+' mg Cu':'');
@@ -827,14 +880,14 @@ const eff=effectiveEntries();
 return eff.find(e=>e.kind==='supp'&&!e.auto&&(e.foodId==='supp_zncu_quick'||e.foodId==='supp_zncu_hsn'||(e.nutrients?.zn||0)>0))
 ||eff.find(e=>e.kind==='supp'&&(e.nutrients?.zn||0)>0);
 }
-function zncuAfter(t,c){return ratioInfo('zncu',{...t,all:{...t.all,zn:(t.all.zn||0)+c.zn,cu:(t.all.cu||0)+c.cu}});}
-function zncuHelps(t,c){const now=ratioTone(ratioInfo('zncu',t)),next=ratioTone(zncuAfter(t,c));return next==='ok'||(next==='near'&&now==='warn');}
+// El zinc solo se ofrece si en la semana falta y la cápsula lleva más zinc por cobre de lo que ya hay.
+function zncuHelps(t,c,dt=date){const {v,zone}=ratioInfo('zncu',t,dt);return v!=null&&v<zone[0]&&!(c.cu>0&&c.zn/c.cu<=v);}
 function ratioHead(i){
 if(i.key==='ca')return 'Falta calcio';
 if(i.key==='pufa')return 'Sobra PUFA';
 if(i.key==='c')return 'Faltan hidratos';
-if(i.key==='ad')return i.v>4?'Falta vitamina D':'Falta vitamina A';
-return i.v>12?'Falta cobre':'Falta zinc';
+const hi=i.v>i.zone[1];
+return i.key==='ad'?hi?'Falta vitamina D':'Falta vitamina A':hi?'Falta cobre':'Falta zinc';
 }
 function ratioGauge(i){
 const at=v=>Math.max(0,Math.min(100,(v-i.min)/(i.max-i.min)*100)),[z0,z1]=i.zone.map(at),near=(i.near||ratioZones(i).near);
@@ -856,10 +909,10 @@ return [n,{ok:'Bien',near:i.key==='pufa'?'Al límite':'Casi',warn:low,soon:'Pron
 const ratioAmt=(i,t)=>(ratioNeed(i,t).amt.match(/Faltan un[oa]s ([\d.,]+ \S+?)(?= de |;|\.|$)/)||['',''])[1];
 // Con poca comida apuntada hoy, lo que aún puede completarse no se da por malo («soon»).
 function ratioTones(t=totals()){
-const early=date===localDate()&&t.all.kcal<dayGoal().kcal*.3,waits=['ca','c','zncu'];
+const early=date===localDate()&&t.all.kcal<dayGoal().kcal*.3,waits=['ca','c'];
 return {early,all:['ca','pufa','c','ad','zncu'].map(k=>{
 const i=ratioInfo(k,t),r=ratioTone(i);
-return {k,i,tone:early&&waits.includes(k)&&(r==='warn'||r==='near')?'soon':r};
+return {k,i,tone:early&&(waits.includes(k)||i.wk?.days<2)&&(r==='warn'||r==='near')?'soon':r};
 })};
 }
 function renderRatios(){
@@ -963,8 +1016,8 @@ const isFirst=!_rSig.init,dirtyRoots=[];
 try{
 applySexOpt(getSex());
 const d=day(),t=dayTotalsCache,g=dayGoal(),pf=state.profile,al=t.all;
-const profSig=[LANG,activeProfileName(),getSex(),pf.weight,pf.height,pf.age,pf.pufa,pf.cap,state.targetMode,JSON.stringify(state.macroGoals),JSON.stringify(state.v54),state.plan.length,Object.keys(state.foods).length,state.favorites22?.length||0,state.aiNotes||'',Object.keys(state.days).length,state.workouts18?.length||0].join('|');
-const daySig=[date,LANG,d.entries.length,al.kcal.toFixed(1),al.p.toFixed(1),al.c.toFixed(1),al.f.toFixed(1),al.ca.toFixed(1),al.fe.toFixed(2),al.mg.toFixed(1),al.vitA.toFixed(1),al.vitC.toFixed(1),al.vitD.toFixed(2),t.supp.kcal.toFixed(1),JSON.stringify(d.macroGoals||null),JSON.stringify(d.ratioGoals17||null),JSON.stringify(d.bio||null),d.dayType||'',d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal+':'+(e.time||'')).join(',')].join('|');
+const profSig=[LANG,activeProfileName(),getSex(),pf.weight,pf.height,pf.age,pf.pufa,pf.cap,state.targetMode,JSON.stringify(state.macroGoals),JSON.stringify(state.v54),state.plan.map(p=>[p.id,p.dose,p.value,p.days,p.enabled?1:0]).join(';'),Object.keys(state.foods).length,state.favorites22?.length||0,state.aiNotes||'',Object.keys(state.days).length,state.workouts18?.length||0].join('|');
+const daySig=[date,LANG,d.entries.length,al.kcal.toFixed(1),al.p.toFixed(1),al.c.toFixed(1),al.f.toFixed(1),al.ca.toFixed(1),al.fe.toFixed(2),al.mg.toFixed(1),al.vitA.toFixed(1),al.vitC.toFixed(1),al.vitD.toFixed(2),al.zn.toFixed(2),al.cu.toFixed(3),t.supp.kcal.toFixed(1),JSON.stringify(d.macroGoals||null),JSON.stringify(d.ratioGoals17||null),JSON.stringify(d.bio||null),d.dayType||'',d.entries.map(e=>e.id+':'+(e.amount??e.dose)+':'+(e.confirmed?1:0)+':'+e.meal+':'+(e.time||'')).join(',')].join('|');
 if(_daysRef!==state.days){_daysRef=state.days;_rSig.header='';}
 const hSig=date+'|'+localDate()+'|'+profSig+'|'+g.kcal+'|'+(d.dayType||''),tSig=daySig+'|'+profSig+'|'+coachOpen+'|'+coachAI.text;
 _paintAt=performance.now();
@@ -1017,13 +1070,13 @@ function isFemale(s=state){return getSex(s)==='female';}
 function sexBadge(sex){return '<span class="bp-sex-badge'+(sex==='female'?' female':'')+'">'+(sex==='female'?'♀ Mujer':'♂ Hombre')+'</span>';}
 let OPT_BASE=null,_optSex='male';
 const OPT_FEMALE={
-vitA:{ref:'Peat: la vitamina A se opone al estrógeno («Nutrition for Women») y, con la tiroides y el colesterol, hace falta para fabricar las hormonas protectoras. Referencia Peat: unas 5.000–10.000 UI al día (≈1.500–3.000 µg de retinol) si la tiroides va bien (precaución en embarazo). Cuenta la media de 7 días.'},
+vitA:{ref:'Peat: la vitamina A se opone al estrógeno («Nutrition for Women») y, con la tiroides y el colesterol, hace falta para fabricar las hormonas protectoras. Referencia Peat: unas 5.000–10.000 UI al día (1.500–3.000 µg) de retinol si la tiroides va bien (precaución en el embarazo). El caroteno de las verduras no se cuenta. Cuenta la media de 7 días.'},
 vitE:{ref:'Peat: la vitamina E actúa como antagonista del estrógeno (artículo «Vitamin E: Estrogen antagonist, energy promoter, and anti-inflammatory») y su falta provoca calambres («Nutrition for Women»). Cuenta la media de 7 días.'},
 b2:{kind:'min',src:'of',ref:'En un estudio del Nurses\' Health Study (citado en WikiPeatia), las mujeres con más riboflavina (B2) en la dieta tuvieron un 35 % menos de síndrome premenstrual. Fuentes: leche, huevos e hígado.'},
-ca:{ref:'Peat («From PMS to Menopause», capítulo de osteoporosis): la leche y el calcio frenan la PTH y protegen el hueso; él los prefería a la terapia de estrógenos. Peat/Dinkov: 2.000-3.000 mg al día con calcio y fósforo cerca de 1 : 1.'},
+ca:{ref:'Peat («From PMS to Menopause», capítulo de osteoporosis): la leche y el calcio frenan la PTH y protegen el hueso; él los prefería a la terapia de estrógenos. Unos 2.000 mg al día, con al menos tanto calcio como fósforo.'},
 mg:{src:'din',ref:'Peat («Nutrition for Women»): el magnesio mantiene el ATP y puede cortar los calambres menstruales; la sal ayuda a retenerlo. Peat/Dinkov: unos 400 mg al día desde comida si la tiroides va bien.'},
 na:{ref:'Peat («Nutrition for Women»): no restringir la sal. Con exceso de estrógeno se retiene agua, y un poco más de sodio suele mejorar el edema premenstrual y el insomnio. Es una referencia, no un mínimo obligatorio.'},
-fe:{kind:'max',hi:'goal',src:'of',ref:'Oficial: 18 mg al día para mujeres con menstruación. Peat («From PMS to Menopause», «The Dangers of Iron: Exacerbated by Estrogen»): el estrógeno hace absorber y retener más hierro, así que no conviene suplementarlo sin análisis. Mejor por debajo del tope. Cuenta la media de 7 días.'},
+fe:{kind:'max',hi:'goal',src:'of',ref:'Oficial: 18 mg al día para mujeres con menstruación. Peat no creía que la mujer necesite más que el hombre («From PMS to Menopause», «The Dangers of Iron»): el estrógeno hace absorber y retener más hierro, así que no conviene suplementarlo sin análisis. Mejor por debajo del tope. Cuenta la media de 7 días.'},
 zn:{src:'of',ref:'Oficial: 8 mg al día para mujeres. Peat: el estrógeno sube el cobre en sangre, y el zinc de ostras, carne, huevos y leche ayuda a equilibrarlo.'}
 };
 function applySexOpt(sex){

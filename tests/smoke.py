@@ -375,8 +375,8 @@ async def browser_checks(part):
             ok('Aviso de versión nueva') if await ev("!!document.querySelector('.update-bar #update-now')") else fail('No aparece el aviso de versión nueva')
             bg = await ev("getComputedStyle(document.querySelector('.update-bar')).backgroundColor")
             ok('El aviso de versión nueva es opaco') if bg.startswith('rgb(') else fail('El aviso de versión nueva se transparenta: ' + bg)
-            z = await ev("(()=>{const h=(zn,cu)=>zncuHelps({all:{zn,cu},known:{}},{zn:25,cu:1});return [h(1.2,.23),h(8,1.6),h(10,1)]})()")
-            ok('El zinc solo se propone si una toma mejora el equilibrio') if z == [False, True, False] else fail('Sugerencia de zinc: ' + str(z))
+            z = await ev("(()=>{const h=(zn,cu)=>zncuHelps({all:{zn,cu},known:{}},{zn:10,cu:1},null);return [h(1.2,.5),h(8,1.6),h(10,1),zncuHelps({all:{zn:4,cu:1},known:{}},{zn:10,cu:5},null)]})()")
+            ok('El zinc solo se propone si falta y una toma mejora el equilibrio') if z == [True, False, False, False] else fail('Sugerencia de zinc: ' + str(z))
             await ev("$('update-later').click()")
             check_errs('v43')
             print('6c. v49-v50: grasa saturada, zonas ideales, ¿Qué me falta?, depósitos')
@@ -386,7 +386,7 @@ async def browser_checks(part):
             await ev("$('modal').close()")
             ok('El detalle de la grasa explica el total') if 'en total' in r['ring'] else fail('El detalle de la grasa no explica el total: ' + r['ring'][:120])
             z = await ev("(()=>({se:[optState('se',57,150),optState('se',150,150),optState('se',250,150)],phos:optState('phos',1500,1200),fe:[optState('fe',10,14),optState('fe',20,14)],ca:[optState('ca',1000,2000),optState('ca',2100,2000)],i:optInfo('i',150),a:optInfo('vitA',3000)}))()")
-            ok('Zonas ideales: selenio, hierro, calcio y fósforo se valoran bien') if z['se'] == ['low', 'ok', 'high'] and z['phos'] == 'ref' and z['fe'] == ['ok', 'high'] and z['ca'] == ['low', 'ok'] and z['i']['lo'] == 150 and z['i']['hi'] == 225 and z['a']['hi'] == 3800 else fail('Zonas ideales incorrectas: ' + str(z))
+            ok('Zonas ideales: selenio, hierro, calcio y fósforo se valoran bien') if z['se'] == ['low', 'ok', 'high'] and z['phos'] == 'ref' and z['fe'] == ['ok', 'high'] and z['ca'] == ['low', 'ok'] and z['i']['lo'] == 150 and z['i']['hi'] == 500 and z['a']['hi'] == 3800 else fail('Zonas ideales incorrectas: ' + str(z))
             await ev("go('micros')")
             c = await ev("(()=>{const q=k=>document.querySelector('#micros-grid [data-micro=\"'+k+'\"]');return {se:!!q('fe')?.querySelector('.mc-zone')&&!!q('se')?.querySelector('.tk-l'),seTxt:q('se')?.getAttribute('aria-label')||'',phosCls:q('phos')?.className||'',phosTxt:q('phos')?.getAttribute('aria-label')||'',n:document.querySelectorAll('#micros-grid .mi[aria-label]').length}})()")
             ok('Cada ficha dibuja su zona ideal y la dice al lector de pantalla') if c['se'] and 'Zona 100-200' in c['seTxt'] and c['n'] > 15 else fail('Tarjetas sin zona ideal: ' + str(c))
@@ -463,7 +463,8 @@ async def browser_checks(part):
             r = await ev("document.querySelector('#micros-grid [data-micro=\"vitC\"]').getAttribute('aria-label')")
             ok('… y con la de EE. UU.') if 'EE. UU.' in r and '90' in r else fail('Modo EE. UU.: ' + r[:200])
             await ev("$('micro-mode').value='personal';$('micro-mode').onchange()")
-            ok('Al volver a «mis metas» se usan tus metas') if 'Tu meta' in await ev("document.querySelector('#micros-grid [data-micro=\"k\"]').getAttribute('aria-label')") else fail('No vuelve a las metas personales')
+            r = await ev("document.querySelector('#micros-grid [data-micro=\"k\"]').getAttribute('aria-label')")
+            ok('Al volver a «mis metas» se usan tus metas') if ('Tu meta' in r or 'Oficial' in r) and 'NIH' not in r else fail('No vuelve a las metas personales: ' + r)
             await ev("toggleLeftDrawer(true)")
             r = await ev("(()=>{$('bp-drawer-chat').classList.remove('noai');const i=$('bp-chat-input'),rc=i.getBoundingClientRect();return {vis:rc.height>0&&rc.bottom<=innerHeight+1,inAcc:!!i.closest('details')}})()")
             ok('El chat de IA se ve nada más abrir el menú') if r['vis'] and not r['inAcc'] else fail('El chat del menú no se ve al abrirlo: ' + str(r))
@@ -477,6 +478,8 @@ async def browser_checks(part):
             await ev("setLang('en')"); await ev(f"go('add');goDate('{DAY}')"); await pg.wait_for_timeout(200)
             r = await ev("({nav:document.querySelector('.nav-item[data-view=today]').innerText,meal:$('meal-select').value,opt:$('meal-select').selectedOptions[0].textContent,lang:document.documentElement.lang,num:fmt(1234.5,1)})")
             ok('Inglés: menú, comidas y números en inglés') if 'Today' in r['nav'] and r['meal'] in ('Comida','Desayuno','Merienda','Cena','Media mañana') and r['opt'] in ('Lunch','Breakfast','Snack','Dinner','Mid-morning') and r['lang'] == 'en' and r['num'] == '1,234.5' else fail('Inglés: ' + str(r))
+            r = await ev(TEXTOS143)
+            ok('Inglés: explicaciones de micros, equilibrios y suplementos, traducidas') if not r else fail('Sin traducir: ' + str(r))
             r = await ev("({eggs:parseSmart('2 eggs')[0].name,nada:(toast('Editando 2026-12-20. Los cambios se guardan en esa fecha.'),render(),0)})"); await pg.wait_for_timeout(60); aviso = await ev("$('toast-text').textContent")
             ok('Inglés: «2 eggs» son huevos y los avisos salen traducidos') if 'Huevo' in r['eggs'] and aviso.startswith('Editing 2026-12-20') else fail('Inglés, huevos o avisos: ' + str([r, aviso]))
             r = await ev('''(()=>{const n=t=>JSON.stringify(parseSmart(t).map(e=>[e.foodId||e.name,e.amount])),m=t=>JSON.stringify(inferredNutrients(parseBIO({name:t,grams:150,kcal:150,p:10,c:10,f:7})[0])),bad=[];
@@ -610,13 +613,16 @@ async def browser_checks(part):
             r = await ev(PRESET123)
             ok('Desayuno y batido: se editan en su tarjeta, botones a todo el ancho y tipos de proteína') if r == [True, True, 'Editar desayuno', 300, True, 6, 'Recomendación Peat', 'milk_protein', 'Aislado de proteína de leche', 18, True, 25, 'milk_protein', True, False, True] else fail('Desayuno y batido: ' + str(r))
             r = await ev(ETIQUETA124)
-            ok('Proteínas en polvo: etiqueta y minerales medidos, y se corrige la whey guardada solo si no se tocó') if r == [381, 90, 2053, 12, 2050, 408, 82, 390, 381, 99, 380] else fail('Etiquetas de proteínas: ' + str(r))
+            ok('Proteínas en polvo: etiqueta y minerales medidos, y se corrige la whey guardada solo si no se tocó') if r == [381, 90, 2053, 10, 2050, 408, 82, 390, 381, 99, 380] else fail('Etiquetas de proteínas: ' + str(r))
             r = await ev(INGRED128)
             ok('Editar desayuno y batido: ingredientes escribiendo, sin lista de la despensa, y proteína en los dos') if r == [True, 'leche_entera 200,platano 240', 'miel 20', True, 3, 'ai_yogur_de_coco 125', False, 5, 'Aislado de proteína de leche', True, 'milk_protein 20', True, True, 67, True] else fail('Editor de desayuno y batido: ' + str(r))
             r = await ev(ESTIMA129)
             ok('Proteínas en polvo: sin huecos en ningún micronutriente, y lo apuntado se pone al día salvo lo corregido') if r == ['', 36, 36, 28, 50, 95.2] else fail('Huecos de proteínas: ' + str(r))
             r = await ev(MINERALES126)
             ok('Proteínas en polvo: calcio y fósforo siempre juntos, también en lo apuntado antes, sin tocar lo corregido a mano') if r == [True, 1278, 2050, 1323, 381, 900, 1323, 2050, 1323, 450, 378, 2053, 95, True] else fail('Minerales de proteínas: ' + str(r))
+            r = await ev(PEAT143)
+            ok('Vitamina A sin caroteno, zinc y cobre por semana, tomas sueltas repartidas y fuentes bien puestas') if all(x is True for x in r[0]) else fail('Cuentas de la v143: ' + str(r[0]))
+            ok('Leche y ostras se corrigen también en lo guardado, sin tocar lo puesto a mano') if r[1] == [.1, .1, 2, 9, 16.6, 3, .1, 1.2, .25, 5] else fail('Corrección de leche y ostras: ' + str(r[1]))
             n_foods = await ev("Object.keys(state.foods).length"); n_plan = await ev("state.plan.filter(p=>p.enabled).length")
             await ev("wizOpen({mode:'new'})"); await ev("$('wiz-name').value='Laura';document.querySelector('[data-wiz-sex=female]').click()"); await ev(WIZ_TO + "('[data-wiz-start=peat]').click()")
             await ev(WIZ_TO + "('[data-wiz-save]').click()"); await pg.wait_for_timeout(200)
@@ -652,7 +658,7 @@ async def browser_checks(part):
             }""")
             ok('Parser EN reconoce varios alimentos sin IA') if r['okEn'] else fail('parseSmart EN falló: ' + str(r))
             ok(f"Recomp 95 kg ajusta por IMC sin disparar calorías ({r['recompKcal']} kcal, P {r['recompP']}g)") if 1800 <= r['recompKcal'] <= 2850 and r['recompP'] < 180 else fail('targetFor recomp 95kg: ' + str(r))
-            ok(f"Perfil nuevo arranca con A:D en zona verde ({r['adRatio']:.2f}:1)") if 2.0 <= r['adRatio'] <= 4.0 else fail('NEW_PROFILE_MICRO A:D: ' + str(r))
+            ok(f"Perfil nuevo arranca con A:D en zona verde ({r['adRatio']:.2f}:1)") if 2.0 <= r['adRatio'] <= 5.0 else fail('NEW_PROFILE_MICRO A:D: ' + str(r))
             ok('E2EE cifra sin filtrar comidas ni claves de IA y sube a bóveda') if r['pushed'] and not r['leaked'] and r['keyLen'] >= 40 else fail('E2EE push/aislamiento: ' + str(r))
             sync_key = r['key']
             await clear_storage()
@@ -1361,6 +1367,38 @@ o.foods.milk_protein={...PROT_FOOD.milk_protein,nutrients:mil};o.foods.casein={.
 o.days[D]={entries:[E('milk_protein',mil),E('casein',cas),E('casein',{...cas,p:80,ca:900}),E('whey',{kcal:380,p:80,c:6,f:4,ca:450})]};
 const s=migrate(clone(o)),v=s.days[D].entries.map(entryValues),t=clone(o);t.foods.milk_protein.nutrients={...mil,p:95};const u=migrate(t);
 return [Object.values(LABEL_N).every(n=>n.ca>0&&n.phos>0),v[0].phos,v[1].ca,v[1].phos,v[1].kcal,v[2].ca,v[2].phos,s.foods.casein.nutrients.ca,s.foods.casein.nutrients.phos,v[3].ca,v[3].phos,s.foods.milk_protein.nutrients.ca,u.foods.milk_protein.nutrients.p,!('ca' in u.foods.milk_protein.nutrients)]})()"""
+TEXTOS143 = """(()=>{const k=s=>s.trim().replace(/\\d+(?:[.,]\\d+)*/g,'#'),T=Object.values(OPT_BASE||OPT).concat(Object.values(OPT_FEMALE)).map(o=>o.ref).filter(Boolean),t=totals();
+for(const x of ['ca','pufa','c','ad','zncu'])T.push(ratioInfo(x,t).why);T.push(...SUPP_CATALOG.map(s=>s.why));return T.filter(s=>!I18N_EN[k(s)]).map(s=>s.slice(0,60))})()"""
+# v143. Todo sobre una copia de los datos: cada cuenta esperada está hecha a mano.
+PEAT143 = """(()=>{const keep=state,a=[],near=(x,y)=>Math.abs(x-y)<1e-6,D='2026-12-20',N=(id,n)=>cleanEntry({...fromRef(id,100,'Comida'),id:uid(),...(n?{nutrients:{...refNutrients(id),...n}}:{})});state=clone(state);
+const run=()=>{invalidateCalcCaches();rollCache.clear();},ia=(name,vitA)=>entryValues(cleanEntry({id:uid(),kind:'food',name,meal:'Cena',amount:100,basis:100,unit:'g',nutrients:{kcal:50,p:1,c:9,f:1,vitA}}));
+const z=N('zanahoria'),v=entryValues(z);a.push(v.vitA===0&&v.carot===835,z.nutrients.vitA===835&&editValues(z).vitA===835,ia('Crema de calabaza',300).vitA===0,ia('Cosa rara',300).vitA===300,ia('Filete de hígado',300).vitA>290);
+// Platos mezclados: con huevo o leche cuenta entero; carne con verdura, solo lo de la carne; un retinol 0 heredado del pan no vale.
+a.push(ia('Tortilla de espinacas',300).vitA===300,ia('Ensalada con huevo',200).vitA===200,ia('Batido de mango',40).vitA===40,ia('Ternera con zanahoria',600).vitA<50,ia('Perejil',421).vitA===0);
+const tm=parseBIO({name:'Tostada con mantequilla',grams:100,kcal:350,p:7,c:45,f:15,vitA:100})[0];a.push(!own(tm.nutrients,'retinol'),entryValues(tm).vitA===100);
+tm.nutrients.retinol=0;a.push(entryValues(tm).vitA===100);
+const fm=document.createElement('form');fm.id='food-form';fm.innerHTML=nutrientFields({vitA:46,retinol:45});a.push(readNutrients(fm).retinol===45);
+fm.querySelector('[name=n_vitA]').value=300;a.push(readNutrients(fm).vitA===300,!own(readNutrients(fm),'retinol'));
+a.push(entryValues(fromFood('leche_entera',100,'Cena')).vitA===46,entryValues(fromFood('zumo_naranja',100,'Cena')).vitA===0,!gapFoods('vitA',500,{days:1,avgBy:{}}).some(x=>/zanahoria|naranja/i.test(x.f.name)));
+// Seis días de zinc 10 y cobre 1, y hoy hígado (zinc 5, cobre 10): la semana es 65/16.
+const day1=(zn,cu)=>({entries:[cleanEntry({id:uid(),kind:'food',name:'Plato',meal:'Cena',amount:100,basis:100,unit:'g',nutrients:{kcal:500,p:20,c:60,f:9,zn,cu,vitA:900,vitD:5}})],autoEnabled:true});
+state.plan=[];for(let i=1;i<7;i++)state.days[shift(D,-i)]=day1(10,1);state.days[D]=day1(5,10);
+const inf=k=>{run();return ratioInfo(k,totals(effectiveEntries(state.days[D])),D);};a.push(near(inf('zncu').v,65/16),near(ratioInfo('zncu',totals(state.days[D].entries),null).v,.5),near(inf('ad').v,900*3.33/200));
+const pill=()=>cleanEntry({id:uid(),kind:'supp',name:'Zinc',meal:'Cena',amount:1,basis:1,unit:'toma',nutrients:{zn:14},confirmed:true});state.days[D].entries.push(pill());a.push(near(weekMean(['zn'],totals(state.days[D].entries),D).zn,(65+14)/7));
+state.days[shift(D,-1)].entries.push(pill());a.push(near(inf('zncu').wk.zn,(65+28)/7));
+state.plan=[cleanPlan({id:'pz',name:'Zinc',dose:10,unit:'mg',slot:'Comida',key:'zn',value:10,days:[0,1,2,3,4,5,6].filter(d=>d!==weekday(D)),kind:'supp'})];a.push(near(inf('zncu').wk.zn,(65+28+60)/7));state.plan=[];
+// Siete días con solo una cápsula suelta de 14 mg son 14 al día, no 98.
+for(let i=0;i<7;i++)state.days[shift(D,-i)]={entries:[pill()],autoEnabled:true};run();a.push(near(weekMean(['zn'],totals(state.days[D].entries),D).zn,14));
+// Lo que se propone comer hoy lleva la media de la semana a la zona buena.
+for(let i=0;i<7;i++)state.days[shift(D,-i)]=day1(4,1);run();const tt=totals(state.days[D].entries),f=ratioInfo('zncu',tt,D),x=ratioFixes(f,tt).find(q=>!q.partial);a.push(!!x&&near((28+x.f.nutrients.zn*x.x/x.f.basis)/(7+x.f.nutrients.cu*x.x/x.f.basis),x.after)&&x.after>=5);
+a.push(optInfo('vitC',90).src==='of',optInfo('vitC',200).src==='tuya',optInfo('se',150).src==='app',optInfo('vitA',3000).src==='peat',optInfo('b5',5).src==='of');
+prefs.set('bp_micro_mode','eu');$('micro-mode').value='eu';syncMicroMode();state.days[D]={entries:[N('zanahoria')]};run();const eu=rollingMicro('vitA',D).days.at(-1).value;$('micro-mode').value='personal';syncMicroMode();run();a.push(eu===835,rollingMicro('vitA',D).days.at(-1).value===0);
+// Migración: ficha y registro de la app, sí; vitamina D escrita a mano, no; con la revisión ya hecha, nada.
+const o=clone(keep),old={...FOODS.leche_entera.nutrients,vitD:1.2},M=n=>cleanEntry({...fromFood('leche_entera',100,'Cena'),id:uid(),nutrients:n}),ost={satFat:.65,monoFat:.3,vitA:50,retinol:50,vitD:8,vitC:4,b1:.1,b2:.17,b6:.06,ca:59,na:211,zn:39.3,mn:.37};
+const big=d=>({...M(Object.fromEntries(Object.entries({...old,vitD:d}).map(([k,v])=>[k,v*2.5]))),amount:250,basis:250});
+o.appRevision=32;o.foods.leche_entera={...FOODS.leche_entera,nutrients:old};o.favorites22=[M(old)];o.days[D]={entries:[M(old),M({...old,vitD:2}),M({...old,kcal:70,vitD:9}),N('ostras',ost),N('ostras',{...ost,zn:3}),big(1.2),big(2)]};
+const s=migrate(clone(o)),e=s.days[D].entries.map(q=>q.nutrients),w=clone(o);w.appRevision=33;const b=[s.foods.leche_entera.nutrients.vitD,e[0].vitD,e[1].vitD,e[2].vitD,e[3].zn,e[4].zn,s.favorites22[0].nutrients.vitD,migrate(w).foods.leche_entera.nutrients.vitD,e[5].vitD,e[6].vitD];
+state=keep;run();render();return [a,b]})()"""
 PRESET123 = """(async()=>{const keep=state,a=[],q=s=>document.querySelector(s),w=()=>new Promise(r=>setTimeout(r,180)),W0=$('whey').value;state=clone(state);
 state.v54={...profV(),breakfast:{...profV().breakfast,enabled:true},shake:{...profV().shake,enabled:true,useWhey:true,items:[{id:'leche_entera',amount:200}]}};go('add');render();await w();
 for(const k of ['breakfast','shake']){const b=q('[data-preset='+k+']'),c=b.closest('.card'),s=getComputedStyle(c);a.push(Math.abs(b.offsetWidth-(c.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))<2);}
