@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v146** (revisión de datos 33)
+**Versión actual: v147** (revisión de datos 34)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -72,15 +72,15 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - Durante el entreno o el partido: ositos Haribo con azúcar.
 
 ## 5. Reglas Peat / Dinkov de la app
-- **PUFA ≤ 4 g/día** (es un máximo, no una meta). **Ca:P ≥ 1,20**. Calcio 2.000 mg. **Hierro ≤ 14 mg** (límite).
+- **PUFA ≤ 4 g/día** (es un máximo, no una meta). **Ca:P ≥ 1** (1,2 hasta v146). Calcio 2.000 mg. **Hierro ≤ 14 mg** (límite).
 - **Zona ideal de cada micro: UNA sola tabla, `OPT`** (en `index.html`, junto a `DEPOSIT`). Cada entrada tiene `kind` (`min` llegar a la meta · `band` entre `lo` y `hi` · `max` tope · `ref` solo referencia), `src` (peat, din, of, app, tuya) y `ref` (texto que se ve al tocar el nutriente). Helpers: `optInfo()`, `optState()`, `optLine()`. **No crees otras listas de bandas o límites.** Valores actuales: vitamina A banda 3.000-3.800 µg de retinol, sin caroteno (Peat: 5.000-10.000 UI), vitamina D mín. 100 µg (4.000 UI), selenio banda 100-200 µg (referencia de la app), yodo banda 150-500 µg (Peat: más de 0,5 mg al día durante años daña la tiroides), hierro máx. 14 mg, calcio mín. 2.000 mg (Peat), **fósforo solo referencia** (importa Ca:P) y sodio sin «te falta». PUFA máx. 4 g. A:D 2-5 : 1 (orientación de Dinkov; Peat dijo que no hay proporción fija) y Zn:Cu 5-15 : 1 (sale de las cantidades oficiales) se miran con la media de 7 días y no son cifras de Peat.
 - **Depósitos (media de 7 días):** A, D, E, B12, folato, selenio, yodo, cobre y hierro. Los días sin registro cuentan 0 (la tarjeta dice «n/7 con registro»; «parcial» solo significa que a algún alimento le falta el dato). El día de hoy no cuenta hasta marcarlo completo: se mide con los 7 días cerrados hasta ayer y la tarjeta indica cuánto suma hoy. El resto son diarios.
 - **Grasa saturada:** para la meta de grasa cuenta ×0,5 (`SAT_W`), por ser la grasa que mejor encaja con Peat (coco, mantequilla, lácteos); el PUFA es lo que se vigila. La energía (kcal) cuenta todo.
 - Alimentos preferidos para sugerir: leche, queso, zumo de naranja, fruta madura, miel/azúcar, patata, arroz, huevos, marisco, gelatina, carne con caldo. Evitar aceites vegetales.
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
-- **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1,2 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
+- **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v146)
+## 6. Qué hace la app (v147)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v147 · Claude:** La meta de calcio : fósforo pasa de 1,2 a 1 : 1 desde hoy (Peat: al menos tanto calcio como fósforo). Quien puso otra cifra a mano la conserva.
 - **v146 · Claude:** El equilibrio del día vuelve a enseñar los números: el tuyo dentro de cada medidor, la meta debajo y los dos juntos en la ventana. Toda la tarjeta se puede tocar.
 - **v145 · Lanzamiento:** Sale BioPeat 1.2 para todo el mundo.
 - **v144 · Claude:** Donde Peat y Dinkov no coinciden (vitaminas A y D, K, E y proteína), la app dice qué defendía cada uno, qué muestran los estudios y a quién sigue. Las zonas y las metas no cambian.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v142 · Lanzamiento:** Sale BioPeat 1.1.7 para todo el mundo.
 - **v141 · Antigravity y Claude:** La app responde antes a cada cambio con historiales largos: la copia de «Deshacer» se hace en una fracción del tiempo, y una prueba nueva comprueba cada tipo de cambio.
 - **v140 · Lanzamiento:** Sale BioPeat 1.1.6 para todo el mundo.
-- **v139 · Inglés:** Vídeo de presentación en inglés natural en la web de inicio; al buscar productos la grasa sale como F y no como G, y el yogur griego natural se traduce entero.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

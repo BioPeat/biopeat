@@ -510,6 +510,8 @@ async def browser_checks(part):
             r = await ev("({d:Object.values(state.days).filter(d=>d.entries.some(e=>e.kind==='food')).length,h:location.hash,w:state.workouts18.length})")
             ok(f"Mudanza: llegan los datos ({r['d']} días, {r['w']} entrenos)") if r['d'] >= 3 and r['w'] >= 5 and not r['h'] else fail('Mudanza de datos: ' + str(r))
             check_errs('v59')
+            r = await ev("(()=>{const D=localDate(),P=shift(D,-1),m=(cap,rev)=>{const o=clone(state);o.appRevision=rev;o.profile.cap=cap;for(const d of [D,P])o.days[d]={...clone(day()),ratioGoals17:{cap,pufa:4}};const s=migrate(o);return [s.profile.cap,s.days[D].ratioGoals17.cap,s.days[P].ratioGoals17.cap]};return [m(1.2,33),m(1.5,33),m(1.2,34),defaults().profile.cap]})()")
+            ok('Calcio : fósforo pasa a 1 : 1 desde hoy, una vez y sin tocar lo puesto a mano') if r == [[1, 1, 1.2], [1.5, 1.5, 1.5], [1.2, 1.2, 1.2], 1] else fail('Meta de calcio: ' + str(r))
             print('6i. v68: zona aceptable, meta visible, gimnasio por semanas y días, primera vez')
             r = await ev("(()=>{const i={key:'ca',v:1.01,ok:false,zone:[1.2,2]},j={key:'ca',v:.6,ok:false,zone:[1.2,2]},k={key:'pufa',v:4.6,ok:false,zone:[0,4]};return [ratioTone(i),ratioTone(j),ratioTone(k),ratioZones(i).goal];})()")
             ok('Calcio : fósforo 1,01 con meta 1,2 sale como «aceptable»') if r[0] == 'near' and r[1] == 'warn' and r[2] == 'near' and '1,2' in r[3] else fail('Zona aceptable: ' + str(r))

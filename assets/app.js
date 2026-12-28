@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v147 · Claude · La meta de calcio : fósforo pasa de 1,2 a 1 : 1 desde hoy (Peat: al menos tanto calcio como fósforo). Quien puso otra cifra a mano la conserva.
    v146 · Claude · El equilibrio del día vuelve a enseñar los números: el tuyo dentro de cada medidor, la meta debajo y los dos juntos en la ventana. Toda la tarjeta se puede tocar.
    v145 · Lanzamiento · Sale BioPeat 1.2 para todo el mundo.
    v144 · Claude · Donde Peat y Dinkov no coinciden (vitaminas A y D, K, E y proteína), la app dice qué defendía cada uno, qué muestran los estudios y a quién sigue. Las zonas y las metas no cambian.
@@ -107,7 +108,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v146', APP_PUBLIC='1.2', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v147', APP_PUBLIC='1.2', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -163,14 +164,14 @@ const DAY_TYPES={gym:{name:'Pesas',faf:{male:1.725,female:1.65}},sport:{name:'De
 const NEW_V54={goalType:'prometabolic',onboardingDone:true,dayTypes:['gym','rest','gym','rest','gym','rest','rest'],
 breakfast:{enabled:false,title:'Mi desayuno habitual',meal:'Desayuno',items:[{id:'leche_entera',amount:250},{id:'zumo_naranja',amount:250},{id:'platano',amount:120}]},
 shake:{enabled:false,title:'Mi batido',meal:'Merienda',useWhey:false,defaultWhey:0,items:[{id:'leche_entera',amount:300},{id:'gelatina',amount:10},{id:'miel',amount:20},{id:'zumo_naranja',amount:150}]}};
-function defaults(){return {version:10,appRevision:APP_REVISION,updated:0,profile:{weight:70,height:172,age:30,pufa:4,cap:1.2,sex:'male'},v54:clone(NEW_V54),foods:clone(FOODS),plan:[],targets:Object.fromEntries(MICRO.map(m=>[m.k,m.target])),context:CONTEXT,days:{},legacy:{},compare17:cleanCompare(),workouts18:[],favorites22:[],targetMode:'all',macroGoals:{all:{p:null,f:null},split:{workout:{p:null,f:null},rest:{p:null,f:null}}},aiNotes:''};}
+function defaults(){return {version:10,appRevision:APP_REVISION,updated:0,profile:{weight:70,height:172,age:30,pufa:4,cap:1,sex:'male'},v54:clone(NEW_V54),foods:clone(FOODS),plan:[],targets:Object.fromEntries(MICRO.map(m=>[m.k,m.target])),context:CONTEXT,days:{},legacy:{},compare17:cleanCompare(),workouts18:[],favorites22:[],targetMode:'all',macroGoals:{all:{p:null,f:null},split:{workout:{p:null,f:null},rest:{p:null,f:null}}},aiNotes:''};}
 let state=defaults(),date=localDate(),view='today',microFilter='all',undoStack=[],toastTimer,lastAddSignature='',lastAddTime=0,storageMode='memory',db=null,writeQueue=Promise.resolve(),ready=false,photo=null,photoURL=null;
 function bmr(w=state.profile.weight){
 const p=state.profile;
 return 10*w+6.25*p.height-5*p.age+(isFemale()?-161:5);
 }
 function targetFor(d,plan){
-const i=weekday(d),t={kcal:0,p:0,c:0,f:0,activity:i,cap:1.2,pufa:4,cp:3};
+const i=weekday(d),t={kcal:0,p:0,c:0,f:0,activity:i,cap:1,pufa:4,cp:3};
 for(const m of MICRO)t[m.k]=state?.targets?.[m.k]??m.target;
 if(!state?.profile)return t;
 const v=profV(),fem=isFemale(),tr=plan?isTrainDay(i):dayTrain(d),wt=state.profile.weight,ht=Math.max(100,+state.profile.height||172),h2=(ht/100)**2,ew=wt/h2>26?24*h2+.4*(wt-24*h2):wt,mg=state.macroGoals||{},use=g=>g&&g.p!=null&&g.f!=null;
@@ -184,7 +185,7 @@ let kcal=g?.kcal?+g.kcal:Math.round(raw/5)*5,c=(kcal-p*4-f*9)/4;
 if(!g?.kcal&&!g&&v.goalType==='recomp'&&c<p*cp){f-=Math.min(Math.max(0,f-Math.round(Math.max(fem?42:50,ew*.65))),Math.ceil((p*cp-c)*4/9));c=(kcal-p*4-f*9)/4;}
 const minCp=v.goalType==='recomp'?Math.min(cp,2.2):cp;
 if(!g?.kcal&&c<p*minCp){kcal=Math.round((p*minCp*4+p*4+f*9)/5)*5;c=(kcal-p*4-f*9)/4;}
-return Object.assign(t,{kcal,p,c:Math.max(0,c),f,cap:state.profile.cap??1.2,pufa:state.profile.pufa??4,cp,manual:use(dayG)});
+return Object.assign(t,{kcal,p,c:Math.max(0,c),f,cap:state.profile.cap??1,pufa:state.profile.pufa??4,cp,manual:use(dayG)});
 }
 function cleanNutrients(o,req=false){
 if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Formato de nutrientes inválido.');
@@ -563,7 +564,7 @@ function fastLoadLocal(raw){
 const j=JSON.parse(raw),o=/__proto__|"constructor"|"prototype"|\\u00[5-7]/.test(raw)?stripProto(j):j;
 if(o?.version===10&&Number(o.appRevision)===APP_REVISION&&o.days&&typeof o.days==='object'&&o.profile&&o.foods&&typeof o.foods==='object'&&o.targets){
 const p=o.profile;
-o.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??4.5,.1,100),cap:number(p.cap??1.2,.1,5),sex:p.sex==='female'?'female':'male'};
+o.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:p.sex==='female'?'female':'male'};
 o.plan=Array.isArray(o.plan)?o.plan:[];
 o.workouts18=Array.isArray(o.workouts18)?o.workouts18:[];
 o.favorites22=Array.isArray(o.favorites22)?o.favorites22.slice(0,40):[];
@@ -742,7 +743,7 @@ return fix?[{...fix,fix:'Calcio +'+fmt(fix.n.ca)+' mg'},...top.filter(x=>x.key!=
 }
 function renderCoach(){
 const box=$('day-coach'),t=totals(),d=day(),g=dayGoal(),pct=k=>g[k]>0?(k==='f'?t.all.fc:t.all[k])/g[k]*100:0;
-const ref={cap:d.ratioGoals17?.cap??state.profile.cap??1.2,pufa:d.ratioGoals17?.pufa??state.profile.pufa},meal=$('meal-select')?.value||mealByHour();
+const ref={cap:d.ratioGoals17?.cap??state.profile.cap??1,pufa:d.ratioGoals17?.pufa??state.profile.pufa},meal=$('meal-select')?.value||mealByHour();
 const over=pct('kcal')>105,full=over||['c','p','f'].every(k=>pct(k)>=92),cands=coachCandidates();
 if(!d.entries.some(e=>e.kind==='food')&&!cands.length){box.innerHTML='';return;}
 const ideas=full?[]:coachIdeas(t,g,ref,meal,cands);
@@ -770,14 +771,14 @@ let rollCache=new Map();
 const RATIO_NAMES={ca:'Calcio : fósforo',pufa:'PUFA (grasas inestables)',c:'Hidratos : proteína',ad:'Vitamina A : D',zncu:'Zinc : cobre'};
 function ratioRefs(){
 const rg=day().ratioGoals17,bc=state.ratioGoals17?.cp??3;
-return [rg?.cap??state.profile.cap??1.2,rg?.pufa??state.profile.pufa??4,profV().goalType==='recomp'?Math.min(bc,2.2):bc];
+return [rg?.cap??state.profile.cap??1,rg?.pufa??state.profile.pufa??4,profV().goalType==='recomp'?Math.min(bc,2.2):bc];
 }
 // Zonas buenas de A:D y zinc:cobre: los textos y los informes las leen de aquí.
 const AD_Z=[2,5],ZC_Z=[5,15];
 // `dt`: día en el que acaba la semana de A:D y zinc:cobre; con null, zinc:cobre sale de los totales que se le pasan.
 function ratioInfo(key,t=totals(),dt=date){
 const [capRef,pufaRef,cpRef]=ratioRefs(),a=t.all,d=v=>v==null?'Sin datos':fmt(v,2)+' : 1',mk=(v,ok,max,zone,goal,say,why,solver,tips,parts,detail,label)=>({key,name:RATIO_NAMES[key],v,label,ok,min:0,max,zone,goal,say,why,solver,tips,parts,detail});
-if(key==='ca'){const v=a.phos>0&&t.known.ca?a.ca/a.phos:null,ok=v!=null&&v>=capRef,mx=Math.max(2,capRef*1.6);return mk(v,ok,mx,[capRef,mx],'Meta: '+fmt(capRef,2)+' de calcio por cada 1 de fósforo, o más',v==null?'Faltan datos de calcio o fósforo.':ok?'Bien: comes más calcio que fósforo.':'Te falta calcio: por cada 1 mg de fósforo llevas '+fmt(v,2)+' mg de calcio.','Peat insistía en tomar al menos tanto calcio como fósforo. Cuando sobra fósforo (carne, huevos, cereales) y falta calcio, sube la PTH, una hormona que saca calcio del hueso y favorece la inflamación y el estrés.',ok?null:{num:n=>n.ca||0,den:n=>n.phos||0,target:capRef,prefer:['leche_entera','parmigiano','zumo_naranja']},['Leche y queso son la forma más fácil: tienen más calcio que fósforo.','La carne y los huevos bajan el ratio; acompáñalos de leche o queso.','Cuando la comida no llega, Peat usaba calcio de cáscara de huevo en polvo.'],['ca','phos'],'Calcio '+fmt(a.ca)+' mg · fósforo '+fmt(a.phos)+' mg',d(v));}
+if(key==='ca'){const v=a.phos>0&&t.known.ca?a.ca/a.phos:null,ok=v!=null&&v>=capRef,mx=Math.max(2,capRef*1.6);return mk(v,ok,mx,[capRef,mx],'Meta: '+fmt(capRef,2)+' de calcio por cada 1 de fósforo, o más',v==null?'Faltan datos de calcio o fósforo.':ok?'Bien: comes al menos tanto calcio como fósforo.':'Te falta calcio: por cada 1 mg de fósforo llevas '+fmt(v,2)+' mg de calcio.','Peat insistía en tomar al menos tanto calcio como fósforo. Cuando sobra fósforo (carne, huevos, cereales) y falta calcio, sube la PTH, una hormona que saca calcio del hueso y favorece la inflamación y el estrés.',ok?null:{num:n=>n.ca||0,den:n=>n.phos||0,target:capRef,prefer:['leche_entera','parmigiano','zumo_naranja']},['Leche y queso son la forma más fácil: tienen más calcio que fósforo.','La carne y los huevos bajan el ratio; acompáñalos de leche o queso.','Cuando la comida no llega, Peat usaba calcio de cáscara de huevo en polvo.'],['ca','phos'],'Calcio '+fmt(a.ca)+' mg · fósforo '+fmt(a.phos)+' mg',d(v));}
 if(key==='pufa'){const v=t.known.pufa?a.pufa:null,ok=v!=null&&v<=pufaRef;return mk(v,ok,pufaRef*2,[0,pufaRef],'Máximo '+fmt(pufaRef,1)+' g (menos es mejor)',v==null?'Faltan datos de grasa.':ok?'Bien: te quedan '+fmt(pufaRef-v,1)+' g hasta tu límite.':'Te has pasado '+fmt(v-pufaRef,1)+' g de tu límite.','Peat: las grasas poliinsaturadas (aceites de semillas, frutos secos, pollo y cerdo de pienso, pescado azul) se oxidan con facilidad y frenan la tiroides y el gasto de energía. No es una meta a llenar: es un máximo.',null,ok?['Sigue cocinando con mantequilla o aceite de coco.','Leche, queso, fruta, zumo, patata, arroz y carne magra casi no suman PUFA.']:['El resto del día: evita aceites vegetales, frutos secos, mayonesa y fritos.','Elige leche, queso, fruta, zumo, patata, arroz o ternera magra.'],['pufa'],'Límite del día '+fmt(pufaRef,1)+' g',v==null?'Sin datos':fmt(v,1)+' g');}
 if(key==='c'){const v=a.p>0?a.c/a.p:null,ok=v!=null&&v>=cpRef,mx=Math.max(6,cpRef*2);return mk(v,ok,mx,[cpRef,mx],'Meta: '+fmt(cpRef,1)+' g de hidratos por g de proteína',v==null?'Aún no hay proteína registrada.':ok?'Bien: '+fmt(v,1)+' g de hidratos por cada g de proteína.':v>=2?'Casi en tu meta ('+fmt(v,1)+' : 1): un rango de 2–3 : 1 ya frena el cortisol.':'Te faltan unos '+fmt(Math.max(0,cpRef*a.p-a.c))+' g de hidratos para llegar a '+fmt(cpRef,1)+' : 1.','Peat: si faltan hidratos, el cuerpo quema proteína como combustible y sube el cortisol (hormona del estrés). Aconsejaba 2–3 g de hidratos por cada g de proteína, sobre todo de fruta, zumo, leche y miel, para que la tiroides convierta mejor T4 en T3.',ok?null:{num:n=>n.c||0,den:n=>n.p||0,target:cpRef,prefer:['zumo_naranja','miel','platano','azucar_blanco','patata','arroz']},['Zumo de naranja, fruta madura y miel suben el ratio sin añadir proteína.','Si una comida lleva mucha carne, súmale patata, arroz o zumo.'],['c','p'],'Hidratos '+fmt(a.c)+' g · proteína '+fmt(a.p)+' g',v==null?'Sin datos':fmt(v,1)+' : 1');}
 // Lo que falta se calcula sobre la semana entera (media × días): así las cantidades propuestas sirven para hoy.
@@ -949,7 +950,7 @@ return {macroLow:lo,macroHigh:hi};
 }
 function snapshotDay(d,reference='saved'){
 if(!d.microTargets17){d.microTargets17=cleanGoals(state.targets,state.targets);d.goalOrigin17=reference;}
-if(!d.ratioGoals17)d.ratioGoals17={cap:state.profile.cap??1.2,pufa:state.profile.pufa};
+if(!d.ratioGoals17)d.ratioGoals17={cap:state.profile.cap??1,pufa:state.profile.pufa};
 return d;
 }
 function goalsFor(dt){

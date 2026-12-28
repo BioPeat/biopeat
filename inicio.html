@@ -231,7 +231,7 @@ h1{font-size:50px;font-size:clamp(44px,13.2vw,104px);line-height:.96;letter-spac
 .bal b{font:800 54px/1 var(--disp);letter-spacing:-.04em;transition:color .25s}
 .bal span{color:var(--mist)}
 .rng{position:relative;height:52px;margin-top:126px}
-.rng .z{position:absolute;left:0;right:0;top:20px;height:12px;border-radius:6px;background:linear-gradient(90deg,#33415f 0 47.5%,#8a9a2e 47.5% 60%,#1f9a68 60% 100%)}
+.rng .z{position:absolute;left:0;right:0;top:20px;height:12px;border-radius:6px;background:linear-gradient(90deg,#33415f 0 42.5%,#8a9a2e 42.5% 50%,#1f9a68 50% 100%)}
 .rng i{position:absolute;top:7px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fffbe6,#ffd56b 30%,#e39a22 80%);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.5)}
 .rng input{position:absolute;top:0;left:0;width:100%;height:52px;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .rng input:focus-visible~i{outline:3px solid #fff}
@@ -674,10 +674,10 @@ footer a{display:inline-block;padding:11px 20px 11px 0}
 
   /* ---- Demos ---- */
   function bal(){
-    var ca=+$('ca').value,r=ca/1200,t=r>=1.2?0:r>=.95?1:2;
+    var ca=+$('ca').value,r=ca/1200,t=r>=1?0:r>=.85?1:2;
     $('bal').textContent=r.toFixed(2).replace('.',es()?',':'.')+' : 1';$('bal').style.color=['#5ee0a4','#d3e36a','#f0c35a'][t];
-    $('bal-m').textContent=L(['Meta ≥ 1,2 : 1','Goal ≥ 1.2 : 1']);$('ca-h').style.left=(ca/24)+'%';$('rp-2').style.left='max(68px,'+(ca/24)+'%)';if(!mueve)gesto('rp-2',['celebra','senala','encoge'][t],['risa','feliz','duda'][t],t===1?.6:0);
-    var f=1440-ca;$('bal-s').textContent=t?(t===1?L(['Aceptable. ','Acceptable. ']):'')+L(['Faltan '+fmt(f)+' mg de calcio: prueba con leche o queso.','You need '+fmt(f)+' mg more calcium: try milk or cheese.']):L(['En tu zona: '+fmt(ca)+' mg de calcio y 1.200 de fósforo.','In your zone: '+fmt(ca)+' mg calcium and 1,200 phosphorus.']);
+    $('bal-m').textContent=L(['Meta ≥ 1 : 1','Goal ≥ 1 : 1']);$('ca-h').style.left=(ca/24)+'%';$('rp-2').style.left='max(68px,'+(ca/24)+'%)';if(!mueve)gesto('rp-2',['celebra','senala','encoge'][t],['risa','feliz','duda'][t],t===1?.6:0);
+    var f=1200-ca;$('bal-s').textContent=t?(t===1?L(['Aceptable. ','Acceptable. ']):'')+L(['Faltan '+fmt(f)+' mg de calcio: prueba con leche o queso.','You need '+fmt(f)+' mg more calcium: try milk or cheese.']):L(['En tu zona: '+fmt(ca)+' mg de calcio y 1.200 de fósforo.','In your zone: '+fmt(ca)+' mg calcium and 1,200 phosphorus.']);
     $('ca').setAttribute('aria-label',L(['Calcio del día en miligramos','Calcium today in milligrams']));
   }
   var mueve=0,ca0=620;$('ca').addEventListener('input',function(){var v=+this.value;if(v!==ca0){clearTimeout(mueve);mueve=setTimeout(function(){mueve=0;bal();},260);$('rp-2').style.transform=v<ca0?'scaleX(-1)':'';gesto('rp-2','anda','feliz',1);ca0=v;}bal();});

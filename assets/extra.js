@@ -385,13 +385,13 @@ $('plan-unit').addEventListener('change',()=>{if($('plan-key').value){$('plan-va
 }
 function renderSettings(){
 _qa('#profile-sex-switch [data-set-sex]').forEach(b=>{const on=b.dataset.setSex===getSex();_cl(b,'active',on);b.setAttribute('aria-pressed',String(on));});
-for(const[id,k]of[['weight','weight'],['height','height'],['age','age'],['pufa-goal','pufa'],['cap-goal','cap']])$(id).value=state.profile[k]??(k==='pufa'?4:1.2);
+for(const[id,k]of[['weight','weight'],['height','height'],['age','age'],['pufa-goal','pufa'],['cap-goal','cap']])$(id).value=state.profile[k]??(k==='pufa'?4:1);
 $('ai-notes').value=state.aiNotes||'';renderAppInfo();if(typeof renderCloudStatus==='function')renderCloudStatus();
 const lg=_ok(state.legacy).filter(k=>state.legacy[k].length),li=$('legacy-import');li.hidden=!lg.length;
 li.innerHTML='<h3>Registros antiguos sin fecha</h3><p class="section-note">Elige la fecha arriba y asigna cada grupo. No se inventa una fecha.</p>'+lg.map(k=>'<div class="history-row"><span>'+esc(k)+' · '+state.legacy[k].length+' registros</span>'+_b('btn btn-slate small','data-legacy="'+esc(k)+'"','Asignar a '+date)+'</div>').join('');
 const t=dayGoal(),mg=state.macroGoals||{},uG=g=>g&&g.p!=null&&g.f!=null,d=day(),bp=$('btn-prometabolic');
 $('target-kcal').value=t.kcal;$('target-p').value=Number(t.p.toFixed(1));$('target-f').value=Number(t.f.toFixed(1));$('target-c').value=fmt(t.c,2);
-const isP=!uG(d.macroGoals)&&!(state.targetMode==='split'?uG(mg.split?.workout)||uG(mg.split?.rest):uG(mg.all))&&(state.profile.cap??1.2)===1.2&&(state.profile.pufa??4)===4&&(state.ratioGoals17?.cp??3)===3&&(d.ratioGoals17?.cap??1.2)===1.2&&(d.ratioGoals17?.pufa??4)===4;
+const isP=!uG(d.macroGoals)&&!(state.targetMode==='split'?uG(mg.split?.workout)||uG(mg.split?.rest):uG(mg.all))&&(state.profile.cap??1)===1&&(state.profile.pufa??4)===4&&(state.ratioGoals17?.cp??3)===3&&(d.ratioGoals17?.cap??1)===1&&(d.ratioGoals17?.pufa??4)===4;
 bp.textContent=isP?'✓ Ya estás usando el plan Peat por defecto':'Volver al plan Peat por defecto';bp.disabled=isP;
 }
 function makePrompt(m='Comida',nt=''){
@@ -471,7 +471,7 @@ function migrateBase(o){
 if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Copia inválida.');o=stripProto(o);const nx=defaults();
 if(o.logs){for(const d of DAYS){if(o.logs[d]===undefined)continue;if(!Array.isArray(o.logs[d]))throw Error('Registros antiguos inválidos.');nx.legacy[d]=o.logs[d].map(e=>{if(e.custom)return cleanEntry({id:uid(),kind:'food',name:e.name,meal:e.meal,amount:e.grams,basis:e.grams,unit:'g',nutrients:e.nutrients,source:'Estimación antigua importada sin fecha.'});const f=FOODS[e.id];if(!f)throw Error('Alimento antiguo desconocido.');return cleanEntry({id:uid(),kind:'food',name:f.name,meal:e.meal,amount:e.grams,basis:100,unit:f.unit,nutrients:f.nutrients,source:f.source});});}return nx;}
 if(![8,9,10].includes(o.version))throw Error('Versión de copia no reconocida.');
-const p=o.profile||{};nx.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??o.preferences?.pufa??4.5,.1,100),cap:number(p.cap??1.2,.1,5),sex:(p.sex||o.v54?.sex)==='female'?'female':'male'};
+const p=o.profile||{};nx.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??o.preferences?.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:(p.sex||o.v54?.sex)==='female'?'female':'male'};
 nx.context=String(o.context??'').slice(0,15000);nx.updated=Number(o.updated??o.modifiedAt)||0;
 const pls=o.plan??o.suppPlan;if(Array.isArray(pls)){nx.plan=pls.slice(0,100).map(cleanPlan);if(new Set(nx.plan.map(x=>x.id)).size!==nx.plan.length)throw Error('La pauta contiene identificadores duplicados.');}
 if(o.foods){for(const[id,f]of _oe(o.foods))nx.foods[id]=cleanFood(id,f);const fk=_ok(nx.foods);if(fk.length>1500)for(const k of fk)if(k.startsWith('ai_')){delete nx.foods[k];if(_ok(nx.foods).length<=1000)break;}if(_ok(nx.foods).length>5000)throw Error('Demasiados alimentos.');}
@@ -595,11 +595,11 @@ function _bioTxt(b,sep){return!b?'':(b.temp!=null?' Temp '+fmt(b.temp,1)+' °C':
 function buildAIExportText(ro){
 const rng=ro||($('bp-export-range')?.value||'all'),td=localDate(),md=rng==='all'?'0000-00-00':shift(td,-(Number(rng)-1));
 const dts=_ok(state.days||{}).filter(_isDt).sort().reverse().filter(d=>d>=md),fds=dts.filter(d=>(state.days[d]?.entries||[]).some(_fe)),cds=fds.filter(d=>state.days[d]?.complete===true);
-const p=state.profile||{weight:70,height:172,age:30,pufa:4,cap:1.2},v=profV(),pls=state.plan||[],L=[],A=(...x)=>L.push(...x);
+const p=state.profile||{weight:70,height:172,age:30,pufa:4,cap:1},v=profV(),pls=state.plan||[],L=[],A=(...x)=>L.push(...x);
 const mP=(t,g)=>' | P '+_g1(t.p)+' / '+_g1(g.p)+' | C '+_g1(t.c)+' / '+_g1(g.c);
 A('# INFORME COMPLETO DE BIOPEAT PARA ANÁLISIS CON IA','Fecha de exportación: '+td+' · Versión app: '+APP_VERSION+' · Periodo: '+(rng==='all'?'Todo el historial':'Últimos '+rng+' días')+' ('+dts.length+' días activos)','','## 0. INSTRUCCIONES PARA LA IA QUE ANALIZA ESTE DOCUMENTO','Eres un experto en nutrición con enfoque bioenergético (Ray Peat / Georgi Dinkov). Este informe es autosuficiente: el apartado 0b explica cómo se calculan las metas y las zonas ideales, así que no hace falta conocer la app. Responde en '+(LANG==='en'?'inglés':'español')+'.','Analiza todos los datos reales del usuario contenidos en este informe y responde de forma estructurada, clara y práctica:','1. QUÉ ESTÁ BIEN Y DEBE MANTENER: hábitos, alimentos, reparto de macros, ratios y micronutrientes bien cubiertos.','2. QUÉ ESTÁ MAL O MEJORABLE Y QUÉ CAMBIAR: déficits o excesos calóricos, de macros, de micronutrientes o de ratios.','3. MOMENTOS DE COMIDA Y HÁBITOS: evalúa cómo reparte la energía y los macros en Desayuno, Media mañana, Comida, Merienda, Cena, Recena (antes de dormir) e Intra-entreno, y qué ajustar según su entrenamiento.','4. EQUILIBRIOS METABÓLICOS (ENFOQUE BIOENERGÉTICO / RAY PEAT SIN RIGIDEZ): revisa Calcio:Fósforo, límite de PUFA, Hidratos:Proteína, Vitamina A:D y Zinc:Cobre, además del perfil de grasas (saturadas, monoinsaturadas y PUFA).','5. CONSEJOS DE SUPLEMENTACIÓN: evalúa su pauta actual (dosis, horarios, días, qué aporta cada suplemento frente a su comida, qué mantener, qué ajustar, qué sobra o qué podría faltar).','6. PLAN DE ACCIÓN CONCRETO: 3 a 5 cambios simples usando alimentos reales de su despensa con gramos o mililitros concretos.','',
 ...aiFrameworkLines(),'## 1. CONTEXTO DEL USUARIO, PERFIL FÍSICO Y METAS','- Perfil: '+profileDescription(),'- Referencias: '+(isFemale()?'mujer (Ray Peat, «Nutrition for Women» y «From PMS to Menopause»)':'hombre (Ray Peat / Georgi Dinkov)'),'- Semana: '+v.dayTypes.map((t,k)=>DAYS[k].slice(0,3)+' '+DAY_TYPES[t].name).join(', '),'- Desayuno habitual: '+(v.breakfast.enabled?presetDesc(v.breakfast,false,protG(v.breakfast)):'no tiene'),'- Batido habitual: '+(v.shake.enabled?presetDesc(v.shake,true):'no tiene'),
-'- Peso: '+fmt(p.weight,1)+' kg · Altura: '+fmt(p.height)+' cm · Edad: '+fmt(p.age)+' años · TMB (Mifflin-St Jeor): '+fmt(bmr())+' kcal','- Límite diario personal de PUFA: <= '+fmt(p.pufa??4,1)+' g · Meta Calcio:Fósforo: >= '+fmt(p.cap??1.2,2)+' : 1 · Meta Hidratos:Proteína: >= '+fmt(state.ratioGoals17?.cp??3,1)+' : 1','- Modo de objetivos de macros: '+(state.targetMode==='split'?'Diferenciado entre días de entreno y descanso':'General / plan por día de la semana'),'- Reglas de contabilidad de la app: la grasa saturada cuenta x'+fmt(SAT_W,1)+' para la meta de gramos de grasa (por priorizar grasas saturadas frente a PUFA), pero cuenta al 100% en las calorías. La glicina libre suma 4 kcal/g pero no se suma como proteína alimentaria.');
+'- Peso: '+fmt(p.weight,1)+' kg · Altura: '+fmt(p.height)+' cm · Edad: '+fmt(p.age)+' años · TMB (Mifflin-St Jeor): '+fmt(bmr())+' kcal','- Límite diario personal de PUFA: <= '+fmt(p.pufa??4,1)+' g · Meta Calcio:Fósforo: >= '+fmt(p.cap??1,2)+' : 1 · Meta Hidratos:Proteína: >= '+fmt(state.ratioGoals17?.cp??3,1)+' : 1','- Modo de objetivos de macros: '+(state.targetMode==='split'?'Diferenciado entre días de entreno y descanso':'General / plan por día de la semana'),'- Reglas de contabilidad de la app: la grasa saturada cuenta x'+fmt(SAT_W,1)+' para la meta de gramos de grasa (por priorizar grasas saturadas frente a PUFA), pero cuenta al 100% en las calorías. La glicina libre suma 4 kcal/g pero no se suma como proteína alimentaria.');
 if(state.context)A('- Contexto base del usuario: '+state.context.replace(/\n+/g,' | '));
 if(state.aiNotes)A('- Notas y hábitos escritos por el usuario: '+state.aiNotes.replace(/\n+/g,' | '));
 A('','### Planificación semanal de referencia (metas por día de la semana)');
@@ -623,7 +623,7 @@ const cf=_ov(state.foods||{}).filter(f=>!f.legacy&&(f.id.startsWith('custom_')||
 if(cf.length){A('','### Platos y alimentos personalizados en Mi Despensa ('+cf.length+')');for(const f of cf.slice(0,50)){const n=f.nutrients||{};A('- '+f.name+' (por '+f.basis+' '+f.unit+'): '+fmt(n.kcal||0)+' kcal | P '+_g1(n.p||0)+' | C '+_g1(n.c||0)+' | G '+_g1(n.f||0)+' | PUFA '+fmt(n.pufa||0,2)+' g');}}
 A('','## 4. RESUMEN DE MACROS, TIPOS DE GRASA Y EQUILIBRIOS EN EL PERIODO','- Días activos en el periodo: '+dts.length+' · Días con comidas: '+fds.length+' · Días marcados completos: '+cds.length);
 const av=fds.length?fds:[td],sA={kcal:0,p:0,c:0,f:0,fc:0,satFat:0,monoFat:0,pufa:0,fiber:0,sugars:0,glycine:0,creatine:0,ca:0,phos:0,vitA:0,vitD:0,zn:0,cu:0},sF={kcal:0,p:0,c:0,f:0,pufa:0},sG={kcal:0,p:0,c:0,f:0,pufa:0,cap:0};
-for(const dt of av){const ef=effectiveEntries(state.days[dt]||ensureDay(dt)),t=totals(ef),fd=fatData(ef,true),g=goalsFor(dt);for(const k of _ok(sA))sA[k]+=t.all[k]||0;sA.satFat+=(fd.values.satFat||0)-(t.all.satFat||0);sA.monoFat+=(fd.values.monoFat||0)-(t.all.monoFat||0);for(const k of _ok(sF))sF[k]+=t.food[k]||0;for(const k of _ok(sG))sG[k]+=g[k]||(k==='pufa'?4:k==='cap'?1.2:0);}
+for(const dt of av){const ef=effectiveEntries(state.days[dt]||ensureDay(dt)),t=totals(ef),fd=fatData(ef,true),g=goalsFor(dt);for(const k of _ok(sA))sA[k]+=t.all[k]||0;sA.satFat+=(fd.values.satFat||0)-(t.all.satFat||0);sA.monoFat+=(fd.values.monoFat||0)-(t.all.monoFat||0);for(const k of _ok(sF))sF[k]+=t.food[k]||0;for(const k of _ok(sG))sG[k]+=g[k]||(k==='pufa'?4:k==='cap'?1:0);}
 const dn=av.length||1,cpG=state.ratioGoals17?.cp??3,bu=benfoUser(),slMap={ok:'EN ZONA',low:'BAJO',high:'POR ENCIMA',ref:'SOLO REF.',none:'SIN DATOS'};
 A('### Medias diarias (calculadas sobre '+(fds.length?fds.length+' días con comidas':'el día actual')+')',
 '- Energía total (comida + pauta): '+fmt(sA.kcal/dn)+' kcal/día (solo comida: '+fmt(sF.kcal/dn)+' kcal) frente a meta media de '+fmt(sG.kcal/dn)+' kcal ('+_pct(sA.kcal,sG.kcal)+')',
@@ -689,8 +689,8 @@ lg.innerHTML=drawerChatHistory.map((m,i)=>m.role==='user'?'<div class="bp-msg us
 lg.scrollTop=lg.scrollHeight;
 }
 function buildDrawerChatContext(){
-const td=localDate(),L=[],p=state.profile||{weight:70,height:172,age:30,pufa:4,cap:1.2},ap=(state.plan||[]).filter(pl=>pl.enabled);
-L.push('PERFIL: '+profileDescription()+' · TMB '+fmt(bmr())+' kcal · PUFA ≤ '+_g1(p.pufa??4)+' · Ca:P ≥ '+fmt(p.cap??1.2,2)+' · C:P ≥ '+fmt(state.ratioGoals17?.cp??3,1)+' · Grasa sat. cuenta ×'+fmt(SAT_W,1)+' para meta de grasa (100 % en kcal).');
+const td=localDate(),L=[],p=state.profile||{weight:70,height:172,age:30,pufa:4,cap:1},ap=(state.plan||[]).filter(pl=>pl.enabled);
+L.push('PERFIL: '+profileDescription()+' · TMB '+fmt(bmr())+' kcal · PUFA ≤ '+_g1(p.pufa??4)+' · Ca:P ≥ '+fmt(p.cap??1,2)+' · C:P ≥ '+fmt(state.ratioGoals17?.cp??3,1)+' · Grasa sat. cuenta ×'+fmt(SAT_W,1)+' para meta de grasa (100 % en kcal).');
 if(state.aiNotes)L.push('NOTAS: '+state.aiNotes.replace(/\n+/g,' | ').slice(0,800));if(state.context)L.push('CONTEXTO: '+state.context.replace(/\n+/g,' | ').slice(0,500));
 L.push('PAUTA ('+ap.length+'): '+(ap.length?ap.map(pl=>pl.name+' '+(pl.dose??'')+' '+pl.unit+' ['+pl.slot+']').join('; '):'ninguna'));
 const dl=(dt,full)=>{
@@ -1458,7 +1458,7 @@ const e=it.foodId&&state.foods[it.foodId]?fromFood(it.foodId,it.amount||100,ml):
 if(e)addEntries([e],'Añadido a '+ml+': '+e.name);
 }
 function coachPrompt(){
-const t=totals(),d=day(),g=dayGoal(),ml=_M(),ref={cap:d.ratioGoals17?.cap??state.profile.cap??1.2,pufa:d.ratioGoals17?.pufa??state.profile.pufa},ad=adBalance(t,date);
+const t=totals(),d=day(),g=dayGoal(),ml=_M(),ref={cap:d.ratioGoals17?.cap??state.profile.cap??1,pufa:d.ratioGoals17?.pufa??state.profile.pufa},ad=adBalance(t,date);
 const lows=MICRO.filter(m=>!DEPOSIT.has(m.k)&&!(m.k==='b1'&&benfoUser())&&state.targets[m.k]&&t.known[m.k]&&t.all[m.k]/state.targets[m.k]<.6).map(m=>m.name+' '+fmt(t.all[m.k]/state.targets[m.k]*100)+'%').slice(0,6);
 const deps=MICRO.filter(m=>DEPOSIT.has(m.k)&&!LIMIT.has(m.k)&&state.targets[m.k]).map(m=>({m,r:rollingMicro(m.k)})).filter(x=>x.r.known&&x.r.value/state.targets[x.m.k]<.7).map(x=>x.m.name+' (depósito '+fmt(x.r.value/state.targets[x.m.k]*100)+'%)').slice(0,4);
 const hab=[...usageStats(45).values()].sort((a,b)=>b.count-a.count).slice(0,15).map(x=>x.entry.name+' ~'+fmt(x.usual,1)+' '+x.entry.unit+' ('+x.count+'×, sobre todo en '+_oe(x.meals).sort((a,b)=>b[1]-a[1])[0][0]+')');
@@ -2051,7 +2051,7 @@ function upgradeTo16(s,o){for(const[dt,d]of _oe(s.days))d.complete=o.days?.[dt]?
 $('ai-mode').dispatchEvent(new Event('change'));
 const MACROS=[['kcal','Energía','kcal','var(--m-kcal)'],['p','Proteína','g','var(--m-p)'],['c','Hidratos','g','var(--m-c)'],['f','Grasas','g','var(--m-f)']];
 let calendarMonth=date.slice(0,7),calendarSelected=date,calendarMetric='kcal';
-function upgradeTo17(s,o){s.appRevision=17;s.compare17=cleanCompare(o.compare17);for(const[dt,d]of _oe(s.days)){const ol=o.days?.[dt];d.microTargets17=cleanGoals(ol?.microTargets17,s.targets);d.goalOrigin17=ol?.microTargets17?(ol.goalOrigin17==='saved'?'saved':'current-reference'):'current-reference';d.ratioGoals17={cap:number(ol?.ratioGoals17?.cap??s.profile.cap??1.2,.1,5),pufa:number(ol?.ratioGoals17?.pufa??s.profile.pufa,.1,100)};}}
+function upgradeTo17(s,o){s.appRevision=17;s.compare17=cleanCompare(o.compare17);for(const[dt,d]of _oe(s.days)){const ol=o.days?.[dt];d.microTargets17=cleanGoals(ol?.microTargets17,s.targets);d.goalOrigin17=ol?.microTargets17?(ol.goalOrigin17==='saved'?'saved':'current-reference'):'current-reference';d.ratioGoals17={cap:number(ol?.ratioGoals17?.cap??s.profile.cap??1,.1,5),pufa:number(ol?.ratioGoals17?.pufa??s.profile.pufa,.1,100)};}}
 const entriesFor=(d,src=weekSource)=>!d?[]:src==='food'?d.entries.filter(e=>e.kind==='food'):effectiveEntries(d);
 function dayRow(dt){const ck=dt+'|'+weekSource+'|'+weekScope,hit=dayRowCache.get(ck);if(hit)return hit;const d=state.days[dt],has=!!d&&d.entries.some(e=>e.kind==='food'),entries=has?entriesFor(d,weekSource):[],res={dt,d,has,entries,t:totals(entries),eligible:has&&(weekScope==='logged'||d.complete===true)};dayRowCache.set(ck,res);return res;}
 function metricValue(r,k){
@@ -2086,7 +2086,7 @@ $('calendar-month').onchange=()=>{const v=$('calendar-month').value;if(validDate
 $('calendar-prev').onclick=()=>shiftMonth(-1);
 $('calendar-next').onclick=()=>shiftMonth(1);
 $('calendar-today').onclick=()=>{calendarMonth=localDate().slice(0,7);calendarSelected=localDate();renderCalendar();};
-$('btn-prometabolic').onclick=()=>change(()=>{state.targetMode='all';state.macroGoals={all:{p:null,f:null},split:{workout:{p:null,f:null},rest:{p:null,f:null}}};state.profile.cap=1.2;state.profile.pufa=4;state.ratioGoals17={...(state.ratioGoals17||{}),cp:3};const td=localDate();for(const[dt,d]of _oe(state.days))if(dt>=td){delete d.macroGoals;d.ratioGoals17={cap:1.2,pufa:4};}},'Plan Peat por defecto aplicado desde hoy. Los días pasados no cambian.');
+$('btn-prometabolic').onclick=()=>change(()=>{state.targetMode='all';state.macroGoals={all:{p:null,f:null},split:{workout:{p:null,f:null},rest:{p:null,f:null}}};state.profile.cap=1;state.profile.pufa=4;state.ratioGoals17={...(state.ratioGoals17||{}),cp:3};const td=localDate();for(const[dt,d]of _oe(state.days))if(dt>=td){delete d.macroGoals;d.ratioGoals17={cap:1,pufa:4};}},'Plan Peat por defecto aplicado desde hoy. Los días pasados no cambian.');
 $('compare-form').onsubmit=e=>{e.preventDefault();attempt(()=>change(()=>state.compare17=cleanCompare({macroLow:$('compare-low').value,macroHigh:$('compare-high').value}),'Rango de comparación actualizado'));};
 const targetsFormHandler=e=>{if(e.target.id!=='targets-form')return;e.preventDefault();attempt(()=>{const fd=new FormData(e.target),gs={},md=fd.get('targetMode'),g=p=>cleanDayGoals({p:fd.get(p+'_p'),f:fd.get(p+'_f')})||{p:null,f:null};for(const m of MICRO){const v=fd.get(m.k);gs[m.k]=v===''?null:number(v,.001,1e6);}const all=g('m_all'),w=g('m_w'),r=g('m_r'),t=cleanDayGoals({p:fd.get('m_t_p'),f:fd.get('m_t_f')});if(md==='split'&&(w.p==null)!==(r.p==null))_E('Rellena proteína y grasa en los dos tipos de día, o deja los cuatro vacíos.');change(()=>{state.targets=gs;day().microTargets17=clone(gs);day().goalOrigin17='saved';if(md==='today'){if(t)day().macroGoals=t;else delete day().macroGoals;}else{state.targetMode=md;state.macroGoals={...state.macroGoals,all:md==='all'?all:state.macroGoals?.all||{p:null,f:null},split:md==='split'?{workout:w,rest:r}:state.macroGoals?.split||{workout:{p:null,f:null},rest:{p:null,f:null}}};delete day().macroGoals;}},md==='today'?'Metas guardadas solo para '+date:'Metas guardadas');$('modal').close();});};
 _ae(document,'submit',targetsFormHandler);
@@ -2806,10 +2806,17 @@ for(const f of _ov(s.foods))fix(f);
 s.favorites22=s.favorites22.map(f=>{const c={...f};fix(c);return c;});
 for(const d of _ov(s.days))for(const e of d.entries||[])if(e.kind==='food')fix(e);
 }
+// v147: la meta de calcio : fósforo de la app baja de 1,2 a 1. Solo si era la de partida, y desde hoy: el pasado no cambia.
+function upgradeTo34(s,o){
+if((Number(o.appRevision)||0)>=34)return;
+if(s.profile.cap===1.2)s.profile.cap=1;
+const td=localDate();
+for(const [dt,d] of _oe(s.days))if(dt>=td&&d.ratioGoals17?.cap===1.2)d.ratioGoals17.cap=1;
+}
 function upgradeTo28(s,o){s.gluco=cleanGluco(o&&o.gluco);}
 function migrate(o){
 const s=migrateBase(o);[upgradeTo11,upgradeTo12,upgradeTo16,upgradeTo17,upgradeTo18,upgradeTo19,upgradeTo20,copyGoals,upgradeTo23,upgradeTo25].forEach(fn=>fn(s,o));
-s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);upgradeTo32(s,o);upgradeTo33(s,o);return s;
+s.appRevision=APP_REVISION;s.favorites22=Array.isArray(o&&o.favorites22)?o.favorites22.slice(0,40):[];s.aiNotes=String(o&&o.aiNotes||'').slice(0,2000);s.v54=cleanV54(o&&o.v54,s.profile.sex);upgradeTo26(s,o);upgradeTo27(s,o);upgradeTo28(s,o);upgradeTo29(s,o);upgradeTo30(s,o);upgradeTo31(s,o);upgradeTo32(s,o);upgradeTo33(s,o);upgradeTo34(s,o);return s;
 }
 
 function flushLazy(force=''){
@@ -2942,7 +2949,7 @@ function wizCatalog(){return SUPP_CATALOG.map(clone);}
 function wizOpen(opts={}){
 const mode=opts.mode||'edit',fresh=mode==='new',blank=fresh||mode==='first',v=blank?NEW_V54:profV(),p=state.profile,sex=opts.sex||getSex();
 if(mode==='first')pingAnalytics({event:'onboardstart'});
-wiz={mode,only:opts.only||'',q:{},foods:{},protOpen:'',step:WIZ_FLOW[mode].includes(opts.step)?opts.step:WIZ_FLOW[mode][0],diab:!blank&&gluOn(),old:false,profId:opts.profId||ensureProfilesStore().activeId,unit:'metric',name:blank?'':activeProfileName(),sex,weight:blank?(sex==='female'?60:75):p.weight,height:blank?(sex==='female'?165:178):p.height,age:blank?25:p.age,start:'clean',goalType:v.goalType,dayTypes:[...v.dayTypes],pufa:fresh?4:(p.pufa??4),cap:fresh?1.2:(p.cap??1.2),cp:fresh?3:(state.ratioGoals17?.cp??3),breakfast:clone(v.breakfast),shake:clone(v.shake),plan:blank?[]:state.plan.map(x=>({...clone(x),_d0:x.dose})),aiNotes:fresh?'':(state.aiNotes||''),scroll:0};
+wiz={mode,only:opts.only||'',q:{},foods:{},protOpen:'',step:WIZ_FLOW[mode].includes(opts.step)?opts.step:WIZ_FLOW[mode][0],diab:!blank&&gluOn(),old:false,profId:opts.profId||ensureProfilesStore().activeId,unit:'metric',name:blank?'':activeProfileName(),sex,weight:blank?(sex==='female'?60:75):p.weight,height:blank?(sex==='female'?165:178):p.height,age:blank?25:p.age,start:'clean',goalType:v.goalType,dayTypes:[...v.dayTypes],pufa:fresh?4:(p.pufa??4),cap:fresh?1:(p.cap??1),cp:fresh?3:(state.ratioGoals17?.cp??3),breakfast:clone(v.breakfast),shake:clone(v.shake),plan:blank?[]:state.plan.map(x=>({...clone(x),_d0:x.dose})),aiNotes:fresh?'':(state.aiNotes||''),scroll:0};
 if(wiz.only==='shake'&&wiz.shake.useWhey!==false)wiz.shake.defaultWhey=Number($('whey').value)||0;
 wiz.orig=mode==='edit'?_js({g:wiz.goalType,d:wiz.dayTypes,s:wiz.sex}):'';
 toggleLeftDrawer(false);_cl($('modal'),'wz',true);_cl($('modal'),'wz-new',mode!=='edit');modal(wizTitle(),'<div id="bp-wiz">'+wizHTML()+'</div>');
@@ -3225,7 +3232,7 @@ glu:()=>'<svg class="gu-svg" viewBox="0 0 300 130"><rect class="bd" x="0" y="34"
 add:()=>'<div class="gd-in">2 plátanos y un vaso de leche<i></i></div><p class="gd-ok">✓ Plátano</p><p class="gd-ok">✓ Leche entera</p>',
 day:()=>'<div class="ec-h"><span>Energía</span><div class="ec-day"><button type="button" tabindex="-1" aria-pressed="true">'+GYM_ICO+'Entreno</button><button type="button" tabindex="-1" aria-pressed="false">Descanso</button></div></div><p class="ec-n"><strong>2800</strong> kcal de meta</p><p class="sub gd-s">Si tocas Descanso, baja a 2500.</p>',
 tones:()=>'<ul class="tr-l">'+[['ok',92,'Verde','vas bien'],['low mid',70,'Amarillo','falta poco'],['low',30,'Naranja','te falta'],['high',100,'Rosa','te has pasado']].map(([k,w,n,t])=>'<li class="'+k+'"><span class="mi-bar"><i class="mi-f" style="width:'+w+'%"></i></span><b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
-ratio:()=>'<div class="eq-demo">'+[['Calcio','Falta','warn',.7],['Hidratos','Bien','ok',1.6]].map(([n,s,k,v])=>'<div class="eq '+k+'">'+ratioGauge({min:0,max:2,near:[[.95,1.2]],zone:[1.2,2],v})+'<b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div>',
+ratio:()=>'<div class="eq-demo">'+[['Calcio','Falta','warn',.7],['Hidratos','Bien','ok',1.6]].map(([n,s,k,v])=>'<div class="eq '+k+'">'+ratioGauge({min:0,max:2,near:[[.85,1]],zone:[1,2],v})+'<b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div>',
 groups:()=>'<ul class="tr-l ic">'+[['sun','Diarios','cúbrelos cada día'],['tank','Depósitos','el cuerpo los guarda'],['stop','Con tope','mejor no pasarse']].map(([i,n,t])=>'<li>'+ico(i)+'<b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
 nav:()=>'<div class="gd-nav">'+[['ring','Hoy'],['gym','Gimnasio'],['plus',''],['chart','Progreso'],['mas','Más']].map(([i,n])=>'<span class="'+i+'">'+(i==='mas'?$('nav-more').querySelector('svg').outerHTML:ico(i))+(n?'<b>'+n+'</b>':'')+'</span>').join('')+'</div>'
 };
@@ -3456,4 +3463,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v146');
+extraLoaded('v147');
