@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v148 · Lanzamiento · Sale BioPeat 1.3 para todo el mundo.
    v147 · Claude · La meta de calcio : fósforo pasa de 1,2 a 1 : 1 desde hoy (Peat: al menos tanto calcio como fósforo). Quien puso otra cifra a mano la conserva.
    v146 · Claude · El equilibrio del día vuelve a enseñar los números: el tuyo dentro de cada medidor, la meta debajo y los dos juntos en la ventana. Toda la tarjeta se puede tocar.
    v145 · Lanzamiento · Sale BioPeat 1.2 para todo el mundo.
@@ -108,7 +109,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v147', APP_PUBLIC='1.2', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v148', APP_PUBLIC='1.3', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
