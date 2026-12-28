@@ -1562,6 +1562,11 @@ if(n.length<2)return [[i.min,n[0][0],42,'Falta','w'],[n[0][0],z0,22,'Casi','n'],
 const [lo,hi]=i.key==='ad'?['Falta A','Falta D']:['Falta zinc','Falta cobre'];
 return [[i.min,n[0][0],27,lo,'w'],[n[0][0],z0,10,'','n'],[z0,z1,26,'Bien','z'],[z1,n[1][1],10,'','n'],[n[1][1],i.max,27,hi,'w']];
 }
+// Tu número y la meta, con las mismas palabras en los cinco.
+function ratioNums(i){
+const [a,b]=i.zone,goal=i.key==='pufa'?fmt(b,1)+' g o menos':i.key==='ca'||i.key==='c'?fmt(a,i.key==='ca'?2:1)+' : 1 o más':a+' a '+b+' : 1';
+return _D('rz-n2','<span>'+(i.wk?'Tu media':'Tú')+'<b>'+esc(i.label)+'</b></span><span>Meta<b>'+goal+'</b></span>');
+}
 function ratioHero(i,tone,line){
 const segs=ratioSegs(i),v=i.v==null?null:Math.min(i.max,i.v),on=v==null?-1:Math.max(0,segs.findIndex(s=>v<=s[1]));
 let x=0;
@@ -1569,7 +1574,7 @@ segs.forEach((s,n)=>{if(n<on)x+=s[2];});
 if(on>=0)x+=(v-segs[on][0])/(segs[on][1]-segs[on][0])*segs[on][2];
 const head={ok:'Bien',near:i.key==='pufa'?'Un poco por encima':'Casi lo tienes',soon:'Aún es pronto',none:'Sin datos'}[tone]||ratioHead(i);
 const cols='style="grid-template-columns:'+segs.map(s=>s[2]+'fr').join(' ')+'"';
-return '<div class="rz '+tone+'"><strong>'+head+'</strong>'+(line?_P('',esc(line)):'')
+return '<div class="rz '+tone+'"><strong>'+head+'</strong>'+(line?_P('',esc(line)):'')+(on<0?'':ratioNums(i))
 +'<div class="rz-b" '+cols+'>'+segs.map((s,n)=>'<i class="rz-'+s[4]+(n===on?' on':'')+'"></i>').join('')
 +(on<0?'':'<b style="left:'+Math.max(4,Math.min(96,x)).toFixed(1)+'%">Tú</b>')+'</div>'
 +'<div class="rz-l" '+cols+'>'+segs.map((s,n)=>'<span'+(n===on?' class="on"':'')+'>'+s[3]+'</span>').join('')+'</div></div>';
@@ -1662,7 +1667,9 @@ const ra=t.closest('[data-ratio-add]');if(ra){attempt(()=>{const[id,a]=ra.datase
 const mg=t.closest('[data-mgroup]');if(mg){reveal($('mg-'+mg.dataset.mgroup));return;}
 const zc=t.closest('[data-zncu-cfg]');if(zc){e.preventDefault();attempt(openZncuConfig);return;}
 const zs=t.closest('[data-zncu-supp]');if(zs){e.preventDefault();attempt(toggleZncuSupp);return;}
-const b=t.closest('button');if(!b)return;
+const b=t.closest('button');
+if(!b&&t.closest('#balance-card')){const {all}=ratioTones();ratioDetail((ratioTop(all)||all[0]).k);return;}
+if(!b)return;
 if(b.dataset.ratioKey)ratioDetail(b.dataset.ratioKey);
 if(b.dataset.energyKey)energyDetail(b.dataset.energyKey);
 if(b.dataset.fatType)fatDetail(b.dataset.fatType);
@@ -3449,4 +3456,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v145');
+extraLoaded('v146');

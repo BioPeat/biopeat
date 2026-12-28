@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v146 · Claude · El equilibrio del día vuelve a enseñar los números: el tuyo dentro de cada medidor, la meta debajo y los dos juntos en la ventana. Toda la tarjeta se puede tocar.
    v145 · Lanzamiento · Sale BioPeat 1.2 para todo el mundo.
    v144 · Claude · Donde Peat y Dinkov no coinciden (vitaminas A y D, K, E y proteína), la app dice qué defendía cada uno, qué muestran los estudios y a quién sigue. Las zonas y las metas no cambian.
    v143 · Claude · Revisión a fondo de macros, micros y equilibrios con las entrevistas, artículos y correos de Ray Peat: el caroteno ya no cuenta como vitamina A, zinc y cobre se miran por semana y con una zona más amplia, A y D de 2 a 5, tope de yodo de 500 µg, dosis de zinc y vitamina E más bajas, leche sin vitamina D añadida, ostras corregidas y cada meta dice de dónde sale de verdad.
@@ -106,7 +107,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v145', APP_PUBLIC='1.2', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v146', APP_PUBLIC='1.2', APP_REVISION=33, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -900,7 +901,7 @@ const dot=(c,p,r)=>{const [x,y]=xy(p,23);return '<circle class="'+c+'" cx="'+x+'
 // La zona aceptable va pegada a la buena, con un hueco fino entre las dos.
 let h=arc('eq-t')+near.map(([p,q])=>{p=at(p);q=at(q);return arc('eq-n',p>=z1?p+1.6:p,p>=z1?q:q-1.6);}).join('')+arc('eq-z',z0,z1);
 h+=[z0,z1].filter(p=>p===0||p===100).map(p=>dot('eq-c',p,3)).join('');
-if(i.v!=null)h+=dot('eq-d',at(i.v),5.4);
+if(i.v!=null)h+=dot('eq-d',at(i.v),5.4)+'<text class="eq-v" x="30" y="32">'+fmt(i.v,i.v>=100?0:i.key==='ca'?2:1)+'</text>';
 return '<svg viewBox="0 0 60 38" aria-hidden="true">'+h+'</svg>';
 }
 function ratioShort(i,tone){
@@ -918,14 +919,16 @@ const i=ratioInfo(k,t),r=ratioTone(i);
 return {k,i,tone:early&&(waits.includes(k)||i.wk?.days<2)&&(r==='warn'||r==='near')?'soon':r};
 })};
 }
+// Lo primero que mirar: lo que falla, lo que casi está o, si todo va bien, el calcio.
+const ratioTop=all=>all.find(x=>x.tone==='warn')||all.find(x=>x.tone==='near');
 function renderRatios(){
 const t=totals(),zn=hasZncuSupp(),cfg=zncuSuppCfg(),mg=zn?entryValues(zn):cfg;
 const znName=zn?zn.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||cfg.name:cfg.name,znTxt=(zn?'✓ ':'+ ')+esc(znName)+' ('+zncuDoseLabel(mg.zn||cfg.zn,mg.cu||0)+')';
 const {early,all}=ratioTones(t);
-const top=all.find(x=>x.tone==='warn')||all.find(x=>x.tone==='near');
+const top=ratioTop(all);
 let h=all.map(({k,i,tone})=>{
-const [n,st]=ratioShort(i,tone);
-return '<button class="eq '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'+ratioGauge(i)+'<b>'+n+'</b><small>'+st+'</small></button>';
+const [n,st]=ratioShort(i,tone),goal=ratioZones(i).goal;
+return '<button class="eq '+tone+'" type="button" data-ratio-key="'+k+'" aria-label="'+esc(i.name)+': '+esc(i.label)+'. '+esc(i.say)+'">'+ratioGauge(i)+'<b>'+n+'</b><small>'+st+'</small><small class="eq-g">'+goal+'</small></button>';
 }).join('');
 if(top){
 const {k,i}=top,amt=k==='pufa'?'+'+fmt(i.v-i.zone[1],1)+' g':ratioAmt(i,t);
