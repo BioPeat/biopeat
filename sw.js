@@ -1,9 +1,9 @@
 // BioPeat · service worker v15 (Cache-First en ?v=NN + SWR en HTML, precache mínimo de arranque y rutas directas a la copia).
-const CACHE = 'biopeat-v148';
+const CACHE = 'biopeat-v149';
 const PRECACHE = [
   './', 'index.html', 'manifest.json',
-  'assets/styles.css?v=148', 'assets/data.js?v=148',
-  'assets/app.js?v=148', 'assets/extra.js?v=148', 'assets/i18n-en.js?v=148', 'icon-192.png?v=148'
+  'assets/styles.css?v=149', 'assets/data.js?v=149',
+  'assets/app.js?v=149', 'assets/extra.js?v=149', 'assets/i18n-en.js?v=149', 'icon-192.png?v=149'
 ];
 // Lo de PRECACHE sale de la copia local sin esperar a que arranque este archivo (en el móvil, lo más lento al abrir).
 // Si falta algo, el navegador va a la red. Donde no existe addRoutes, sigue valiendo el «fetch» de abajo.

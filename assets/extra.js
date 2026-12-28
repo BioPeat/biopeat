@@ -1562,22 +1562,23 @@ if(n.length<2)return [[i.min,n[0][0],42,'Falta','w'],[n[0][0],z0,22,'Casi','n'],
 const [lo,hi]=i.key==='ad'?['Falta A','Falta D']:['Falta zinc','Falta cobre'];
 return [[i.min,n[0][0],27,lo,'w'],[n[0][0],z0,10,'','n'],[z0,z1,26,'Bien','z'],[z1,n[1][1],10,'','n'],[n[1][1],i.max,27,hi,'w']];
 }
-// Tu número y la meta, con las mismas palabras en los cinco.
-function ratioNums(i){
-const [a,b]=i.zone,goal=i.key==='pufa'?fmt(b,1)+' g o menos':i.key==='ca'||i.key==='c'?fmt(a,i.key==='ca'?2:1)+' : 1 o más':a+' a '+b+' : 1';
-return _D('rz-n2','<span>'+(i.wk?'Tu media':'Tú')+'<b>'+esc(i.label)+'</b></span><span>Meta<b>'+goal+'</b></span>');
+// La meta, escrita bajo el tramo verde de la barra.
+function ratioGoal(i){
+const [a,b]=i.zone;
+return i.key==='pufa'?fmt(b,1)+' g o menos':i.key==='ca'||i.key==='c'?fmt(a,i.key==='ca'?2:1)+' : 1 o más':a+' a '+b+' : 1';
 }
 function ratioHero(i,tone,line){
 const segs=ratioSegs(i),v=i.v==null?null:Math.min(i.max,i.v),on=v==null?-1:Math.max(0,segs.findIndex(s=>v<=s[1]));
 let x=0;
 segs.forEach((s,n)=>{if(n<on)x+=s[2];});
 if(on>=0)x+=(v-segs[on][0])/(segs[on][1]-segs[on][0])*segs[on][2];
+x=Math.max(3,Math.min(97,x)).toFixed(1);
 const head={ok:'Bien',near:i.key==='pufa'?'Un poco por encima':'Casi lo tienes',soon:'Aún es pronto',none:'Sin datos'}[tone]||ratioHead(i);
 const cols='style="grid-template-columns:'+segs.map(s=>s[2]+'fr').join(' ')+'"';
-return '<div class="rz '+tone+'"><strong>'+head+'</strong>'+(line?_P('',esc(line)):'')+(on<0?'':ratioNums(i))
+return '<div class="rz '+tone+'"><strong>'+head+'</strong>'+(line?_P('',esc(line)):'')
 +'<div class="rz-b" '+cols+'>'+segs.map((s,n)=>'<i class="rz-'+s[4]+(n===on?' on':'')+'"></i>').join('')
-+(on<0?'':'<b style="left:'+Math.max(4,Math.min(96,x)).toFixed(1)+'%">Tú</b>')+'</div>'
-+'<div class="rz-l" '+cols+'>'+segs.map((s,n)=>'<span'+(n===on?' class="on"':'')+'>'+s[3]+'</span>').join('')+'</div></div>';
++(on<0?'':'<em style="left:'+x+'%"></em><b style="left:'+x+'%;transform:translateX(-'+x+'%)"><small>'+(i.wk?'Tu media':'Tú')+'</small><span>'+esc(i.label)+'</span></b>')+'</div>'
++'<div class="rz-l" '+cols+'>'+segs.map((s,n)=>'<span'+(n===on?' class="on"':'')+'>'+s[3]+(s[4]==='z'?'<strong>'+ratioGoal(i)+'</strong>':'')+'</span>').join('')+'</div></div>';
 }
 function ratioLine(i,t){
 const k=i.key,hi=i.v>i.zone[1];
@@ -3232,7 +3233,7 @@ glu:()=>'<svg class="gu-svg" viewBox="0 0 300 130"><rect class="bd" x="0" y="34"
 add:()=>'<div class="gd-in">2 plátanos y un vaso de leche<i></i></div><p class="gd-ok">✓ Plátano</p><p class="gd-ok">✓ Leche entera</p>',
 day:()=>'<div class="ec-h"><span>Energía</span><div class="ec-day"><button type="button" tabindex="-1" aria-pressed="true">'+GYM_ICO+'Entreno</button><button type="button" tabindex="-1" aria-pressed="false">Descanso</button></div></div><p class="ec-n"><strong>2800</strong> kcal de meta</p><p class="sub gd-s">Si tocas Descanso, baja a 2500.</p>',
 tones:()=>'<ul class="tr-l">'+[['ok',92,'Verde','vas bien'],['low mid',70,'Amarillo','falta poco'],['low',30,'Naranja','te falta'],['high',100,'Rosa','te has pasado']].map(([k,w,n,t])=>'<li class="'+k+'"><span class="mi-bar"><i class="mi-f" style="width:'+w+'%"></i></span><b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
-ratio:()=>'<div class="eq-demo">'+[['Calcio','Falta','warn',.7],['Hidratos','Bien','ok',1.6]].map(([n,s,k,v])=>'<div class="eq '+k+'">'+ratioGauge({min:0,max:2,near:[[.85,1]],zone:[1,2],v})+'<b>'+n+'</b><small>'+s+'</small></div>').join('')+'</div>',
+ratio:()=>'<div class="eq-demo">'+[['Calcio','Falta','warn',.7],['Hidratos','Bien','ok',1.6]].map(([n,s,k,v])=>'<div class="eq '+k+'"><b>'+n+'</b>'+ratioGauge({min:0,max:2,near:[[.85,1]],zone:[1,2],v})+'<small>'+s+'</small></div>').join('')+'</div>',
 groups:()=>'<ul class="tr-l ic">'+[['sun','Diarios','cúbrelos cada día'],['tank','Depósitos','el cuerpo los guarda'],['stop','Con tope','mejor no pasarse']].map(([i,n,t])=>'<li>'+ico(i)+'<b>'+n+'</b><span>'+t+'</span></li>').join('')+'</ul>',
 nav:()=>'<div class="gd-nav">'+[['ring','Hoy'],['gym','Gimnasio'],['plus',''],['chart','Progreso'],['mas','Más']].map(([i,n])=>'<span class="'+i+'">'+(i==='mas'?$('nav-more').querySelector('svg').outerHTML:ico(i))+(n?'<b>'+n+'</b>':'')+'</span>').join('')+'</div>'
 };
@@ -3463,4 +3464,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v148');
+extraLoaded('v149');
