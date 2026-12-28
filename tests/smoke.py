@@ -297,7 +297,7 @@ async def browser_checks(part):
             await ev(f"go('today');goDate('{DAY}')")
             nr = await ev("document.querySelectorAll('#ratio-summary .eq').length")
             ok('5 equilibrios en Hoy') if nr == 5 else fail(f'Equilibrio del día debería tener 5 tarjetas y tiene {nr}')
-            r = await ev("(()=>{const q=s=>[...document.querySelectorAll('#ratio-summary '+s)].map(x=>x.textContent);$('ratio-count').click();const o=$('modal').open,n=document.querySelectorAll('#modal-body .rz-b b span,#modal-body .rz-l strong').length;$('modal').close();return [q('.eq-v'),q('.eq-g'),o,n]})()")
+            r = await ev("(()=>{const q=s=>[...document.querySelectorAll('#ratio-summary '+s)].map(x=>x.textContent);$('ratio-count').click();const o=$('modal').open,n=document.querySelectorAll('#modal-body .rz-b b span,#modal-body .rz-l strong,#modal-body .rz-c span').length-document.querySelectorAll('#modal-body .rz-b i').length+1;$('modal').close();return [q('.eq-v'),q('.eq-g'),o,n]})()")
             ok('Equilibrio con tu número y la meta; la tarjeta entera se abre') if len(r[0]) >= 3 and len(r[1]) == 5 and all(r[1]) and r[2] and r[3] == 2 else fail('Números del equilibrio: ' + str(r))
             await ev("document.querySelector('[data-ratio-key=c]').click()")
             body = await ev("$('modal-body').innerText")

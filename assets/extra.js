@@ -1567,6 +1567,11 @@ function ratioGoal(i){
 const [a,b]=i.zone;
 return i.key==='pufa'?fmt(b,1)+' g o menos':i.key==='ca'||i.key==='c'?fmt(a,i.key==='ca'?2:1)+' : 1 o más':a+' a '+b+' : 1';
 }
+// El número de cada corte de la barra; en verde, los que marcan la zona buena.
+function ratioCuts(i,segs){
+const u=i.key==='pufa'?' g':segs.length>3?'':' : 1',d=i.key==='ca'?2:1;
+return segs.slice(1).map((s,n)=>'<span'+(s[4]==='z'||segs[n][4]==='z'?' class="z"':'')+' style="grid-column:'+(n+2)+'">'+fmt(s[0],d)+u+'</span>').join('');
+}
 function ratioHero(i,tone,line){
 const segs=ratioSegs(i),v=i.v==null?null:Math.min(i.max,i.v),on=v==null?-1:Math.max(0,segs.findIndex(s=>v<=s[1]));
 let x=0;
@@ -1578,6 +1583,7 @@ const cols='style="grid-template-columns:'+segs.map(s=>s[2]+'fr').join(' ')+'"';
 return '<div class="rz '+tone+'"><strong>'+head+'</strong>'+(line?_P('',esc(line)):'')
 +'<div class="rz-b" '+cols+'>'+segs.map((s,n)=>'<i class="rz-'+s[4]+(n===on?' on':'')+'"></i>').join('')
 +(on<0?'':'<em style="left:'+x+'%"></em><b style="left:'+x+'%;transform:translateX(-'+x+'%)"><small>'+(i.wk?'Tu media':'Tú')+'</small><span>'+esc(i.label)+'</span></b>')+'</div>'
++'<div class="rz-c" '+cols+'>'+ratioCuts(i,segs)+'</div>'
 +'<div class="rz-l" '+cols+'>'+segs.map((s,n)=>'<span'+(n===on?' class="on"':'')+'>'+s[3]+(s[4]==='z'?'<strong>'+ratioGoal(i)+'</strong>':'')+'</span>').join('')+'</div></div>';
 }
 function ratioLine(i,t){
@@ -3464,4 +3470,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v149');
+extraLoaded('v150');
