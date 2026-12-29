@@ -34,20 +34,94 @@ if(!p||!Array.isArray(p.days))throw Error('Pauta inválida.');
 const v=p.value??p.nutrient;
 return{id:String(p.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100),name:String(p.name||'Suplemento').slice(0,160),dose:p.dose==null?null:number(p.dose,.001,1e6),unit:['g','mg','µg','UI','cápsulas','gotas'].includes(p.unit)?p.unit:'mg',slot:String(p.slot||'Otro').slice(0,80),key:MICRO.some(m=>m.k===p.key)?p.key:'',value:v==null?null:number(v),days:[...new Set(p.days.map(d=>{const n=number(d,0,6);if(!Number.isInteger(n))throw Error('Día de pauta inválido.');return n;}))],kind:['supp','medicine','glycine','creatine'].includes(p.kind)?p.kind:'supp',enabled:p.enabled!==false,note:String(p.note||'').slice(0,1500)};
 }
-// Copia para «Deshacer», en texto: no comparte nada con los datos vivos y cuesta mucho menos que clonarlos.
+// Copia para «Deshacer» por bloques de texto (0 referencias vivas): en toques seguidos solo re-serializa lo que cambió.
 // La glucosa va aparte (g) porque las lecturas nuevas del sensor también entran en las copias (gluco.js).
-function takeSnap(){const{gluco,...r}=state;return{t:_js(r),g:_js(gluco)};}
-function fromSnap(s){const o=_jp(s.t);if(s.g)o.gluco=_jp(s.g);return o;}
-function scheduleSnapRefresh(){if(snapPending)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=takeSnap();}catch(e){lastStateSnap=null;}});}
+function takeSnap(){
+const{days,foods,workouts18,gluco,...r}=state,d=Object.create(null);
+for(const k in days)d[k]=_js(days[k]);
+return{m:_js(r),f:_js(foods),w:_js(workouts18),g:_js(gluco),d};
+}
+function fromSnap(s,base){
+const o=_jp(s.m),d={},reuse=!!(base&&base===lastStateSnap&&state);
+if(s.f!==undefined)o.foods=reuse&&base.f===s.f?state.foods:_jp(s.f);
+if(s.w!==undefined)o.workouts18=reuse&&base.w===s.w?state.workouts18:_jp(s.w);
+if(s.g!==undefined)o.gluco=reuse&&base.g===s.g?state.gluco:_jp(s.g);
+const bd=reuse?base.d:null,sd=reuse?state.days:null,seen=reuse?new Set():null;
+for(const k in s.d){
+const ok=bd&&sd&&bd[k]===s.d[k]&&sd[k]&&!seen.has(sd[k]);
+if(ok){seen.add(sd[k]);d[k]=sd[k];}else d[k]=_jp(s.d[k]);
+}
+o.days=d;
+return o;
+}
+function nextSnapFrom(bf,tr){
+if(!bf||tr.full)return takeSnap();
+const{days,foods,workouts18,gluco,...r}=state;
+const d=tr.allDays?Object.create(null):Object.assign(Object.create(null),bf.d);
+if(tr.allDays){for(const k in days)d[k]=_js(days[k]);}
+else for(const k of tr.days){if(own(days,k))d[k]=_js(days[k]);else delete d[k];}
+return{m:_js(r),f:tr.f?_js(foods):bf.f,w:tr.w?_js(workouts18):bf.w,g:tr.g?_js(gluco):bf.g,d};
+}
+function scheduleSnapRefresh(){if(snapPending||lastStateSnap)return;snapPending=true;whenIdle(()=>{snapPending=false;if(lastStateSnap)return;try{lastStateSnap=takeSnap();}catch(e){lastStateSnap=null;}});}
 function whenIdle(fn){if(window.requestIdleCallback)requestIdleCallback(()=>fn(),{timeout:1500});else setTimeout(fn,250);}
+let inChange=0;
 function change(fn,msg='Guardado'){
 const bf=lastStateSnap||takeSnap();lastStateSnap=null;
-try{invalidateCalcCaches();fn();undoStack.push(bf);if(undoStack.length>20)undoStack.shift();queueSave();render();scheduleSnapRefresh();toast(msg,true);return true;}catch(e){invalidateCalcCaches();state=fromSnap(bf);scheduleSnapRefresh();toast(e.message,false);return false;}
+const orig=state,origDays=orig.days;
+const tr={full:false,allDays:false,days:new Set([date]),f:false,w:false,g:false,meta:false};
+const dayP=origDays&&typeof origDays==='object'?new Proxy(origDays,{
+get(t,p,r){if(typeof p==='string')tr.days.add(p);return Reflect.get(t,p,r);},
+set(t,p,v,r){if(typeof p==='string')tr.days.add(p);return Reflect.set(t,p,v,r);},
+deleteProperty(t,p){if(typeof p==='string')tr.days.add(p);return Reflect.deleteProperty(t,p);},
+ownKeys(t){tr.allDays=true;return Reflect.ownKeys(t);}
+}):origDays;
+const stP=inChange?orig:new Proxy(orig,{
+get(t,p,r){
+if(p==='days')return t.days===origDays?dayP:(tr.allDays=true,t.days);
+if(p==='foods')tr.f=true;else if(p==='workouts18')tr.w=true;else if(p==='gluco')tr.g=true;else if(typeof p==='string')tr.meta=true;
+return Reflect.get(t,p,r);
+},
+set(t,p,v,r){
+if(p==='days')tr.allDays=true;else if(p==='foods')tr.f=true;else if(p==='workouts18')tr.w=true;else if(p==='gluco')tr.g=true;else if(typeof p==='string')tr.meta=true;
+return Reflect.set(t,p,v,r);
+},
+deleteProperty(t,p){
+if(p==='days')tr.allDays=true;else if(p==='foods')tr.f=true;else if(p==='workouts18')tr.w=true;else if(p==='gluco')tr.g=true;else if(typeof p==='string')tr.meta=true;
+return Reflect.deleteProperty(t,p);
+}
+});
+inChange++;
+try{
+if(stP!==orig)state=stP;
+try{fn();}finally{if(state===stP)state=orig;else tr.full=true;}
+const onlyDays=!tr.full&&!tr.allDays&&!tr.f&&!tr.meta;
+undoStack.push(bf);if(undoStack.length>20)undoStack.shift();
+if(onlyDays)invalidateDayCaches(tr.days);else invalidateCalcCaches();
+queueSave();
+_skipFullInv=onlyDays;
+try{render();}finally{_skipFullInv=false;}
+if(state.days&&own(state.days,date))tr.days.add(date);
+lastStateSnap=nextSnapFrom(bf,tr);
+toast(msg,true);return true;
+}catch(e){
+if(state===stP)state=orig;
+invalidateCalcCaches();state=fromSnap(bf);lastStateSnap=bf;toast(e.message,false);return false;
+}finally{inChange--;}
 }
 let saveQueued=false;
 function queueSave(idle=false){if(saveQueued)return;saveQueued=true;if(idle&&window.requestIdleCallback)requestIdleCallback(()=>flushQueuedSave(),{timeout:2500});else if(idle)setTimeout(flushQueuedSave,1200);else afterPaint(flushQueuedSave);}
 function flushQueuedSave(h=false){if(!ready){saveQueued=false;return;}if(saveQueued){saveQueued=false;save();}if(h)flushDeferredSave();}
-function undo(){if(!undoStack.length)return;dayTotalsCache=null;state=fromSnap(undoStack.pop());save();render();toast('Cambio deshecho',false);}
+function undo(){
+if(!undoStack.length)return;
+const prev=undoStack.pop(),cur=lastStateSnap;
+invalidateCalcCaches();
+state=fromSnap(prev,cur);
+queueSave();
+_skipFullInv=true;
+try{render();}finally{_skipFullInv=false;}
+lastStateSnap=state.days&&own(state.days,date)&&!(date in prev.d)?{...prev,d:Object.assign(Object.create(null),prev.d,{[date]:_js(state.days[date])})}:prev;
+toast('Cambio deshecho',false);
+}
 function onClick(fn){CLICK_HANDLERS.push(fn);}
 function attempt(fn){const ko=e=>{noteErr(e);toast(e.message);};try{const p=fn();if(p&&typeof p.catch==='function')p.catch(ko);}catch(e){ko(e);}}
 let modalStack=[],modalHist=0,skipPops=0,modalPopClosing=false;
@@ -3398,13 +3472,24 @@ function untrTree(root){window._untrTree?.(root);}
 async function setLang(l,quiet){
 l=l==='en'?'en':'es';
 if(l==='en')await loadEnDict();
-const changed=l!==LANG;
+const prev=LANG,changed=l!==prev;
 LANG=l;
 try{localStorage.setItem('bp_lang',l);}catch(e){}
 document.documentElement.lang=l;
-if(changed){_qa('[data-tr-done]').forEach(el=>delete el.dataset.trDone);untrTree(document.body);resetRenderSigs();}
-if(changed&&ready){render();flushLazy('week');flushLazy('exercise');refreshDrawerSummary();const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_PUBLIC;}
-if(l==='en'){trTree(document.body);window._trTake?.();}
+if(changed){_qa('[data-tr-done]').forEach(el=>delete el.dataset.trDone);if(prev==='en')untrTree(document.body);resetRenderSigs(true);}
+if(changed&&ready){
+_skipFullInv=true;try{render();}finally{_skipFullInv=false;}
+if(view==='week'||view==='exercise'||view==='gluco')flushLazy(view);
+if($('bp-drawer')&&!$('bp-drawer').hidden)refreshDrawerSummary();else drawerDirty=true;
+const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_PUBLIC;
+}
+if(l==='en'){
+const cur=viewEl(view),dr=$('bp-drawer'),vis=[_q('.header-bar'),$('day-strip'),$('date-pill'),_q('.bottom-nav'),$('toast'),$('bp-ios-hint'),$('storage-warning'),cur];
+if($('modal')?.open)vis.push($('modal'));
+if(dr&&!dr.hidden){dr.dataset.trDone='1';vis.push(dr);}
+if(cur)cur.dataset.trDone='1';
+trBusy=true;try{for(const rt of vis)if(rt)trTree(rt);window._trTake?.();}finally{trBusy=false;}
+}
 syncTrObserver();
 _qa('[data-set-lang]').forEach(b=>{const on=b.dataset.setLang===l;_cl(b,'active',on);b.setAttribute('aria-pressed',String(on));});
 if($('lang-select'))$('lang-select').value=l;
@@ -3477,4 +3562,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v153');
+extraLoaded('v154');
