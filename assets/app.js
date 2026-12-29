@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v155 · Antigravity · Correcciones de revisión crítica: traducción de botones de modal en inglés y sincronización completa de instantánea tras Deshacer.
    v154 · Antigravity · Rendimiento con historiales largos y cambio a inglés: instantáneas incrementales por bloque en «Deshacer», caché de nutrientes conservada entre toques y motor de traducción más rápido y perezoso sin cambios visuales ni funcionales.
    v153 · Antigravity · Correcciones de revisión crítica: orden seguro de arranque en inicio.html con anclas/scroll, orden cronológico en el barrido de guFx para recenas de madrugada e invalidación de días adyacentes en guPaintLog.
    v152 · Antigravity · Rendimiento y limpieza: caché de nutrientes inferidos y totales más rápidos, calendario/micros/gimnasio/glucosa/inglés más ágiles y scroll de inicio más fluido sin cambiar diseño ni funciones.
@@ -114,7 +115,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v154', APP_PUBLIC='1.4', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v155', APP_PUBLIC='1.4', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));

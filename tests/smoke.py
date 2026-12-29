@@ -27,7 +27,7 @@ def ok(msg):
 
 # ---------- 1. Comprobaciones estáticas (sin navegador) ----------
 ALLOWED = {'index.html', 'manifest.json', 'sw.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png',
-           'AGENTS.md', 'CONTEXTO_BIOPEAT.md', 'MAPA_DEL_CODIGO.md', 'README.md', 'tools/sincronizar_version.py',
+           'AGENTS.md', 'CLAUDE.md', 'CONTEXTO_BIOPEAT.md', 'MAPA_DEL_CODIGO.md', 'README.md', 'tools/sincronizar_version.py',
            'tools/security_check.py', 'tests/smoke.py', 'tests/datos_prueba.json', 'tools/mapa.py',
            '.github/workflows/check.yml', '.github/dependabot.yml', '.gitignore',
            '.agents/skills/revisar-sugerencias/SKILL.md',

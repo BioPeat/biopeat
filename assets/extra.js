@@ -119,7 +119,7 @@ state=fromSnap(prev,cur);
 queueSave();
 _skipFullInv=true;
 try{render();}finally{_skipFullInv=false;}
-lastStateSnap=state.days&&own(state.days,date)&&!(date in prev.d)?{...prev,d:Object.assign(Object.create(null),prev.d,{[date]:_js(state.days[date])})}:prev;
+lastStateSnap=state.days&&own(state.days,date)?{...prev,d:Object.assign(Object.create(null),prev.d,{[date]:_js(state.days[date])})}:prev;
 toast('Cambio deshecho',false);
 }
 function onClick(fn){CLICK_HANDLERS.push(fn);}
@@ -3484,8 +3484,7 @@ if($('bp-drawer')&&!$('bp-drawer').hidden)refreshDrawerSummary();else drawerDirt
 const pn=activeProfileName();document.title='BioPeat '+(l==='en'&&pn==='Mi perfil'?'My profile':pn)+' | '+APP_PUBLIC;
 }
 if(l==='en'){
-const cur=viewEl(view),dr=$('bp-drawer'),vis=[_q('.header-bar'),$('day-strip'),$('date-pill'),_q('.bottom-nav'),$('toast'),$('bp-ios-hint'),$('storage-warning'),cur];
-if($('modal')?.open)vis.push($('modal'));
+const cur=viewEl(view),dr=$('bp-drawer'),vis=[_q('.header-bar'),$('day-strip'),$('date-pill'),_q('.bottom-nav'),$('toast'),$('bp-ios-hint'),$('storage-warning'),$('modal'),cur];
 if(dr&&!dr.hidden){dr.dataset.trDone='1';vis.push(dr);}
 if(cur)cur.dataset.trDone='1';
 trBusy=true;try{for(const rt of vis)if(rt)trTree(rt);window._trTake?.();}finally{trBusy=false;}
@@ -3562,4 +3561,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v154');
+extraLoaded('v155');
