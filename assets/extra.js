@@ -1561,7 +1561,7 @@ if(k==='vitA'&&t.all.carot>0)h+=pn('Hoy llevas además '+fmt(t.all.carot)+' µg 
 if(isD){const r=rollingMicro(k),rg=state.targets[k];h+=pn('<b>Depósito de 7 días: '+(rg?fmt(r.value/rg*100)+'%':'—')+'</b> · '+fmt(r.value*7,2)+' de '+(rg?fmt(rg*7,2):'—')+' '+mm.unit+' en los últimos 7 días'+(r.open?' cerrados (hasta ayer)':'')+'. Se llena con lo que tomas y cada día sale el más antiguo, así que si dejas de tomarlo baja. '+(r.unlogged?r.unlogged+' días sin registro cuentan como 0.':'Los 7 días tienen registro.')+(r.open?' Hoy aún no cuenta: '+(r.todayValue>0?'lleva '+fmt(r.todayValue,2)+' '+mm.unit+' y suma ('+fmt(r.todayValue/7,2)+' de media) ':'suma ')+'cuando marques el día como completo o empieces mañana.':''));}
 head.innerHTML=h;
 if(isD){const r=rollingMicro(k);head.querySelector('strong').textContent=g?fmt(r.value/g*100)+'%':fmt(r.value,1);head.querySelector('strong+span').innerHTML='<span>Media de 7 días</span> · '+fmt(r.value,r.value<100?1:0)+(g?' / '+fmt(g,1):'')+' '+esc(m.unit);head.insertAdjacentHTML('beforeend',tankDaysHTML(r,g));}
-if(mm&&g&&k!=='phos'){const now=isD?rollingMicro(k).value:cv,st=nearly(optState(k,now,g),now/g*100),say={ok:'En tu rango',near:'Casi en tu rango',low:'Por debajo de tu rango',high:'Por encima de tu rango'}[st];head.classList.add(...st.split(' '));if(say)head.querySelector('strong').insertAdjacentHTML('beforeend','<small>'+say+'</small>');}
+if(mm&&g&&k!=='phos'){const now=isD?rollingMicro(k).value:cv,st=nearly(optState(k,now,g),now/g*100),say={ok:'En tu rango',near:'Casi en tu rango',low:'Por debajo de tu rango',high:'Por encima de tu rango'}[st];head.classList.add(...st.split(' '));if(say)head.querySelector('strong').insertAdjacentHTML('beforeend','<small>'+say+'</small>');if((st==='low'||st==='low mid')&&!LIMIT.has(k)&&k!=='pufa'){const z=optInfo(k,g),tg=z.kind==='band'?z.lo:z.goal,gp=Math.max(0,(tg||g)-now),fx=gp>0?gapFoods(k,gp,{days:isD?7:1,avgBy:t.all}).slice(0,2):[],ml=_M();if(fx.length)head.insertAdjacentHTML('beforeend',_D('micro-sug',_P('sub','Para subirlo hoy')+_D('gap-fixes',fx.map(f=>'<button class="gf gap-fix" type="button" data-ratio-add="'+esc(f.f.id)+'|'+f.x+'" aria-label="Añadir '+esc(gapQty(f.f,f.x))+' de '+esc(f.f.name)+' a '+esc(ml)+'"><i>+</i><span><b>'+esc(bareName(f.f.name))+'</b><small>'+esc(gapQty(f.f,f.x))+'</small></span><em>+'+fmt(Math.min(100,f.cover))+'%</em></button>').join(''))));}}
 if(OPT[k]||mm)head.insertAdjacentHTML('beforeend',optRefHTML(k,g,m.unit));
 const more=document.createElement('details');more.className='more';more.innerHTML='<summary>Más detalles</summary>';more.append(...head.querySelectorAll('.progress-note'));
 if(pct!=null&&!isD)head.querySelector('strong').insertAdjacentHTML('afterend','<i class="dp-b"><i style="width:'+Math.min(100,pct)+'%"></i></i>');
@@ -1755,18 +1755,18 @@ if(!b)return;
 if(b.dataset.ratioKey)ratioDetail(b.dataset.ratioKey);
 if(b.dataset.energyKey)energyDetail(b.dataset.energyKey);
 if(b.dataset.fatType)fatDetail(b.dataset.fatType);
-if(b.dataset.extraQuick)attempt(()=>{const p=extraTemplates.find(x=>x.id===b.dataset.extraQuick);addExtra(p.id,p.dose);});
+if(b.dataset.extraQuick)attempt(()=>{const p=extraTemplates.find(x=>x.id===b.dataset.extraQuick);addExtra(p.id,p.dose);_CM();});
 if(b.dataset.weekDay)weekDetail(b.dataset.weekDay,true);
 if(b.dataset.weekshift){weekOffset+=Number(b.dataset.weekshift);renderWeekly();}
 if(b.dataset.weekdetail)weeklyDetail(b.dataset.weekdetail);
 if(b.dataset.weekratio)weekRatioDetail(b.dataset.weekratio);
-if(b.dataset.calday){calendarSelected=b.dataset.calday;calendarPicked=true;renderCalendar();}
+if(b.dataset.calday){calendarSelected=b.dataset.calday;calendarPicked=true;renderCalendar();$('calendar-detail')?.scrollIntoView({behavior:'smooth',block:'nearest'});}
 if(b.dataset.editday)openDay(b.dataset.editday);
 if(b.dataset.openDay)openDay(b.dataset.openDay);
 if(b.dataset.calweek){const dt=b.dataset.calweek,bs=shift(date,-weekday(date)),tg=shift(dt,-weekday(dt));weekOffset=Math.round((new Date(tg+'T12:00:00')-new Date(bs+'T12:00:00'))/6048e4);renderWeekly();go('week');}
 if(b.dataset.calendarfocus){calendarSelected=b.dataset.calendarfocus;calendarMonth=calendarSelected.slice(0,7);renderCalendar();reveal($('calendar'));}
 if(b.dataset.trendKey){setMetric(b.dataset.trendKey);reveal($('trend-card'));}
-if(b.dataset.addAction){const a=b.dataset.addAction;if(a==='photo'){if($('photo-panel').hidden)toggleAddPanel('photo-panel');return;}if(a==='week'){go('week');return;}if(a==='extra')$('extra-panel').open=true;reveal($(a==='extra'?'extra-panel':a==='presets'?'preset-area':'meal-composer'));}
+if(b.dataset.addAction){const a=b.dataset.addAction;if(a==='photo'){if($('photo-panel').hidden)toggleAddPanel('photo-panel');return;}if(a==='week'){go('week');return;}if(a==='extra'){openExtraModal();return;}reveal($(a==='presets'?'preset-area':'meal-composer'));}
 });
 _ae(document,'keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const z=_CL(e,'[data-zncu-supp],[data-zncu-cfg]');if(z){e.preventDefault();z.click();}});
 _ae(document,'submit',e=>{
@@ -1871,12 +1871,20 @@ if(rst||!$('extra-dose').value)$('extra-dose').value=p.dose;
 const r=Number($('extra-dose').value)/p.dose,m=p.key?_MC(p.key):null;
 _T('extra-note',(p.kind==='glycine'?'Glicina libre, separada de la proteína alimentaria.':normalize(p.name).includes('benfotiamina')?'Benfotiamina, separada de la tiamina de alimentos.':m&&p.value!=null?fmt(p.value*r,3)+' '+m.unit+' de '+m.name:'Se registra la dosis del producto.')+' Es una toma extra; no sustituye la automática.');
 }
-function addExtra(id,amt){
+function addExtra(id,amt,meal){
 const p=extraTemplates.find(x=>x.id===id);if(!p)_E('Selecciona un suplemento.');
 const dose=number(amt,.001,1e6),e=planEntry(p),r=dose/p.dose;
 for(const k of _ok(e.nutrients))e.nutrients[k]*=r;
-Object.assign(e,{id:uid(),name:p.name.replace(/ · .*$/,'')+' · extra',dose,auto:false,confirmed:true,planId:'',meal:$('extra-meal').value,source:'Extra registrado por el usuario. Equivalencias de su pauta; no es una recomendación de dosis.',note:'Toma puntual, no modifica la pauta habitual.'});
+Object.assign(e,{id:uid(),name:p.name.replace(/ · .*$/,'')+' · extra',dose,auto:false,confirmed:true,planId:'',meal:meal||$('extra-meal').value,source:'Extra registrado por el usuario. Equivalencias de su pauta; no es una recomendación de dosis.',note:'Toma puntual, no modifica la pauta habitual.'});
 addEntries([e],'Extra añadido: '+fmt(dose,3)+' '+p.unit);
+}
+function openExtraModal(){
+renderExtra();const nm=p=>esc(p.name.replace(/ · .*$/,'')),qk=extraTemplates.slice(0,4).map(p=>_b('extra-chip','data-extra-quick="'+esc(p.id)+'"','+ '+nm(p)+'<b>'+fmt(p.dose,3)+' '+esc(p.unit)+'</b>')).join('');
+const p0=extraTemplates[0],opts=extraTemplates.map(p=>_O(p.id,nm(p)+' · '+fmt(p.dose,3)+' '+esc(p.unit))).join(''),ms=['Ahora / Extra','Desayuno','Comida','Merienda','Cena','Antes de dormir'].map(m=>_O(m,m)).join('');
+const body=(qk?'<div class="extra-quick">'+qk+'</div>':'')+(extraTemplates.length?'<form class="inline-form" id="extra-modal-form"><label class="wide">Suplemento<select id="em-sel">'+opts+'</select></label><label>Cantidad extra<input id="em-dose" max="1000000" min="0.001" required step="any" type="number" value="'+(p0?p0.dose:'')+'"/><span id="em-unit">'+(p0?esc(p0.unit)+' de producto':'')+'</span></label><label>Momento<select id="em-meal">'+ms+'</select></label><button class="btn btn-amber wide" type="submit">+ Añadir extra al día</button></form>':_P('section-note','Aún no tienes suplementos en tu pauta.'));
+modal('Toma extra',body);
+const sel=$('em-sel');if(sel)sel.onchange=()=>{const p=extraTemplates.find(x=>x.id===sel.value);if(p){$('em-dose').value=p.dose;_T('em-unit',p.unit+' de producto');}};
+const fm=$('extra-modal-form');if(fm)fm.onsubmit=e=>{e.preventDefault();attempt(()=>{addExtra($('em-sel').value,$('em-dose').value,$('em-meal').value);_CM();});};
 }
 function shakePreview(){
 $('whey').style.setProperty('--p',$('whey').value/40*100+'%');
@@ -2688,7 +2696,7 @@ _ae(document,'keydown',e=>{if(_CL(e,'input,textarea,select,[contenteditable="tru
 onClick(e=>{
 const b=_CL(e,'[data-log-open],[data-meal-add],[data-tab]');if(!b)return;
 if(b.dataset.logOpen){logOpen=logOpen===b.dataset.logOpen?'':b.dataset.logOpen;_qa('.lr').forEach(r=>{const h=r.firstElementChild,on=h.dataset.logOpen===logOpen;_cl(r,'open',on);h.setAttribute('aria-expanded',String(on));r.lastElementChild.hidden=!on;});}
-if(b.dataset.mealAdd){const s=$('meal-select');if([...s.options].some(o=>o.value===b.dataset.mealAdd)){s.value=b.dataset.mealAdd;mealTouched=true;}go('add');drawQuickFoods();}
+if(b.dataset.mealAdd){const s=$('meal-select');if([...s.options].some(o=>o.value===b.dataset.mealAdd)){s.value=b.dataset.mealAdd;mealTouched=true;}syncSmartAddBtn();go('add');drawQuickFoods();}
 if(b.dataset.tab){setTab(b.dataset.tab);if(b.dataset.tab.startsWith('gym:'))$('gym-import-acc').hidden=b.dataset.tab!=='gym:sesiones';}
 });
 const bareName=n=>n.replace(/\s*\((g|ml)\)$/i,''),quickKey=e=>normalize(e.name||'')+'|'+e.amount+'|'+e.unit,quickTemplate=e=>{const t=clone(e);delete t.id;delete t.auto;delete t.planId;return t;};
@@ -2709,8 +2717,9 @@ favs.forEach(f=>box.append(quickChip(f,true)));recentFoods().filter(r=>!keys.has
 if(!box.children.length){const p=document.createElement('p');p.className='bp-empty';p.textContent='Aquí saldrá lo que comes a menudo.';box.append(p);}
 $('chips-toggle').hidden=box.querySelectorAll('.bp-chip').length<4;
 }
+function syncSmartAddBtn(){const m=$('meal-select')?.value,b=$('smart-add');if(b&&m)b.textContent='Añadir a '+m;}
 function syncAddTools(){$('bp-photo').classList.toggle('on',!$('photo-panel').hidden);$('bp-gemini').classList.toggle('on',!$('gemini-panel').hidden);$('bp-pantry').classList.toggle('on',!$('foods-card').parentElement.hidden);}
-$('bp-pantry').onclick=()=>setTab($('foods-card').parentElement.hidden?'add:despensa':'add:habitual');
+$('bp-pantry').onclick=()=>{const open=$('foods-card').parentElement.hidden;setTab(open?'add:despensa':'add:habitual');if(open)$('foods-card').open=true;};
 function photoNeedsAI(){modal('Apuntar con una foto','<p class="rd-p">Una IA mira la foto y apunta los alimentos y las cantidades. Elige cómo:</p><button class="btn btn-amber full" type="button" data-photo-ai="connect">Conectar una IA gratis</button><p class="sub ph-n">Se hace una vez y tarda un par de minutos.</p><button class="btn btn-slate full" type="button" data-photo-ai="chat">Usar mi chat de IA</button><p class="sub ph-n">Copias un texto, lo pegas en ChatGPT, Claude o Gemini con la foto y traes su respuesta.</p>');}
 onClick(e=>{const b=_CL(e,'[data-photo-ai]');if(!b)return;const chat=b.dataset.photoAi==='chat';afterModal(()=>{if(chat){if($('gemini-panel').hidden)toggleAddPanel('gemini-panel');}else openAISetup();});});
 function toggleAddPanel(id){
@@ -2977,8 +2986,9 @@ const pf=_CL(e,'[data-pantry-fav]');if(pf)togglePantryFav(pf.dataset.pantryFav);
 const ff=_CL(e,'[data-foodsfilter]');if(ff){foodsFilter=ff.dataset.foodsfilter;renderFoods();}
 const del=_CL(e,'[data-delete-food]');if(del){const id=del.dataset.deleteFood,nm=state.foods[id]?.name||'';change(()=>{delete state.foods[id];},'Alimento eliminado: '+nm+'. Tus registros se conservan.');$('modal').close();}
 });
-function syncMealByHour(){if(mealTouched)return;const m=mealByHour();$('meal-select').value=m;$('bp-paste-meal').value=m;drawQuickFoods();}
-$('meal-select').addEventListener('change',()=>{mealTouched=true;drawQuickFoods();renderCoach();});
+function syncMealByHour(){if(mealTouched)return;const m=mealByHour();$('meal-select').value=m;$('bp-paste-meal').value=m;syncSmartAddBtn();drawQuickFoods();}
+$('meal-select').addEventListener('change',()=>{mealTouched=true;syncSmartAddBtn();drawQuickFoods();renderCoach();});
+syncSmartAddBtn();
 _ae(document,'visibilitychange',()=>{if(!document.hidden){mealTouched=false;syncMealByHour();}});
 loadAIPrefs();syncProvider();$('ai-mode').dispatchEvent(new Event('change'));syncAI();
 let pendingImport=null;
@@ -3561,4 +3571,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v155');
+extraLoaded('v156');

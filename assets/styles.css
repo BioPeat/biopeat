@@ -1105,7 +1105,8 @@ details#foods-card{padding-top:16px}
 .mt{margin:0 0 14px}
 main .mt button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 4px}
 .mt .mt-m{display:flex;gap:5px;max-width:104px}
-.mt-m::after{content:'';flex:none;width:6px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.mt-m::after{content:'▾';flex:none;font-size:.85em;line-height:1;opacity:.8;transition:transform .18s}
+.mt-m[aria-pressed="true"]::after{transform:rotate(180deg)}
 .mss{display:flex;gap:8px;margin-bottom:18px}
 .ms{display:inline-flex;gap:8px;padding:0 13px}
 .ms i{width:8px;height:8px;background:var(--sb)}
@@ -1129,6 +1130,7 @@ main .mt button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 4px}
 .gr-b>span i{display:block;height:100%;background:var(--sb,var(--st))}
 .gap-body{padding:0 0 14px}
 .gap-fixes{display:grid;gap:6px}
+.micro-sug{margin:10px 0 12px}.micro-sug .sub{margin:0 0 6px}
 .gf{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:9px 12px;border:0}
 .gf>i{display:grid;width:28px;height:28px;color:#14213a}
 .gf b{display:block}
