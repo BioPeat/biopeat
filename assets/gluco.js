@@ -569,7 +569,7 @@ if(mv){mv.hidden=!n||n.old;mv.textContent=mv.hidden?'':guV(n.v)+' '+n.tr;}
 _H('gluco-today','<i class="gu-ic">'+ico('drop')+'</i><b>Glucosa</b>'+(live?'<strong style="color:var(--'+guTone(n.v)+')" data-no-tr="1">'+guV(n.v)+' '+n.tr+'</strong>':'')+'<small><span>'+(ok!=null?fmt(ok)+' % en rango':live?guAgo(n.ago):guLink()?'Sin lecturas este día':'Conecta tu sensor')+'</span>'+(pa>=5&&date===localDate()?'<span class="gu-old">Pluma: '+guDaysAgo(pa)+'</span>':'')+'</small>');
 }
 function guPaintLog(){
-const l=gluOn()?_qa('#full-log [data-gu-log]'):[];if(!l.length)return;GU.ev.delete(date);GU.ml.delete(date);const ms=guMeals(date);
+const l=gluOn()?_qa('#full-log [data-gu-log]'):[];if(!l.length)return;GU.ev.delete(date);GU.ml.delete(date);GU.ml.delete(shift(date,-1));GU.ml.delete(shift(date,1));const ms=guMeals(date);
 for(const el of l){
 el.innerHTML=ms.filter(x=>x.meal===el.dataset.guLog&&(guSure(x)||x.u)).map(e=>_b('gu-lr','data-gu-md="'+e.d+'|'+e.i+'" data-no-tr="1"',(guSure(e)?guSpark(date,e.t)+guAB(e.r):'')+(e.u?'<span><i class="gu-dot r"></i>'+fmt(e.u,1)+' U</span>':'')+(e.dz?'<span>'+guHour(e)+'</span>':'')+'<em>›</em>')).join('');
 }
@@ -623,8 +623,8 @@ const GU_PD=90,guMid=a=>guQ(a.slice().sort((x,y)=>x-y),.5),guAsk1=()=>!prefs.get
 // k: h, acabó alto (o hizo falta corregir); l, bajada; o, en rango. Con menos de 2 h y media y sin corregir no se juzga.
 function guFx(){
 if(GU.fx)return GU.fx;
-const{lo,hi}=state.gluco,gd=state.gluco.d,span=guSpan(GU_PD),days=span.filter((d,i)=>gd[d]||gd[span[i+1]]||gd[span[i-1]]),at=new Map(days.map(d=>[d,new Date(d+'T00:00').getTime()/6e4])),when=x=>at.get(x.d)+x.t,all=days.flatMap(guMeals),out=[];
-const ms=all.filter(e=>e.c>=8).map(when),ds=days.flatMap(d=>guDoses(d,'r').map(x=>({a:at.get(d)+guMin(x.at.slice(11)),id:x.id})));
+const{lo,hi}=state.gluco,gd=state.gluco.d,span=guSpan(GU_PD),days=span.filter((d,i)=>gd[d]||gd[span[i+1]]||gd[span[i-1]]),at=new Map(days.map(d=>[d,new Date(d+'T00:00').getTime()/6e4])),when=x=>at.get(x.d)+x.t,all=days.flatMap(guMeals).sort((x,y)=>when(x)-when(y)),out=[];
+const ms=all.filter(e=>e.c>=8).map(when).sort((a,b)=>a-b),ds=days.flatMap(d=>guDoses(d,'r').map(x=>({a:at.get(d)+guMin(x.at.slice(11)),id:x.id}))).sort((a,b)=>a.a-b.a);
 let mi=0,di=0;
 for(const e of all){
 if(!e.u||e.c<10||!guSure(e))continue;
