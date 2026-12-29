@@ -1755,7 +1755,7 @@ if(!b)return;
 if(b.dataset.ratioKey)ratioDetail(b.dataset.ratioKey);
 if(b.dataset.energyKey)energyDetail(b.dataset.energyKey);
 if(b.dataset.fatType)fatDetail(b.dataset.fatType);
-if(b.dataset.extraQuick)attempt(()=>{const p=extraTemplates.find(x=>x.id===b.dataset.extraQuick);addExtra(p.id,p.dose);_CM();});
+if(b.dataset.extraQuick)attempt(()=>{const p=extraTemplates.find(x=>x.id===b.dataset.extraQuick);addExtra(p.id,p.dose,b.closest('#modal')?$('em-meal')?.value:undefined);_CM();});
 if(b.dataset.weekDay)weekDetail(b.dataset.weekDay,true);
 if(b.dataset.weekshift){weekOffset+=Number(b.dataset.weekshift);renderWeekly();}
 if(b.dataset.weekdetail)weeklyDetail(b.dataset.weekdetail);
