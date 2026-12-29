@@ -62,7 +62,7 @@ function afterModal(fn){if($('modal').open){$('modal').close();setTimeout(fn,140
 function modalBack(){if(modalHist>0){modalHist--;skipPops++;try{history.back();}catch(e){skipPops--;}}if(!modalRestore())$('modal').close();}
 function goDate(d){if(!validDate(d)){toast('Fecha inválida.');return;}date=d;ensureDay();render();}
 function logRow(e){
-const f=_fe(e),q=f?e.amount:e.dose,u=f?e.unit:e.doseUnit,id=esc(e.id),nm=esc(e.name),on=logOpen===e.id,n=f?entryValues(e):null;
+const f=_fe(e),q=f?e.amount:e.dose,u=f?e.unit:e.doseUnit,id=esc(e.id),nm=esc(e.name),on=logOpen===e.id,r=e.amount/e.basis,rn=e.nutrients||{},n=f?{kcal:(rn.kcal||0)*r,c:(rn.c||0)*r,p:(rn.p||0)*r,f:(rn.f||0)*r}:null;
 const sp=(s,t,a)=>_b('lr-s','data-step="'+s+'" data-step-id="'+id+'" aria-label="'+a+' '+nm+'"',t);
 const num=q==null?'':sp('-','−','Menos')+'<input type="number" min="0.001" max="1000000" step="any" value="'+q+'" data-quantity="'+id+'" aria-label="Cantidad de '+nm+'"><small>'+esc(u)+'</small>'+sp('+','+','Más');
 const sub=[q==null?'':fmt(q,f?0:3)+' '+esc(u),n?[['c','C'],['p','P'],['f','G']].map(([k,l])=>fmt(n[k])+' <i style="color:var(--m-'+k+')">'+l+'</i>').join(' · '):''].filter(Boolean).join(' · ');
@@ -122,10 +122,11 @@ return!w||(h>=w[0]&&h<=w[1])||(w[1]>24&&h+24<=w[1])?hhmm(now):'';
 }
 // Hora de una comida del día: la apuntada o, si falta, la habitual de los últimos 30 días (est: estimada).
 function mealTime(d,meal){
-const own1=foodEntries(d).filter(e=>e.meal===meal&&e.time).map(e=>e.time).sort()[0];if(own1)return{t:own1,est:false};
-const xs=[];for(let i=1;i<=30;i++){const t=foodEntries(shift(d,-i)).filter(e=>e.meal===meal&&e.time).map(e=>e.time).sort()[0];if(t)xs.push(t);}
+const ck='mt|'+d+'|'+meal,hit=rollWinCache.get(ck);if(hit)return hit;
+const own1=foodEntries(d).filter(e=>e.meal===meal&&e.time).map(e=>e.time).sort()[0];if(own1){const r={t:own1,est:false};rollWinCache.set(ck,r);return r;}
+const xs=[];for(let i=1;i<=30;i++){const dt=shift(d,-i);if(!state.days[dt])continue;const t=foodEntries(dt).filter(e=>e.meal===meal&&e.time).map(e=>e.time).sort()[0];if(t)xs.push(t);}
 const nk=t=>MEAL_HOURS[meal]?.[1]>24&&t<'05:00'?'9'+t:t;xs.sort((a,b)=>nk(a)<nk(b)?-1:1);
-return{t:xs.length>2?xs[Math.floor(xs.length/2)]:MEAL_HOURS[meal]?.[2]||'',est:true};
+const r={t:xs.length>2?xs[Math.floor(xs.length/2)]:MEAL_HOURS[meal]?.[2]||'',est:true};rollWinCache.set(ck,r);return r;
 }
 // ids/at: solo esa toma (desde Glucosa). Sin ellos, la primera del momento: una segunda merienda conserva su hora.
 function openMealTime(meal,ids,at){
@@ -1505,9 +1506,9 @@ return{total,planned,rows};
 const dayActive=d=>!!d&&d.entries.some(e=>e.kind==='food'||!e.auto||e.confirmed);
 function rollingWindow(dt){
 const open=dt===localDate()&&!state.days[dt]?.complete,end=open?shift(dt,-1):dt,wk=dt+'|'+end,hit=rollWinCache.get(wk);if(hit)return hit;
-const pick=d=>totals(effectiveEntries(d)),slots=[];
-for(let i=6;i>=0;i--){const d=shift(end,-i),st=state.days[d];slots.push({dt:d,t:dayActive(st)?pick(st):null});}
-const st0=state.days[dt],res={open,slots,todayT:open&&dayActive(st0)?pick(st0):null};
+const pick=(k,d)=>{if(k===date&&dayTotalsCache)return dayTotalsCache;const tk='t|'+k;let t=rollWinCache.get(tk);if(!t){t=totals(effectiveEntries(d));rollWinCache.set(tk,t);}return t;},slots=[];
+for(let i=6;i>=0;i--){const d=shift(end,-i),st=state.days[d];slots.push({dt:d,t:dayActive(st)?pick(d,st):null});}
+const st0=state.days[dt],res={open,slots,todayT:open&&dayActive(st0)?pick(dt,st0):null};
 rollWinCache.set(wk,res);return res;
 }
 function rollingMicro(k,dt=date){
@@ -2060,7 +2061,7 @@ const MACROS=[['kcal','Energía','kcal','var(--m-kcal)'],['p','Proteína','g','v
 let calendarMonth=date.slice(0,7),calendarSelected=date,calendarMetric='kcal';
 function upgradeTo17(s,o){s.appRevision=17;s.compare17=cleanCompare(o.compare17);for(const[dt,d]of _oe(s.days)){const ol=o.days?.[dt];d.microTargets17=cleanGoals(ol?.microTargets17,s.targets);d.goalOrigin17=ol?.microTargets17?(ol.goalOrigin17==='saved'?'saved':'current-reference'):'current-reference';d.ratioGoals17={cap:number(ol?.ratioGoals17?.cap??s.profile.cap??1,.1,5),pufa:number(ol?.ratioGoals17?.pufa??s.profile.pufa,.1,100)};}}
 const entriesFor=(d,src=weekSource)=>!d?[]:src==='food'?d.entries.filter(e=>e.kind==='food'):effectiveEntries(d);
-function dayRow(dt){const ck=dt+'|'+weekSource+'|'+weekScope,hit=dayRowCache.get(ck);if(hit)return hit;const d=state.days[dt],has=!!d&&d.entries.some(e=>e.kind==='food'),entries=has?entriesFor(d,weekSource):[],res={dt,d,has,entries,t:totals(entries),eligible:has&&(weekScope==='logged'||d.complete===true)};dayRowCache.set(ck,res);return res;}
+function dayRow(dt){const ck=dt+'|'+weekSource+'|'+weekScope,hit=dayRowCache.get(ck);if(hit)return hit;const d=state.days[dt],has=!!d&&d.entries.some(e=>e.kind==='food'),entries=has?entriesFor(d,weekSource):[],t=has&&dt===date&&weekSource==='all'&&dayTotalsCache?dayTotalsCache:totals(entries),res={dt,d,has,entries,t,eligible:has&&(weekScope==='logged'||d.complete===true)};dayRowCache.set(ck,res);return res;}
 function metricValue(r,k){
 if(!r.has)return{known:false,value:0,food:0,supp:0,planned:0,partial:true};
 if(k==='b1'&&benfoUser()){const b=benfotiamineTotals(r.entries);return{known:b.rows.length>0,value:b.total,food:0,supp:b.total,planned:b.planned,partial:!b.rows.length};}
@@ -2149,8 +2150,12 @@ return _D('dc',hd+MACRO4.map(([k,n,u])=>{const v=metricValue(r,k).value,tg=targe
 }
 function monthStats(mo,k){
 const ck=mo+'|'+k+'|'+weekSource+'|'+weekScope,hit=monthStatsCache.get(ck);if(hit)return hit;
-const d=new Date(mo+'-01T12:00:00'),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pts=[];let sv=0,sg=0,c=0;
-for(let i=1;i<=n;i++){const dt=mo+'-'+String(i).padStart(2,'0'),r=dayRow(dt);if(!r.has){pts.push(null);continue;}const v=metricValue(r,k),g=targetOf(dt,k);if(!v.known||!g){pts.push(null);continue;}pts.push(v.value/g*100);sv+=v.value;sg+=g;c++;}
+const d=new Date(mo+'-01T12:00:00'),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),pts=[],fast=k==='kcal'||k==='p'||k==='c';let sv=0,sg=0,c=0;
+for(let i=1;i<=n;i++){
+const dt=mo+'-'+String(i).padStart(2,'0');
+if(fast){const dy=state.days[dt];if(!dy||!dy.entries.some(_fe)){pts.push(null);continue;}const g=targetOf(dt,k);if(!g){pts.push(null);continue;}const val=fastMacros(entriesFor(dy,weekSource))[k];pts.push(val/g*100);sv+=val;sg+=g;c++;continue;}
+const r=dayRow(dt);if(!r.has){pts.push(null);continue;}const v=metricValue(r,k),g=targetOf(dt,k);if(!v.known||!g){pts.push(null);continue;}pts.push(v.value/g*100);sv+=v.value;sg+=g;c++;
+}
 const res={pts,n:c,days:n,avgVal:c?sv/c:null,avgPct:sg?sv/sg*100:null};monthStatsCache.set(ck,res);return res;
 }
 function sparkline(pts,k){
@@ -2342,7 +2347,8 @@ o.innerHTML=formatGymAI(_RD(r));o.dataset.generated='true';
 const GP={ex:'',metric:'top',range:'all',sel:-1,q:'',limit:12,weeks:12,wSel:'',wMus:'',hRange:'',hSel:'',bound:false,listOpen:false};
 const GP_ALIAS={'dead hang':'colgado en barra','overhead tricep extension (cable)':'extension de tricep por encima de la cabeza (cable)','tricep rope pushdown':'jalon de tricep con cuerda','rope straight arm pulldown':'jalon con cuerda de brazo recto','aduccion de cadera (maquina)':'aduccion de cadera','pie a la barra':'pie a barra','step con mancuerna':'subida al cajon (mancuerna)','single-leg broad jumo':'single-leg broad jump'};
 function gpNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
-function gpKey(name){const k=gpNorm(name).split(' ').map(w=>{const m=w.match(/^([a-z-]+)(\)?)$/);if(!m)return w;let b=m[1];if(b.length>4&&/[lrn]es$/.test(b))b=b.slice(0,-2);else if(b.length>3&&/s$/.test(b)&&!/ss$/.test(b))b=b.slice(0,-1);return b+m[2];}).join(' ');return GP_ALIAS[k]||k;}
+const _gpKeyC=new Map(),_gpGrpC=new Map();
+function gpKey(name){const hit=_gpKeyC.get(name);if(hit!==undefined)return hit;const k=gpNorm(name).split(' ').map(w=>{const m=w.match(/^([a-z-]+)(\)?)$/);if(!m)return w;let b=m[1];if(b.length>4&&/[lrn]es$/.test(b))b=b.slice(0,-2);else if(b.length>3&&/s$/.test(b)&&!/ss$/.test(b))b=b.slice(0,-1);return b+m[2];}).join(' '),res=GP_ALIAS[k]||k;_gpKeyC.set(name,res);return res;}
 function gpF(n,d=0){return n==null||!isFinite(n)?'—':fmt(n,d);}
 function gpDate(d,o){return dfmt(new Date(d+'T12:00:00'),o||{day:'numeric',month:'short'});}
 function gpMonday(d){return shift(d,-weekday(d));}
@@ -2362,16 +2368,16 @@ const GP_GROUPS=[
 ['Isquios',/peso muerto|deadlift|\brdl\b|buenos dias|good morning/],['Glúteo',/cadera|\bhip\b|swing|glute|abductor|aductor/],
 ['Cuádriceps',/sentadilla|squat|extension(es)? de (piernas?|cuadriceps)|extensiones a una pierna|leg extension|cuadricep|\bquads?\b|zancada|lunge|bulgara|subida al cajon|step/]
 ];
-function gpGroup(n){const s=gpNorm(n).replace(/aduccion|abduccion/,'cadera');for(const[g,re]of GP_GROUPS)if(re.test(s))return g;return 'Otros';}
+function gpGroup(n){const hit=_gpGrpC.get(n);if(hit!==undefined)return hit;const s=gpNorm(n).replace(/aduccion|abduccion/,'cadera');for(const[g,re]of GP_GROUPS)if(re.test(s)){_gpGrpC.set(n,g);return g;}_gpGrpC.set(n,'Otros');return 'Otros';}
 function gpWorkSets(s){return(s.sets||[]).filter(x=>!/warm|calent/i.test(x.type||''));}
 let gpModelCache={sig:'',model:null};
 function gpModel(){
 const ws=state.workouts18||[],sig=ws.length+'|'+(ws[0]?.id||'')+'|'+(ws.at(-1)?.id||'');
 if(gpModelCache.model&&gpModelCache.sig===sig)return gpModelCache.model;
-const sessions=ws.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start))),ex=new Map();
-for(const s of sessions){const by=new Map();for(const st of gpWorkSets(s)){const k=gpKey(st.exercise);if(!by.has(k))by.set(k,{name:st.exercise,sets:[]});by.get(k).sets.push(st);}for(const[k,v]of by){if(!ex.has(k))ex.set(k,{key:k,name:v.name,names:new Set(),hist:[],group:gpGroup(v.name)});const e=ex.get(k);e.name=v.name;e.names.add(v.name);e.hist.push({s,date:s.date,sets:v.sets});}}
+const sessions=ws.slice().sort((a,b)=>String(a.start).localeCompare(String(b.start))),ex=new Map(),byWeek=new Map();
+for(const s of sessions){const mw=gpMonday(s.date);if(!byWeek.has(mw))byWeek.set(mw,[]);byWeek.get(mw).push(s);const by=new Map();for(const st of gpWorkSets(s)){const k=gpKey(st.exercise);if(!by.has(k))by.set(k,{name:st.exercise,sets:[]});by.get(k).sets.push(st);}for(const[k,v]of by){if(!ex.has(k))ex.set(k,{key:k,name:v.name,names:new Set(),hist:[],group:gpGroup(v.name)});const e=ex.get(k);e.name=v.name;e.names.add(v.name);e.hist.push({s,date:s.date,sets:v.sets});}}
 for(const e of ex.values()){const all=e.hist.flatMap(h=>h.sets),reps=all.map(x=>x.reps).filter(r=>r>0).sort((a,b)=>a-b),med=reps.length?reps[Math.floor(reps.length/2)]:0,n=gpNorm(e.name);e.outlier=st=>st.reps!=null&&st.reps>Math.max(30,med*3);e.type=/asistid|assisted/.test(n)||(all.some(x=>x.weight<0)&&!all.some(x=>x.weight>0))?'assisted':/con peso anadido|lastr/.test(n)?'added':all.every(x=>!(x.reps>0)&&x.duration>0)?'time':all.some(x=>x.distance>0)&&!all.some(x=>x.reps>0)?'distance':!all.some(x=>x.weight>0)?'bodyweight':'weighted';const u=[...new Set(all.map(x=>e.type==='assisted'?Math.abs(x.weight||0):x.weight).filter(w=>w>0))].sort((a,b)=>a-b);let step=null;for(let i=1;i<u.length;i++){const d=+(u[i]-u[i-1]).toFixed(2);if(d>0&&(step==null||d<step))step=d;}e.step=!step||step<1.25?2.5:step;e.hist.forEach(h=>Object.assign(h,gpSessionMetrics(e,h.sets)));e.last=e.hist.at(-1);e.count=e.hist.length;}
-return(gpModelCache={sig,model:{sessions,ex}}).model;
+return(gpModelCache={sig,model:{sessions,ex,byWeek}}).model;
 }
 function gpSessionMetrics(e,sets){
 const ok=sets.filter(x=>!e.outlier(x)),wr=ok.filter(x=>x.reps>0),w=x=>e.type==='assisted'?Math.abs(x.weight||0):x.weight>0?x.weight:0,top=wr.length?Math.max(...wr.map(w)):null,at=wr.filter(x=>w(x)===top),durs=ok.map(x=>x.duration).filter(d=>d>0),m={nSets:ok.length,top,repsAtTop:at.length?Math.max(...at.map(x=>x.reps)):null,bestReps:wr.length?Math.max(...wr.map(x=>x.reps)):null,totalReps:wr.reduce((a,x)=>a+x.reps,0)||null,volume:e.type==='weighted'||e.type==='added'?wr.reduce((a,x)=>a+w(x)*x.reps,0)||null:null,e1rm:e.type==='weighted'?Math.max(0,...wr.filter(x=>w(x)>0).map(x=>w(x)*(1+x.reps/30)))||null:null,assist:e.type==='assisted'&&wr.length?Math.min(...wr.map(w)):null,maxDur:durs.length?Math.max(...durs):null,totalDur:durs.reduce((a,b)=>a+b,0)||null};
@@ -2383,9 +2389,10 @@ const GP_METRICS={combo:{t:'Peso y reps',u:'kg'},top:{t:'Peso',u:'kg',k:'top'},e
 function gpMetricsFor(e){return{weighted:['top','e1rm','volume','repsAtTop','bestReps','combo'],added:['top','bestReps','totalReps','volume','combo'],assisted:['assist','bestReps','totalReps','combo'],bodyweight:['bestReps','totalReps','nSets'],time:['maxDur','totalDur'],distance:['nSets']}[e.type]||['nSets'];}
 function gpRangeHist(e){if(GP.range==='all')return e.hist;const f=shift(localDate(),-{'3m':92,'6m':183,'1y':366}[GP.range]);return e.hist.filter(h=>h.date>=f);}
 function gpPRs(model){
+if(model._prs)return model._prs;
 const out=[];
 for(const e of model.ex.values()){let bt=null,be=null,br=null;const ra={};e.hist.forEach((h,i)=>{const tg=[];if(e.type==='weighted'||e.type==='added'){if(h.top!=null&&(bt==null||h.top>bt)){if(i&&h.top>0)tg.push('Peso '+gpF(h.top,1)+' kg × '+h.repsAtTop);bt=h.top;}else if(h.top!=null&&h.top===bt&&ra[h.top]!=null&&h.repsAtTop>ra[h.top])tg.push((h.top?gpF(h.top,1)+' kg':'Sin lastre')+' × '+h.repsAtTop+' reps');if(h.e1rm&&be!=null&&h.e1rm>be*1.01&&!tg.length)tg.push('Máx. 1 rep '+gpF(h.e1rm,1)+' kg');if(h.e1rm&&(be==null||h.e1rm>be))be=h.e1rm;for(const st of h.sets){if(!(st.reps>0)||e.outlier(st))continue;const w=st.weight>0?st.weight:0;if(ra[w]==null||st.reps>ra[w])ra[w]=st.reps;}}else if(e.type==='assisted'&&h.assist!=null){if(bt==null||h.assist<bt){if(i)tg.push('Asistencia '+gpF(h.assist,1)+' kg × '+h.repsAtAssist);bt=h.assist;ra[h.assist]=h.repsAtAssist;}else if(h.assist===bt&&ra[h.assist]!=null&&h.repsAtAssist>ra[h.assist]){tg.push('Asistencia '+gpF(h.assist,1)+' kg × '+h.repsAtAssist+' reps');ra[h.assist]=h.repsAtAssist;}}else if(h.bestReps!=null){if(br!=null&&h.bestReps>br)tg.push(h.bestReps+' reps');if(br==null||h.bestReps>br)br=h.bestReps;}else if(h.maxDur!=null){if(br!=null&&h.maxDur>br)tg.push(h.maxDur+' s');if(br==null||h.maxDur>br)br=h.maxDur;}h.pr=tg[0]||'';if(tg.length)out.push({e,h,txt:tg[0]});});}
-return out.sort((a,b)=>String(b.h.s.start).localeCompare(String(a.h.s.start)));
+return model._prs=out.sort((a,b)=>String(b.h.s.start).localeCompare(String(a.h.s.start)));
 }
 function gpStatus(e){
 const h=e.hist;if(h.length<2)return{c:'new',t:'Pocos datos'};
@@ -2442,7 +2449,7 @@ const S=model.sessions,today=localDate(),mon=gpMonday(today),week=S.filter(s=>s.
 let streak=0;for(let w=mon,k=0;k<200;w=shift(w,-7),k++){if(S.some(s=>s.date>=w&&s.date<shift(w,7)))streak++;else if(w!==mon)break;}
 return[[week,'esta semana'],[streak,'semanas seguidas'],[ico('cup')+gpPRs(model).filter(p=>p.h.date>=shift(today,-30)).length,'récords del mes']].map(([v,n])=>'<div class="k3"><b>'+v+'</b><span>'+n+'</span></div>').join('');
 }
-function gpWeekData(model,w){const ss=model.sessions.filter(s=>s.date>=w&&s.date<shift(w,7)),by={};let sets=0;for(const s of ss)for(const st of gpWorkSets(s)){const g=gpGroup(st.exercise);by[g]=(by[g]||0)+1;sets++;}return{w,ss,by,sets,days:new Set(ss.map(s=>s.date)).size};}
+function gpWeekData(model,w){const ss=model.byWeek.get(w)||[],by={};let sets=0;for(const s of ss)for(const st of gpWorkSets(s)){const g=gpGroup(st.exercise);by[g]=(by[g]||0)+1;sets++;}return{w,ss,by,sets,days:new Set(ss.map(s=>s.date)).size};}
 function gpWeekLabel(w){const mon=gpMonday(localDate());return w===mon?'Esta semana':w===shift(mon,-7)?'Semana pasada':'Semana del '+gpDate(w);}
 const gpMrows=(grp,mx)=>grp.map(([g,n])=>'<div class="gp-mrow"><span>'+esc(g)+'</span><div><b style="width:'+(n/mx*100)+'%;'+gpMu(g)+'"></b></div><strong>'+n+'</strong></div>').join('');
 function gpWeekly(model){
@@ -2488,7 +2495,7 @@ return(nx?'<p class="gp-next">'+esc(nx)+'</p>':'')+'<div class="ks">'+kpi(last,'
 +seg('metric',opts.slice(0,3).map(m=>[m,GP_METRICS[m].t]),GP.metric,opts.length>3?gpMoreMetrics(opts.slice(3)):'')+'<div class="gp-chartwrap">'+gpChart(e)+'</div>'+seg('range',[['3m','3 m'],['6m','6 m'],['1y','1 año'],['all','Todo']],GP.range)+'<div id="gp-point">'+gpPointDetail(e)+'</div>'+gpRepTable(e)
 +'<details class="gp-hist"><summary>Historial ('+e.count+')</summary>'+e.hist.slice().reverse().map(h=>'<button type="button" class="gp-hrow" data-gp-session="'+esc(h.s.id)+'"><span>'+esc(gpDate(h.date,{day:'numeric',month:'short',year:'2-digit'}))+'</span><b>'+esc(h.label)+'</b>'+(h.pr?'<em>'+ico('cup')+'</em>':'')+'</button>').join('')+'</details>';
 }
-function gpDayFood(dt){const d=state.days?.[dt],food=(d?.entries||[]).filter(e=>e.kind==='food');if(!food.length)return null;const t=totals(food).all;return{kcal:t.kcal,p:t.p,c:t.c,complete:d.complete===true};}
+function gpDayFood(dt){const d=state.days?.[dt],food=(d?.entries||[]).filter(e=>e.kind==='food');if(!food.length)return null;const t=fastMacros(food);return{kcal:t.kcal,p:t.p,c:t.c,complete:d.complete===true};}
 function gpNutrition(model){
 const from=shift(localDate(),-56),tr=new Set(model.sessions.filter(s=>s.date>=from).map(s=>s.date)),rows={t:[],r:[]};
 for(const dt of _ok(state.days||{})){if(dt<from||dt>localDate())continue;const n=gpDayFood(dt);if(n)(tr.has(dt)?rows.t:rows.r).push(n);}
@@ -3470,4 +3477,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v151');
+extraLoaded('v152');

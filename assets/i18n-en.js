@@ -144,7 +144,7 @@ window.I18N_EN={
 "Qué vas a comer":"What you're about to eat","Ej.: # g de pan y un zumo, o solo #":"E.g. # g of bread and a juice, or just #","Foto de la comida":"Photo of the meal","Tu glucosa":"Your glucose","Calcular":"Calculate","Calculando…":"Calculating…",
 "Escribe qué vas a comer o los gramos de hidratos.":"Type what you're about to eat or the grams of carbs.","No lo reconozco. Escribe los gramos de hidratos o conecta una IA en Ajustes.":"I don't recognise it. Type the grams of carbs or connect an AI in Settings.","No veo cuánto llevas ahí. Escribe los gramos de hidratos.":"I can't tell how much is there. Type the grams of carbs.",
 "Estás bajo":"You're low","Primero remonta y vuelve a medir. Con la glucosa baja no se calcula.":"Bring it up first and measure again. Nothing is calculated while you're low.","Estimación con tus pautas. Tú decides.":"Estimate from your settings. You decide.","Es más de lo que te sueles poner. Revisa los gramos.":"It's more than you usually take. Check the grams.","Estás bajando rápido. Tenlo en cuenta.":"You're dropping fast. Keep it in mind.",
-"# g de hidratos":"# g of carbs","# U por # g":"# U per # g","Estás en #":"You're at #","Buscas #":"You aim for #","Lo que queda de antes":"Left from before","Unas # U; la última, # U hace # h # min":"About # U; the last one, # U # h # min ago","Unas # U; la última, # U hace # h":"About # U; the last one, # U # h ago","Unas # U; la última, # U hace # min":"About # U; the last one, # U # min ago","Sin rápida apuntada en # h":"No rapid logged in # h",
+"# g de hidratos":"# g of carbs","# U por # g":"# U per # g","Estás en #":"You're at #","Buscas #":"You aim for #","Lo que queda de antes":"Left from before","Unas # U; la última, # U hace # h # min":"About # U; the last one, # U # h # min ago","Unas # U; la última, # U hace # h":"About # U; the last one, # U # h ago","Unas # U; la última, # U hace # min":"About # U; the last one, # U # min ago",
 "Te pusiste # U hace # min. Si era para esta comida, no la repitas.":"You took # U # min ago. If it was for this meal, don't take it again.","Te pusiste # U hace # h. Si era para esta comida, no la repitas.":"You took # U # h ago. If it was for this meal, don't take it again.","Te pusiste # U hace # h # min. Si era para esta comida, no la repitas.":"You took # U # h # min ago. If it was for this meal, don't take it again.","Otras veces parecidas":"Similar times","te pusiste de # a # U":"you took # to # U","acabaste entre # y #":"you ended between # and #","Apuntar mi dosis":"Log my dose","Cambiar mis pautas":"Change my settings","Insulina rápida":"Rapid insulin","Tus pautas para calcular":"Your settings to calculate",
 "¿Comes algo antes de dormir?":"Do you eat before bed?","# noches tienen algo apuntado después de la cena. Puede ir en Recena.":"# nights have something logged after dinner. It can go in Bedtime.",
 "Pasar a Recena":"Move to Bedtime","Desmarca lo que quieras dejar en Cena.":"Untick anything you want to keep in Dinner.","Marca al menos una noche.":"Tick at least one night.","# noches pasadas a Recena":"# nights moved to Bedtime",
@@ -350,7 +350,6 @@ window.I18N_EN={
 "Leer la pluma":"Read the pen",
 "Instala BioPeat Pluma. Android avisará de que no viene de Play Store.":"Install BioPeat Pluma. Android will warn that it isn't from the Play Store.",
 "Ábrela y acerca la pluma. Las dosis llegan aquí solas.":"Open it and hold the pen close. The doses arrive here by themselves.",
-"Instalar":"Install",
 "Ya la tengo: leer":"I have it: read",
 "Para NovoPen # y NovoPen Echo Plus.":"For NovoPen # and NovoPen Echo Plus.",
 "Solo un móvil Android puede leer la pluma desde aquí. En iPhone, trae sus dosis con el archivo de libreview.com.":"Only an Android phone can read the pen from here. On iPhone, bring its doses with the libreview.com file.",
@@ -368,7 +367,6 @@ window.I18N_EN={
 "Pluma: hoy":"Pen: today",
 "Pluma: ayer":"Pen: yesterday",
 "Pluma: hace # días":"Pen: # days ago",
-"hoy":"today",
 "ayer":"yesterday",
 "hace # días":"# days ago",
 "Pluma":"Pen",
@@ -410,7 +408,6 @@ window.I18N_EN={
 "mg/dL de media":"mg/dL average",
 "mmol/L de media":"mmol/L average",
 "mmol/L de subida media":"mmol/L average rise",
-"Unidad":"Unit",
 "Sin lecturas este día":"No readings this day",
 "Bajo":"Low",
 "Muy bajo":"Very low",
@@ -418,7 +415,6 @@ window.I18N_EN={
 "Alto":"High",
 "Muy alto":"Very high",
 "Tendencias":"Trends",
-"# días":"# days",
 "HbA#c est.":"HbA#c est.",
 "Variabilidad":"Variability",
 "Media":"Average",
@@ -433,14 +429,12 @@ window.I18N_EN={
 "Traer archivo de LibreView":"Import LibreView file",
 "+ Insulina":"+ Insulin",
 "Sin lecturas en este periodo.":"No readings in this period.",
-"Informe":"Report",
 "Crear de nuevo":"Create again",
 "Tu IA recibe estos datos sin tu nombre.":"Your AI gets this data without your name.",
 "Analizando tus datos…":"Analyzing your data…",
 "La IA ha tardado demasiado. Vuelve a probar.":"The AI took too long. Try again.",
 "Ajustes de glucosa":"Glucose settings",
 "Sensor":"Sensor",
-"Sin conectar":"Not connected",
 "Sesión cerrada":"Signed out",
 "Rango":"Range",
 "Historial":"History",
@@ -685,7 +679,7 @@ const memo=(k,fn)=>{if(M.has(k))return M.get(k);const r=fn();if(M.size>8000)M.cl
 const one=s=>{if(!s||!/[A-Za-zÀ-ÿ]/.test(s))return null;const t=D[s.replace(N,'#')];if(t==null)return null;const ns=s.match(N)||[];let i=0;return t.replace(/#/g,()=>ns[i++]??'#');};
 let lm=null,ph=null;
 const low=s=>{if(!lm){lm={};for(const k of Object.keys(D))lm[k.toLowerCase()]=D[k];}return one(s)??lm[s.toLowerCase()]??null;};
-const food=s=>s?memo('f'+s,()=>{let r=one(s)??low(s);if(r!=null)return /^[A-ZÁÉÍÓÚÑ]/.test(s)?r[0].toUpperCase()+r.slice(1):r;const u=s.match(/^(.+?)(\s*\((?:g|ml)\))$/i);if(u){const b=food(u[1]);if(b)return b+u[2];}let o=s;for(const [re,en] of FG)o=o.replace(re,en);if(o===s)return null;o=o.replace(/\bcon\b/gi,'with').replace(/\bsin\b/gi,'without').replace(/\bde\b/gi,'of').replace(/\by\b/gi,'and');return /^[A-ZÁÉÍÓÚÑ]/.test(s)?o[0].toUpperCase()+o.slice(1):o;}):null;
+const food=s=>s&&/[A-Za-zÀ-ÿ]/.test(s)?memo('f'+s,()=>{let r=one(s)??low(s);if(r!=null)return /^[A-ZÁÉÍÓÚÑ]/.test(s)?r[0].toUpperCase()+r.slice(1):r;const u=s.match(/^(.+?)(\s*\((?:g|ml)\))$/i);if(u){const b=food(u[1]);if(b)return b+u[2];}let o=s;for(const [re,en] of FG)o=o.replace(re,en);if(o===s)return null;o=o.replace(/\bcon\b/gi,'with').replace(/\bsin\b/gi,'without').replace(/\bde\b/gi,'of').replace(/\by\b/gi,'and');return /^[A-ZÁÉÍÓÚÑ]/.test(s)?o[0].toUpperCase()+o.slice(1):o;}):null;
 const part=s=>txt(s)??food(s)??s;
 const TPL=[
  [/^Añadido a ([^:]+): (.+)$/,m=>'Added to '+part(m[1])+': '+m[2].split(', ').map(part).join(', ')],
@@ -741,10 +735,11 @@ const TPL=[
  [/^((?:energía|proteína|hidratos|grasa)\s*\([\d.,]+\s*%\)(?:,\s*(?:energía|proteína|hidratos|grasa)\s*\([\d.,]+\s*%\))*)$/i,m=>m[1].replace(/energía/gi,'energy').replace(/proteína/gi,'protein').replace(/hidratos/gi,'carbs').replace(/grasa/gi,'fat')]
 ];
 const phrase=s=>{if(!ph){if(!window.I18N_TPL)return null;ph=window.I18N_TPL.map(([e,n])=>[e.split('{}')[0],new RegExp('^'+e.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\}/g,'(.+?)')+'$','s'),n]);}for(const [h,re,en] of ph){if(h&&!s.startsWith(h))continue;const m=s.match(re);if(!m)continue;let i=0;return en.replace(/\{\}/g,()=>part(m[++i]));}return null;};
-const txt=(s,a=false)=>memo((a?'a':'t')+s,()=>{let r=one(s);if(r!=null)return r;const pm=s.match(/^(.+?)([.:])$/);if(pm){r=one(pm[1]);if(r!=null)return r+pm[2];}const sm=s.match(/^([✓▼▲↻🍽🏆🎯📅💊🥛🥤+•●]\s*)(.+)$/);if(sm){r=txt(sm[2],a)??food(sm[2]);if(r!=null)return sm[1]+r;}for(const [re,fn] of TPL){const m=s.match(re);if(m){r=fn(m,a);if(r!=null)return r;}}r=phrase(s);if(r!=null)return r;if(s.includes(' · ')){let any=false;const out=s.split(' · ').map(p=>{const x=txt(p.trim(),a);if(x!=null){any=true;return x;}return p;});if(any)return out.join(' · ');}return null;});
-const trN=n=>{const p=n.parentElement;if(!p||p.closest('script,style,textarea,[data-no-tr]'))return;const raw=n.nodeValue;if(TD.get(n)===raw)return;const s=raw.trim();if(!s)return;let t=null;if(s.length===1&&p.matches('.calendar-weekdays span'))t=WD[[...p.parentElement.children].indexOf(p)]??null;else if(s.length===1&&p.matches('.bp-day-col b'))t=WD[[...p.closest('.bp-day-sched').children].indexOf(p.closest('.bp-day-col'))]??null;else if(s.length===1&&p.matches('.day-picks label'))t=WD[Number(p.querySelector('input')?.value)]??DM[s]??null;else{t=txt(s);if(t==null&&p.matches(FS))t=food(s);}if(t==null||t===s){TD.set(n,raw);return;}if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',s);if(!TO.has(n)||TD.get(n)!==raw)TO.set(n,raw);const out=raw.replace(s,t);TD.set(n,out);n.nodeValue=out;};
-const trE=el=>{if(!el.getAttribute||el.closest?.('[data-no-tr]'))return;const d=TAD.get(el)||{};for(const a of AT){const v=el.getAttribute(a);if(!v||d[a]===v)continue;const t=txt(v.trim(),true);if(t==null||t===v){d[a]=v;continue;}const o=TA.get(el)||{};if(!(a in o))o[a]=v;TA.set(el,o);d[a]=t;el.setAttribute(a,t);}TAD.set(el,d);};
-const tree=root=>{if(typeof LANG!=='undefined'&&LANG!=='en'||!root)return;if(root.nodeType===3){trN(root);return;}if(root.nodeType!==1)return;trE(root);const w=document.createTreeWalker(root,5);let n;while((n=w.nextNode()))n.nodeType===3?trN(n):trE(n);};
+const txt=(s,a=false)=>!s||!/[A-Za-zÀ-ÿ]/.test(s)?null:memo((a?'a':'t')+s,()=>{let r=one(s);if(r!=null)return r;const pm=s.match(/^(.+?)([.:])$/);if(pm){r=one(pm[1]);if(r!=null)return r+pm[2];}const sm=s.match(/^([✓▼▲↻🍽🏆🎯📅💊🥛🥤+•●]\s*)(.+)$/);if(sm){r=txt(sm[2],a)??food(sm[2]);if(r!=null)return sm[1]+r;}for(const [re,fn] of TPL){const m=s.match(re);if(m){r=fn(m,a);if(r!=null)return r;}}r=phrase(s);if(r!=null)return r;if(s.includes(' · ')){let any=false;const out=s.split(' · ').map(p=>{const x=txt(p.trim(),a);if(x!=null){any=true;return x;}return p;});if(any)return out.join(' · ');}return null;});
+const trN=(n,chk=true)=>{const p=n.parentElement;if(!p||(chk&&p.closest('script,style,textarea,[data-no-tr]')))return;const raw=n.nodeValue;if(TD.get(n)===raw)return;const s=raw.trim();if(!s)return;let t=null;if(s.length===1&&p.matches('.calendar-weekdays span'))t=WD[[...p.parentElement.children].indexOf(p)]??null;else if(s.length===1&&p.matches('.bp-day-col b'))t=WD[[...p.closest('.bp-day-sched').children].indexOf(p.closest('.bp-day-col'))]??null;else if(s.length===1&&p.matches('.day-picks label'))t=WD[Number(p.querySelector('input')?.value)]??DM[s]??null;else{t=txt(s);if(t==null&&p.matches(FS))t=food(s);}if(t==null||t===s){TD.set(n,raw);return;}if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',s);if(!TO.has(n)||TD.get(n)!==raw)TO.set(n,raw);const out=raw.replace(s,t);TD.set(n,out);n.nodeValue=out;};
+const trE=(el,chk=true)=>{if(!el.getAttribute)return;if(!el.hasAttribute('placeholder')&&!el.hasAttribute('aria-label')&&!el.hasAttribute('title'))return;if(chk&&el.closest?.('[data-no-tr]'))return;const d=TAD.get(el)||{};for(const a of AT){const v=el.getAttribute(a);if(!v||d[a]===v)continue;const t=txt(v.trim(),true);if(t==null||t===v){d[a]=v;continue;}const o=TA.get(el)||{};if(!(a in o))o[a]=v;TA.set(el,o);d[a]=t;el.setAttribute(a,t);}TAD.set(el,d);};
+const skipEl=el=>el.tagName==='SCRIPT'||el.tagName==='STYLE'||el.tagName==='TEXTAREA'||el.hasAttribute('data-no-tr');
+const tree=root=>{if(typeof LANG!=='undefined'&&LANG!=='en'||!root)return;if(root.nodeType===3){trN(root);return;}if(root.nodeType!==1||root.closest?.('script,style,textarea,[data-no-tr]'))return;trE(root,false);const w=document.createTreeWalker(root,5,n=>n.nodeType===1&&skipEl(n)?2:1);let n;while((n=w.nextNode()))n.nodeType===3?trN(n,false):trE(n,false);};
 const rec=m=>{if(m.type==='childList')m.addedNodes.forEach(tree);else if(m.type==='characterData')trN(m.target);else trE(m.target);};
 const obs=new MutationObserver(ls=>{if(typeof LANG!=='undefined'&&LANG!=='en'||trBusy)return;trBusy=true;try{ls.forEach(rec);}finally{obs.takeRecords();trBusy=false;}});
 window._trText=txt;window._trFood=food;window._trTree=tree;window._trTake=()=>obs.takeRecords();

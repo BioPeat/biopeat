@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v152 · Antigravity · Rendimiento y limpieza: caché de nutrientes inferidos y totales más rápidos, calendario/micros/gimnasio/glucosa/inglés más ágiles y scroll de inicio más fluido sin cambiar diseño ni funciones.
    v151 · Lanzamiento · Sale BioPeat 1.4 para todo el mundo.
    v150 · Claude · La barra de cada equilibrio lleva su número en cada corte: dónde empieza «Casi» y dónde empieza y acaba la zona buena (en verde).
    v149 · Claude · Equilibrio del día: tu número, grande y con su color, va con la meta justo debajo; en la ventana, los dos van sobre la propia barra.
@@ -69,14 +70,13 @@ r._names=[normalize(r.name),...(r.aliases||[]).map(normalize)];
 r._res=r._names.filter(a=>a&&a.length>=3).map(a=>[a,new RegExp('(?:^|\\b)'+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[a-rt-z](?= |$)/g,'$&(?:e?s)?')+'(?:\\b|$)')]);
 }
 }
-function refNutrients(id){
-if(REF_CACHE.has(id))return {...REF_CACHE.get(id)};
+function _refN(id){
+let n=REF_CACHE.get(id);if(n)return n;
 const r=REF_MAP.get(id);if(!r)return null;
-const n={};
-REF_COLS.forEach((k,i)=>{const v=r.vals[i];if(v!=null&&Number.isFinite(v))n[k]=v;});
-REF_CACHE.set(id,n);
-return {...n};
+n={};REF_COLS.forEach((k,i)=>{const v=r.vals[i];if(v!=null&&Number.isFinite(v))n[k]=v;});
+REF_CACHE.set(id,n);return n;
 }
+function refNutrients(id){const n=_refN(id);return n?{...n}:null;}
 const STRIP_PREP_RE=/\s+(?:a la plancha|plancha|cocid[oa]s?|hervid[oa]s?|asad[oa]s?|al horno|al vapor|fresc[oa]s?|crud[oa]s?|natural(?:es)?|madur[oa]s?|sin piel|sin hueso|escurrid[oa]s?|enter[oa]s?|cooked|raw|fresh|ripe|grilled|baked|roasted|steamed|plain|skinless|drained|sliced|shredded|melted)$/i;
 const DISH_IDS=new Set(['pan_blanco','pan_integral','pan_molde','pizza_margarita','lechuga','leche_entera','yogur_natural','yogur_griego','helado_vainilla','pasta_cocida','arroz_blanco','arroz_integral','galletas','croissant']);
 function pickRef(q,hits){
@@ -112,7 +112,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v151', APP_PUBLIC='1.4', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v152', APP_PUBLIC='1.4', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
@@ -126,7 +126,7 @@ if(i.length>(en?3:4))i=i.replace(/\B(?=(\d{3})+$)/g,en?',':'.');
 return (v<0?'-':'')+i+(f?(en?'.':',')+f:'');
 }
 const _DTF=new Map();
-function dfmt(d,o){const k=LANG+JSON.stringify(o);let f=_DTF.get(k);if(!f)_DTF.set(k,f=new Intl.DateTimeFormat(LOC(),o));return f.format(d);}
+function dfmt(d,o){const k=LANG+'|'+(o.weekday||'')+'|'+(o.day||'')+'|'+(o.month||'')+'|'+(o.year||'');let f=_DTF.get(k);if(!f)_DTF.set(k,f=new Intl.DateTimeFormat(LOC(),o));return f.format(d);}
 function number(v,min=0,max=1e6){
 if(v===''||v===null||v===undefined||typeof v==='boolean')throw Error('Introduce una cantidad válida.');
 const n=typeof v==='number'?v:Number(String(v).replace(',','.'));
@@ -306,21 +306,26 @@ else if(ref?.vitA>0&&rr!=null&&(rr>0||!ani))r=Math.min(a,a*rr/ref.vitA);
 if(r<a){n.vitA=r;n.carot=a-r;}
 return n;
 }
+let _infCache=new WeakMap();
+function _sameN(a,b,len){let c=0;for(const k in a){if(!own(a,k))continue;c++;if(!own(b,k)||a[k]!==b[k])return false;}return c===len;}
 function inferredNutrients(e){
 if(!e||e.kind!=='food')return e?.nutrients||{};
-const lb=own(LABEL_N,e.foodId),n={...e.nutrients},scale=(e.basis||100)/100,base=lb?{basis:100,nutrients:LABEL_N[e.foodId]}:FOODS[e.foodId];
+const en=e.nutrients||{},hit=_infCache.get(e);
+if(hit&&hit.b===e.basis&&hit.fId===e.foodId&&hit.nm===e.name&&hit.nt===e.note&&_sameN(en,hit.raw,hit.len))return hit.out;
+const raw={...en},len=Object.keys(raw).length,saveC=out=>{_infCache.set(e,{b:e.basis,fId:e.foodId,nm:e.name,nt:e.note,raw,len,out});return out;};
+const lb=own(LABEL_N,e.foodId),n={...en},scale=(e.basis||100)/100,base=lb?{basis:100,nutrients:LABEL_N[e.foodId]}:FOODS[e.foodId];
 if(base?.nutrients){
 const bs=(e.basis||100)/(base.basis||100);
 for(const [k,v] of Object.entries(base.nutrients))
-if(k==='retinol'&&own(e.nutrients,'vitA'))continue;
+if(k==='retinol'&&own(en,'vitA'))continue;
 else if(!own(n,k)||((k==='satFat'||k==='monoFat')&&!n[k])||(k==='na'&&SALTED_IDS.has(e.foodId)&&n.na<=130*bs))n[k]=v*bs;
 }
-if(lb)return onlyRetinol(n,'',base.nutrients,scale);
+if(lb)return saveC(onlyRetinol(n,'',base.nutrients,scale));
 const txt=foodText(e);
 let ref=null;
 if(!base){
 const rm=findRef(e.name||'',false);
-if(rm)ref=refNutrients(rm.id);
+if(rm)ref=_refN(rm.id);
 else if(/queso|mozzarella|pizza|lasana|gratin|quesadilla|fondue/.test(txt))ref={...FOODS.leche_entera.nutrients,ca:320,phos:240,na:420,zn:1.8,se:12,vitA:140,b12:.9};
 else for(const [re,fk] of INF_REF)if(re.test(txt)){ref=FOODS[fk].nutrients;break;}
 }
@@ -333,17 +338,22 @@ if(!own(n,'pufa'))n.pufa=Number(pu.toFixed(4));
 if(!own(n,'satFat'))n.satFat=Number((rem*sh[0]/sm).toFixed(4));
 if(!own(n,'monoFat'))n.monoFat=Number((rem*sh[1]/sm).toFixed(4));
 }
-return onlyRetinol(n,txt,ref||base?.nutrients,scale);
+return saveC(onlyRetinol(n,txt,ref||base?.nutrients,scale));
 }
 let dayTotalsCache=null,dayRowCache=new Map(),goalsCache=new Map(),monthStatsCache=new Map(),rollWinCache=new Map(),lastStateSnap=null,snapPending=false;
-function invalidateCalcCaches(){dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();}
+function invalidateCalcCaches(){dayTotalsCache=null;dayRowCache.clear();goalsCache.clear();monthStatsCache.clear();rollWinCache.clear();_infCache=new WeakMap();}
 function totals(entries){
 if(!entries&&dayTotalsCache)return dayTotalsCache;
 const list=entries||effectiveEntries();
 const food={},supp={},all={},known={},missing={},planned={};
 for(const k of KEYS){food[k]=0;supp[k]=0;known[k]=0;missing[k]=0;planned[k]=0;}
-for(const e of list){const r=e.amount/e.basis,n=e.kind==='food'?inferredNutrients(e):e.nutrients;for(const k of KEYS){if(own(n,k)){const v=n[k]*r;(e.kind==='food'?food:supp)[k]+=v;known[k]++;if(e.auto&&!e.confirmed)planned[k]+=v;}else if(e.kind==='food')missing[k]++;}}
-for(const k of KEYS)all[k]=food[k]+supp[k];
+let fc=0;
+for(const e of list){
+const isF=e.kind==='food',r=e.amount/e.basis,n=isF?inferredNutrients(e):e.nutrients,to=isF?food:supp,un=e.auto&&!e.confirmed;
+if(isF)fc++;
+for(const k in n){if(!own(n,k)||!own(food,k))continue;const v=n[k]*r;to[k]+=v;known[k]++;if(isF)missing[k]++;if(un)planned[k]+=v;}
+}
+for(const k of KEYS){all[k]=food[k]+supp[k];missing[k]=fc-missing[k];}
 for(const o of [food,supp,all,planned])o.fc=o.f-(1-SAT_W)*Math.min(o.satFat||0,o.f);
 known.fc=known.f;missing.fc=missing.f;
 return {food,supp,all,known,missing,planned};
@@ -748,8 +758,8 @@ return fix?[{...fix,fix:'Calcio +'+fmt(fix.n.ca)+' mg'},...top.filter(x=>x.key!=
 function renderCoach(){
 const box=$('day-coach'),t=totals(),d=day(),g=dayGoal(),pct=k=>g[k]>0?(k==='f'?t.all.fc:t.all[k])/g[k]*100:0;
 const ref={cap:d.ratioGoals17?.cap??state.profile.cap??1,pufa:d.ratioGoals17?.pufa??state.profile.pufa},meal=$('meal-select')?.value||mealByHour();
-const over=pct('kcal')>105,full=over||['c','p','f'].every(k=>pct(k)>=92),cands=coachCandidates();
-if(!d.entries.some(e=>e.kind==='food')&&!cands.length){box.innerHTML='';return;}
+const hasF=d.entries.some(e=>e.kind==='food'),over=pct('kcal')>105,full=over||['c','p','f'].every(k=>pct(k)>=92),cands=full&&hasF?[]:coachCandidates();
+if(!hasF&&!cands.length){box.innerHTML='';return;}
 const ideas=full?[]:coachIdeas(t,g,ref,meal,cands);
 const tip=t.all.pufa>ref.pufa?'PUFA alto: hoy evita aceites vegetales y frutos secos.':t.all.phos>0&&t.all.ca/t.all.phos<ref.cap?'Leche o queso, por el calcio.':'';
 let html='<div class="cb"><div><b>'+(over?'Energía cubierta':full?'Metas cubiertas':'Qué comer ahora')+'</b>'+(tip?'<small class="cb-tip">'+tip+'</small>':'')+'</div>'+(ideas.length?'<button type="button" class="cb-b" id="coach-ideas-toggle" aria-expanded="'+coachOpen+'">Ideas</button>':'')+'<button type="button" class="cb-b" id="coach-ai-btn"'+(coachAI.busy?' disabled':'')+'>'+(coachAI.busy?'Pensando…':'✦ IA')+'</button></div>';
@@ -851,7 +861,9 @@ rollWinCache.set(ck,o);return o;
 function weekMean(keys,t=totals(),dt=date){
 const ck=t===dayTotalsCache?'wk|'+keys+'|'+dt:'';
 if(ck&&rollCache.has(ck))return rollCache.get(ck);
-const d=state.days[dt]||day(),wd=weekday(dt),plans=(d.autoEnabled===false?[]:(state.plan||[])).filter(p=>p.enabled&&p.dose!=null).map(p=>[p,planEntry(p).nutrients]);
+const d=state.days[dt]||day(),wd=weekday(dt);
+let plans=d.autoEnabled===false?[]:rollCache.get('plans');
+if(d.autoEnabled!==false&&!plans){plans=(state.plan||[]).filter(p=>p.enabled&&p.dose!=null).map(p=>[p,planEntry(p).nutrients]);rollCache.set('plans',plans);}
 const past=[1,2,3,4,5,6].map(i=>dayDepot(shift(dt,-i))),n0=past.filter(p=>p.eat).length;
 const today=(t.food.kcal||0)>0||keys.some(k=>t.food[k]>0)||(d.entries||[]).some(e=>e.kind==='food'),days=n0+(today||!n0?1:0),out={days};
 const seen=Math.max(days,past.filter(p=>p.any).length+(today||(d.entries||[]).some(e=>!e.auto)?1:0));
@@ -873,13 +885,14 @@ function zncuSuppKey(){return 'bp_zncu_supp_'+activeProfileId();}
 function zncuSuppCfg(){
 const cl=s=>String(s||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
 try{const raw=prefs.get(zncuSuppKey())||prefs.get('bp_zncu_supp'),o=raw&&JSON.parse(raw);if(o?.name&&+o.zn>0)return {name:String(o.name).slice(0,80),zn:+o.zn,cu:Math.max(0,+o.cu||0),unit:String(o.unit||'cápsula').slice(0,24)};}catch(e){}
+const hit=rollCache.get('zncuCfg');if(hit)return hit;
 const pl=(state.plan||[]).find(p=>p.key==='zn'||/\bzinc\b/i.test(p.name||''));
-if(pl)return {name:cl(pl.name)||'Zinc',zn:+(pl.value||pl.dose)||10,cu:0,unit:pl.unit==='mg'?'toma':pl.unit||'cápsula'};
+if(pl){const r={name:cl(pl.name)||'Zinc',zn:+(pl.value||pl.dose)||10,cu:0,unit:pl.unit==='mg'?'toma':pl.unit||'cápsula'};rollCache.set('zncuCfg',r);return r;}
 for(const d of Object.values(state.days||{})){
 const ex=(d.entries||[]).find(e=>e.kind==='supp'&&(e.foodId==='supp_zncu_quick'||e.foodId==='supp_zncu_hsn'||(!e.auto&&e.nutrients?.zn>0)));
-if(ex){const ev=entryValues(ex);return {name:cl(ex.name)||'Suplemento de zinc',zn:+ev.zn||10,cu:Math.max(0,+ev.cu||0),unit:ex.doseUnit||'cápsula'};}
+if(ex){const ev=entryValues(ex),r={name:cl(ex.name)||'Suplemento de zinc',zn:+ev.zn||10,cu:Math.max(0,+ev.cu||0),unit:ex.doseUnit||'cápsula'};rollCache.set('zncuCfg',r);return r;}
 }
-return {name:'Suplemento de zinc',zn:10,cu:0,unit:'cápsula'};
+const r={name:'Suplemento de zinc',zn:10,cu:0,unit:'cápsula'};rollCache.set('zncuCfg',r);return r;
 }
 function zncuDoseLabel(zn,cu){
 return fmt(zn,1)+' mg Zn'+(cu>0?' + '+fmt(cu,2)+' mg Cu':'');
