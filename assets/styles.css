@@ -875,7 +875,10 @@ main .segmented.day-tabs{grid-auto-flow:row;grid-template-columns:1fr 1fr .82fr 
 .rg-h b{flex:1}
 .rg.one .rg-h b{font-weight:500}
 .rg-f{padding-left:29px}
-.rg-sum{margin:0}
+.rg-sum{margin:0;display:flex;align-items:center;gap:4px}
+.rg-sum:not(:empty)::after{content:'›';opacity:.55;font-size:1.15em;line-height:1}
+.micro-ref-tag{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-bottom:10px;padding:10px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--surf);color:var(--gold-ink);font-size:var(--f2);font-weight:500;text-align:left;cursor:pointer}
+.micro-ref-tag::after{content:'×';font-size:1.2em;line-height:1;opacity:.75}
 .rg-supp-btn{width:100%}
 .rg-supp-btn.on{border-color:var(--ok-line);color:var(--ok)}
 .rz-t{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:20px}
