@@ -1243,8 +1243,9 @@ body.gu-trend[data-view=gluco] :is(#day-strip,.hd-cal){display:none}
 .gu-today small span{display:block}
 .gu-old,.gu-today small .gu-old{color:var(--mdi)}
 .gu-ic svg{display:block;width:20px;height:20px;color:var(--c1)}
-.gu-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-main .gu-hd .segmented.tabs{flex:1;margin:0}
+.gu-hd,.gp-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+main :is(.gu-hd,.gp-hd) .segmented.tabs{flex:1;margin:0}
+.gp-add{flex:none;white-space:nowrap;min-height:44px;padding:0 12px}
 .gu-gear{display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--text-muted)}
 .gu-gear svg{width:22px;height:22px}
 .gu-hi{padding:28px 20px;text-align:center}

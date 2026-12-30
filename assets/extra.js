@@ -2641,12 +2641,18 @@ let GL=null;
 const glSets=sets=>sets.map(x=>({w:x.weight==null?'':Math.abs(x.weight),r:x.reps??'',s:x.duration??'',neg:x.weight<0,d:x.distance,u:x.distanceUnit}));
 function glFrom(s){const by=new Map();for(const x of gpWorkSets(s)){if(!by.has(x.exercise))by.set(x.exercise,[]);by.get(x.exercise).push(x);}return{title:s.title,min:s.durationMinutes?Math.round(s.durationMinutes):'',ex:[...by].map(([n,l])=>({n,time:l.every(x=>!(x.reps>0)&&x.duration>0),sets:glSets(l)}))};}
 function glNew(){return{title:'',date:date>localDate()?localDate():date,min:'',ex:[{n:'',sets:[{w:'',r:'',s:''}]}]};}
-function glPaint(){
+function glPaint(focusSel){
+const dlg=$('modal'),st=dlg?dlg.scrollTop:0,box=$('gl'),ae=document.activeElement;
+const af=!focusSel&&ae&&box.contains(ae)?ae.dataset.gl||null:null;
+const ss=af&&typeof ae.selectionStart==='number'?ae.selectionStart:null,se=af&&typeof ae.selectionEnd==='number'?ae.selectionEnd:null;
 const last=new Map();for(const s of gpModel().sessions)last.set(s.title,s);
 const again=GL.id?[]:[...last.values()].sort((a,b)=>String(b.start).localeCompare(String(a.start))).slice(0,4);
 const num=(i,j,k,v,l,st)=>'<input type="number" inputmode="decimal" min="0" max="10000" step="'+st+'" data-gl="'+i+'|'+j+'|'+k+'" value="'+v+'" placeholder="'+l+'" aria-label="'+l+'">';
 const ex=GL.ex.map((e,i)=>'<div class="gl-ex"><div class="gl-n"><input list="gl-names" maxlength="180" data-no-tr="1" data-gl="'+i+'|n" value="'+esc(e.n)+'" placeholder="Ejercicio" aria-label="Ejercicio"><button type="button" class="lr-s del" data-gl-del="'+i+'" aria-label="Quitar ejercicio">'+ico('bin')+'</button></div>'+e.sets.map((s,j)=>'<div class="gl-s"><b>'+(j+1)+'</b>'+(e.time?num(i,j,'s',s.s,'segundos','1'):num(i,j,'w',s.w,'kg','any')+'<i>×</i>'+num(i,j,'r',s.r,'reps','1'))+'<button type="button" data-gl-del="'+i+'|'+j+'" aria-label="Quitar serie">×</button></div>').join('')+'<button type="button" class="lnk" data-gl-add="'+i+'">+ Serie</button></div>').join('');
-$('gl').innerHTML=(again.length?'<p class="subtext">Empieza con lo de la última vez</p><div class="gl-again">'+again.map(s=>'<button type="button" class="gp-chip" data-gl-again="'+esc(s.id)+'">'+esc(s.title)+'</button>').join('')+'</div>':'')+'<div class="inline-form"><label>Nombre<input maxlength="160" data-gl="title" value="'+esc(GL.title)+'" placeholder="Full body"></label><label>Día<input type="date" max="'+localDate()+'" data-gl="date" value="'+GL.date+'"></label></div>'+ex+'<button type="button" class="btn btn-slate full" data-gl-add="ex">+ Ejercicio</button><label class="subtext gl-min">Minutos (opcional)<input type="number" inputmode="numeric" min="0" max="1000" data-gl="min" value="'+GL.min+'"></label><button type="button" class="btn btn-amber full" id="gl-save">Guardar entreno</button>';
+box.innerHTML=(again.length?'<p class="subtext">Empieza con lo de la última vez</p><div class="gl-again">'+again.map(s=>'<button type="button" class="gp-chip" data-gl-again="'+esc(s.id)+'">'+esc(s.title)+'</button>').join('')+'</div>':'')+'<div class="inline-form"><label>Nombre<input maxlength="160" data-gl="title" value="'+esc(GL.title)+'" placeholder="Full body"></label><label>Día<input type="date" max="'+localDate()+'" data-gl="date" value="'+GL.date+'"></label></div>'+ex+'<button type="button" class="btn btn-slate full" data-gl-add="ex">+ Ejercicio</button><label class="subtext gl-min">Minutos (opcional)<input type="number" inputmode="numeric" min="0" max="1000" data-gl="min" value="'+GL.min+'"></label><button type="button" class="btn btn-amber full" id="gl-save">Guardar entreno</button>';
+if(dlg)dlg.scrollTop=st;
+const el=focusSel?box.querySelector(focusSel):af?box.querySelector('[data-gl="'+af+'"]'):null;
+if(el){el.focus({preventScroll:true});if(ss!=null&&typeof el.setSelectionRange==='function')try{el.setSelectionRange(ss,se);}catch(e){}}
 }
 function openGymLog(id){
 if(id){const s=gpModel().sessions.find(x=>x.id===id);if(!s)return;GL={...glFrom(s),date:s.date,id};}else if(!GL||GL.id)GL=glNew();
@@ -2670,10 +2676,11 @@ const t=_CL(e,'[data-gym-log],[data-gym-edit],[data-gl-add],[data-gl-del],[data-
 if(t.dataset.gymLog!=null)return openGymLog();if(t.dataset.gymEdit)return openGymLog(t.dataset.gymEdit);if(!GL)return;
 if(t.id==='gl-save')return attempt(glSave);
 if(t.dataset.glAgain){GL={...glFrom(gpModel().sessions.find(s=>s.id===t.dataset.glAgain)),date:GL.date};return glPaint();}
-if(t.dataset.glAdd==='ex')GL.ex.push({n:'',sets:[{w:'',r:'',s:''}]});
-else if(t.dataset.glAdd){const x=GL.ex[t.dataset.glAdd];x.sets.push({...(x.sets.at(-1)||{w:'',r:'',s:''})});}
+let focusSel=null;
+if(t.dataset.glAdd==='ex'){GL.ex.push({n:'',sets:[{w:'',r:'',s:''}]});focusSel='.gl-ex:last-of-type input';}
+else if(t.dataset.glAdd){const i=t.dataset.glAdd,x=GL.ex[i],j=x.sets.length;x.sets.push({...(x.sets.at(-1)||{w:'',r:'',s:''})});focusSel='[data-gl="'+i+'|'+j+'|'+(x.time?'s':'w')+'"]';}
 else{const[i,j]=t.dataset.glDel.split('|');if(j==null)GL.ex.splice(i,1);else GL.ex[i].sets.splice(j,1);}
-glPaint();if(t.dataset.glAdd==='ex')$('gl').querySelector('.gl-ex:last-of-type input').focus();
+glPaint(focusSel);
 });
 let gymRenderSig='',gymTabSigs={};
 function renderGym(){
@@ -3588,4 +3595,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v158');
+extraLoaded('v159');
