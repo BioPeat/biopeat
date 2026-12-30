@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v158 · Antigravity · El chat de IA sale del cajón lateral a una hoja modal dedicada y cómoda en móvil, con el botón «Pregunta a tu IA» en el menú.
    v157 · Lanzamiento · Sale BioPeat 1.5 para todo el mundo.
    v156 · Antigravity · Mejoras UX aprobadas: sugerencias con + en Micros, Despensa desplegada y botón contextual en Añadir, Calcular dosis en Glucosa → Día, Toma extra en modal desde Suplementos, auto-scroll en calendario, flecha en Más y hora activa + CTA escritorio en inicio.html.
    v155 · Antigravity · Correcciones de revisión crítica: traducción de botones de modal en inglés y sincronización completa de instantánea tras Deshacer.
@@ -117,7 +118,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v157', APP_PUBLIC='1.5', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v158', APP_PUBLIC='1.5', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));

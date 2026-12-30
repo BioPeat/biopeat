@@ -653,7 +653,23 @@ _st($('bp-exp-pill'),fd+' días');
 bx.innerHTML=[[fd,'Días con comidas'],[(state.plan||[]).filter(p=>p.enabled).length,'Suplementos activos'],[pantryList().length,'Alimentos en despensa'],[(state.workouts18||[]).length,'Sesiones de gym']].map(([n,t])=>'<div class="bp-drawer-stat"><b>'+n+'</b>'+t+'</div>').join('');
 if($('bp-ai-details')?.open&&$('bp-ai-preview'))$('bp-ai-preview').value=buildAIExportText();
 }
-function syncDrawerAI(){$('bp-drawer-chat').classList.toggle('noai',!aiConnected());}
+function syncDrawerAI(){$('bp-drawer-chat')?.classList.toggle('noai',!aiConnected());}
+function openChatModal(){
+const qs=[
+['¿Cómo voy hoy?','¿Cómo voy hoy con mis macros y equilibrios y qué me recomiendas tomar?'],
+['¿Qué me falta?','¿Qué micronutrientes o ratios llevo más flojos y qué alimentos me ayudan?'],
+['¿Qué comí ayer?','¿Qué comí ayer y cómo quedaron mis calorías y macros?'],
+['Mi gimnasio','Analiza mis entrenamientos de gimnasio junto con mi nutrición.'],
+['Suplementos','Revisa mi pauta de suplementos actual: ¿qué mantendrías o ajustarías?']
+];
+const chips=qs.map(([l,q])=>'<button class="bp-chat-chip" data-chat-q="'+esc(q)+'" type="button">'+esc(l)+'</button>').join('');
+const html='<div class="bp-chat-sheet" id="bp-drawer-chat"><div class="bp-chat-head"><p class="sub">Pregúntale por tus comidas, tus micros o tus entrenos.</p><button class="btn ghost small" hidden id="bp-chat-clear" type="button">Limpiar</button></div><div id="bp-chat-off"><button class="btn btn-sky full" data-chat-connect="1" type="button">Conectar una IA gratis</button></div><div class="bp-chat-chips">'+chips+'</div><div class="bp-chat-log" hidden id="bp-chat-log"></div><form class="bp-chat-form" id="bp-chat-form"><input autocomplete="off" id="bp-chat-input" maxlength="600" placeholder="Escribe tu pregunta…" type="text"/><button class="btn btn-amber small" id="bp-chat-send" type="submit">Enviar</button><button class="btn danger small" hidden id="bp-chat-cancel" type="button">×</button></form></div>';
+modal('✦ Pregunta a tu IA',html);
+syncDrawerAI();renderDrawerChat();
+const inp=$('bp-chat-input');
+if(inp)inp.addEventListener('focus',()=>setTimeout(()=>$('bp-chat-form')?.scrollIntoView({block:'nearest'}),120));
+if(drawerChatCtl){if($('bp-chat-send'))$('bp-chat-send').hidden=true;if($('bp-chat-cancel'))$('bp-chat-cancel').hidden=false;}
+}
 function toggleLeftDrawer(force){
 const dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),btn=$('bp-menu-btn');
 if(!dr||!bg)return;
@@ -803,7 +819,7 @@ ph.text=String(typeof res==='string'?res:_js(res)).trim()||'Sin respuesta.';
 finally{ph.pending=false;clearInterval(wt);clearTimeout(tm);drawerChatCtl=null;if($('bp-chat-send'))$('bp-chat-send').hidden=false;if($('bp-chat-cancel'))$('bp-chat-cancel').hidden=true;renderDrawerChat();}
 }
 _qa('.bp-acc').forEach(d=>_ae(d,'toggle',()=>{if(!d.open)return;_qa('.bp-acc').forEach(o=>{if(o!==d)o.open=false;});refreshDrawerSummary();setTimeout(()=>d.scrollIntoView({block:'nearest',behavior:'smooth'}),60);}));
-$('bp-chat-form')?.addEventListener('submit',e=>{e.preventDefault();attempt(()=>askDrawerAI($('bp-chat-input').value));});
+_ae(document,'submit',e=>{if(e.target?.id==='bp-chat-form'){e.preventDefault();attempt(()=>askDrawerAI($('bp-chat-input')?.value));}});
 onClick(e=>{
 const t=e.target,cl=s=>t.closest(s);
 if(cl('[data-drawer-toggle]')){toggleLeftDrawer();return;}
@@ -816,9 +832,10 @@ if(ad){profDeletingId=ad.dataset.profAskdel;profEditingId='';renderProfilesList(
 if(cl('[data-prof-cancel]')){profEditingId=profDeletingId='';renderProfilesList();return;}
 if(sv){attempt(()=>{const id=sv.dataset.profSave,v=String($('bp-prof-rename-in')?.value||'').trim().slice(0,40);if(!v)throw Error('Escribe un nombre válido.');const st=ensureProfilesStore();if(st.items[id]){st.items[id].name=v;saveProfilesStore(st);}profEditingId='';renderProfilesList();toast('Nombre actualizado: '+v);});return;}
 if(dc){attempt(()=>deleteProfileById(dc.dataset.profDelconfirm));return;}
+if(cl('#bp-chat-open')){toggleLeftDrawer(false);openChatModal();return;}
 if(ch){attempt(()=>askDrawerAI(ch.dataset.chatQ));return;}
 if(cl('#bp-chat-clear')){drawerChatHistory=[];renderDrawerChat();return;}if(cl('#bp-chat-cancel')){drawerChatCtl?.abort();return;}
-if(cl('[data-chat-connect]')){toggleLeftDrawer(false);openAISetup();return;}
+if(cl('[data-chat-connect]')){toggleLeftDrawer(false);afterModal(openAISetup);return;}
 if(cp){const m=drawerChatHistory[+cp.dataset.chatCopy];if(m?.text)navigator.clipboard?.writeText(m.text).then(()=>toast('Respuesta copiada')).catch(()=>{});}
 });
 _ae(document,'keydown',e=>{if(e.key==='Escape'&&$('bp-drawer')&&!$('bp-drawer').hidden)toggleLeftDrawer(false);});
@@ -3571,4 +3588,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v157');
+extraLoaded('v158');
