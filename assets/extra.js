@@ -1698,6 +1698,28 @@ const say={ok:['✓','bien'],near:['≈','casi'],warn:['!','fuera'],none:['','si
 return _MK(0,'Últimos 7 días<small>'+on.filter(d=>d.tone==='ok').length+' de '+on.length+' días bien</small>')
 +_D('rz-d',ds.map(d=>'<span class="'+d.tone+(d.dt===date?' on':'')+'">'+L[weekday(d.dt)]+'<i role="img" aria-label="'+say[d.tone][1]+'">'+say[d.tone][0]+'</i></span>').join(''));
 }
+// Lo que más suma hoy a cada parte del equilibrio: cada alimento o toma una vez, de más a menos.
+function ratioSources(i){
+const NM={c:'Hidratos',p:'Proteína',pufa:'PUFA'},top=i.parts.length>1?2:3;
+const rows=i.parts.map(k=>{
+const by=new Map(),m=_MC(k);
+for(const e of effectiveEntries()){
+const v=entryValues(e)[k]||0,n=bareName(e.name).replace(/\s*\([^)]*\)\s*$/,'');
+if(v>0)by.set(n,(by.get(n)||0)+v);
+}
+const l=[...by].sort((a,b)=>b[1]-a[1]).slice(0,top),d=v=>v<1?2:v<100?1:0;
+return l.length?_P('rd-src','<span>'+(NM[k]||m.name)+'</span><span>'
++l.map(([n,v])=>'<b>'+esc(n)+'</b> <i data-no-tr="1">'+fmt(v,d(v))+' '+(m?.unit||'g')+'</i>').join(' · ')+'</span>'):'';
+}).join('');
+return rows&&'<h3 class="rd-h rd-sh">Lo que más aporta hoy</h3>'+rows;
+}
+// Que la proporción esté bien no dice si llega el zinc: se enseña la cantidad, y cuánta viene de comer.
+function zincLine(i,t){
+const g=state.targets.zn,w=i.wk;
+let food=t.food.zn||0;
+for(let n=1;n<7;n++)food+=dayDepot(shift(date,-n)).food.zn||0;
+return _P('sub','Tomas '+fmt(w.zn,1)+' mg de zinc al día'+(g?'; tu meta es '+fmt(g,1)+' mg':'')+'. De comida, '+fmt(food/w.days,1)+' mg.');
+}
 function ratioDetail(k){
 const t=totals(),{all}=ratioTones(t),{i,tone}=all.find(x=>x.k===k),fx=ratioFixes(i,t).slice(0,2);
 const tabs=_D('rz-t',all.map(r=>_b('eq '+r.tone,'data-ratio-key="'+r.k+'" aria-pressed="'+(r.k===k)+'"','<i></i>'+ratioShort(r.i,'ok')[0])).join(''));
@@ -1707,10 +1729,12 @@ return _b('rd-fix','data-ratio-add="'+esc(x.f.id)+'|'+x.x+'"','<b>'+fmt(x.x)+' '
 }).join('');
 if(k==='zncu'){
 const cur=hasZncuSupp(),c=zncuSuppCfg(),nm=cur?cur.name.replace(/\s*\([^)]*\)\s*$/,'').trim()||c.name:c.name;
-if(cur||zncuHelps(t,c))eat+=_D('row rz-s',_b('btn btn-slate','data-zncu-supp="1"',cur?'✓ '+esc(nm)+' añadido hoy (tocar para quitar)':'+ Añadir 1 '+esc(c.unit)+' de '+esc(nm))+_b('btn ghost','data-zncu-cfg="1" aria-label="Configurar suplemento de zinc"',ico('gear')));
+if(i.v!=null)eat+=zincLine(i,t);
+if(cur||!(i.v>i.zone[1]))eat+=_D('row rz-s',_b('btn btn-slate','data-zncu-supp="1"',cur?'✓ '+esc(nm)+' añadido hoy (tocar para quitar)':'+ Añadir 1 '+esc(c.unit)+' de '+esc(nm))+_b('btn ghost','data-zncu-cfg="1" aria-label="Configurar suplemento de zinc"',ico('gear')));
 }
 if(!i.ok&&i.v!=null&&(k==='pufa'||!eat))eat=_P('rd-p',esc(i.tips[0]));
-const html=tabs+ratioHero(i,tone,ratioLine(i,t))+(eat?_MK(k,(k==='ad'&&!fx.length?'Cómo corregirlo':'Qué comer')+(fx.length?'<small>'+esc(_M())+'</small>':''))+_D('rd-fixes',eat):'')
+const head=fx.length?'Qué comer':k==='ad'?'Cómo corregirlo':k==='zncu'?'Tu zinc':'Qué comer';
+const html=tabs+ratioHero(i,tone,ratioLine(i,t))+ratioSources(i)+(eat?_MK(k,head+(fx.length?'<small>'+esc(_M())+'</small>':''))+_D('rd-fixes',eat):'')
 +ratioWeek(k)+_DT('¿Por qué importa?',_P('rd-p',esc(i.why))+femaleWhy(k));
 // Al cambiar de equilibrio (o al sumar zinc) se repinta la misma ventana, sin apilar otra.
 const cur=$('modal').open&&document.querySelector('#modal-body>.rx');
@@ -3597,4 +3621,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v160');
+extraLoaded('v161');

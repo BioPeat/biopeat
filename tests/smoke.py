@@ -303,7 +303,7 @@ async def browser_checks(part):
             body = await ev("$('modal-body').innerText")
             ok('Detalle del equilibrio con porqué y cómo') if '¿Por qué importa?' in body and ('Qué comer' in body or 'Tienes suficientes' in body) else fail('El detalle del equilibrio no explica el porqué o el cómo')
             r = await ev("(()=>{const o=[],m=$('modal-body');for(const k of ['ca','pufa','ad','zncu','c']){m.querySelector('.rz-t [data-ratio-key='+k+']').click();o.push([$('modal-title').textContent,m.querySelectorAll('.rz-b .rz-n').length,$('modal-back').hidden,m.innerText.length,m.scrollWidth<=m.clientWidth+1,new Set([...m.querySelectorAll('.rz-b i')].map(x=>x.offsetTop)).size])}return o})()")
-            ok('Ventana de equilibrio: cambia sin apilar, con zona aceptable y poco texto') if len({x[0] for x in r}) == 5 and all(x[1] >= 1 and x[2] and x[3] < 420 and x[4] and x[5] == 1 for x in r) else fail('Ventana de equilibrio: ' + str(r))
+            ok('Ventana de equilibrio: cambia sin apilar, con zona aceptable y poco texto') if len({x[0] for x in r}) == 5 and all(x[1] >= 1 and x[2] and x[3] < 640 and x[4] and x[5] == 1 for x in r) else fail('Ventana de equilibrio: ' + str(r))
             fx = await ev("document.querySelectorAll('#modal-body [data-ratio-add]').length")
             if fx:
                 n0 = await ev("day().entries.length"); await ev("document.querySelector('#modal-body [data-ratio-add]').click()")
@@ -379,6 +379,13 @@ async def browser_checks(part):
             ok('El aviso de versión nueva es opaco') if bg.startswith('rgb(') else fail('El aviso de versión nueva se transparenta: ' + bg)
             z = await ev("(()=>{const h=(zn,cu)=>zncuHelps({all:{zn,cu},known:{}},{zn:10,cu:1},null);return [h(1.2,.5),h(8,1.6),h(10,1),zncuHelps({all:{zn:4,cu:1},known:{}},{zn:10,cu:5},null)]})()")
             ok('El zinc solo se propone si falta y una toma mejora el equilibrio') if z == [True, False, False, False] else fail('Sugerencia de zinc: ' + str(z))
+            z = await ev("""(()=>{const o=[],B=JSON.stringify(state.days),P=state.plan,D=date,m=$('modal-body');state.plan=[];
+              const mk=(kind,name,nutrients)=>({...clone(Object.values(state.days).flatMap(d=>d.entries).find(_fe)),id:uid(),kind,name,nutrients,amount:1,basis:1,unit:'toma',auto:false});
+              const put=(zn,cu)=>{for(let i=0;i<7;i++)state.days[shift(D,-i)]={...day(),entries:[mk('food','Ternera',{kcal:200,p:20,c:1,f:9,zn,cu}),mk('food','Prueba',{kcal:9,p:1,c:1,f:0,zn:.5,cu:.01})]};
+                rollCache.clear();rollWinCache.clear();dayTotalsCache=null;ratioDetail('zncu');
+                o.push([ratioInfo('zncu').ok,!!m.querySelector('[data-zncu-supp]'),m.innerText.includes('Lo que más aporta hoy'),(m.querySelector('.rd-src b')||{}).textContent,m.querySelector('.rd-fixes .sub').textContent]);$('modal').close();};
+              put(8,1);put(30,1);state.days=JSON.parse(B);state.plan=P;rollCache.clear();rollWinCache.clear();dayTotalsCache=null;return o;})()""")
+            ok('Zinc : cobre: el suplemento se puede añadir aunque esté bien, no si falta cobre, y se ve qué aporta') if z[0][:4] == [True, True, True, 'Ternera'] and '8,5 mg de zinc' in z[0][4] and z[1][:2] == [False, False] else fail('Ventana de zinc: ' + str(z))
             await ev("$('update-later').click()")
             check_errs('v43')
             print('6c. v49-v50: grasa saturada, zonas ideales, ¿Qué me falta?, depósitos')

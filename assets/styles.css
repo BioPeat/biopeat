@@ -386,6 +386,10 @@ em.down{color:var(--bad)}
 .gp-pick b{display:block;letter-spacing:-.01em}
 .rd-h{display:flex;margin:18px 0 6px}
 .rd-p{line-height:1.55;margin:0}
+.rd-src{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;margin:0 0 4px;font-size:var(--f2);line-height:1.45;color:var(--text-muted)}
+.rd-src b{font-weight:500;color:var(--text-main)}
+.rd-src i{font-style:normal;white-space:nowrap}
+.rx .rd-sh{font-size:var(--f2);font-weight:500;color:var(--text-muted)}
 .rd-fixes{display:grid;gap:6px}
 .rd-fix{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:2px 10px;padding:10px 12px}
 .rd-fix i{grid-area:1/2/3/3;display:grid;width:30px;height:30px}
