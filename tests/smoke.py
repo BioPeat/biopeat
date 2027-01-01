@@ -1243,10 +1243,32 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             r = await ev("[gluOn(),/glucosa/i.test(JSON.stringify(tourList())),!!$('gu-ask')]")
             ok('Decir que sí en la bienvenida activa la glucosa') if r == [True, True, False] else fail('Diabetes en la bienvenida: ' + str(r))
             check_errs('glucosa')
+        if part == 'nucleo':
+            print('Núcleo: sincronizar, perfiles, edad, copia ilegible, IA y añadir')
+            await load(FIXTURE.read_text(encoding='utf-8')); await ev(f"goDate('{DAY}')")
+            r = await ev(NUCLEO_DOSIS)
+            ok('Sincronizar: la misma dosis a mano y de la pluma es una; las distintas siguen y las borradas no vuelven') if r == NUCLEO_DOSIS_OK else fail('Dosis al sincronizar: ' + str(r))
+            r = await ev(NUCLEO_PERFILES)
+            ok('Sincronizar con otro perfil abierto en cada móvil no mezcla personas') if r == [['b1', 'a1', 'b1'], ['a1', 'a1', 'b1'], ['a1+a2', 'a1+a2', 'b1']] else fail('Perfiles mezclados: ' + str(r))
+            r = await ev(NUCLEO_ANADIR)
+            ok('Añadir: «1.500 g», el peso de 1 unidad y varias comidas con una duda') if r == [1500, 1500, 1500, 1.5, 12, 24, ['Plátano maduro (g)|100', 'Galleta Zeta|40'], ['Plátano maduro (g)|100', 'Bizcocho Zeta|50'], True] else fail('Añadir: ' + str(r))
+            r = await ev(NUCLEO_IA)
+            ok('IA: cada texto tiene su respuesta, y la que llega tarde no cambia de día ni de perfil') if r == [200, 300, '2026-10-14', False, '', '', 70, 1, 0] else fail('Respuestas de la IA: ' + str(r))
+            await load(FIXTURE.read_text(encoding='utf-8'))
+            await ev("wizOpen({mode:'edit',step:'tu'});$('wiz-age').value='16';document.querySelector('[data-wiz-save]').click()"); await pg.wait_for_timeout(800)
+            n = await ev("Object.keys(state.days).length"); await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'")
+            r = await ev("[Object.keys(state.days).length,state.profile.age]")
+            ok('Con 16 años, al reabrir siguen todos los datos') if r == [n, 16] and n > 1 else fail(f'Edad de 16 años: {r} de {n} días')
+            await ev("change(()=>{state.aiNotes='copia';})"); await pg.wait_for_timeout(3000)
+            await ev("(()=>{ready=false;const r=localStorage.getItem(STORE);localStorage.setItem(STORE,r.slice(0,-50));})()")
+            await pg.reload(); await pg.wait_for_function("()=>document.body.dataset.ready==='true'")
+            r = await ev("Object.keys(state.days).length")
+            ok('Si la copia principal no se puede leer, se recupera la otra') if r == n else fail(f'Copia ilegible: {r} de {n} días')
+            check_errs('núcleo')
         await b.close()
 
 # Bloques independientes: cada uno carga sus propios datos en su propio navegador.
-PARTS = ['base', 'gluco', 'deshacer', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque',
+PARTS = ['base', 'gluco', 'deshacer', 'ingles', 'publica', 'perfiles', 'nube', 'lleno', 'v81', 'arranque', 'nucleo',
          '7-today+add', '7-log+settings', '7-micros', '7-supplements+week', '7-exercise']
 
 # Cada cambio de la app, por su botón o su función real. b(datos): pulsa un botón con esos data-*.
@@ -1528,6 +1550,40 @@ state.gluco={on:true,lo:70,hi:180,d,ins};GU.cache.clear();go('gluco');guSetTab('
 guSetTab('trend');const t2=$('gu-root').innerText;a.push(GU.sg===guWorst(guTrendData().sg)&&guWorst([{ok:60},{ok:null},{ok:41},{ok:80}])===2);q('[data-gu-sg="0"]').click();a.push(GU.sg===0&&q('[data-gu-sg="0"] small').textContent.length>1&&!!q('[data-gu-eps]')&&!q('.gu-z'));q('[data-gu=figs]').click();a.push(document.querySelectorAll('.gu-z dd').length===5);q('[data-gu-eps]').click();a.push(document.querySelectorAll('#modal .gu-m').length===guTrendData().sg[0].L.length);$('modal').close();q('.gu-mo [data-gu=ins]').click();a.push(!!q('#modal .gu-ib'));$('modal').close();GU.td=shift(td,-2);guTrendPaint();q('#gu-tt [data-gu-day]').click();a.push(GU.tab==='day'&&date===shift(td,-2));
 const wp=window.print;let pr='';window.print=()=>{pr=$('gu-print').innerText;};guPrint();await new Promise(r=>setTimeout(r,250));a.push(document.body.classList.contains('gu-pr')&&$('gu-print').querySelectorAll('tbody tr').length>=14);window.dispatchEvent(new Event('afterprint'));window.print=wp;a.push($('gu-print'),/undefined|NaN|null|Infinity/.test(t1+t2+pr));
 state=keep;GU.cache.clear();date=td;guSetTab('day');render();return a})()"""
+# L: dosis vivas. O: junta los dos móviles varias veces y en los dos órdenes; si algo cambia, salen varias respuestas.
+NUCLEO_DOSIS = r"""(()=>{const M=(id,h,o)=>({id,at:'2026-10-14T'+h,u:6,k:'r',...o}),P=(id,h,o)=>M('np0a1b2c3d'+id,h,{src:'Pluma',...o}),V=(id,h,o)=>M('lv'+id,h,{src:'LibreView',...o}),
+g=ins=>({on:true,lo:70,hi:180,d:{},ins}),L=m=>m.ins.filter(x=>!x.off).map(x=>x.at.slice(11)+(x.src||'M')[0]+x.k).sort().join(),c=cleanGluco,off={off:true,m:9};
+const O=(x,y)=>{const s=new Set();for(const [p,q] of [[x,y],[y,x]]){let a=c(g(p)),b=c(g(q));for(let i=0;i<4;i++){a=c(mergeGluco(a,b));s.add(L(a));b=c(mergeGluco(b,a));s.add(L(b));}}return [...s].join(' / ');};
+const A=g([M('a','14:05')]),B=g([P('1','14:03')]),m=c(mergeGluco(A,B)),x={...m,ins:m.ins.map(y=>({...y,...off,m:99}))};
+return [O(A.ins,B.ins),O([M('a','14:05')],[M('b','14:09')]),O([M('a','14:05'),M('b','14:05')],[M('a','14:05'),M('b','14:05')]),O([P('1','14:03')],[P('2','14:05')]),O(A.ins,[P('1','14:03',{k:'l'})]),
+O(A.ins,[P('1','14:03'),P('2','14:07')]),O(A.ins,[P('1','14:05'),P('2','14:05')]),O([M('a','14:14')],B.ins),O([M('a','14:05'),P('1','14:03')],A.ins),O([P('1','14:03',{alt:['lv1']})],[V('1','14:04',{alt:['np0a1b2c3d1']})]),
+O([P('1','14:03',off)],B.ins),O([M('a','14:05',off)],B.ins),L(mergeGluco(x,B)),L(mergeGluco(B,x))]})()"""
+NUCLEO_DOSIS_OK = ['14:05Mr', '14:05Mr,14:09Mr', '14:05Mr,14:05Mr', '14:03Pr,14:05Pr', '14:03Pl,14:05Mr', '14:05Mr,14:07Pr', '14:05Mr,14:05Pr', '14:03Pr,14:14Mr', '14:03Pr,14:05Mr', '14:03Pr', '', '14:03Pr', '', '']
+NUCLEO_PERFILES = r"""(()=>{const k='2026-10-14',mk=id=>({...clone(storableState()),days:{[k]:{entries:[cleanEntry({...fromRef('platano',100,'Comida'),id})]}}}),a=mk('a1'),b=mk('b1'),n=d=>d.days[k].entries.map(e=>e.id).sort().join('+');
+const B=(act,up,x,y)=>({v:1,updated:up,store:{activeId:act,order:['p1','p2'],items:{p1:{id:'p1',updated:up,data:x},p2:{id:'p2',updated:up,data:y}}},main:act==='p1'?x:y}),f=m=>[n(m.main),n(m.store.items.p1.data),n(m.store.items.p2.data)];
+return [f(mergeCloudBundles(B('p1',5,a,b),B('p2',9,a,b))),f(mergeCloudBundles(B('p1',9,a,b),B('p2',5,a,b))),f(mergeCloudBundles(B('p1',9,a,b),B('p1',5,mk('a2'),b)))]})()"""
+NUCLEO_ANADIR = r"""(async()=>{const a=[],w=t=>new Promise(r=>setTimeout(r,t)),q=t=>{try{return localDay(t,'Comida')[0].amount;}catch(e){return e.code;}},N={kcal:400,p:5,c:70,f:10},put=(id,name,n)=>{state.foods[id]=cleanFood(id,{name,source:'x',unit:'g',basis:100,nutrients:n,keywords:[normalize(name)]});};
+a.push(q('1.500 g de patata'),q('1,500 ml de leche'),q('1.5 kg de patata'),q('1,5 g de patata'));
+const g=cleanEntry({id:uid(),kind:'food',name:'Galleta Prueba',meal:'Comida',amount:100,basis:100,unit:'g',nutrients:N});g.piece=12;addEntries([g],'x');a.push(state.foods[day().entries.at(-1).foodId].piece,q('2 galleta prueba'));
+change(()=>{put('ai_galleta_zeta','Galleta Zeta',N);put('ai_bizcocho_zeta','Bizcocho Zeta',{kcal:400,p:5});});
+const run=async(t,fill)=>{const n=day().entries.length;$('smart-input').value=t;await analyzeDay();fill();await w(300);a.push(day().entries.slice(n).map(e=>e.name+'|'+e.amount));};
+await run('100 g de plátano y 2 galleta zeta',()=>{$('unit-w-val').value='20';$('unit-w-form').requestSubmit();});
+await run('100 g de plátano y 50 g de bizcocho zeta',()=>{const f=$('food-form');f.elements.n_c.value=60;f.elements.n_f.value=9;f.requestSubmit();});
+const keep=state.workouts18;state.workouts18=[{id:'w1',title:'Empuje',date:'2026-10-13',start:'2026-10-13',sets:[{exercise:'Press banca',weight:80,reps:8,rpe:8}]}];a.push(buildAIExportText().includes('* Press banca: 80kg x 8 @RPE 8'));state.workouts18=keep;
+return a})()"""
+NUCLEO_IA = r"""(async()=>{const a=[],w=t=>new Promise(r=>setTimeout(r,t)),of=window.fetch,R=(t,ms=0)=>{window.fetch=async(u,o)=>{if(!String(u).includes('generativelanguage'))return of(u,o);if(ms)await w(ms);
+const j=JSON.stringify({candidates:[{content:{parts:[{text:t(String(o.body))}]}}]}),s=String(u).includes('alt=sse');return new Response(s?'data: '+j+'\n\n':j,{status:200,headers:{'content-type':s?'text/event-stream':'application/json'}});};};
+$('ai-mode').value='direct';$('ai-mode').dispatchEvent(new Event('change'));$('gemini-key').value='clave-de-prueba-123456789012345678901234';for(const e of ['input','change'])$('gemini-key').dispatchEvent(new Event(e,{bubbles:true}));
+R(b=>'BIOPEAT:[{"meal":"Comida","name":"Plato","grams":'+/(\d+) g de arroz/.exec(b)[1]+',"kcal":350,"p":20,"c":50,"f":6}]');
+for(const g of [200,300]){$('smart-input').value='guiso casero de los que hace mi abuela con verduras variadas del huerto, tomate natural triturado, un poco de caldo de huesos, laurel y perejil fresco, y '+g+' g de arroz raruno';await analyzeDay();a.push(day().entries.at(-1).amount);await w(950);}
+const D=date,otro=()=>{const st=ensureProfilesStore();syncCurrentProfileToStore();if(!st.items.p9){st.items.p9={id:'p9',name:'Otra',updated:1,data:defaults()};st.order.push('p9');}switchProfile('p9');},yo=()=>{switchProfile(ensureProfilesStore().order[0]);goDate(D);};
+go('today');R(()=>'Cena huevos',400);$('coach-ai-btn').click();await w(100);goDate('2026-10-13');await w(700);a.push(coachAI.date,!!document.querySelector('.coach-ai-out'));
+goDate(D);_aiCache.clear();$('coach-ai-btn').click();await w(100);otro();await w(700);a.push(coachAI.text);yo();
+openGymLog();GL.title='Mío';$('modal').close();await w(200);otro();openGymLog();a.push(GL.title);$('modal').close();await w(200);yo();
+R(()=>'{"profile":{"weight":99},"summary":"x"}',300);$('ai-notes').value='ponme 99';$('btn-ai-apply').click();await w(100);otro();await w(600);a.push(state.profile.weight);yo();
+const P=JSON.stringify({status:1,product:{code:'8480000123456',product_name_es:'Producto Zeta',nutriments:{'energy-kcal_100g':400,proteins_100g:5,carbohydrates_100g:70,fat_100g:10}}});let ms=[];window.fetch=async(u,o)=>{if(!String(u).includes('openfoodfacts'))return of(u,o);await w(ms.shift()||0);return new Response(P,{status:200,headers:{'content-type':'application/json'}});};
+const cu=()=>day().entries.filter(e=>e.name.startsWith('Producto Zeta')).length,tap=async(c='8480000123456')=>{$('smart-input').value=c+' 50 g';$('smart-add').click();await w(100);};
+ms=[1500,100];await tap();$('smart-add').click();await w(700);lastAddSignature='';await w(1300);a.push(cu());lastAddSignature='';ms=[500];await tap('8480000123457');otro();await w(900);a.push(cu());yo();window.fetch=of;return a})()"""
 # Avanza por el asistente hasta que aparece lo pedido y lo devuelve.
 WIZ_TO = "(s=>{const q=x=>document.querySelector('#modal '+x);for(let i=0;i<9&&!q(s);i++)(q('[data-wiz-nav=\"1\"]')||q('[data-wiz-goto=inicio]')).click();return q(s)})"
 

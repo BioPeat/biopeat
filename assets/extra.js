@@ -176,9 +176,9 @@ function foodMatches(f,q){
 const hay=normalize([f.name,LANG==='en'?trFood(f.name)||'':'',...foodKeys(f)].join(' '));
 return q.split(/\s+/).filter(w=>w&&!/^(de|del|con|y|la|el|of|with|and)$/.test(w)).every(w=>hay.includes(w)||[/s$/,/es$/].some(r=>r.test(w)&&w.length>4&&hay.includes(w.replace(r,''))));
 }
-function rememberFood(e){
+function rememberFood(e,piece=e.piece){
 if(!_fe(e)||e.foodId||!(e.amount>0))return;const id=pantryId(e.name);if(id==='ai_')return;
-const pc=e.piece&&e.piece>=1?e.piece:/(?:\buna?\b|\b1\b)\s*(?:unidad|ud\.?|pieza|galleta|yogur|rebanada|loncha|unit|piece|cookie|slice)/i.test(e.name)&&e.amount>=5?e.amount:null;
+const pc=piece>=1?piece:/(?:\buna?\b|\b1\b)\s*(?:unidad|ud\.?|pieza|galleta|yogur|rebanada|loncha|unit|piece|cookie|slice)/i.test(e.name)&&e.amount>=5?e.amount:null;
 if(!state.foods[id]){
 const ks=_ok(state.foods);
 if(ks.length>=900){const u=new Set();for(const d of _ov(state.days||{}))for(const en of d.entries||[])if(en.foodId)u.add(en.foodId);const ev=ks.find(k=>k.startsWith('ai_')&&!u.has(k));if(ev)delete state.foods[ev];else if(ks.length>=950)return;}
@@ -220,7 +220,7 @@ const sig=d+'|'+_js(es.map(e=>[e.kind,e.name,e.amount,e.meal,e.dose])),nw=Date.n
 if(sig===lastAddSignature&&nw-lastAddTime<900){toast('Se ha evitado un doble toque.');return;}
 lastAddSignature=sig;lastAddTime=nw;
 const cl=es.map(cleanEntry),y=shift(d,-1),yd=state.days[y],mk=cl.some(_fe)&&!(state.days[d]?.entries||[]).some(_fe)&&!!yd&&!yd.complete&&yd.entries.some(_fe);
-change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach(rememberFood);ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
+change(()=>{if(mk)state.days[y].complete=true;const fr=cl.map(e=>{const x={...e,id:uid()},t=_fe(x)?entryTime(x.meal,d):'';delete x.time;if(t)x.time=t;return x;});fr.forEach((e,i)=>rememberFood(e,es[i].piece));ensureDay(d).entries.push(...fr);ensureDay(d).complete=false;},msg+(mk?' · Ayer marcado como completo':''));
 }
 // Proteína en polvo del batido: tipos, y fichas (por 100 g) de los que no vienen en la despensa.
 const PROT_FOOD=Object.fromEntries([['whey_isolate','Aislado de whey'],['milk_protein','Aislado de proteína de leche'],['casein','Caseína micelar']]
@@ -311,7 +311,8 @@ if(!raw.trim())throw Error('Escribe alimentos o pega el código.');
 if(/^[{\[]/.test(stripCode(raw)))return parseBIO(raw);
 const CNT={huevos:55,platano:120},SPN={azucar_blanco:12,miel:20,aceite_coco:13,mantequilla_real:14,gelatina:7},WRD={un:1,una:1,uno:1,medio:.5,media:.5,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,a:1,an:1,one:1,half:.5,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
 const URE=/^(\d+(?:[.,]\d+)?)\s*(?:(kg|fl\.?\s*oz|oz|ounces?|lbs?|pounds?|ml|g|gr|gramos?|grams?|unidades?|units?|uds?\.?|pieces?|pcs?\.?|cucharaditas?|cucharadas?|tbsp|tsp|tablespoons?|teaspoons?|scoops?|vasos?|glass(?:es)?|tazas?|cups?|lonchas?|rebanadas?|tostadas?|slices?|latas?|cans?|pu[nñ]ados?|handfuls?)\b\.?)?\s*(?:(?:de|of)\s+)?(.+)$/;
-return raw.replace(/(\d),(\d)/g,'$1.$2').split(/\s*[;,\n]\s*|\s*\+\s*|\s+(?:y|e|and|&|con|with)\s+(?=\d|(?:un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|a|an|one|half|two|three|four|five|six|seven|eight|nine|ten)\b)/i).map(p=>p.trim()).filter(Boolean).map(pt=>{
+// «1.500 g» son mil quinientos, no uno y medio.
+return raw.replace(/(?<![\d.,])([1-9]\d{0,2})[.,](\d{3})(?=\s*(?:g|gr|gramos?|grams?|ml)\b)/gi,'$1$2').replace(/(\d),(\d)/g,'$1.$2').split(/\s*[;,\n]\s*|\s*\+\s*|\s+(?:y|e|and|&|con|with)\s+(?=\d|(?:un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|a|an|one|half|two|three|four|five|six|seven|eight|nine|ten)\b)/i).map(p=>p.trim()).filter(Boolean).map(pt=>{
 const nm=normalize(pt).replace(/^(?:me\s+)?(?:he\s+)?(?:tomado|comido|bebido|tom[eé]|com[ií]|beb[ií]|i\s+ate|i\s+had|ate|had|drank)\s+/,'').replace(/^half\s+(?:a|an)\b/,'0.5').replace(/^(un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|a|an|one|half|two|three|four|five|six|seven|eight|nine|ten)\b/,w=>String(WRD[w]));
 const m=nm.match(URE);if(!m)throw Error('No se reconoce «'+pt+'». Indica cantidad y alimento.');
 let a=number(m[1],.001,10000);
@@ -546,7 +547,7 @@ function migrateBase(o){
 if(!o||typeof o!=='object'||Array.isArray(o))throw Error('Copia inválida.');o=stripProto(o);const nx=defaults();
 if(o.logs){for(const d of DAYS){if(o.logs[d]===undefined)continue;if(!Array.isArray(o.logs[d]))throw Error('Registros antiguos inválidos.');nx.legacy[d]=o.logs[d].map(e=>{if(e.custom)return cleanEntry({id:uid(),kind:'food',name:e.name,meal:e.meal,amount:e.grams,basis:e.grams,unit:'g',nutrients:e.nutrients,source:'Estimación antigua importada sin fecha.'});const f=FOODS[e.id];if(!f)throw Error('Alimento antiguo desconocido.');return cleanEntry({id:uid(),kind:'food',name:f.name,meal:e.meal,amount:e.grams,basis:100,unit:f.unit,nutrients:f.nutrients,source:f.source});});}return nx;}
 if(![8,9,10].includes(o.version))throw Error('Versión de copia no reconocida.');
-const p=o.profile||{};nx.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??o.preferences?.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:(p.sex||o.v54?.sex)==='female'?'female':'male'};
+const p=o.profile||{};nx.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,14,100),pufa:number(p.pufa??o.preferences?.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:(p.sex||o.v54?.sex)==='female'?'female':'male'};
 nx.context=String(o.context??'').slice(0,15000);nx.updated=Number(o.updated??o.modifiedAt)||0;
 const pls=o.plan??o.suppPlan;if(Array.isArray(pls)){nx.plan=pls.slice(0,100).map(cleanPlan);if(new Set(nx.plan.map(x=>x.id)).size!==nx.plan.length)throw Error('La pauta contiene identificadores duplicados.');}
 if(o.foods){for(const[id,f]of _oe(o.foods))nx.foods[id]=cleanFood(id,f);const fk=_ok(nx.foods);if(fk.length>1500)for(const k of fk)if(k.startsWith('ai_')){delete nx.foods[k];if(_ok(nx.foods).length<=1000)break;}if(_ok(nx.foods).length>5000)throw Error('Demasiados alimentos.');}
@@ -617,7 +618,7 @@ if(!cu?.data||cu.data!==lastSaved?.o)return _js(st);
 const p=_js({...st,items:{...st.items,[id]:{...cu,data:HOLE}}}).split(HOLE_Q);
 return p.length===2?p[0]+lastSaved.raw+p[1]:_js(st);
 }
-function resetProfileSessionUI(){if(window.guReset)guReset();drawerChatCtl?.abort();aiController?.abort();gymController?.abort();drawerChatHistory=[];renderDrawerChat();coachAI={date:'',text:'',meal:'',busy:false};const g=$('gym-ai-output');if(g){g.textContent='';delete g.dataset.generated;}_st($('meal-ai-status'),'');}
+function resetProfileSessionUI(){GL=null;if(window.guReset)guReset();drawerChatCtl?.abort();aiController?.abort();gymController?.abort();drawerChatHistory=[];renderDrawerChat();coachAI={date:'',text:'',meal:'',busy:false};const g=$('gym-ai-output');if(g){g.textContent='';delete g.dataset.generated;}_st($('meal-ai-status'),'');}
 // Con un solo perfil, sus datos ya están en STORE: aquí se guarda sin ellos. Si hay varios, o no consta que estén escritos, va todo.
 function soloText(st){
 const id=st.activeId,cu=st.items[id],held=lastLocal.current===lastSaved?.raw||bigParts.has('current');
@@ -760,7 +761,9 @@ if(lw.length)A('  * Micros por debajo del 70% ese día: '+lw.join(', '));if(hi.l
 A('','## 7. ENTRENAMIENTOS DE GIMNASIO');
 const wks=(state.workouts18||[]).slice().sort((a,b)=>String(b.date||b.start||'').localeCompare(String(a.date||a.start||''))),wf=rng==='all'?wks.slice(0,30):wks.filter(w=>String(w.date||'').slice(0,10)>=md);
 if(!wks.length)A('Sin sesiones de entrenamiento importadas.');
-else{A('Total de sesiones importadas: '+wks.length+' · Mostrando '+wf.length+' sesiones:');for(const w of wf){const wd=String(w.date||w.start||'').slice(0,10),dn=state.days[wd]?.entries.some(_fe)?totals(effectiveEntries(state.days[wd])).all:null;A('- '+wd+' · '+(w.title||w.name||'Entrenamiento')+(dn?' · Nutrición ese día: '+fmt(dn.kcal)+' kcal (P '+fmt(dn.p,1)+'g, C '+fmt(dn.c,1)+'g, G '+fmt(dn.f,1)+'g)':''));for(const ex of w.exercises||[])A('  * '+(ex.name||'Ejercicio')+': '+(ex.sets||[]).map(s=>fmt(s.weightKg??s.weight??0,1)+'kg x '+(s.reps??0)+(s.rpe!=null?' @RPE '+s.rpe:'')).join(', '));}}
+else{A('Total de sesiones importadas: '+wks.length+' · Mostrando '+wf.length+' sesiones:');for(const w of wf){const wd=String(w.date||w.start||'').slice(0,10),dn=state.days[wd]?.entries.some(_fe)?totals(effectiveEntries(state.days[wd])).all:null;A('- '+wd+' · '+(w.title||w.name||'Entrenamiento')+(dn?' · Nutrición ese día: '+fmt(dn.kcal)+' kcal (P '+fmt(dn.p,1)+'g, C '+fmt(dn.c,1)+'g, G '+fmt(dn.f,1)+'g)':''));
+const by=new Map();for(const s of w.sets||[])by.set(s.exercise,[...(by.get(s.exercise)||[]),s]);
+for(const[n,l]of by)A('  * '+(n||'Ejercicio')+': '+l.map(s=>(s.reps==null&&s.duration>0?s.duration+' s':fmt(s.weight??0,1)+'kg x '+(s.reps??0))+(s.rpe!=null?' @RPE '+s.rpe:'')).join(', '));}}
 if(gluOn()&&window.guReport)A(...guReport(rng==='all'?90:Number(rng)));
 return L.join('\n');
 }
@@ -937,7 +940,9 @@ return{...pm,days:md,workouts18:mrg(pm.workouts18,sm.workouts18,wk),foods:{...cl
 function mergeCloudBundles(lb,rb){
 const rn=+(rb?.updated||0)>=+(lb?.updated||0),pr=clone(rn?rb:lb),sc=rn?lb:rb,pi={...(pr.store?.items||{})};
 for(const[id,sp]of _oe(sc?.store?.items||{})){if(!sp||typeof sp!=='object')continue;const pp=pi[id];if(!pp)pi[id]=clone(sp);else if(pp.data&&sp.data)pi[id]={...pp,updated:Math.max(+(pp.updated||0),+(sp.updated||0)),data:mergeStateData(pp.data,sp.data)};}
-return{...pr,updated:Math.max(+(lb?.updated||0),+(rb?.updated||0))||Date.now(),store:pr.store?{...pr.store,items:pi}:{active:'default',items:pi},main:mergeStateData(pr.main||{},sc?.main||{})};
+// «main» es el perfil abierto en cada móvil: si no es el mismo, se junta con su copia y no con la otra persona.
+const aid=pr.store?.activeId,sm=aid===sc?.store?.activeId?sc?.main:sc?.store?.items?.[aid]?.data;
+return{...pr,updated:Math.max(+(lb?.updated||0),+(rb?.updated||0))||Date.now(),store:pr.store?{...pr.store,items:pi}:{active:'default',items:pi},main:mergeStateData(pr.main||{},sm||{})};
 }
 let cloudPushInFlight=null;
 async function cloudPush(opts={}){
@@ -1074,7 +1079,7 @@ _ae(document,'change',e=>{if(!e.target.dataset.quantity)return;const id=e.target
 _ae(document,'submit',e=>{const form=e.target;if(!['entry-form','food-form','plan-form'].includes(form.id))return;e.preventDefault();attempt(()=>{if(form.id==='entry-form'){const id=form.dataset.id,name=$('entry-name').value.trim(),meal=$('entry-meal').value.trim(),amount=number($('entry-amount').value,.001,1e6),n=readNutrients(form),confirmed=$('entry-confirmed')?.checked;const entry=day().entries.find(e=>e.id===id);if(entry.kind!=='food'&&normalize(entry.name).includes('benfotiamina')&&entry.doseUnit==='mg'&&!form.querySelector('[name="n_benfotiamine"]')?.dataset.touched)n.benfotiamine=amount;if(entry.kind==='food')cleanNutrients(n,true);change(()=>{const x=day().entries.find(e=>e.id===id),cp=x.meal!==meal&&day().entries.some(y=>y!==x&&y.meal===x.meal&&y.time===x.time);x.name=name;x.meal=meal;x.nutrients=n;const tm=$('entry-time')?.value;
 // Al pasarlo a otra comida, la hora que heredó de la anterior no vale.
 if(TIME_RE.test(tm)&&!(cp&&tm===x.time))x.time=tm;else delete x.time;if(x.kind==='food'){x.amount=number(amount,.1,10000);x.basis=x.amount;}else{x.dose=amount;x.amount=1;x.basis=1;}if(confirmed!==undefined)x.confirmed=confirmed;},'Registro editado');}
-if(form.id==='food-form'){const id=form.dataset.id||'custom_'+uid(),name=$('food-name').value.trim(),source=$('food-source').value.trim(),pcRaw=$('food-piece')?.value?.trim();if(!name||!source)throw Error('Indica nombre y fuente.');const f=cleanFood(id,{name,source,unit:$('food-unit').value,basis:100,piece:pcRaw?number(pcRaw,.5,5000):null,nutrients:readNutrients(form),keywords:state.foods[id]?.keywords||[normalize(name)],legacy:false});const isNew=!form.dataset.id,adding=form.dataset.add==='1',amount=adding?number($('new-food-amount').value,.1,10000):null,meal=form.dataset.meal||$('meal-select').value;if(adding)cleanNutrients(f.nutrients,true);change(()=>{state.foods={...state.foods,[id]:f};if(adding)day().entries.push(fromFood(id,amount,meal));},adding?(isNew?'Comida creada y añadida':'Ficha completada y añadida'):'Ficha guardada; historial intacto');if(adding)$('smart-input').value='';}
+if(form.id==='food-form'){const id=form.dataset.id||'custom_'+uid(),name=$('food-name').value.trim(),source=$('food-source').value.trim(),pcRaw=$('food-piece')?.value?.trim();if(!name||!source)throw Error('Indica nombre y fuente.');const f=cleanFood(id,{name,source,unit:$('food-unit').value,basis:100,piece:pcRaw?number(pcRaw,.5,5000):null,nutrients:readNutrients(form),keywords:state.foods[id]?.keywords||[normalize(name)],legacy:false});const isNew=!form.dataset.id,adding=form.dataset.add==='1',amount=adding?number($('new-food-amount').value,.1,10000):null,meal=form.dataset.meal||$('meal-select').value;if(adding)cleanNutrients(f.nutrients,true);change(()=>{state.foods={...state.foods,[id]:f};if(adding)day().entries.push(...withRest($('smart-input').value.trim(),id,fromFood(id,amount,meal))||[]);},adding?(isNew?'Comida creada y añadida':'Ficha completada y añadida'):'Ficha guardada; historial intacto');if(adding)$('smart-input').value='';}
 if(form.id==='plan-form'){const p=cleanPlan({id:form.dataset.id,name:$('plan-name').value,dose:$('plan-dose').value===''?null:number($('plan-dose').value,.001,1e6),unit:$('plan-unit').value,slot:$('plan-slot').value,kind:$('plan-kind').value,days:[...form.querySelectorAll('[name=plan-day]:checked')].map(x=>Number(x.value)),key:$('plan-key').value,value:$('plan-value').value===''?null:number($('plan-value').value),enabled:$('plan-enabled').checked,note:$('plan-note').value});change(()=>{const i=state.plan.findIndex(x=>x.id===p.id);if(i<0)state.plan.push(p);else state.plan[i]=p;},'Pauta guardada para días nuevos');}
 $('modal').close();});});
 $('modal-close').onclick=()=>$('modal').close();
@@ -1111,8 +1116,9 @@ $('go-today').onclick=()=>goDate(localDate());
 $('date').onchange=()=>{if($('date').value)goDate($('date').value);};
 $('new-plan').onclick=()=>editPlan();
 $('clear-foods').onclick=()=>{const n=day().entries.filter(x=>x.kind==='food').length;if(!n){toast('No hay comidas que vaciar.');return;}modal('¿Vaciar las comidas de este día?',`<p class="section-note">Se eliminarán ${n} comidas de este día. Tu pauta diaria se conserva y podrás deshacer.</p><button type="button" class="btn btn-amber full" id="clear-foods-confirm">Sí, eliminar comidas</button><button type="button" class="btn ghost full" data-modal-cancel="1">Cancelar</button>`);};
+$('age').min=14;
 $('profile-form').oninput=()=>{$('profile-save').hidden=false;};
-$('profile-form').onsubmit=e=>{e.preventDefault();attempt(()=>{const profile={weight:number($('weight').value,20,350),height:number($('height').value,80,250),age:number($('age').value,18,100),pufa:number($('pufa-goal').value,.1,100),cap:number($('cap-goal').value,.1,5)};change(()=>{state.profile={...state.profile,...profile};if(day().ratioGoals17){day().ratioGoals17.pufa=profile.pufa;day().ratioGoals17.cap=profile.cap;}},'Perfil guardado y aplicado también a este día');$('profile-save').hidden=true;});};
+$('profile-form').onsubmit=e=>{e.preventDefault();attempt(()=>{const profile={weight:number($('weight').value,20,350),height:number($('height').value,80,250),age:number($('age').value,14,100),pufa:number($('pufa-goal').value,.1,100),cap:number($('cap-goal').value,.1,5)};change(()=>{state.profile={...state.profile,...profile};if(day().ratioGoals17){day().ratioGoals17.pufa=profile.pufa;day().ratioGoals17.cap=profile.cap;}},'Perfil guardado y aplicado también a este día');$('profile-save').hidden=true;});};
 $('ai-notes-form').onsubmit=e=>{e.preventDefault();change(()=>state.aiNotes=$('ai-notes').value.trim().slice(0,2000),state.aiNotes?'Notas guardadas: la IA las usará':'Notas guardadas');};
 $('btn-ai-apply').onclick=async()=>{
 const notes=$('ai-notes').value.trim();
@@ -1129,8 +1135,8 @@ context:state.context
 const prompt="Instrucciones del usuario:\n"+ notes + "\n\nResumen actual JSON:\n"+ _js(sum)+ "\n\nGenera un JSON en la propiedad BIOPEAT_CONFIG: {...} con las actualizaciones correspondientes para profile, macroGoals (usando la estructura con all o split con workout y rest), ratioGoals, microTargets, plan, context, y un summary corto de lo que has modificado. Retorna solo el JSON en la respuesta.";
 $('btn-ai-apply').disabled=true;
 $('btn-ai-apply').textContent='Procesando...';
-const res=await requestAI(prompt,null,null,'',null,{think:'low',temp:0.15});
-await applyAIConfig(res);
+const pid=activeProfileId(),res=await requestAI(prompt,null,null,'',null,{think:'low',temp:0.15});
+if(pid===activeProfileId())await applyAIConfig(res);
 }catch(e){
 toast(e.message);
 }finally{
@@ -1786,7 +1792,8 @@ const t=e.target,d=t.closest('[data-daytype]');if(d){setDayType(d.dataset.daytyp
 if(t.closest('#coach-ideas-toggle')){coachOpen=!coachOpen;renderCoach();if(coachOpen)$('day-coach').scrollIntoView({block:'center',behavior:calmMotion()?'auto':'smooth'});return;}
 if(t.closest('#coach-ai-close')){coachAI={date:'',text:'',meal:'',busy:false};renderCoach();return;}
 const ca=t.closest('[data-coach-add]');if(ca){attempt(()=>coachQuickAdd(ca.dataset.coachAdd));return;}
-if(t.closest('#coach-ai-btn')){attempt(async()=>{if(!aiConnected()){openAISetup();_E('Conecta la IA para pedir sugerencias.');}coachAI={...coachAI,busy:true};renderCoach();const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000),pr=aiTaskProfile('coach');let ls=0;const onChunk=x=>{coachAI.text=String(x).slice(0,900);const nw=Date.now();if(nw-ls<90)return;ls=nw;const o=_q('#day-coach .coach-ai-out');if(o){const tx=o.querySelector('.coach-ai-txt');if(tx)tx.textContent=coachAI.text;else o.textContent=coachAI.text;}else{coachAI.meal=_M();renderCoach();}};try{const r=await requestAI(coachPrompt(),null,c.signal,pr.modelHint,null,{think:pr.think,temp:0.45,onChunk});coachAI={date,text:_RD(r).trim().slice(0,900),meal:_M(),busy:false};}catch(er){coachAI={...coachAI,busy:false};throw er;}finally{clearTimeout(tm);renderCoach();}});return;}
+if(t.closest('#coach-ai-btn')){attempt(async()=>{if(!aiConnected()){openAISetup();_E('Conecta la IA para pedir sugerencias.');}// La respuesta es de este día y este perfil aunque se cambie mientras llega.
+const dt=date,my=coachAI={date:dt,text:'',meal:_M(),busy:true};renderCoach();const c=new AbortController(),tm=setTimeout(()=>c.abort(),60000),pr=aiTaskProfile('coach');let ls=0;const onChunk=x=>{if(coachAI!==my)return;coachAI.text=String(x).slice(0,900);const nw=Date.now();if(nw-ls<90||date!==dt)return;ls=nw;const o=_q('#day-coach .coach-ai-out');if(o){const tx=o.querySelector('.coach-ai-txt');if(tx)tx.textContent=coachAI.text;else o.textContent=coachAI.text;}else{coachAI.meal=_M();renderCoach();}};try{const r=await requestAI(coachPrompt(),null,c.signal,pr.modelHint,null,{think:pr.think,temp:0.45,onChunk});if(coachAI===my)coachAI={date:dt,text:_RD(r).trim().slice(0,900),meal:my.meal,busy:false};}catch(er){if(coachAI!==my)return;coachAI={...coachAI,busy:false};throw er;}finally{clearTimeout(tm);renderCoach();}});return;}
 const ra=t.closest('[data-ratio-add]');if(ra){attempt(()=>{const[id,a]=ra.dataset.ratioAdd.split('|'),ml=_M(),en=fromFood(id,Number(a),ml);if(ra.classList.contains('gap-fix'))gapOpen=null;addEntries([en],'Añadido a '+ml+': '+en.name+' · '+fmt(en.amount)+' '+en.unit);$('modal').close();});return;}
 if(t.closest('[data-micro-ref-reset]')){$('micro-mode').value='personal';syncMicroMode();renderMicros();toast('Volviendo a tus metas');return;}
 const mg=t.closest('[data-mgroup]');if(mg){reveal($('mg-'+mg.dataset.mgroup));return;}
@@ -2126,7 +2133,7 @@ else if(md==='groq'){if(!m.value.trim()||/^gemini|^gemma/i.test(m.value.trim()))
 else if(/^gemini/i.test(m.value)&&md!=='openrouter'&&md!=='compat')m.value='';
 m.placeholder=md==='direct'?AI_PROVIDERS.direct.model:md==='groq'?AI_PROVIDERS.groq.model:'Déjalo vacío y pulsa «Probar conexión»';
 }
-const _aiCache=new Map(),aiCacheKey=(m,md,p,img)=>m+'|'+md+'|'+p.slice(0,220)+'|'+p.length+'|'+(img?.data?img.data.slice(0,48)+img.data.length:'');
+const _aiCache=new Map(),aiCacheKey=(m,md,p,img)=>m+'|'+md+'|'+p+'|'+(img?.data?img.data.slice(0,48)+img.data.length:'');
 async function requestAI(prompt,img,signal,modelOverride='',onStep=null,opts={}){
 if(navigator.onLine===false)_E('Sin conexión a internet. No se ha guardado nada.');
 const mode=$('ai-mode').value,model=modelOverride||$('gemini-model').value.trim()||(mode==='direct'||mode==='proxy'?AI_PROVIDERS.direct.model:mode==='groq'?AI_PROVIDERS.groq.model:'');
@@ -2330,17 +2337,22 @@ function promptUnitWeight(fid,cnt,ml){
 const f=state.foods[fid];if(!f)return;
 modal('Peso de 1 unidad','<form id="unit-w-form">'+_P('section-note','Tienes «<b>'+esc(f.name)+'</b>» en Mi despensa, pero aún no sabemos cuánto pesa 1 unidad. Indícalo una vez y se recordará siempre.')+'<label class="subtext">¿Cuántos '+esc(f.unit)+' pesa 1 unidad?<input id="unit-w-val" type="number" inputmode="decimal" min="0.5" max="1500" step="any" placeholder="Ej.: 20" required autofocus></label><button class="btn btn-amber full" style="margin-top:10px" type="submit">Guardar y añadir ('+fmt(cnt,1)+' '+(cnt===1?'unidad':'unidades')+')</button></form>');
 setTimeout(()=>$('unit-w-val')?.focus(),60);
-$('unit-w-form').onsubmit=ev=>{ev.preventDefault();attempt(()=>{const w=number($('unit-w-val').value,.5,1500);change(()=>{state.foods[fid].piece=w;},'Peso por unidad guardado');const e=fromFood(fid,cnt*w,ml);addEntries([e],'Añadido: '+e.name+' · '+fmt(e.amount,1)+' '+e.unit);$('smart-input').value='';_CM();});};
+$('unit-w-form').onsubmit=ev=>{ev.preventDefault();attempt(()=>{const w=number($('unit-w-val').value,.5,1500);change(()=>{state.foods[fid].piece=w;},'Peso por unidad guardado');const e=fromFood(fid,cnt*w,ml),es=withRest($('smart-input').value.trim(),fid,e);if(!es){afterModal(()=>attempt(analyzeDay));return;}addEntries(es,'Añadido: '+e.name+' · '+fmt(e.amount,1)+' '+e.unit);$('smart-input').value='';_CM();});};
+}
+// Si se escribieron varias comidas entran todas, no solo la que preguntaba algo. null: otra más tiene que preguntar.
+function withRest(raw,id,en){
+try{const es=localDay(raw,en.meal),i=es.findIndex(e=>e.foodId===id);if(i<0||es.length<2)return[en];es[i]={...en,meal:es[i].meal};return es;}
+catch(e){return e.code==='NEED_UNIT_WEIGHT'&&e.foodId!==id?null:[en];}
 }
 async function analyzeDay(up=false){
 if(aiBusy)return;const raw=up?'':$('smart-input').value.trim(),img=up&&photo?{...photo}:null;
 if(up&&!img)_E('Selecciona primero una foto.');if(!raw&&!img)_E('Escribe lo que has comido o selecciona una foto.');
-const dt=date,fb=_M(),tx=raw||(up?$('photo-note').value:'');
+const dt=date,pid=activeProfileId(),fb=_M(),tx=raw||(up?$('photo-note').value:'');
 if(!img){
 const bm=raw.match(/^\s*(\d{8,14})(?:\s+(\d+(?:[.,]\d+)?)\s*(g|ml)?)?\s*$/i);
 if(bm){
 const cd=bm[1],amt=bm[2]?number(bm[2],.1,10000):100,u=bm[3]?.toLowerCase()==='ml'?'ml':'g';_S('Buscando código '+cd+' en Open Food Facts…');
-const hit=await lookupOFFBarcode(cd);if(!hit)_E('Código '+cd+' no encontrado en Open Food Facts. Prueba «Producto / marca» o haz foto a la etiqueta.');
+aiBusy=true;let hit=null;try{hit=await lookupOFFBarcode(cd);}finally{aiBusy=false;}if(pid!==activeProfileId())return;if(!hit)_E('Código '+cd+' no encontrado en Open Food Facts. Prueba «Producto / marca» o haz foto a la etiqueta.');
 const n={};for(const[k,v]of _oe(hit.nutrients))n[k]=_C3(v*amt/100,4);
 const en=cleanEntry({id:uid(),kind:'food',name:hit.name,meal:fb,amount:amt,basis:amt,unit:u,nutrients:n,source:'Etiqueta Open Food Facts (EAN '+hit.code+') + micros USDA/BEDCA'});
 if(hit.piece)en.piece=hit.piece;addEntries([en],'Producto añadido: '+hit.name,dt);$('smart-input').value='';_S('Añadido sin IA (Open Food Facts): '+hit.name+' · '+fmt(amt)+' '+u+' ('+fmt(n.kcal)+' kcal).');return;
@@ -2349,7 +2361,7 @@ try{const es=localDay(raw,fb);addEntries(es,'Comidas añadidas a '+dt,dt);$('sma
 if(e.code==='INCOMPLETE'){editFood(e.foodId,{amount:e.amount,meal:mealFromText(raw,fb)});_S('Completa la ficha y se añadirá. No se ha guardado nada todavía.');return;}
 if(e.code==='NEED_UNIT_WEIGHT'){
 const f=state.foods[e.foodId];
-if(f&&aiConnected()){_S('Estimando cuánto pesa 1 unidad de «'+f.name+'»…');const g=await askUnitWeightAI(f.name);if(g){change(()=>{state.foods[e.foodId].piece=g;},'Peso por unidad guardado');const en=fromFood(e.foodId,e.count*g,e.meal||fb);addEntries([en],'Añadido con tu despensa ('+fmt(g,1)+' '+f.unit+'/ud)',dt);$('smart-input').value='';_S('1 unidad de «'+f.name+'» ≈ '+fmt(g,1)+' '+f.unit+' (guardado en tu despensa). Añadidos '+fmt(en.amount,1)+' '+en.unit+'.');return;}}
+if(f&&aiConnected()){_S('Estimando cuánto pesa 1 unidad de «'+f.name+'»…');aiBusy=true;let g=null;try{g=await askUnitWeightAI(f.name);}finally{aiBusy=false;}if(pid!==activeProfileId())return;if(g){change(()=>{state.foods[e.foodId].piece=g;},'Peso por unidad guardado');const en=fromFood(e.foodId,e.count*g,e.meal||fb),es=withRest(raw,e.foodId,en);if(!es)return analyzeDay();addEntries(es,'Añadido con tu despensa ('+fmt(g,1)+' '+f.unit+'/ud)',dt);$('smart-input').value='';_S('1 unidad de «'+f.name+'» ≈ '+fmt(g,1)+' '+f.unit+' (guardado en tu despensa). Añadidos '+fmt(en.amount,1)+' '+en.unit+'.');return;}}
 promptUnitWeight(e.foodId,e.count,e.meal||fb);_S('Indica cuánto pesa 1 unidad y se guardará para siempre en tu despensa.');return;
 }
 }
@@ -2812,16 +2824,39 @@ const bn=new Set(),bs=[];for(const x of Array.isArray(o.basal)?o.basal:[]){const
 if(bs.length)out.basal=bs.sort((a,b)=>a.from<b.from?-1:1).slice(-80);
 out.ins=out.ins.sort((a,b)=>a.at<b.at?-1:1).slice(-6000);return out;
 }
+// Junta las dosis de dos móviles. La misma a mano y leída de la pluma (o de LibreView) es una, con el criterio de guNewDoses;
+// si un móvil ya tenía las dos por separado, o hay cualquier duda, se quedan las dos.
+function mergeDoses(la,lb,pens){
+const all=new Map(),wy=id=>/^(np|lv)/.test(id)?id.slice(0,2):'',src=x=>x.src||'',grp=x=>[x.id,...(x.alt||[])],lk=l=>new Map(l.flatMap(x=>grp(x).map(i=>[i,x.id])));
+for(const x of[...la,...lb]){const p=all.get(x.id),w=!p||(x.m||0)>(p.m||0)?x:p,al=[...new Set([...(p?.alt||[]),...(x.alt||[])])];all.set(x.id,al.length?{...w,alt:al}:w);}
+// Una dosis de la pluma sin tocar lleva siempre el tipo elegido para esa pluma.
+for(const[id,x]of all){const p=wy(id)==='np'&&!x.m&&pens[id.slice(2,10)];if(p&&p.k!==x.k)all.set(id,{...x,k:p.k});}
+// Orden fijo, sin depender de qué móvil sincroniza: a mano, lo último cambiado, la pluma.
+const rk=(x,y)=>!!x.src-!!y.src||(y.m||0)-(x.m||0)||(wy(y.id)==='np')-(wy(x.id)==='np')||(x.id<y.id?-1:1);
+const join=(x,y)=>{all.set(x.id,{...x,alt:[...new Set([...(x.alt||[]),...grp(y)])].filter(i=>i!==x.id)});all.delete(y.id);};
+// Ya reconocida antes como la misma: se queda quien la lleva en «alt», y siempre queda una.
+const own1=new Map();for(const x of all.values())for(const i of x.alt||[])if(i!==x.id&&all.has(i))own1.set(i,[...(own1.get(i)||[]),x.id]);
+for(const{id}of[...own1.keys()].map(i=>all.get(i)).sort(rk).reverse()){const y=all.get(id),x=own1.get(id).map(i=>all.get(i)).filter(Boolean).sort(rk)[0];if(x)join(x,y);}
+const sa=lk(la),sb=lk(lb),apart=(x,y)=>[sa,sb].some(m=>grp(x).some(i=>m.has(i)&&grp(y).some(j=>m.has(j)&&m.get(j)!==m.get(i))));
+const same=(x,y,dt)=>{
+if(x.off&&y.off||(x.src?x.p:x.off)||(y.src?y.p:y.off)||(!x.src||!y.src)&&(x.off||y.off))return false;
+if(src(x)===src(y)?x.src||dt||apart(x,y):dt&&apart(x,y))return false;
+return!grp(x).some(i=>wy(i)&&grp(y).some(j=>wy(j)===wy(i)&&j!==i));
+};
+const by=new Map(),c=[];for(const x of all.values()){const k=x.k+'|'+x.u;if(!by.has(k))by.set(k,[]);by.get(k).push({x,t:Date.parse(x.at+'Z')});}
+for(const l of by.values()){l.sort((p,q)=>p.t-q.t);l.forEach((p,i)=>{for(let j=i+1;j<l.length&&l[j].t-p.t<=6e5;j++){const[x,y]=[p.x,l[j].x].sort(rk);c.push({x,y,dt:l[j].t-p.t,t:p.t});}});}
+c.sort((p,q)=>p.dt-q.dt||p.t-q.t||(p.x.id+p.y.id<q.x.id+q.y.id?-1:1));
+for(const p of c){const x=all.get(p.x.id),y=all.get(p.y.id);if(x&&y&&same(x,y,p.dt))join(x,y);}
+return[...all.values()];
+}
 function mergeGluco(a,b){
 if(!a||!b)return a||b;
-const d={...(a.d||{})},ek=x=>x.at+'|'+x.u+'|'+x.k;
+const d={...(a.d||{})};
 for(const[k,s]of _oe(b.d||{})){const p=d[k];if(!p||p.length!==s.length){d[k]=p||s;continue;}let r='';for(let i=0;i<s.length;i+=2){const v=p.slice(i,i+2);r+=v==='..'?s.slice(i,i+2):v;}d[k]=r;}
 // Cada dosis y los ajustes llevan en «m» cuándo se cambiaron: gana lo último, también si se borró.
-const all=new Map();for(const x of[...(Array.isArray(a.ins)?a.ins:[]),...(Array.isArray(b.ins)?b.ins:[])]){const p=all.get(x.id),w=!p||(x.m||0)>(p.m||0)?x:p,al=[...new Set([...(p?.alt||[]),...(x.alt||[])])];all.set(x.id,al.length?{...w,alt:al}:w);}
-const np=x=>String(x.id).startsWith('np'),ks=new Map(),twin=new Set([...all.values()].flatMap(x=>x.alt||[]));let ins=[...all.values()].filter(x=>{if(twin.has(x.id))return false;if(x.off)return true;const k=ek(x),q=ks.get(k);if(q&&!(np(q)&&np(x)))return false;ks.set(k,x);return true;});const s=(b.m||0)>(a.m||0)?b:a,pens={...(a.pens||{})};
+const s=(b.m||0)>(a.m||0)?b:a,pens={...(a.pens||{})};
 for(const[id,p]of _oe(b.pens||{})){const q=pens[id];pens[id]=q?{...((p.m||0)>(q.m||0)?p:q),at:Math.max(p.at||0,q.at||0)}:p;}
-// Una dosis de la pluma sin tocar lleva siempre el tipo elegido para esa pluma.
-ins=ins.map(x=>{const p=np(x)&&!x.m&&pens[x.id.slice(2,10)];return p&&p.k!==x.k?{...x,k:p.k}:x;});
+const ins=mergeDoses(Array.isArray(a.ins)?a.ins:[],Array.isArray(b.ins)?b.ins:[],pens);
 const last=k=>{const m=new Map();for(const x of[...(Array.isArray(a[k])?a[k]:[]),...(Array.isArray(b[k])?b[k]:[])]){const p=m.get(x.id);if(!p||(x.m||0)>(p.m||0))m.set(x.id,x);}return[...m.values()];},ev=last('ev'),basal=last('basal'),bolus=(b.bolus?.m||0)>(a.bolus?.m||0)?b.bolus:a.bolus||b.bolus;
 return{...a,...(_ok(pens).length?{pens}:{}),...(ev.length?{ev}:{}),...(basal.length?{basal}:{}),...(bolus?{bolus}:{}),on:s.on,lo:s.lo,hi:s.hi,...(s.unit||a.unit||b.unit?{unit:s.unit||a.unit||b.unit}:{}),...(s.m?{m:s.m}:{}),d,ins};
 }

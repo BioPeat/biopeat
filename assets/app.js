@@ -596,7 +596,7 @@ function fastLoadLocal(raw){
 const j=JSON.parse(raw),o=/__proto__|"constructor"|"prototype"|\\u00[5-7]/.test(raw)?stripProto(j):j;
 if(o?.version===10&&Number(o.appRevision)===APP_REVISION&&o.days&&typeof o.days==='object'&&o.profile&&o.foods&&typeof o.foods==='object'&&o.targets){
 const p=o.profile;
-o.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,18,100),pufa:number(p.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:p.sex==='female'?'female':'male'};
+o.profile={weight:number(p.weight,20,350),height:number(p.height,80,250),age:number(p.age,14,100),pufa:number(p.pufa??4.5,.1,100),cap:number(p.cap??1,.1,5),sex:p.sex==='female'?'female':'male'};
 o.plan=Array.isArray(o.plan)?o.plan:[];
 o.workouts18=Array.isArray(o.workouts18)?o.workouts18:[];
 o.favorites22=Array.isArray(o.favorites22)?o.favorites22.slice(0,40):[];
@@ -642,7 +642,14 @@ if(alt){await loadExtra();migrate(stripProto(JSON.parse(alt)));raw=alt;try{local
 if(altP){const ps=stripProto(JSON.parse(altP));if(ps?.items){try{if(!localStorage.getItem(PROFILES_KEY))localStorage.setItem(PROFILES_KEY,JSON.stringify(ps));}catch(e){}profilesMem=ps;}}
 }catch(e){}
 }
-if(raw)try{const saved=await loadSaved(raw);state=seed&&seed.updated>saved.updated?seed:saved;}catch(e){recovery=true;state=seed||defaults();}
+if(raw)try{const saved=await loadSaved(raw);state=seed&&seed.updated>saved.updated?seed:saved;}catch(e){
+// Copia ilegible: antes de empezar de cero se prueban las otras dos (IndexedDB y la del perfil) y, si no, la nube.
+let alt=null;
+for(const get of[async()=>{if(!db)db=await openDB();return idbReadWrite('readonly',null,'current');},()=>JSON.stringify(ensureProfilesStore().items[activeProfileId()].data)])
+try{const t=await get(),s=t&&t!==raw?await loadSaved(t):null;if(s&&s.updated>(alt?.updated||0))alt=s;}catch(e){}
+state=alt||seed||defaults();recovery=!alt;
+if(!alt&&getSyncKey())for(const k of[SYNC_REV_KEY,SYNC_HASH_KEY,'bp_sync_iv'])syncSet(k,'');
+}
 else if(seed)state=seed;
 else try{const old=localStorage.getItem('biopeat_diario_v8')||localStorage.getItem('biopeat_diego_pro_v6');if(old){await loadExtra();state=migrate(stripProto(JSON.parse(old)));}else firstRun=!localStorage.getItem(PROFILES_KEY);}catch(e){recovery=true;}
 ensureDay();
