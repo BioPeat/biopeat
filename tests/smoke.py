@@ -750,6 +750,47 @@ async def browser_checks(part):
             ok('Bio (temp/°F->°C/pulso/energía) persiste y entra en el informe IA') if bio_r['b'] and abs(bio_r['b']['temp'] - 36.8) < 0.01 and abs((bio_r['fConv'] or 0) - 37.0) < 0.15 and bio_r['b']['pulse'] == 78 and '36,8' in bio_r['exp'] else fail('Bio persistencia/export: ' + str(bio_r)[:200])
             ms_per_tap = await ev("""()=>{const id=day().entries.find(e=>e.kind==='food')?.id;if(!id)return -1;const t0=performance.now();for(let i=0;i<5;i++)stepQuantity(id,i%2?1:-1);return (performance.now()-t0)/5;}""")
             ok(f'Fluidez de respuesta al pulsar ({ms_per_tap:.1f} ms/toque)') if 0 <= ms_per_tap < 80 else fail(f'Latencia excesiva en toques: {ms_per_tap:.1f} ms')
+            # Dos pestañas, marcas de borrado (comidas/entrenos/perfiles), perfiles dañados y recuperación nube
+            pg2 = await ctx.new_page()
+            await pg2.goto(url); await pg2.wait_for_selector("body[data-ready='true']")
+            id_a = await ev("()=>{goDate(localDate());addEntries([fromFood('huevos',100,'Desayuno')],'a');flushQueuedSave(true);return day().entries.at(-1).id;}")
+            id_b = await pg2.evaluate("()=>{goDate(localDate());addEntries([fromFood('platano',120,'Comida')],'b');flushQueuedSave(true);return day().entries.at(-1).id;}")
+            tabs_both = await ev("JSON.parse(localStorage.getItem(STORE)).days[localDate()].entries.map(e=>e.id)")
+            await pg2.evaluate("()=>{undo();flushQueuedSave(true);}")
+            tabs_undo = await pg2.evaluate("JSON.parse(localStorage.getItem(STORE)).days[localDate()].entries.map(e=>e.id)")
+            await pg2.close()
+            ok('Dos pestañas unen cambios al guardar y Deshacer sigue funcionando') if id_a in tabs_both and id_b in tabs_both and id_a in tabs_undo and id_b not in tabs_undo else fail(f'Dos pestañas: {id_a}/{id_b} in {tabs_both[-3:]} / undo: {tabs_undo[-3:]}')
+            tomb = await ev("""()=>{
+              const d=date,now=Date.now(),old=now-200*864e5;
+              const e1=cleanEntry({...fromFood('huevos',100,'Desayuno'),id:'e_del'});
+              const e2=cleanEntry({...fromFood('platano',120,'Comida'),id:'e_keep'});
+              const e3=cleanEntry({...fromFood('huevos',200,'Cena'),id:'e_edit',updated:now+5000});
+              const base={...clone(storableState()),updated:now-1000,days:{[d]:{entries:[e1,e3]}},workouts18:[{id:'w_del',title:'W',date:d,sets:[]}]};
+              const a={...clone(base),updated:now,days:{[d]:{entries:[]}},workouts18:[],deleted:{e:{e_del:now,e_edit:now,e_old:old},w:{w_del:now}}};
+              const b={...clone(base),updated:now-500,days:{[d]:{entries:[e1,e2,e3]}},workouts18:[{id:'w_del',title:'W',date:d,sets:[]}]};
+              const m=mergeStateData(a,b);
+              change(()=>{day().entries.push(cleanEntry({...fromFood('huevos',90,'Desayuno'),id:'e_u1'}));},'add');
+              change(()=>{day().entries=day().entries.filter(x=>x.id!=='e_u1');markDeleted('e','e_u1');},'del');
+              const m1=!!state.deleted?.e?.e_u1; undo(); const m2=!!state.deleted?.e?.e_u1;
+              const st1={activeId:'p1',order:['p1'],items:{p1:{id:'p1',name:'A',updated:now,data:defaults()}},deleted:{p2:now}};
+              const st2={activeId:'p1',order:['p1','p2'],items:{p1:{id:'p1',name:'A',updated:now-500,data:defaults()},p2:{id:'p2',name:'B',updated:now-1000,data:defaults()}}};
+              const mp=mergeCloudBundles({v:1,updated:now,store:st1,main:st1.items.p1.data},{v:1,updated:now-500,store:st2,main:st2.items.p1.data});
+              const st3={activeId:'p1',order:['p1'],items:{p1:{id:'p1',name:'A',updated:now-1000,data:defaults()}},deleted:{p1:now}};
+              const mp2=mergeCloudBundles({v:1,updated:now,store:st3,main:st3.items.p1.data},{v:1,updated:now-500,store:st3,main:st3.items.p1.data});
+              return {es:m.days[d].entries.map(x=>x.id).sort(),ws:m.workouts18.map(x=>x.id),oldPruned:!m.deleted?.e?.e_old,m1,m2,pi:Object.keys(mp.store.items),piSafe:Object.keys(mp2.store.items)};
+            }""")
+            ok('Marcas de borrado: comidas, entrenos, perfiles, edición posterior y Deshacer') if tomb['es'] == ['e_edit', 'e_keep'] and tomb['ws'] == [] and tomb['oldPruned'] and tomb['m1'] and not tomb['m2'] and tomb['pi'] == ['p1'] and tomb['piSafe'] == ['p1'] else fail('Marcas de borrado: ' + str(tomb))
+            await ev("""async()=>{const st=ensureProfilesStore();st.items.p_extra={id:'p_extra',name:'Extra',updated:Date.now(),data:defaults()};if(!st.order.includes('p_extra'))st.order.push('p_extra');saveProfilesStore(st);flushDeferredSave();if(!db)db=await openDB();await idbReadWrite('readwrite',localStorage.getItem(PROFILES_KEY),'profiles');localStorage.setItem(PROFILES_KEY,'{CORRUPT_PROF');}""")
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']")
+            prof_rec = await ev("({hasExtra:!!ensureProfilesStore().items.p_extra,corrupt:localStorage.getItem('bp_profiles_corrupt')})")
+            ok('Lista de perfiles ilegible guarda el texto dañado y recupera de IndexedDB') if prof_rec['hasExtra'] and prof_rec['corrupt'] == '{CORRUPT_PROF' else fail('Perfiles corruptos: ' + str(prof_rec))
+            await ev("async()=>{syncSet(SYNC_KEY_STORE,arguments[0]);prefs.set(CLOUD_OFF_KEY,'0');await cloudPush({force:true});localStorage.setItem(STORE,'{BAD');localStorage.setItem(PROFILES_KEY,'{BAD');prefs.set('bp_sync_dirty','1');if(!db)db=await openDB();await idbReadWrite('readwrite','{BAD','current');await idbReadWrite('readwrite','{BAD','profiles');}" if False else "(async k=>{syncSet(SYNC_KEY_STORE,k);prefs.set(CLOUD_OFF_KEY,'0');await cloudPush({force:true});localStorage.setItem(STORE,'{BAD');localStorage.setItem(PROFILES_KEY,'{BAD');prefs.set('bp_sync_dirty','1');if(!db)db=await openDB();await idbReadWrite('readwrite','{BAD','current');await idbReadWrite('readwrite','{BAD','profiles');})", sync_key)
+            await pg.reload(); await pg.wait_for_selector("body[data-ready='true']")
+            for _ in range(30):
+                if await ev("getSyncRev()>0 && Object.keys(state.days).some(d=>(state.days[d].entries||[]).some(e=>e.kind==='food'))"): break
+                await pg.wait_for_timeout(150)
+            cloud_rec = await ev("({days:Object.keys(state.days).length,rev:getSyncRev()})")
+            ok('Recuperación automática desde la nube cuando fallan todas las copias locales') if cloud_rec['days'] >= 3 and cloud_rec['rev'] >= 1 else fail('Recuperación nube tras fallo total: ' + str(cloud_rec))
             check_errs('v76')
 
         if part.startswith('7-'):

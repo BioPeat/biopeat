@@ -221,7 +221,7 @@ const TIME_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
 function cleanEntry(e){
 if(!e||typeof e!=='object')throw Error('Registro inválido.');
 const kind=['food','supp','medicine','glycine','creatine'].includes(e.kind)?e.kind:'food',sl=(v,d,m)=>String(v||d).slice(0,m);
-return {id:sl(e.id,uid(),120),kind,name:sl(e.name,'Registro',180),meal:sl(e.meal,'Otro',80),amount:number(e.amount,.001,10000),basis:number(e.basis,.001,10000),unit:['g','ml','toma'].includes(e.unit)?e.unit:'g',nutrients:cleanNutrients(e.nutrients||{},kind==='food'),source:sl(e.source,'Sin fuente',1200),foodId:sl(e.foodId,'',100),auto:e.auto===true,planId:sl(e.planId,'',100),confirmed:e.confirmed===true,dose:e.dose==null?null:number(e.dose,.001,1e6),doseUnit:sl(e.doseUnit,'',30),note:sl(e.note,'',1500),...(TIME_RE.test(e.time)?{time:e.time}:{})};
+return {id:sl(e.id,uid(),120),kind,name:sl(e.name,'Registro',180),meal:sl(e.meal,'Otro',80),amount:number(e.amount,.001,10000),basis:number(e.basis,.001,10000),unit:['g','ml','toma'].includes(e.unit)?e.unit:'g',nutrients:cleanNutrients(e.nutrients||{},kind==='food'),source:sl(e.source,'Sin fuente',1200),foodId:sl(e.foodId,'',100),auto:e.auto===true,planId:sl(e.planId,'',100),confirmed:e.confirmed===true,dose:e.dose==null?null:number(e.dose,.001,1e6),doseUnit:sl(e.doseUnit,'',30),note:sl(e.note,'',1500),...(TIME_RE.test(e.time)?{time:e.time}:{}),...(Number.isFinite(+e.updated)&&+e.updated>0?{updated:+e.updated}:{})};
 }
 function planEntry(p){
 const n={};
@@ -523,7 +523,7 @@ const lastLocal={};
 let profilesMem=null,profEditingId='',profDeletingId='',drawerChatHistory=[],drawerChatCtl=null;
 function ensureProfilesStore(){
 let st=profilesMem;
-if(!st)try{const raw=localStorage.getItem(PROFILES_KEY);if(raw){st=JSON.parse(raw);lastLocal.profiles=raw;}}catch(e){}
+if(!st)try{const raw=localStorage.getItem(PROFILES_KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object'&&p.items&&typeof p.items==='object'){st=p;lastLocal.profiles=raw;}else throw 1;}}catch(e){try{const raw=localStorage.getItem(PROFILES_KEY);if(raw)localStorage.setItem('bp_profiles_corrupt',raw);}catch(e2){}}
 const def=id=>({id,name:'Mi perfil',updated:Date.now(),data:ready?storableState():clone(state)});
 if(!st||typeof st!=='object'||!st.items||typeof st.items!=='object')st={activeId:'p1',order:['p1'],items:{p1:def('p1')}};
 if(!Array.isArray(st.order)||!st.order.length)st.order=Object.keys(st.items);
@@ -616,7 +616,7 @@ async function loadSaved(raw){try{return fastLoadLocal(raw);}catch(e){if(extraRe
 async function init(){
 if(LANG==='en')await loadEnDict();
 const moveCode=takeMoveCode(),syncCode=takeSyncCode();
-let raw=null,seed=null,recovery=false,firstRun=false;
+let raw=null,seed=null,recovery=false,firstRun=false,profilesCorrupt=false;
 const pullKey=async()=>{const k=await idbReadWrite('readonly',null,'sync_key');if(k&&validSyncKey(k)&&!getSyncKey())syncSet(SYNC_KEY_STORE,k);};
 try{const el=$('biopeat-seed');if(el){await loadExtra();seed=migrate(stripProto(JSON.parse(el.textContent)));}}catch(e){recovery=true;}
 try{raw=localStorage.getItem(STORE);localStorage.setItem('bp_test','1');localStorage.removeItem('bp_test');storageMode='local';}catch(e){storageMode='memory';}
@@ -625,6 +625,7 @@ const big=await readBig();
 if(big){if(big.main)raw=big.main;if(big.prof)profilesMem=big.prof;}
 else{storeLocked=true;storageMode='memory';raw=null;}
 }
+if(!storeLocked&&storageMode==='local'&&!profilesMem){const rp=localStorage.getItem(PROFILES_KEY);if(rp)try{const pp=stripProto(JSON.parse(rp));if(!pp||typeof pp!=='object'||!pp.items||typeof pp.items!=='object')throw 1;}catch(e){try{localStorage.setItem('bp_profiles_corrupt',rp);}catch(e2){}try{if(!db)db=await openDB();const altP=await idbReadWrite('readonly',null,'profiles');const ps=altP?stripProto(JSON.parse(altP)):null;if(ps?.items&&typeof ps.items==='object'){profilesMem=ps;try{localStorage.setItem(PROFILES_KEY,altP);lastLocal.profiles=altP;}catch(e2){}}else profilesCorrupt=true;}catch(e2){profilesCorrupt=true;}}}
 if(!storeLocked&&storageMode!=='local'){
 try{
 db=await openDB();
@@ -650,7 +651,8 @@ let alt=null;
 for(const get of[async()=>{if(!db)db=await openDB();return idbReadWrite('readonly',null,'current');},()=>JSON.stringify(ensureProfilesStore().items[activeProfileId()].data)])
 try{const t=await get(),s=t&&t!==raw?await loadSaved(t):null;if(s&&s.updated>(alt?.updated||0))alt=s;}catch(e){}
 state=alt||seed||defaults();recovery=!alt;
-if(!alt&&getSyncKey())for(const k of[SYNC_REV_KEY,SYNC_HASH_KEY,'bp_sync_iv'])syncSet(k,'');
+try{if(!db)db=await openDB();await pullKey();}catch(e2){}
+if(!alt&&getSyncKey())for(const k of[SYNC_REV_KEY,SYNC_HASH_KEY,'bp_sync_iv','bp_sync_dirty'])syncSet(k,'');
 }
 else if(seed)state=seed;
 else try{const old=localStorage.getItem('biopeat_diario_v8')||localStorage.getItem('biopeat_diego_pro_v6');if(old){await loadExtra();state=migrate(stripProto(JSON.parse(old)));}else firstRun=!localStorage.getItem(PROFILES_KEY);}catch(e){recovery=true;}
@@ -658,7 +660,7 @@ ensureDay();
 ready=true;
 try{render();}catch(e){if(extraReady)throw e;await loadExtra();resetRenderSigs();render();}
 document.body.dataset.painted='true';
-const rest={raw,seed,recovery,firstRun,moveCode,syncCode};
+const rest={raw,seed,recovery,firstRun,moveCode,syncCode,profilesCorrupt};
 afterPaint(()=>loadExtra().then(()=>initRest(rest)).catch(e=>{toast('No se ha podido cargar la app entera ('+e.message+'). Vuelve a abrirla con conexión.');window.addEventListener('online',()=>location.reload(),{once:true});}));
 }
 const THEME_KEY='bp_theme';
