@@ -111,11 +111,18 @@ invalidateCalcCaches();state=fromSnap(bf);lastStateSnap=bf;toast(e.message,false
 let saveQueued=false;
 function queueSave(idle=false){if(saveQueued)return;saveQueued=true;if(idle&&window.requestIdleCallback)requestIdleCallback(()=>flushQueuedSave(),{timeout:2500});else if(idle)setTimeout(flushQueuedSave,1200);else afterPaint(flushQueuedSave);}
 function flushQueuedSave(h=false){if(!ready){saveQueued=false;return;}if(saveQueued){saveQueued=false;save();}if(h)flushDeferredSave();}
+// Lo recuperado al deshacer un borrado es más nuevo que su marca, que quizá ya está en la nube.
+function reviveUndone(del){
+const t=Date.now(),back=k=>{const m=del?.[k]||{};return new Map(_ok(m).filter(id=>!state.deleted?.[k]?.[id]).map(id=>[id,Math.max(t,m[id]+1)]));},e=back('e'),w=back('w');
+if(e.size)for(const d of _ov(state.days))for(const x of d.entries||[])if(e.has(x.id))x.updated=e.get(x.id);
+if(w.size)for(const x of state.workouts18||[])if(w.has(x.id))x.updated=w.get(x.id);
+}
 function undo(){
 if(!undoStack.length)return;
-const prev=undoStack.pop(),cur=lastStateSnap;
+const prev=undoStack.pop(),cur=lastStateSnap,del=state.deleted;
 invalidateCalcCaches();
 state=fromSnap(prev,cur);
+reviveUndone(del);
 queueSave();
 _skipFullInv=true;
 try{render();}finally{_skipFullInv=false;}
@@ -607,20 +614,28 @@ function fitsLocal(k,lk,raw){
 try{if(lastLocal[k]!==raw||bigParts.has(k)||!(lk in localStorage)){localStorage.setItem(lk,raw);lastLocal[k]=raw;}}catch(e){lastLocal[k]=null;return false;}
 bigWant[k]=null;markBig(k,false);return true;
 }
-// Si otra pestaña ha escrito, lo que se sabía ya no vale y se unen los cambios sin pisarlos.
-const tabCh=typeof BroadcastChannel==='function'?new BroadcastChannel('biopeat_tabs'):null;
-function mergeDiskState(){
+// Si otra pestaña ha escrito: sin nada pendiente aquí vale lo suyo tal cual (adopt); al guardar se unen los cambios.
+// «Deshacer» se vacía: sus copias no tienen lo de la otra pestaña y lo borrarían.
+function mergeDiskState(adopt=false){
 if(storageMode!=='local'||storeLocked)return false;
 let raw='';try{raw=localStorage.getItem(STORE)||'';}catch(e){return false;}
 if(!raw||raw===lastLocal.current)return false;
 let disk=null;try{disk=fastLoadLocal(raw);}catch(e){return false;}
 if(!disk||disk.version!==10||!disk.days||!(+(disk.updated||0)>0))return false;
 try{const rp=localStorage.getItem(PROFILES_KEY);if(rp){const ps=_jp(rp);if(ps?.activeId&&ps.activeId!==activeProfileId())return false;}}catch(e){}
-state=mergeStateData(state,disk);lastLocal.current=raw;return true;
+state=adopt&&+disk.updated>=+(state.updated||0)?disk:mergeStateData(state,disk);lastLocal.current=raw;undoStack=[];lastStateSnap=null;return true;
 }
-function syncFromOtherTab(){if(!ready||inChange||saveQueued||storageMode!=='local')return;if(mergeDiskState()){invalidateCalcCaches();render();}}
-_ae(window,'storage',e=>{if(!e.key||e.key===STORE){lastLocal.current=null;syncFromOtherTab();}if(!e.key||e.key===PROFILES_KEY)lastLocal.profiles=null;});
-if(tabCh)tabCh.onmessage=e=>{if(e.data?.t==='s'&&e.data.p===activeProfileId()){lastLocal.current=null;syncFromOtherTab();}};
+function syncFromOtherTab(){if(!ready||inChange||saveQueued||storageMode!=='local')return;if(mergeDiskState(true)){invalidateCalcCaches();ensureDay();render();}}
+_ae(window,'storage',e=>{if(!e.key||e.key===STORE){lastLocal.current=null;syncFromOtherTab();}if(!e.key||e.key===PROFILES_KEY){lastLocal.profiles=null;syncProfilesFromOtherTab();}});
+// Lista de perfiles cambiada en otra pestaña. Si allí se abrió otro perfil, esta se recarga: no puede guardar una persona encima de otra.
+function syncProfilesFromOtherTab(){
+if(!ready||inChange||saveQueued||deferredSaveTimer||storageMode!=='local'||storeLocked||!profilesMem)return;
+let ps=null;try{ps=_jp(localStorage.getItem(PROFILES_KEY)||'null');}catch(e){}
+if(!ps?.items||!ps.activeId)return;
+if(ps.activeId!==profilesMem.activeId){location.reload();return;}
+profilesMem=null;ensureProfilesStore();
+}
+_ae(document,'visibilitychange',()=>{if(!document.hidden)syncFromOtherTab();});
 // Los datos del perfil activo ya se han pasado a texto al guardar (lastSaved): se encajan en vez de repetirlo.
 const HOLE='\u0000bp',HOLE_Q=_js(HOLE);
 let lastSaved=null;
@@ -1108,7 +1123,7 @@ if(!sc&&storageMode==='local'&&mergeDiskState()){invalidateCalcCaches();afterPai
 if(!sc||!state.updated)state.updated=Date.now();const sn=storableState(),raw=_js(sn);lastSavedBytes=raw.length;deferredRaw=raw;lastSaved={o:sn,raw};syncCurrentProfileToStore(sn,false);
 if(storageMode==='local'&&!fitsLocal('current',STORE,raw))storageMode='idb';
 if(storageMode==='idb')keepBig('current',STORE,raw,()=>{try{sessionStorage.setItem(STORE,raw);storageMode='session';}catch(e){storageMode='memory';}storageStatus();});
-if(['local','idb'].includes(storageMode)){if(!sc)tabCh?.postMessage({t:'s',p:activeProfileId(),u:state.updated});storageStatus();clearTimeout(deferredSaveTimer);deferredSaveTimer=setTimeout(flushDeferredSave,180);if(!sc)scheduleCloudPush();return;}
+if(['local','idb'].includes(storageMode)){storageStatus();clearTimeout(deferredSaveTimer);deferredSaveTimer=setTimeout(flushDeferredSave,180);if(!sc)scheduleCloudPush();return;}
 try{sessionStorage.setItem(STORE,raw);storageMode='session';}catch(e){storageMode='memory';}storageStatus();if(!sc)scheduleCloudPush();
 }
 onClick(e=>{const b=_CL(e,'button');if(!b)return;attempt(()=>{if(b.dataset.step)stepQuantity(b.dataset.stepId,b.dataset.step==='+'?1:-1);if(b.dataset.view)go(b.dataset.view,b.dataset.focus);if(b.dataset.date)goDate(b.dataset.date);if(b.dataset.preset)addEntries(recipe(b.dataset.preset),b.dataset.preset==='breakfast'?'Desayuno añadido':'Batido añadido');if(b.dataset.editEntry)editEntry(b.dataset.editEntry);if(b.dataset.editFood)editFood(b.dataset.editFood);if(b.dataset.confirm)change(()=>{const x=day().entries.find(x=>x.id===b.dataset.confirm);if(x){x.confirmed=true;x.updated=Date.now();}},'Toma marcada como tomada');if(b.dataset.remove)change(()=>{day().entries=day().entries.filter(e=>e.id!==b.dataset.remove);markDeleted('e',b.dataset.remove);},'Registro eliminado');if(b.dataset.microfilter){microFilter=b.dataset.microfilter;renderMicros();}if(b.dataset.micro)nutrientDetail(b.dataset.micro);if(b.dataset.macro)nutrientDetail(b.dataset.macro);if(b.dataset.editPlan)editPlan(b.dataset.editPlan);if(b.dataset.deletePlan){change(()=>state.plan=state.plan.filter(p=>p.id!==b.dataset.deletePlan),'Eliminado de la pauta; historial intacto');$('modal').close();}if(b.dataset.legacy){const k=b.dataset.legacy;change(()=>{day().entries.push(...state.legacy[k].map(e=>({...clone(e),id:uid()})));delete state.legacy[k];},'Registros asignados a '+date);}});});
@@ -3703,4 +3718,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v163');
+extraLoaded('v164');

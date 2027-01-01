@@ -758,7 +758,20 @@ async def browser_checks(part):
             tabs_both = await ev("JSON.parse(localStorage.getItem(STORE)).days[localDate()].entries.map(e=>e.id)")
             await pg2.evaluate("()=>{undo();flushQueuedSave(true);}")
             tabs_undo = await pg2.evaluate("JSON.parse(localStorage.getItem(STORE)).days[localDate()].entries.map(e=>e.id)")
+            await pg2.evaluate("id=>{setQuantity(id,250);state.profile.weight=71;queueSave();flushQueuedSave(true);}", id_a)
+            await pg.wait_for_timeout(350)
+            idle = await ev("id=>{const q=day().entries.find(e=>e.id===id)?.amount,w=state.profile.weight;undo();addEntries([fromFood('huevos',60,'Cena')],'c');flushQueuedSave(true);undo();flushQueuedSave(true);const s=JSON.parse(localStorage.getItem(STORE));return [q,w,s.days[localDate()].entries.find(e=>e.id===id)?.amount,s.profile.weight];}", id_a)
+            ok('La pestaña en reposo toma lo editado en la otra, y guardar o deshacer no lo pisa') if idle == [250, 71, 250, 71] else fail('Pestaña en reposo: ' + str(idle))
             await pg2.close()
+            c2 = await ctx.browser.new_context(); t1 = await c2.new_page(); t2 = await c2.new_page()
+            for t in (t1, t2): await t.goto(url); await t.wait_for_selector("body[data-ready='true']")
+            await t1.evaluate("()=>{change(()=>{state.profile.weight=81;});flushQueuedSave(true);const st=ensureProfilesStore();st.items.p_b={id:'p_b',name:'Berta',updated:Date.now(),data:defaults()};st.order.push('p_b');saveProfilesStore(st);flushDeferredSave();}")
+            await t1.wait_for_timeout(400)
+            await t1.evaluate("()=>{const st=ensureProfilesStore();_loadProfState(st,'p_b');change(()=>{state.profile.weight=52;});flushQueuedSave(true);}")
+            await t2.wait_for_timeout(900); await t2.wait_for_selector("body[data-ready='true']")
+            other = await t2.evaluate("()=>{const a=[activeProfileId(),state.profile.weight];addEntries([fromFood('huevos',60,'Cena')],'x');flushQueuedSave(true);const s=ensureProfilesStore();return [...a,Object.entries(s.items).filter(([k])=>k!=='p_b').map(([,v])=>v.data?.profile?.weight)];}")
+            ok('Cambiar de perfil en una pestaña no mezcla personas en la otra') if other == ['p_b', 52, [81]] else fail('Perfil entre pestañas: ' + str(other))
+            await c2.close()
             ok('Dos pestañas unen cambios al guardar y Deshacer sigue funcionando') if id_a in tabs_both and id_b in tabs_both and id_a in tabs_undo and id_b not in tabs_undo else fail(f'Dos pestañas: {id_a}/{id_b} in {tabs_both[-3:]} / undo: {tabs_undo[-3:]}')
             tomb = await ev("""()=>{
               const d=date,now=Date.now(),old=now-200*864e5;
@@ -777,6 +790,9 @@ async def browser_checks(part):
               const mp=mergeCloudBundles({v:1,updated:now,store:st1,main:st1.items.p1.data},{v:1,updated:now-500,store:st2,main:st2.items.p1.data});
               const st3={activeId:'p1',order:['p1'],items:{p1:{id:'p1',name:'A',updated:now-1000,data:defaults()}},deleted:{p1:now}};
               const mp2=mergeCloudBundles({v:1,updated:now,store:st3,main:st3.items.p1.data},{v:1,updated:now-500,store:st3,main:st3.items.p1.data});
+              const ue=day().entries.find(x=>x.id==='e_u1'),uv=mergeStateData({...clone(storableState())},{...clone(base),days:{},deleted:{e:{e_u1:now}}});
+              ue.updated||fail_undo();function fail_undo(){throw Error('deshacer no renueva la fecha')}
+              if(!uv.days[d].entries.some(x=>x.id==='e_u1'))throw Error('la marca de la nube gana a lo recuperado');
               return {es:m.days[d].entries.map(x=>x.id).sort(),ws:m.workouts18.map(x=>x.id),oldPruned:!m.deleted?.e?.e_old,m1,m2,pi:Object.keys(mp.store.items),piSafe:Object.keys(mp2.store.items)};
             }""")
             ok('Marcas de borrado: comidas, entrenos, perfiles, edición posterior y Deshacer') if tomb['es'] == ['e_edit', 'e_keep'] and tomb['ws'] == [] and tomb['oldPruned'] and tomb['m1'] and not tomb['m2'] and tomb['pi'] == ['p1'] and tomb['piSafe'] == ['p1'] else fail('Marcas de borrado: ' + str(tomb))
@@ -1315,7 +1331,7 @@ PARTS = ['base', 'gluco', 'deshacer', 'ingles', 'publica', 'perfiles', 'nube', '
 # Cada cambio de la app, por su botón o su función real. b(datos): pulsa un botón con esos data-*.
 DESHACER = """(async()=>{const q=s=>document.querySelector(s),w=t=>new Promise(r=>setTimeout(r,t)),D=['2026-10-12','2026-10-13','2026-10-14','2026-10-09'],Y=D[2];
 const b=(d,id)=>{const x=document.createElement('button');const o=id&&document.getElementById(id);Object.assign(x.dataset,d);if(id){o?.removeAttribute('id');x.id=id;}document.body.append(x);x.click();x.remove();if(o)o.id=id;};
-const J=()=>JSON.stringify(Object.fromEntries(Object.entries({...state,updated:0}).sort((a,b)=>a[0]<b[0]?-1:1))),sub=f=>$(f).requestSubmit(),fd=()=>day().entries.find(e=>e.kind==='food'),sp=()=>day().entries.find(e=>e.kind!=='food'&&e.dose);
+const J=()=>JSON.stringify(Object.fromEntries(Object.entries({...state,updated:0}).sort((a,b)=>a[0]<b[0]?-1:1)),(k,v)=>k==='updated'?undefined:v),sub=f=>$(f).requestSubmit(),fd=()=>day().entries.find(e=>e.kind==='food'),sp=()=>day().entries.find(e=>e.kind!=='food'&&e.dose);
 const add=(d,n)=>{lastAddTime=0;addEntries([cleanEntry({id:uid(),kind:'food',name:n,amount:100,basis:100,unit:'g',nutrients:{kcal:100,p:5,c:10,f:4},meal:'Cena'})],'x',d);};
 const gl=()=>state.gluco,G=[],plan=()=>cleanPlan({id:'pz',name:'Zinc',dose:10,unit:'mg',slot:'Comida',key:'zn',value:10,days:[0,1,2,3,4,5,6],kind:'supp'});
 state.favorites22=[];state.legacy={viejo:[clone(fd()||state.days['2026-10-14'].entries.find(e=>e.kind==='food'))]};
