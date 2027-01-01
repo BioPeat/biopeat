@@ -1,6 +1,6 @@
 # CONTEXTO · BioPeat
 
-**Versión actual: v165** (revisión de datos 34)
+**Versión actual: v166** (revisión de datos 34)
 
 Documento maestro. Lo lee la IA que programa BioPeat, que edita los archivos directamente. **Se actualiza sustituyendo el texto de cada apartado, nunca añadiendo apartados nuevos al final.** Si algo de aquí contradice al código, manda el código; avisa de la diferencia.
 
@@ -80,7 +80,7 @@ Se guardan por perfil en `state.v54.breakfast` y `state.v54.shake` y se editan e
 - **No inventes cifras atribuidas a Peat.** Donde no hay cifra suya, se usa la meta personal.
 - **Mujer:** la tabla `OPT_FEMALE` cambia solo lo que tiene fuente (se aplica con `applySexOpt()` en cada `render()`): hierro tope 18 mg (oficial; Peat: el estrógeno hace absorber más hierro, «From PMS to Menopause»), zinc 8 mg (oficial), magnesio 400 mg (Peat/Dinkov; «Nutrition for Women»: corta los calambres menstruales), sodio sin restringir (edema premenstrual), y notas de Peat en vitamina A, E, B2 y calcio. `femaleWhy()` añade una frase de Peat para mujer en los equilibrios. **Peat no dio cifras distintas para mujer en PUFA, Ca:P ni C:P: son las mismas (4 g, 1 y 3).** Metas de partida de un perfil nuevo: `NEW_PROFILE_MICRO`.
 
-## 6. Qué hace la app (v165)
+## 6. Qué hace la app (v166)
 Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra de cristal **Hoy · Registro · + · Semana · Más** (no cambiar el orden). «Más» abre una bandeja con el resto: Nutrientes, Pauta, Gimnasio, Calendario, Despensa, IA, Informe, Guía, Perfiles, Ajustes, Copia y Sugerir. Hay además un botón flotante de **Gimnasio**.
 - **Menú lateral** (tocar el logo): Perfiles (tocar = usar; ⚙ = asistente; ✎ renombrar; × borrar; «+ Crear perfil nuevo»), Exportar datos para IA y Pregunta a tu IA. La lista se desplaza sola sin mover la página.
 - **Asistente de perfil** (`wizOpen({mode})`, modos `first` / `new` / `edit`): 5 pasos (Tú · Objetivo · Comidas · Suplementos · Resumen con las metas de un día de entreno y uno de descanso). Sale solo al empezar de cero (con botón para restaurar una copia). Al crear un perfil se puede empezar de cero o copiar la despensa y la pauta del perfil activo. Al guardar, las dosis y aportes de la pauta se conservan (si cambias la dosis, el aporte se escala).
@@ -122,6 +122,7 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **Prohibido** añadir otro `<script>` o «envolver» funciones (`x=function…`, `window.x=…`): la v54 lo hizo y el perfil de mujer volvía a hombre al recargar. `smoke.py` lo detecta y falla.
 
 ## 10. Historial (una línea por versión, máximo 8)
+- **v166 · Claude:** El chat de IA vuelve al menú lateral, con más sitio para leer, sin que el teclado lo tape y sin saltar al final de la respuesta.
 - **v165 · Lanzamiento:** Sale BioPeat 1.6.1 para todo el mundo.
 - **v164 · Claude:** Dos pestañas abiertas ya no se pisan; lo borrado (comidas, entrenos, perfiles) no vuelve al sincronizar; se recuperan los perfiles y los datos si una copia se daña.
 - **v163 · Lanzamiento:** Sale BioPeat 1.6 para todo el mundo.
@@ -129,7 +130,6 @@ Cada sección es una pantalla. Se cambia deslizando a los lados o con la barra d
 - **v161 · Claude:** Equilibrios: vuelve «Lo que más aporta hoy» y, en Zinc : cobre, se ve cuánto zinc tomas al día y se puede añadir el suplemento aunque la proporción esté bien.
 - **v160 · Antigravity:** Indicador «›» en Equilibrio del día, referencia 1:1 corregida en LENS.minerals y etiqueta clicable en Micros al comparar con UE/EE. UU.
 - **v159 · Antigravity:** Botón compacto «+ Apuntar» visible en la cabecera de Gimnasio desde la primera pestaña y conservación de scroll y foco al añadir series.
-- **v158 · Antigravity:** El chat de IA sale del cajón lateral a una hoja modal dedicada y cómoda en móvil, con el botón «Pregunta a tu IA» en el menú.
 
 ## 11. Pendiente / ideas
 - Unificar las capas de CSS sin cambiar el aspecto (hay reglas repetidas de varias versiones).

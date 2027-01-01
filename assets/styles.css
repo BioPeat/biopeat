@@ -470,11 +470,10 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-drawer-stat b{display:block}
 .bp-drawer-preview{width:100%;min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:var(--f1);line-height:1.45;border-radius:10px;padding:10px}
 .bp-chat-head{display:flex;gap:8px}
-.bp-chat-head .sub{margin:0;flex:1}
 .bp-chat-head b{font-weight:500;display:block}
 .bp-chat-head small{font-size:var(--f1);display:block}
 .bp-chat-chips{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
-.bp-chat-sheet.noai :is(.bp-chat-chips,#bp-chat-form,#bp-chat-clear),.bp-chat-sheet:not(.noai) #bp-chat-off{display:none}
+.bp-drawer-chat.noai :is(.bp-chat-chips,#bp-chat-form),.bp-drawer-chat:not(.noai) #bp-chat-off{display:none}
 .bp-chat-chip{flex-shrink:0;padding:5px 11px;min-height:36px;cursor:pointer}
 .bp-chat-chip:hover{border-color:var(--gold);color:var(--gold-ink)}
 .bp-chat-log{max-height:220px;overflow-y:auto;display:flex;gap:7px;padding:4px 2px}
@@ -484,7 +483,7 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-msg-foot{display:flex;margin-top:5px}
 .bp-msg-foot button{min-height:26px;min-width:auto;padding:2px 8px;font-size:var(--f1)}
 .bp-chat-form{display:grid;gap:6px}
-.bp-chat-form input{font-size:var(--f2);padding:9px 10px;border-radius:10px}
+.bp-chat-form input{font-size:var(--f3);padding:9px 10px;border-radius:10px}
 .bp-chat-form .btn{min-height:44px;padding:0 14px;font-size:var(--f2)}
 .bp-sex-switch{display:grid;gap:8px;margin:6px 0}
 .bp-sex-btn{display:flex;align-items:flex-start;gap:4px;padding:12px 14px}
@@ -547,11 +546,11 @@ body.bp-modal-open #bp-menu-btn{visibility:hidden}
 .bp-drawer[hidden]{visibility:hidden;transform:translate3d(-104%,0,0);transition:transform .2s ease-in,visibility 0s .2s}
 :is(.bp-drawer,.bp-drawer-backdrop).drag{transition:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.bp-drawer,.bp-drawer-backdrop{transition:none!important}}
-dialog:has(.bp-chat-sheet)[open]{display:flex;flex-direction:column;height:82dvh;max-height:92dvh}
-dialog:has(.bp-chat-sheet) .modal-body{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
-.bp-chat-sheet{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
-.bp-chat-sheet .bp-chat-log{flex:1;min-height:0;max-height:none;padding:4px 2px}
-.bp-chat-sheet .bp-chat-form{flex-shrink:0;padding-top:8px;border-top:1px solid var(--line);margin-top:auto}
+.bp-drawer-chat{padding:12px;gap:8px;flex:none;margin-top:8px;max-height:52dvh;display:flex}
+.bp-drawer-chat.talk{flex:1 0 62%;min-height:0;max-height:none}
+.bp-drawer:has(.bp-acc[open]) .bp-drawer-chat.talk{flex-basis:42%}
+.bp-drawer-chat.talk .bp-chat-log{flex:1;min-height:0;max-height:none}
+.bp-drawer-chat.talk .bp-chat-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .bp-cat.warn{border-color:var(--gold-line)}
 .bp-cat.warn small{color:var(--gold-ink)}
 .bp-lang{display:grid;gap:8px}
@@ -1231,6 +1230,8 @@ details.card>summary::-webkit-details-marker{display:none}
 .card,.mi,.rg,.mea,.macro-card,.bp-meal,.energy-card{contain:layout style}
 dialog,.bp-drawer{overscroll-behavior-y:contain}
 .bp-drawer-list{display:flex;padding:2px 2px 16px;flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}
+@media (max-height:560px){.bp-drawer{overflow-y:auto}.bp-drawer-list{flex:none;overflow:visible}
+.bp-drawer-chat{max-height:none}.bp-drawer .bp-drawer-chat.talk{flex:none;height:100%}}
 .bottom-nav.dragging .nav-lens,.bp-drawer.drag,.bp-drawer.glide{will-change:transform}
 .bp-drawer.glide{transition:transform var(--glide-ms,180ms) cubic-bezier(.22,1,.36,1)}
 .bp-drawer-backdrop.glide{transition:opacity var(--glide-ms,180ms) ease}

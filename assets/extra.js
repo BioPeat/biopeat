@@ -681,23 +681,7 @@ _st($('bp-exp-pill'),fd+' días');
 bx.innerHTML=[[fd,'Días con comidas'],[(state.plan||[]).filter(p=>p.enabled).length,'Suplementos activos'],[pantryList().length,'Alimentos en despensa'],[(state.workouts18||[]).length,'Sesiones de gym']].map(([n,t])=>'<div class="bp-drawer-stat"><b>'+n+'</b>'+t+'</div>').join('');
 if($('bp-ai-details')?.open&&$('bp-ai-preview'))$('bp-ai-preview').value=buildAIExportText();
 }
-function syncDrawerAI(){$('bp-drawer-chat')?.classList.toggle('noai',!aiConnected());}
-function openChatModal(){
-const qs=[
-['¿Cómo voy hoy?','¿Cómo voy hoy con mis macros y equilibrios y qué me recomiendas tomar?'],
-['¿Qué me falta?','¿Qué micronutrientes o ratios llevo más flojos y qué alimentos me ayudan?'],
-['¿Qué comí ayer?','¿Qué comí ayer y cómo quedaron mis calorías y macros?'],
-['Mi gimnasio','Analiza mis entrenamientos de gimnasio junto con mi nutrición.'],
-['Suplementos','Revisa mi pauta de suplementos actual: ¿qué mantendrías o ajustarías?']
-];
-const chips=qs.map(([l,q])=>'<button class="bp-chat-chip" data-chat-q="'+esc(q)+'" type="button">'+esc(l)+'</button>').join('');
-const html='<div class="bp-chat-sheet" id="bp-drawer-chat"><div class="bp-chat-head"><p class="sub">Pregúntale por tus comidas, tus micros o tus entrenos.</p><button class="btn ghost small" hidden id="bp-chat-clear" type="button">Limpiar</button></div><div id="bp-chat-off"><button class="btn btn-sky full" data-chat-connect="1" type="button">Conectar una IA gratis</button></div><div class="bp-chat-chips">'+chips+'</div><div class="bp-chat-log" hidden id="bp-chat-log"></div><form class="bp-chat-form" id="bp-chat-form"><input autocomplete="off" id="bp-chat-input" maxlength="600" placeholder="Escribe tu pregunta…" type="text"/><button class="btn btn-amber small" id="bp-chat-send" type="submit">Enviar</button><button class="btn danger small" hidden id="bp-chat-cancel" type="button">×</button></form></div>';
-modal('✦ Pregunta a tu IA',html);
-syncDrawerAI();renderDrawerChat();
-const inp=$('bp-chat-input');
-if(inp)inp.addEventListener('focus',()=>setTimeout(()=>$('bp-chat-form')?.scrollIntoView({block:'nearest'}),120));
-if(drawerChatCtl){if($('bp-chat-send'))$('bp-chat-send').hidden=true;if($('bp-chat-cancel'))$('bp-chat-cancel').hidden=false;}
-}
+function syncDrawerAI(){$('bp-drawer-chat').classList.toggle('noai',!aiConnected());}
 function toggleLeftDrawer(force){
 const dr=$('bp-drawer'),bg=$('bp-drawer-backdrop'),btn=$('bp-menu-btn');
 if(!dr||!bg)return;
@@ -802,12 +786,21 @@ function downloadAIExport(){
 const tx=buildAIExportText(),fn='BioPeat_Informe_IA_'+localDate()+'.txt';if($('bp-ai-preview'))$('bp-ai-preview').value=tx;
 if(typeof shareOrDownload==='function')shareOrDownload(fn,tx,'text/plain;charset=utf-8');else download(fn,tx,'text/plain;charset=utf-8');toast('Informe para IA preparado.');
 }
+let chatTop=0;
+// Sigue la respuesta hasta que su principio llega arriba; si has movido la conversación, no la toca.
+function followChat(force){
+const lg=$('bp-chat-log'),el=lg.lastElementChild;if(!el||!force&&Math.abs(lg.scrollTop-chatTop)>12)return;
+const q=el.previousElementSibling,back=q?Math.min(q.offsetHeight,48)+7:0;
+lg.scrollTop=Math.max(0,el.offsetTop-lg.offsetTop-back);chatTop=lg.scrollTop;
+}
 function renderDrawerChat(){
 const lg=$('bp-chat-log'),cb=$('bp-chat-clear');if(!lg)return;
+const was=lg.scrollTop,end=drawerChatHistory.at(-1);
+$('bp-drawer-chat').classList.toggle('talk',!!end);
 if(!drawerChatHistory.length){lg.hidden=true;lg.innerHTML='';if(cb)cb.hidden=true;return;}
 lg.hidden=false;if(cb)cb.hidden=false;
 lg.innerHTML=drawerChatHistory.map((m,i)=>m.role==='user'?'<div class="bp-msg user">'+esc(m.text)+'</div>':'<div class="bp-msg ai">'+esc(m.text)+(m.pending?'':'<div class="bp-msg-foot">'+_b('btn ghost small','data-chat-copy="'+i+'"','Copiar')+'</div>')+(m.needConnect?'<div class="bp-msg-foot">'+_b('btn btn-amber small','data-chat-connect="1"','Conectar IA ahora')+'</div>':'')+'</div>').join('');
-lg.scrollTop=lg.scrollHeight;
+lg.scrollTop=was;followChat(end.pending||end.needConnect);
 }
 function buildDrawerChatContext(){
 const td=localDate(),L=[],p=state.profile||{weight:70,height:172,age:30,pufa:4,cap:1},ap=(state.plan||[]).filter(pl=>pl.enabled);
@@ -834,11 +827,12 @@ return'Eres el asistente bioenergético (enfoque Ray Peat / Georgi Dinkov, prác
 }
 async function askDrawerAI(raw){
 const q=String(raw||'').trim();if(!q){toast('Escribe una pregunta para la IA.');return;}if(drawerChatCtl){toast('Espera a que termine la respuesta actual o cancélala.');return;}
-if($('bp-chat-input'))$('bp-chat-input').value='';drawerChatHistory.push({role:'user',text:q});
+const ci=$('bp-chat-input');ci.value='';if(matchMedia('(pointer:coarse)').matches)ci.blur();
+drawerChatHistory.push({role:'user',text:q});
 if(!aiConnected()){drawerChatHistory.push({role:'ai',text:'Para responder con todos tus datos necesito que conectes tu IA (Gemini es gratis; también vale ChatGPT, Claude u otra). Solo se hace una vez.',needConnect:true});renderDrawerChat();return;}
 const ph={role:'ai',text:'Consultando tus datos de BioPeat…',pending:true};drawerChatHistory.push(ph);renderDrawerChat();drawerChatCtl=new AbortController();
 let to=false,gc=false,sl='',t0=Date.now(),ls=0;
-const pp=t=>{ph.text=t;const lg=$('bp-chat-log'),el=lg?.lastElementChild;if(el?.classList.contains('ai')){el.textContent=t;lg.scrollTop=lg.scrollHeight;}};
+const pp=t=>{ph.text=t;if(!drawerChatHistory.includes(ph))return;const lg=$('bp-chat-log'),el=lg?.lastElementChild;if(el?.classList.contains('ai')){el.textContent=t;followChat();}};
 const wt=setInterval(()=>{if(!gc){const s=Math.floor((Date.now()-t0)/1000);if(s>=4)pp((sl||'Pensando…')+' ('+s+' s)');}},1000),tm=setTimeout(()=>{to=true;drawerChatCtl?.abort();},120000);
 if($('bp-chat-send'))$('bp-chat-send').hidden=true;if($('bp-chat-cancel'))$('bp-chat-cancel').hidden=false;
 try{
@@ -862,9 +856,8 @@ if(ad){profDeletingId=ad.dataset.profAskdel;profEditingId='';renderProfilesList(
 if(cl('[data-prof-cancel]')){profEditingId=profDeletingId='';renderProfilesList();return;}
 if(sv){attempt(()=>{const id=sv.dataset.profSave,v=String($('bp-prof-rename-in')?.value||'').trim().slice(0,40);if(!v)throw Error('Escribe un nombre válido.');const st=ensureProfilesStore();if(st.items[id]){st.items[id].name=v;saveProfilesStore(st);}profEditingId='';renderProfilesList();toast('Nombre actualizado: '+v);});return;}
 if(dc){attempt(()=>deleteProfileById(dc.dataset.profDelconfirm));return;}
-if(cl('#bp-chat-open')){toggleLeftDrawer(false);openChatModal();return;}
 if(ch){attempt(()=>askDrawerAI(ch.dataset.chatQ));return;}
-if(cl('#bp-chat-clear')){drawerChatHistory=[];renderDrawerChat();return;}if(cl('#bp-chat-cancel')){drawerChatCtl?.abort();return;}
+if(cl('#bp-chat-clear')){drawerChatCtl?.abort();drawerChatHistory=[];renderDrawerChat();return;}if(cl('#bp-chat-cancel')){drawerChatCtl?.abort();return;}
 if(cl('[data-chat-connect]')){toggleLeftDrawer(false);afterModal(openAISetup);return;}
 if(cp){const m=drawerChatHistory[+cp.dataset.chatCopy];if(m?.text)navigator.clipboard?.writeText(m.text).then(()=>toast('Respuesta copiada')).catch(()=>{});}
 });
@@ -1559,7 +1552,7 @@ mDx=tx-mx;
 if(!ml){
 const ax=Math.abs(mDx),ay=Math.abs(ty-my);
 if(ax<7&&ay<7)return;
-if(mDx>0||ax<ay*1.15||sideways(e.target)){ml=-1;return;}
+if(mDx>0||ax<ay*1.15||_CL(e,'input,textarea')||sideways(e.target)){ml=-1;return;}
 ml=1;drW=dr.offsetWidth||Math.min(320,(innerWidth||390)*.86);
 dr.classList.add('drag');bg.classList.add('drag');
 }
@@ -3718,4 +3711,4 @@ L.push('- Si no hay cifra de Peat o Dinkov, la meta es la personal del usuario. 
 return L;
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-extraLoaded('v165');
+extraLoaded('v166');
