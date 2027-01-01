@@ -1198,6 +1198,25 @@ pruneLibre({[activeProfileId()]:state},{[activeProfileId()]:defaults()});const b
             ok('Cenas de noche a Recena: solo las que tocan, con lista, a medias, deshacer y «No»') if r == ['03 1470 1,02 1470 1,01 1470 1', True, 3, 'Cena', 'CCR-,CCR-,CCR-,CCC,CCC', False, 'CCC,CCC,CCC,CCC,CCC', True, 'CCR-,CCR-,CCC,CCC,CCC', False, False, 'CCC,CCC,CCC,CCC,CCC'] else fail('Cenas de noche a Recena: ' + str(r))
             r = await ev(BOLUS120)
             ok('Estimar la dosis: solo con las pautas, resta lo que queda, no calcula estando bajo') if r == ['100,67,16,0,0,100', True, '8.5,8,7.5,10,0,0,6', '0000', '{"r":10,"s":40,"t":110,"rm":{"Cena":8},"m":5}', 12, 10, True, True, '10|40', True, '7 U', 'Estás bajo', '', True, True, '6', '2.2|6.1'] else fail('Estimar la dosis: ' + str(r))
+            # Dosis con datos dudosos: en su propia ventana, con la hora de Madrid, para probar el cambio de hora.
+            c3 = await b.new_context(viewport={'width': 400, 'height': 850}, locale='es-ES', timezone_id='Europe/Madrid', service_workers='block')
+            p3 = await c3.new_page(); await p3.route('https://**', lambda r: r.fulfill(status=204, body=''))
+            async def duda(now, js):
+                await p3.clock.set_fixed_time(now); await p3.goto(url)
+                await p3.wait_for_function("()=>document.body.dataset.ready==='true'"); await p3.wait_for_timeout(300)
+                return await p3.evaluate('async()=>{' + DUDAS_PRE + js + '}')
+            r = await duda('2026-10-14T21:30:00', DUDA_COMIDA)
+            ok('Dosis: la pauta es la de la comida de ahora, no la del día que se mira') if r == ['12 U', '12 U', True] else fail('Dosis según el día mirado: ' + str(r))
+            r = await duda('2026-10-14T13:00:00', DUDA_DIA)
+            ok('Dosis calculada mirando otro día: se apunta hoy y cuenta como activa') if r == ['13:00', '2026-10-14T13:00', 6] else fail('Dosis apuntada en otro día: ' + str(r))
+            r = [await duda('2026-10-25T01:45:00Z', DUDA_HORA), await duda('2026-10-14T08:00:00', DUDA_VIAJE)]
+            ok('Insulina activa: no se da por gastada en el cambio de hora ni al viajar al oeste') if r == [[15, 120, 300], [10, 0, 10, 0]] else fail('Insulina activa con horas dudosas: ' + str(r))
+            r = await duda('2026-10-14T13:00:00', DUDA_VIEJA); await p3.clock.set_fixed_time('2026-10-14T13:14:00'); r += await p3.evaluate(DUDA_VIEJA2)
+            await p3.clock.set_fixed_time('2026-10-14T15:30:00'); r += await p3.evaluate(DUDA_VIEJA2)
+            ok('Dosis: una lectura que ha caducado con la ventana abierta no da cifra') if r == ['250', True, '', False, 'Introduce una cantidad válida.'] else fail('Lectura caducada: ' + str(r))
+            r = await duda('2026-10-14T13:00:00', DUDA_PURGA)
+            ok('Pluma leída entre la purga y la dosis: la purga se aparta, salvo que se haya tocado') if r == ['2', '2p,6', '2,6', 6] else fail('Purga leída a medias: ' + str(r))
+            await c3.close()
             r = await ev(CACHE120)
             ok('Nada calculado se queda viejo: ni un alimento recién cambiado ni Glucosa al pasar la medianoche') if r == [777, True] else fail('Cálculos viejos: ' + str(r))
             r = await ev(HORA118)
@@ -1437,6 +1456,22 @@ state.gluco={...state.gluco,ins:[]};guFresh();guBolusSheet();a.push(!!$('gu-bf1'
 const go=async(x,v)=>{$('gu-bx').value=x;$('gu-bv').value=v;$('gu-bq').requestSubmit();await w(80);return $('gu-bo').querySelector('.gu-bn')?.innerText.split(String.fromCharCode(10))[0]||'';};a.push(await go('60','150'),await go('60 g de hidratos','60'),await go('xyzzy raro','150'));a.push(await go('200 g de platano','110')===fmt(Math.floor(fastMacros([fromRef('platano',200,'Comida')]).c/10*2)/2,1)+' U');
 state.gluco={...state.gluco,ins:[{id:'z',at:at(30),u:6,k:'r'}]};guFresh();await go('60','150');a.push($('gu-bo').innerText.includes('no la repitas'));$('modal').querySelector('[data-gu-bput]').click();await w(400);a.push($('gu-u').value);$('modal').close();await w(60);state.gluco={...state.gluco,unit:'mmol'};guBolusForm();a.push($('gu-bs').value+'|'+$('gu-bg').value);$('modal').close();
 state=keep;guFresh();guRender();return a})()"""
+DUDAS_PRE = """const w=t=>new Promise(r=>setTimeout(r,t)),B={r:10,s:40,t:110,m:1},G=o=>({on:true,lo:70,hi:180,d:{},ins:[],bolus:B,...o});
+if($('modal').open)$('modal').close();change(()=>{state.gluco=cleanGluco({on:true,m:1})});await loadGluco();await w(100);"""
+DUDA_COMIDA = """const y=shift(localDate(),-1),e=cleanEntry({...fromRef('platano',100,'Cena'),id:uid()});e.id=(Date.now()-864e5).toString(36)+'aaa';
+state.days[y]={entries:[e]};state.days[localDate()]={entries:[]};state.gluco=G({bolus:{...B,rm:{Cena:5,Recena:20}}});guFresh();
+const f=()=>{const x=document.createElement('div');x.innerHTML=guBolusOut(60,110);return x.querySelector('strong').innerText};date=localDate();const a=f();date=y;return [a,f(),date===y]"""
+DUDA_DIA = """state.gluco=G();goDate(shift(localDate(),-1));go('gluco');guSetTab('meal');guBolusSheet();$('gu-bx').value='60';$('gu-bv').value='110';$('gu-bq').requestSubmit();await w(150);
+document.querySelector('[data-gu-bput]').click();await w(400);const h=$('gu-t').value;$('gu-t').value='13:00';$('gu-dose').requestSubmit();await w(150);return [h,state.gluco.ins.map(x=>x.at).join(),guIob().u]"""
+DUDA_HORA = """const f=at=>{state.gluco=G({ins:[{id:'a',at,u:10,k:'r'}]});guFresh();return guIob().last?.m??300};return [f('2026-10-25T02:30'),f('2026-10-25T01:45'),f('2026-10-24T22:00')]"""
+DUDA_VIAJE = """const f=at=>{state.gluco=G({ins:[{id:'a',at,u:10,k:'r'}]});guFresh();return guIob().u};const r=[f('2026-10-14T13:00'),f('2026-10-14T21:00')],n=new Date('2026-10-14T21:00').getTime();
+const g=at=>{state.gluco=G({ins:[{id:'a',at,u:10,k:'r'}]});guFresh();return guIob(n).u};return [...r,g('2026-10-15T00:30'),g('2026-10-14T15:00')]"""
+DUDA_VIEJA = """state.gluco=G();guSetLink(guKey(),{token:'x',person:'p',now:{at:'2026-10-14T12:55',v:250,trend:3},tried:Date.now()});guBolusSheet();$('gu-bx').value='60';return [$('gu-bv').value]"""
+DUDA_VIEJA2 = """async()=>{let e='';try{await guBolusGo()}catch(x){e=x.message}return [!!$('gu-bo').querySelector('.gu-bn'),e]}"""
+DUDA_PURGA = r"""const b=Math.round(new Date('2026-10-14T12:00').getTime()/1000),enc=l=>{const u=new Uint8Array(l.length*6),v=new DataView(u.buffer);l.forEach(([s,x],i)=>{v.setUint32(i*6,s);v.setUint16(i*6+4,x)});
+return '1.0a1b2c3d.'+b+'.'+btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')},s=()=>state.gluco.ins.map(x=>x.u+(x.p?'p':'')).join(),a=[],g=()=>G({pens:{'0a1b2c3d':{k:'r',at:1,m:1}}});
+state.gluco=g();guPenIn(enc([[0,20]]));a.push(s());const one=state.gluco;guPenIn(enc([[0,20],[40,60]]));a.push(s());const u=guDoses('2026-10-14','r').reduce((t,x)=>t+x.u,0);
+state.gluco={...one,ins:one.ins.map(x=>({...x,m:5}))};guPenIn(enc([[0,20],[40,60]]));a.push(s());return [...a,u]"""
 CACHE120 = """(()=>{const keep=state,kd=date,D=Date,td=localDate(),a=[];state=clone(state);const e=cleanEntry({...fromRef('platano',100,'Comida'),id:uid()});state.days[td]={entries:[e]};
 change(()=>{entryValues(e);e.nutrients.kcal=777;a.push(entryValues(e).kcal);});go('gluco');guSetTab('trend');guSetTab('day');
 window.Date=class extends D{constructor(...x){x.length?super(...x):super(D.now()+864e5);}static now(){return D.now()+864e5;}};

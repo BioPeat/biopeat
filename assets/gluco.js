@@ -235,13 +235,14 @@ function guPurge(list){const t=x=>x.ms||new Date(x.at).getTime();return list.map
 // Une dosis de la pluma o de un archivo: {ins, add, hit}. La misma apuntada por otra vía (10 min de margen) no se repite:
 // la que ya estaba guarda en «alt» el id de la otra, para reconocerla aunque luego se corrija o se borre.
 function guNewDoses(list){
-const t=x=>new Date(x.at).getTime(),all=state.gluco.ins,ids=new Set(all.flatMap(y=>[y.id,...(y.alt||[])])),alt=new Map(),add=[],way=id=>id.slice(0,2);
+const t=x=>new Date(x.at).getTime(),all=state.gluco.ins,ids=new Set(all.flatMap(y=>[y.id,...(y.alt||[])])),alt=new Map(),pg=new Set(),add=[],way=id=>id.slice(0,2);
 for(const x of list){
-if(ids.has(x.id))continue;ids.add(x.id);
+// Si se leyó entre la purga y la dosis, la purga entró como dosis: al volver a leer se aparta, salvo que se haya tocado.
+if(x.p)pg.add(x.id);if(ids.has(x.id))continue;ids.add(x.id);
 const y=all.find(y=>y.k===x.k&&y.u===x.u&&y.src!==x.src&&(y.src||(!y.off&&!x.p))&&![...(y.alt||[]),...(alt.get(y.id)||[])].some(a=>way(a)===way(x.id))&&Math.abs(t(y)-t(x))<=600000);
 if(y)alt.set(y.id,[...(alt.get(y.id)||[]),x.id]);else add.push(x);
 }
-return{ins:[...all.map(y=>alt.has(y.id)?{...y,alt:[...(y.alt||[]),...alt.get(y.id)]}:y),...add],add,hit:alt.size};
+return{ins:[...all.map(y=>pg.has(y.id)&&!y.p&&!y.m&&!y.off?{...y,p:true}:y).map(y=>alt.has(y.id)?{...y,alt:[...(y.alt||[]),...alt.get(y.id)]}:y),...add],add,hit:alt.size};
 }
 async function guImport(file){
 if(!file)return;const say=t=>{if($('gu-hist-msg'))_T('gu-hist-msg',t);};
@@ -661,9 +662,12 @@ function guIobPc(m){
 if(m<=0)return 1;if(m>=300)return 0;const T=112.5,a=.75,S=1/(1-a+(1+a)*Math.exp(-300/T));
 return Math.max(0,1-S*(1-a)*((m*m/(T*300*(1-a))-m/T-1)*Math.exp(-m/T)+1));
 }
+// La hora que se repite al acabar el verano puede ser cualquiera de las dos: vale la última que ya ha pasado.
+function guWhen(at,now){const t=new Date(at).getTime(),z=t+36e5,d=new Date(z);return z<=now+3e5&&localDate(d)+'T'+hhmm(d)===at?z:t;}
+// Una hora que aún no ha llegado (hasta 12 h: se ha viajado al oeste) cuenta como recién puesta: nunca se da por gastada.
 function guIob(now=Date.now()){
 const td=localDate(new Date(now));let u=0,last=null;
-for(const x of[...guDoses(shift(td,-1),'r'),...guDoses(td,'r')]){const m=(now-new Date(x.at).getTime())/6e4;if(m<-5||m>=300)continue;u+=x.u*guIobPc(m);last={u:x.u,m:Math.max(0,Math.round(m))};}
+for(const x of[-1,0,1].flatMap(i=>guDoses(shift(td,i),'r'))){const m=(now-guWhen(x.at,now))/6e4;if(m<-720||m>=300)continue;u+=x.u*guIobPc(m);last={u:x.u,m:Math.max(0,Math.round(m))};}
 return{u,last};
 }
 // La insulina que queda solo se resta de la corrección, nunca de los hidratos. Se redondea hacia abajo, a medias unidades.
@@ -687,9 +691,11 @@ change(()=>{state.gluco={...state.gluco,bolus:b};},'Pautas guardadas');$('modal'
 }
 function guBolusSheet(){
 if(!guBolus())return guBolusForm();
-const n=guNow(),v=n&&n.ago<=20&&n.ago>=-5?n.v:null;GU.bl={v,tr:v?n.tr:''};
+const n=guNow(),v=n&&n.ago<=20&&n.ago>=-5?n.v:null;GU.bl={v,tr:v?n.tr:'',x:v?guMM()?guV(v):String(v):'',ms:v?Date.now()-n.ago*6e4:0};
 modal('¿Cuánta insulina me pongo?','<form id="gu-bq"><label class="gu-bt" for="gu-bx">Qué vas a comer</label><div class="gu-qf"><input id="gu-bx" type="text" maxlength="300" autocomplete="off" enterkeyhint="go" placeholder="Ej.: 80 g de pan y un zumo, o solo 60"><label class="btn btn-slate gu-cam"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input id="gu-bp" type="file" accept="image/*" aria-label="Foto de la comida" hidden></label></div><label class="gu-bl"><span>Tu glucosa</span><input id="gu-bv" type="text" inputmode="decimal" autocomplete="off" required value="'+(v?guMM()?guV(v):v:'')+'"><small data-no-tr="1">'+guU()+(v?' '+n.tr:'')+'</small></label>'+_b('btn btn-amber full wide','id="gu-bgo"','Calcular','submit')+'</form><div id="gu-bo" role="status"></div>');
 }
+// La comida que toca ahora, aunque se esté mirando otro día: de ella sale la pauta.
+function guMealNow(){const d=date;date=localDate();try{return mealByHour();}finally{date=d;}}
 // Hidratos de lo escrito: un número suelto son gramos; si no, la despensa y, si algo no se reconoce, la IA.
 async function guCarbs(tx,img){
 const s=tx.trim(),m=s.match(/^(\d+(?:[.,]\d+)?)\s*(?:g|gr|gramos)?(?:\s*(?:de )?(?:hidratos|hc|ch|carbs?|carbohidratos))?$/i);if(m&&!img)return number(m[1].replace(',','.'),0,400);
@@ -703,6 +709,8 @@ const o=typeof r==='string'?_jp(r.slice(r.indexOf('{'),r.lastIndexOf('}')+1)):r;
 }
 async function guBolusGo(img){
 const o=$('gu-bo'),b=$('gu-bgo'),k=guMM()?18.0182:1;o.innerHTML='';
+// La lectura que puso la app deja de valer a los 20 min, igual que al abrir: se vacía y hay que poner la de ahora.
+if(GU.bl?.x&&$('gu-bv').value.trim()===GU.bl.x&&Date.now()-GU.bl.ms>12e5)$('gu-bv').value=GU.bl.x=GU.bl.tr='';
 const v=number($('gu-bv').value.trim().replace(',','.'),20/k,600/k)*k;
 b.disabled=true;b.textContent='Calculando…';
 try{const c=Math.round(await guCarbs($('gu-bx').value,img));if($('gu-bo')===o)o.innerHTML=guBolusOut(c,v);}finally{b.disabled=false;b.textContent='Calcular';}
@@ -710,7 +718,7 @@ o.scrollIntoView({block:'nearest'});
 }
 function guBolusOut(c,v){
 if(v<state.gluco.lo)return _D('gu-bn','<b>Estás bajo</b>'+_P('sub','Primero remonta y vuelve a medir. Con la glucosa baja no se calcula.'));
-const B=guBolus(),meal=mealByHour(),i=guIob(),r=guDoseCalc(c,v,meal,i.u),sg=x=>(x<0?'−':'+')+fmt(Math.abs(x),1)+' U',row=(t,s,u)=>'<div class="gu-br"><span><b>'+t+'</b><small>'+s+'</small></span><strong data-no-tr="1">'+u+'</strong></div>';
+const B=guBolus(),meal=guMealNow(),i=guIob(),r=guDoseCalc(c,v,meal,i.u),sg=x=>(x<0?'−':'+')+fmt(Math.abs(x),1)+' U',row=(t,s,u)=>'<div class="gu-br"><span><b>'+t+'</b><small>'+s+'</small></span><strong data-no-tr="1">'+u+'</strong></div>';
 const l=guLike(c,v,meal),us=l.map(x=>x.e.u),en=l.map(x=>x.k==='l'?x.mn:x.v),mx=Math.max(0,...guSpan(GU_PD).flatMap(d=>guDoses(d,'r')).map(x=>x.u)),big=mx?r.u>mx:r.u>25;
 let h=_D('gu-bn','<strong data-no-tr="1">'+fmt(r.u,1)+' U</strong>'+_P('sub','Estimación con tus pautas. Tú decides.'))+(big?_P('gu-bw','Es más de lo que te sueles poner. Revisa los gramos.'):'')+(GU.bl?.tr==='↓'?_P('gu-bw','Estás bajando rápido. Tenlo en cuenta.'):'');
 if(i.last&&i.last.m<120&&i.u-r.used>=1)h+=_P('gu-bw','Te pusiste '+fmt(i.last.u,1)+' U hace '+guDur(i.last.m)+'. Si era para esta comida, no la repitas.');
@@ -953,7 +961,7 @@ else if(c.guSg){GU.sg=Number(c.guSg);GU.td='';guTrendPaint();}
 else if(c.guX)guXModal(c.guX);
 else if(c.guZoom!=null){GU.zoom=!!c.guZoom;guRender('tap');}
 else if(c.guMm){GU.meal=c.guMm;guRender('tap');}
-else if(c.guBput!=null){const u=c.guBput;$('modal').close();afterModal(()=>{guDoseForm();if(Number(u))$('gu-u').value=u;});}
+else if(c.guBput!=null){const u=c.guBput;$('modal').close();afterModal(()=>{if(date!==localDate())goDate(localDate());guDoseForm();if(Number(u))$('gu-u').value=u;});}
 else if(c.gu==='bolus')guBolusSheet();
 else if(c.gu==='bset')afterModal(guBolusForm);
 else if(c.guDay){if($('modal').open)$('modal').close();date=c.guDay;GU.tab='day';goDate(c.guDay);guSetTab('day');}
