@@ -4,6 +4,7 @@
  Reglas: una definición por función; no reasignar funciones; metas siempre con targetFor()/dayGoal().
  Claves guardadas fijas: biopeat_pro_v10, biopeat_profiles_v1, compare17, workouts18, favorites22, microTargets17, goalOrigin17, ratioGoals17.
  Registro de cambios (una línea por versión, la más nueva arriba; detalle en CONTEXTO_BIOPEAT.md):
+   v163 · Lanzamiento · Sale BioPeat 1.6 para todo el mundo.
    v162 · Claude · Correcciones: dosis de insulina (lecturas caducadas, pauta, insulina activa y dobles al sincronizar), perfiles mezclados en la nube, edad de 14 a 17, copia dañada y cantidades mal leídas.
    v161 · Claude · Equilibrios: vuelve «Lo que más aporta hoy» y, en Zinc : cobre, se ve cuánto zinc tomas al día y se puede añadir el suplemento aunque la proporción esté bien.
    v160 · Antigravity · Indicador «›» en Equilibrio del día, referencia 1:1 corregida en LENS.minerals y etiqueta clicable en Micros al comparar con UE/EE. UU.
@@ -122,7 +123,7 @@ const m=re.exec(q2);if(m)hits.push([m.index,m.index+m[0].length,r]);
 }
 return keep(pickRef(q2,hits));
 }
-const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v162', APP_PUBLIC='1.5', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
+const FAF=[1.65,1.45,1.65,1.45,1.65,1.45,1.45], STORE='biopeat_pro_v10', APP_VERSION='v163', APP_PUBLIC='1.6', APP_REVISION=34, CLOUD_API='https://biopeat-api.dramirezcp7.workers.dev';
 let LANG=(()=>{if(window.__BP_INIT_LANG__==='es'||window.__BP_INIT_LANG__==='en')return window.__BP_INIT_LANG__;try{const l=localStorage.getItem('bp_lang');if(l==='es'||l==='en')return l;}catch(e){}const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^es\b/i.test(nav)?'es':'en';})();
 const LOC=()=>LANG==='en'?'en-GB':'es-ES';
 const $=id=>document.getElementById(id), own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k), clone=x=>JSON.parse(JSON.stringify(x));
